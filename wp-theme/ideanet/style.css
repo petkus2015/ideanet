@@ -4,7 +4,7 @@ Theme URI: https://github.com/petkus2015/ideanet
 Author: Peter Miškus
 Author URI: https://ideanet.sk
 Description: Téma pre videotvorcu — vertikálne Reels, vizuály a identita, cenník s tromi pohľadmi, interaktívna kalkulačka a formulár na dopyt. Celý obsah, menu, videá, obrázky, texty aj ceny sa upravujú vo WordPresse, bez zásahu do kódu a bez ďalších pluginov.
-Version: 1.22.2
+Version: 1.23.0
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -303,6 +303,9 @@ body.is-menu .nav.is-away{transform:none}
   .nav,.nav__inner,.nav__pill,.brand__mark{transition:none}
   .nav.is-away{transform:none}
   .mobile-menu,.mobile-menu nav a,.mobile-menu__foot{animation:none;opacity:1;transform:none}
+  /* Ozdoby v úvode sa hýbu donekonečna — kto si pohyb vypol, nemá ho
+     mať ani tu. */
+  .phone,.chip,.marquee__track,.phone__bar::after{animation:none}
 }
 
 /* ── tlačidlá ────────────────────────────── */
@@ -378,16 +381,34 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 .hero__cta{display:flex;flex-wrap:wrap;gap:.8rem;margin:2rem 0 2.6rem}
 
 .hero__visual{position:relative;display:grid;place-items:center;min-height:min(62vh,540px)}
+/* Pomer strán nedrží telo telefónu, ale displej — telo je len rámik
+   okolo neho. Keď je v úvode video, --pomer doplní JS podľa jeho
+   rozmerov, takže sa telefón prispôsobí tomu, čo v ňom beží. */
 .phone{
-  width:min(260px,64vw);aspect-ratio:9/19.5;border-radius:34px;padding:9px;
+  width:min(260px,64vw);border-radius:34px;padding:9px;
   background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.03) 40%,rgba(255,45,148,.28));
   box-shadow:var(--shadow);
   animation:tilt 9s ease-in-out infinite;
 }
 .phone__screen{
-  position:relative;height:100%;border-radius:26px;overflow:hidden;
+  position:relative;aspect-ratio:var(--pomer, 9 / 19.5);border-radius:26px;overflow:hidden;
   background:linear-gradient(200deg,#1a1250,#0a0e26 45%,#05060f);
   display:grid;place-items:center;
+}
+.phone__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+
+/* Ostrovček hore ako na novších iPhonoch — čierna pilulka s okom
+   kamery. Leží nad videom, preto vyšší z-index než obsah displeja. */
+.phone__ostrov{
+  position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:3;
+  width:min(38%,86px);height:21px;border-radius:999px;
+  background:#04050c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:flex-end;padding-right:7px;
+}
+.phone__ostrov::after{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #2b3570, #0a0e22 70%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.08);
 }
 .phone__screen::before{
   content:"";position:absolute;inset:0;
@@ -401,10 +422,10 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
   display:grid;place-items:center;
 }
 .phone__play::after{content:"";border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:5px}
-.phone__bar{position:absolute;left:14px;right:14px;bottom:38px;height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;z-index:1}
+.phone__bar{position:absolute;left:14px;right:14px;bottom:38px;height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;z-index:2}
 .phone__bar::after{content:"";position:absolute;inset:0;width:38%;background:var(--magenta);border-radius:3px;animation:progress 6s linear infinite}
 @keyframes progress{from{width:4%}to{width:100%}}
-.phone__caption{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);z-index:1}
+.phone__caption{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);z-index:2;text-shadow:0 1px 10px rgba(0,0,0,.9)}
 @keyframes tilt{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(2.5deg) translateY(-14px)}}
 
 .chip{

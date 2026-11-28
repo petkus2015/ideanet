@@ -8,6 +8,20 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.23.0
+
+- Telefón v úvodnej obrazovke sa prispôsobí videu, ktoré v ňom beží.
+  Pomer strán držal displej napevno na 9:19,5, takže video na výšku
+  sa orezávalo a na šírku by sa stratilo úplne. Teraz pomer určuje
+  samotné video; bez videa zostáva telefón taký, aký bol.
+- Hore na displeji pribudol ostrovček s okom kamery, ako majú novšie
+  iPhony.
+- Video v telefóne nemalo v štýloch nič a riadilo sa vlastnou
+  veľkosťou — teraz vypĺňa displej.
+- Ozdoby v úvode (naklápanie telefónu, poskakovanie štítkov, bežiaci
+  pás odvetví, ukazovateľ prehrávania) sa zastavia tomu, kto má
+  v systéme vypnutý pohyb.
+
 ## 1.22.2
 
 - Ikony pri kontakte (e-mail, telefón, Instagram) boli znaky z písma

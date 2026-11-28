@@ -42,6 +42,7 @@ $marquee = array_filter( array_map( 'trim', explode( ',', ideanet_opt( 'hero_mar
 		<div class="hero__visual reveal" aria-hidden="true">
 			<div class="phone<?php echo $ma_video ? ' phone--video' : ''; ?>">
 				<div class="phone__screen">
+					<span class="phone__ostrov"></span>
 					<?php if ( $ma_video ) : ?>
 						<?php /* Ozdoba, nie obsah — preto bez zvuku, bez ovládania a v slučke. */ ?>
 						<video class="phone__video" id="heroVideo" autoplay muted loop playsinline preload="metadata"

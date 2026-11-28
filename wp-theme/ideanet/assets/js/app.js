@@ -1471,3 +1471,27 @@
   addEventListener('scroll', zavri, { passive: true });
   addEventListener('resize', zavri);
 })();
+
+/* ═══════════════════════════════════════════════
+   TELEFÓN PODĽA VIDEA
+   Rám v úvode sa prispôsobí tomu, čo v ňom beží.
+   Pomer sa nedá napísať dopredu — video si vyberie
+   zákazník v Prispôsobiť a môže byť na výšku aj na
+   šírku.
+   ═══════════════════════════════════════════════ */
+(() => {
+  'use strict';
+
+  const video = document.querySelector('.phone__video');
+  if (!video) return;
+  const telefon = video.closest('.phone');
+  if (!telefon) return;
+
+  const nastav = () => {
+    if (!video.videoWidth || !video.videoHeight) return;
+    telefon.style.setProperty('--pomer', video.videoWidth + ' / ' + video.videoHeight);
+  };
+
+  if (video.readyState >= 1) nastav();
+  video.addEventListener('loadedmetadata', nastav);
+})();
