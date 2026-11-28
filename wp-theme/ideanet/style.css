@@ -4,7 +4,7 @@ Theme URI: https://github.com/petkus2015/ideanet
 Author: Peter Miškus
 Author URI: https://ideanet.sk
 Description: Téma pre videotvorcu — vertikálne Reels, vizuály a identita, cenník s tromi pohľadmi, interaktívna kalkulačka a formulár na dopyt. Celý obsah, menu, videá, obrázky, texty aj ceny sa upravujú vo WordPresse, bez zásahu do kódu a bez ďalších pluginov.
-Version: 1.23.1
+Version: 1.23.2
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -1625,26 +1625,10 @@ body.is-locked{overflow:hidden}
 .comment-respond .comment-form-cookies-consent label{margin:0}
 
 /* ── video v telefóne na úvodnej obrazovke ──
-   Vertikálne video má pomer 9:16, telefón je štíhlejší. Keby video
-   vypĺňalo celú obrazovku, orezalo by sa po stranách — a práve tam
-   býva to podstatné. Video preto sedí hore v svojom pomere, telefón
-   je o kúsok nižší a dole zostane voľný pás s popisom. */
-.phone--video{aspect-ratio:9/18.5}
-.phone--video .phone__screen{display:block}
-.phone--video .phone__video{
-  position:relative;inset:auto;display:block;
-  width:100%;height:auto;aspect-ratio:9/16;
-  object-fit:cover;border-radius:0;z-index:0;
-}
-/* Prekrytie s odleskom a riadkami necháme, len slabšie — inak by
-   z videa nebolo nič vidieť. */
-.phone--video .phone__screen::before{opacity:.4;z-index:1;pointer-events:none}
-/* Popis zostáva pri spodnom okraji, nie hneď pod videom — inak by sa
-   stretol so štítkom, ktorý okolo telefónu pláva v tej istej výške. */
-.phone--video .phone__caption{text-shadow:0 1px 10px rgba(0,0,0,.8)}
+   Pomer telefónu aj vypĺňanie displeja rieši spoločné CSS (.phone,
+   .phone__screen, .phone__video) — tento súbor sa pripája za neho,
+   takže sem patrí len to, čo platí výhradne pre WordPress.
 
-/* Kto má vypnuté animácie, dostane prvý obrázok videa. Zastavuje ho
-   skript, CSS na prehrávanie nedosiahne. */
-@media (prefers-reduced-motion:reduce){
-  .phone--video{animation:none}
-}
+   Prekrytie s odleskom a riadkami stíšime, inak by z videa nebolo
+   vidieť nič. */
+.phone--video .phone__screen::before{opacity:.4;z-index:1;pointer-events:none}

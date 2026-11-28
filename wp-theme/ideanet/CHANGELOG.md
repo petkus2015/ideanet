@@ -8,6 +8,18 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.23.2
+
+- Telefón v úvode sa naozaj prispôsobí videu. V téme zostalo staršie
+  pravidlo, ktoré držalo telo na pomere 9:18,5 a video sadalo hore
+  v 9:16 — pripájalo sa za spoločné štýly, takže ich prebíjalo. Video
+  teraz vypĺňa celý displej a telo je presne displej plus rámik.
+- Titulok pod telefónom zmizne aj tomu, kto si ho v Prispôsobiť
+  prepísal na vlastný. Prázdna predvolená hodnota na to nestačila —
+  uložený text ju prebíjal. **Váš text sa pri aktualizácii zmaže**;
+  keď ho chcete späť, vyplňte pole v Prispôsobiť → 2 · Úvodná
+  obrazovka znova.
+
 ## 1.23.1
 
 - Nový nadpis v úvode: **Vy podnikáte a ja sa postarám, aby to bolo

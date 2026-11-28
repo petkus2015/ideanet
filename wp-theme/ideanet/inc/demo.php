@@ -473,6 +473,23 @@ function ideanet_weby_setup() {
 add_action( 'admin_init', 'ideanet_weby_setup' );
 
 /**
+ * Titulok pod telefónom v úvode sa ruší.
+ *
+ * Prázdna predvolená hodnota sama nestačí — kto si text v Prispôsobiť
+ * prepísal, ten má uloženú vlastnú a tá predvolenú prebije. Mažeme ju
+ * raz; kto titulok chce späť, vyplní pole znova.
+ */
+function ideanet_caption_setup() {
+	if ( get_option( 'ideanet_caption_setup' ) ) {
+		return;
+	}
+
+	remove_theme_mod( 'ideanet_hero_caption' );
+	update_option( 'ideanet_caption_setup', 1 );
+}
+add_action( 'admin_init', 'ideanet_caption_setup' );
+
+/**
  * Štvrtá cesta spolupráce — Kontrakt — a ceny preč z kariet služieb.
  *
  * Karty vznikli pri aktivácii, takže na už bežiacom webe sa nová sama
