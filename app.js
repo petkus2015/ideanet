@@ -998,8 +998,11 @@
 (() => {
   'use strict';
 
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (!meta) return;
+  /* Metiek je viac — jedna pre tmavý režim telefónu, jedna pre ostatné.
+     Prepínať treba všetky, inak by sa polovica zasekla na starej farbe. */
+  const mety = [...document.querySelectorAll('meta[name="theme-color"]')];
+  if (!mety.length) return;
+  const meta = mety[0];
 
   const HORE = meta.dataset.top || meta.getAttribute('content');
   const DOLE = meta.dataset.scrolled || HORE;
@@ -1011,7 +1014,7 @@
   const nastav = (farba) => {
     if (farba === teraz) return;
     teraz = farba;
-    meta.setAttribute('content', farba);
+    mety.forEach(m => m.setAttribute('content', farba));
     /* Tou istou farbou je vyfarbená plocha nad stránkou — telefón si ju
        berie z podkladu stránky, nie z meta. Musia ísť spolu. */
     document.documentElement.style.setProperty('--vrch', farba);

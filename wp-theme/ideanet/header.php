@@ -19,12 +19,19 @@ defined( 'ABSPATH' ) || exit;
 $ideanet_farba_hore = ideanet_opt( 'theme_color' );
 $ideanet_farba_dole = ideanet_opt( 'theme_color_2' );
 $ideanet_ma_uvod    = is_front_page() || is_page_template( 'page-templates/redizajn.php' );
-printf(
-	'<meta name="theme-color" content="%1$s" data-top="%2$s" data-scrolled="%3$s">' . "\n",
-	esc_attr( $ideanet_ma_uvod ? $ideanet_farba_hore : $ideanet_farba_dole ),
-	esc_attr( $ideanet_ma_uvod ? $ideanet_farba_hore : $ideanet_farba_dole ),
-	esc_attr( $ideanet_farba_dole )
-);
+$ideanet_farba = $ideanet_ma_uvod ? $ideanet_farba_hore : $ideanet_farba_dole;
+
+/* Dva razy to isté: telefón v tmavom režime berie ten s media, inak ten
+   bez neho. Keď chýba, zostane lišta čierna. */
+foreach ( array( '', ' media="(prefers-color-scheme: dark)"' ) as $ideanet_media ) {
+	printf(
+		'<meta name="theme-color" content="%1$s" data-top="%2$s" data-scrolled="%3$s"%4$s>' . "\n",
+		esc_attr( $ideanet_farba ),
+		esc_attr( $ideanet_farba ),
+		esc_attr( $ideanet_farba_dole ),
+		$ideanet_media // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pevný reťazec z poľa vyššie.
+	);
+}
 
 /* Tou istou farbou sa vyfarbí aj plocha nad stránkou — telefón si ju
    berie z podkladu stránky, nie z meta theme-color. */
@@ -33,7 +40,9 @@ printf(
 	esc_attr( $ideanet_ma_uvod ? $ideanet_farba_hore : $ideanet_farba_dole )
 );
 ?>
-<meta name="color-scheme" content="dark">
+<?php /* Bez meta color-scheme. Telefón podľa neho prefarbí lištu
+         na čiernu a theme-color zahodí — tmavý vzhľad si web
+         určuje sám v štýloch. */ ?>
 <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>

@@ -8,6 +8,16 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.24.1
+
+- Ďalší pokus o čiernu lištu nad stránkou na iPhone. Téma posielala
+  **meta color-scheme: dark** — telefón v tmavom režime podľa neho
+  prefarbí lištu na čiernu a farbu z theme-color zahodí. Statická
+  verzia webu ten tag nemá a lišta tam farbu má, takže to sedí. Tag je
+  preč; tmavý vzhľad si web určuje sám v štýloch.
+- Farba lišty sa posiela dvakrát — raz bežne, raz s podmienkou pre
+  tmavý režim telefónu. Telefón si vyberie tú svoju.
+
 ## 1.24.0
 
 - Na mobile ide pozadie od samého vrchu, aj pod hodinami a batériou.
