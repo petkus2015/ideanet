@@ -4,7 +4,7 @@ Theme URI: https://github.com/petkus2015/ideanet
 Author: Peter Miškus
 Author URI: https://ideanet.sk
 Description: Téma pre videotvorcu — vertikálne Reels, vizuály a identita, cenník s tromi pohľadmi, interaktívna kalkulačka a formulár na dopyt. Celý obsah, menu, videá, obrázky, texty aj ceny sa upravujú vo WordPresse, bez zásahu do kódu a bez ďalších pluginov.
-Version: 1.22.1
+Version: 1.22.2
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -967,6 +967,10 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 .contact__list{list-style:none;padding:0;margin:1.6rem 0 0;display:grid;gap:.8rem}
 .contact__list li{display:flex;align-items:center;gap:.75rem}
 .contact__list span{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:rgba(255,45,148,.12);border:1px solid rgba(255,45,148,.3);color:var(--magenta)}
+/* Ikony sú kreslené, nie znaky z písma. Obálka, slúchadlo a krúžok
+   majú v každom písme inú veľkosť aj ťažisko, takže v dlaždiciach
+   vedľa seba nikdy nesedeli. */
+.contact__list span svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .contact__list a{border-bottom:1px solid transparent;transition:border-color .2s}
 .contact__list a:hover{border-color:var(--magenta)}
 

@@ -310,13 +310,13 @@ $GLOBALS['ideanet_form_type'] = ideanet_red_opt( 'red_form_option' );
 
 				<ul class="contact__list" role="list">
 					<?php if ( ideanet_opt( 'contact_email' ) ) : ?>
-						<li><span aria-hidden="true">✉</span><a href="mailto:<?php echo esc_attr( ideanet_opt( 'contact_email' ) ); ?>"><?php echo esc_html( ideanet_opt( 'contact_email' ) ); ?></a></li>
+						<li><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 5.5 8-5.5"/></svg></span><a href="mailto:<?php echo esc_attr( ideanet_opt( 'contact_email' ) ); ?>"><?php echo esc_html( ideanet_opt( 'contact_email' ) ); ?></a></li>
 					<?php endif; ?>
 					<?php if ( ideanet_opt( 'contact_phone' ) ) : ?>
-						<li><span aria-hidden="true">☎</span><a href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', ideanet_opt( 'contact_phone' ) ) ); ?>"><?php echo esc_html( ideanet_opt( 'contact_phone' ) ); ?></a></li>
+						<li><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 3.5h3l1.5 3.9-2 1.5a12.4 12.4 0 005.8 5.8l1.5-2 3.9 1.5v3a1.6 1.6 0 01-1.7 1.6A16.8 16.8 0 013.4 5.2 1.6 1.6 0 015 3.5z"/></svg></span><a href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', ideanet_opt( 'contact_phone' ) ) ); ?>"><?php echo esc_html( ideanet_opt( 'contact_phone' ) ); ?></a></li>
 					<?php endif; ?>
 					<?php if ( ideanet_opt( 'contact_social' ) ) : ?>
-						<li><span aria-hidden="true">◎</span><a href="<?php echo esc_url( ideanet_opt( 'contact_social_url' ) ? ideanet_opt( 'contact_social_url' ) : home_url( '/' ) ); ?>"><?php echo esc_html( ideanet_opt( 'contact_social' ) ); ?></a></li>
+						<li><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></span><a href="<?php echo esc_url( ideanet_opt( 'contact_social_url' ) ? ideanet_opt( 'contact_social_url' ) : home_url( '/' ) ); ?>"><?php echo esc_html( ideanet_opt( 'contact_social' ) ); ?></a></li>
 					<?php endif; ?>
 				</ul>
 			</div>

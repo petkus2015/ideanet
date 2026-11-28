@@ -8,6 +8,13 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.22.2
+
+- Ikony pri kontakte (e-mail, telefón, Instagram) boli znaky z písma
+  a každý mal inú veľkosť aj ťažisko — obálka pôsobila menšia než
+  zvyšok. Sú z nich kreslené ikony, všetky 18 × 18 px s rovnakou
+  hrúbkou čiary. Platí aj na podstránke redizajnu.
+
 ## 1.22.1
 
 - Prstenec okolo fotky na strede bol sploštený a posunutý nabok.
