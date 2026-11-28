@@ -36,9 +36,9 @@ function ideanet_defaults() {
 
 		/* ── hero ──────────────────────────────── */
 		'hero_eyebrow'    => 'Videotvorca, fotograf, grafik a webdizajnér · BA · ZA · Brno',
-		'hero_title'      => 'Natočím, nafotím,',
-		'hero_title_2'    => 'zostrihám aj',
-		'hero_title_hl'   => 'postavím',
+		'hero_title'      => 'Vy podnikáte a ja sa postarám,',
+		'hero_title_2'    => 'aby to bolo',
+		'hero_title_hl'   => 'vidieť',
 		'hero_lead'       => 'Obsah má krátku trvanlivosť. Preto na evente točím aj fotím naraz a prvé veci sú vonku ešte v ten deň, kým o nich má kto hovoriť. Ku kampani dorobím vizuály aj posty, značke postavím web, ktorý nájde Google a odporučí aj AI. Nástroje si píšem sám, takže čo sa dá zautomatizovať, zautomatizujem — AI robí prípravu a rutinu. Zábery a fotky nie.',
 		'hero_flow'       => "Nápady a témy\nNatáčací blok\nStrih a titulky\nHotový obsah",
 		'hero_cta1'       => 'Spočítať si cenu',
@@ -46,7 +46,7 @@ function ideanet_defaults() {
 		'hero_cta2'       => 'Pozrieť tvorbu',
 		'hero_cta2_url'   => '#portfolio',
 		'hero_chips'      => "9:16 / 16:9\nTitulky\nSame-day alebo do 24 h\nHudba\nEfekty FX, SFX & AI FX\nThumbnail",
-		'hero_caption'    => 'natáčam · strihám · dodávam',
+		'hero_caption'    => '',
 		'hero_video'      => '',
 		'hero_webm'       => '',
 		'hero_poster'     => '',

@@ -8,6 +8,17 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.23.1
+
+- Nový nadpis v úvode: **Vy podnikáte a ja sa postarám, aby to bolo
+  vidieť.**
+- Titulok pod telefónom („natáčam · strihám · dodávam") je preč.
+  Pole zostalo v Prispôsobiť → 2 · Úvodná obrazovka, len je prázdne;
+  keď ho vyplníte, text sa vráti a ukazovateľ prehrávania mu uhne.
+- Ostrovček na displeji je užší — zodpovedá iPhonu 18 Pro, kde je
+  oproti sedemnástke asi o tretinu užší. Predtým mal proporcie
+  sedemnástky.
+
 ## 1.23.0
 
 - Telefón v úvodnej obrazovke sa prispôsobí videu, ktoré v ňom beží.
