@@ -1174,6 +1174,9 @@
     if (farba === teraz) return;
     teraz = farba;
     meta.setAttribute('content', farba);
+    /* Tou istou farbou je vyfarbená plocha nad stránkou — telefón si ju
+       berie z podkladu stránky, nie z meta. Musia ísť spolu. */
+    document.documentElement.style.setProperty('--vrch', farba);
   };
 
   /* Stránka bez farebného úvodu (404, výpis príspevkov) má tmavú lištu. */

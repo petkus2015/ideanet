@@ -25,6 +25,13 @@ printf(
 	esc_attr( $ideanet_ma_uvod ? $ideanet_farba_hore : $ideanet_farba_dole ),
 	esc_attr( $ideanet_farba_dole )
 );
+
+/* Tou istou farbou sa vyfarbí aj plocha nad stránkou — telefón si ju
+   berie z podkladu stránky, nie z meta theme-color. */
+printf(
+	'<style>:root{--vrch:%s}</style>' . "\n",
+	esc_attr( $ideanet_ma_uvod ? $ideanet_farba_hore : $ideanet_farba_dole )
+);
 ?>
 <meta name="color-scheme" content="dark">
 <?php wp_head(); ?>

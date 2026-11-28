@@ -43,10 +43,18 @@
 
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+/* Podklad stránky nesie html, nie body. Telefón si plochu nad
+   stránkou — pod hodinami a batériou — vyfarbí práve podkladom
+   stránky, a keď ho nesie body, zostane tam tmavý pruh. Na stránkach
+   s farebným úvodom sa --vrch prepíše na jeho farbu, takže pozadie
+   ide od samého vrchu. */
+html{
+  scroll-behavior:smooth;-webkit-text-size-adjust:100%;
+  background:var(--vrch, var(--bg));
+}
 body{
   margin:0;
-  background:var(--bg);
+  background:transparent;
   color:var(--text);
   font-family:var(--font);
   font-size:clamp(.98rem,.35vw + .9rem,1.06rem);
@@ -75,7 +83,9 @@ p{margin:0 0 1rem}
 }
 
 /* ── pozadie ─────────────────────────────── */
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+/* Hore presahuje o bezpečnú zónu telefónu, nech pod stavovým riadkom
+   nezostane holý podklad. */
+.bg{position:fixed;inset:calc(-1 * env(safe-area-inset-top,0px)) 0 0;z-index:-1;overflow:hidden;pointer-events:none}
 .bg::after{
   content:"";position:absolute;inset:0;
   background:radial-gradient(120% 80% at 50% -10%, #0f1a4a 0%, #070a1c 42%, #04050e 100%);

@@ -8,6 +8,16 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.24.0
+
+- Na mobile ide pozadie od samého vrchu, aj pod hodinami a batériou.
+  Telefón si tú plochu vyfarbí podkladom stránky, a ten niesol body
+  a bol takmer čierny — nad farebným úvodom tak zostával tmavý pruh.
+  Podklad teraz nesie html a má farbu lišty prehliadača; pri
+  odskrolovaní stmavne spolu s ňou.
+- Celostránkové pozadie presahuje hore o bezpečnú zónu telefónu, aby
+  pod stavovým riadkom nezostal holý podklad.
+
 ## 1.23.2
 
 - Telefón v úvode sa naozaj prispôsobí videu. V téme zostalo staršie
