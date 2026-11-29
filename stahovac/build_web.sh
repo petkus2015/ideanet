@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 OUT=dist/stahovac
 rm -rf dist && mkdir -p "$OUT"
 cp static/styles.css static/app.js static/manifest.webmanifest static/icon.svg static/sw.js "$OUT/"
+cp -r static/vendor "$OUT/vendor"
 cp php/api.php php/common.php php/setup.php php/index.php "$OUT/"
 cp php/NAVOD.txt "$OUT/NAVOD.txt"
 # index.html: rozhranie volá api.php namiesto /api/…

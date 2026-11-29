@@ -22,6 +22,11 @@ Wedos, Active24, Forpsi). Databáza netreba.
   Pre Instagram a YouTube treba VPS alebo hosting s Pythonom
   (Python verzia aplikácie je v repozitári, priečinok stahovac/).
 
+Zvuk MP3 (320 kbps) a WAV:
+- so ffmpeg na serveri sa prevedie na serveri,
+- bez neho (aj na hostingu, ktorý zakazuje programy) ho prevedie prehliadač
+  návštevníka – stačí obyčajné PHP.
+
 Poznámky:
 - Stiahnuté súbory sa na serveri mažú po 30 minútach (priečinok data/).
 - yt-dlp sa raz týždenne aktualizuje sám; ručne cez setup.php → „Aktualizovať“.

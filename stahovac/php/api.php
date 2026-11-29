@@ -150,16 +150,21 @@ function audio_options(string $spec, ?int $size, string $codec, $duration, bool 
 {
     $codec = strtoupper(explode('.', $codec)[0]);
     $codec = ['MP4A' => 'AAC', 'OPUS' => 'Opus', 'NONE' => ''][$codec] ?? $codec;
-    if (!ffmpeg_path()) {
-        return $canOriginal ? [['id' => 'audio', 'label' => 'Zvuk', 'hint' => 'Pôvodná stopa (M4A)', 'audio' => true,
-            'aformat' => 'best', 'spec' => $spec, 'codec' => $codec, 'size' => $size]] : [];
-    }
-    return [
+    // bez ffmpeg na serveri prevedie zvuk do MP3/WAV prehliadač (client => true)
+    $client = ffmpeg_path() === null;
+    $opts = [
         ['id' => 'audio-mp3', 'label' => 'Zvuk MP3', 'hint' => '320 kbps – prehrá každé zariadenie', 'audio' => true,
             'aformat' => 'mp3', 'spec' => $spec, 'codec' => 'MP3', 'size' => $duration ? (int) ($duration * 320000 / 8) : null],
         ['id' => 'audio-wav', 'label' => 'Zvuk WAV', 'hint' => 'Bezstratový – najvyššia kvalita, na strih', 'audio' => true,
             'aformat' => 'wav', 'spec' => $spec, 'codec' => 'WAV', 'size' => $duration ? (int) ($duration * 48000 * 4) : null],
     ];
+    if ($client) {
+        foreach ($opts as &$o) {
+            $o['client'] = true;
+        }
+        unset($o);
+    }
+    return $opts;
 }
 
 // =================================================================== info
@@ -315,8 +320,8 @@ function info_from_ytdlp(array $info, string $platform, string $url): array
 
     $split = (bool) array_filter($videos, fn($f) => !$hasAudio($f));
     if ($split && $bestAudio) {
-        $options = array_merge($options, audio_options('ba/b', $size($bestAudio), (string) ($bestAudio['acodec'] ?? ''), $dur));
-    } elseif ($hasFF) {
+        $options = array_merge($options, audio_options($hasFF ? 'ba/b' : 'ba[ext=m4a]/ba/b', $size($bestAudio), (string) ($bestAudio['acodec'] ?? ''), $dur));
+    } else {
         $muxed = array_values(array_filter($videos, $hasAudio));
         $small = end($muxed) ?: $best;
         $options = array_merge($options, audio_options($small['format_id'], null, (string) ($small['acodec'] ?? ''), $dur));
@@ -425,10 +430,9 @@ function info_from_tiktok(string $url): array
             }
         }
     }
-    if (ffmpeg_path()) {
-        $small = end($vars);
-        $options = array_merge($options, audio_options('tt:' . $small['id'], null, 'aac', $item['video']['duration'] ?? null));
-    }
+    $h264 = array_values(array_filter($vars, fn($x) => $x['codec'] === 'H.264'));   // H.264 video dekóduje každý prehliadač
+    $small = $h264 ? end($h264) : end($vars);
+    $options = array_merge($options, audio_options('tt:' . $small['id'], null, 'aac', $item['video']['duration'] ?? null));
     return [
         'platform' => 'tiktok',
         'url' => $item['_url'] ?: $url,

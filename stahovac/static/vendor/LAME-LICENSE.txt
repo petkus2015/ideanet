@@ -1,0 +1,3 @@
+lame.min.js – kóder MP3 lamejs 1.2.1 (https://github.com/zhuker/lamejs),
+JavaScript port knižnice LAME (https://lame.sourceforge.net).
+Licencia: GNU LGPL 3.0. Súbor je priložený nezmenený ako samostatná knižnica.

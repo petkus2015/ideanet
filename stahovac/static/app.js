@@ -209,7 +209,7 @@
     try {
       const { id } = await api(apiUrl('download'), {
         method: 'POST',
-        body: JSON.stringify({ url: current.url, spec: selected.spec, audio: !!selected.audio, aformat: selected.aformat || 'best' }),
+        body: JSON.stringify({ url: current.url, spec: selected.spec, audio: !!selected.audio, aformat: selected.client ? 'best' : (selected.aformat || 'best') }),
       });
       job = { id, timer: null };
       el.cancel.hidden = false;
@@ -274,8 +274,9 @@
   function finishJob(id, s) {
     job = null;
     el.cancel.hidden = true;
-    setProgress('Hotovo', 100, `${s.filename} · ${fmtBytes(s.size)}`);
     const href = apiUrl(`jobs/${id}/file`);
+    if (selected && selected.client) { finishClientConvert(href, s, selected.aformat); return; }
+    setProgress('Hotovo', 100, `${s.filename} · ${fmtBytes(s.size)}`);
     triggerSave(href, s.filename);
     vibrate(40);
     toast('Video sa ukladá do zariadenia');
@@ -283,6 +284,98 @@
     el.download.classList.add('done');
     el.download.querySelector('span').textContent = 'Uložiť znova';
     el.download.onclick = () => triggerSave(href, s.filename);
+  }
+
+  // ------------------------------------------------------------------ prevod zvuku v prehliadači
+  // Keď server nemá ffmpeg (bežný PHP hosting), stiahne pôvodný zvuk a do MP3/WAV ho prevedie prehliadač.
+  async function finishClientConvert(href, s, fmt) {
+    const label = fmt === 'mp3' ? 'Prevádzam do MP3…' : 'Prevádzam do WAV…';
+    el.download.disabled = true;
+    el.download.querySelector('span').textContent = label;
+    setProgress(label, null, 'prevod beží v prehliadači');
+    try {
+      const res = await fetch(href);
+      if (!res.ok) throw new Error('download');
+      const audio = await decodeAudio(await res.arrayBuffer());
+      const blob = fmt === 'mp3'
+        ? await encodeMp3(audio, (p) => setProgress(label, p * 100, 'prevod beží v prehliadači'))
+        : encodeWav(audio);
+      const name = (s.filename || 'zvuk').replace(/\.[^.]+$/, '') + '.' + fmt;
+      const url = URL.createObjectURL(blob);
+      setProgress('Hotovo', 100, `${name} · ${fmtBytes(blob.size)}`);
+      triggerSave(url, name);
+      vibrate(40);
+      toast('Zvuk sa ukladá do zariadenia');
+      el.download.disabled = false;
+      el.download.classList.add('done');
+      el.download.querySelector('span').textContent = 'Uložiť znova';
+      el.download.onclick = () => triggerSave(url, name);
+    } catch (err) {
+      el.progress.hidden = true;
+      resetDownloadButton();
+      showError(err && err.message === 'download'
+        ? 'Zvuk sa nepodarilo stiahnuť zo servera. Skúste to znova.'
+        : 'Tento prehliadač nevie zvuk previesť. Skúste Chrome, Safari alebo Firefox.');
+    }
+  }
+
+  function decodeAudio(buf) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return Promise.reject(new Error('noaudio'));
+    const ctx = new Ctx();
+    return new Promise((resolve, reject) => ctx.decodeAudioData(buf, resolve, reject))
+      .finally(() => { try { ctx.close(); } catch { /* */ } });
+  }
+
+  function encodeWav(audio) {   // 16-bit PCM, bezstratový
+    const ch = Math.min(2, audio.numberOfChannels), len = audio.length, rate = audio.sampleRate;
+    const data = new DataView(new ArrayBuffer(44 + len * ch * 2));
+    const str = (o, t) => { for (let i = 0; i < t.length; i++) data.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, 'RIFF'); data.setUint32(4, 36 + len * ch * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    data.setUint32(16, 16, true); data.setUint16(20, 1, true); data.setUint16(22, ch, true);
+    data.setUint32(24, rate, true); data.setUint32(28, rate * ch * 2, true); data.setUint16(32, ch * 2, true);
+    data.setUint16(34, 16, true); str(36, 'data'); data.setUint32(40, len * ch * 2, true);
+    const chans = Array.from({ length: ch }, (_, c) => audio.getChannelData(c));
+    let o = 44;
+    for (let i = 0; i < len; i++) {
+      for (let c = 0; c < ch; c++) {
+        const v = Math.max(-1, Math.min(1, chans[c][i]));
+        data.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2;
+      }
+    }
+    return new Blob([data], { type: 'audio/wav' });
+  }
+
+  let lamePromise;
+  function loadLame() {
+    return (lamePromise ??= new Promise((resolve, reject) => {
+      if (window.lamejs) { resolve(window.lamejs); return; }
+      const sc = document.createElement('script');
+      sc.src = 'vendor/lame.min.js';
+      sc.onload = () => (window.lamejs ? resolve(window.lamejs) : reject(new Error('lame')));
+      sc.onerror = () => { lamePromise = null; reject(new Error('lame')); };
+      document.head.appendChild(sc);
+    }));
+  }
+
+  async function encodeMp3(audio, onProgress) {   // MP3 320 kbps
+    const lame = await loadLame();
+    const ch = Math.min(2, audio.numberOfChannels);
+    const enc = new lame.Mp3Encoder(ch, audio.sampleRate, 320);
+    const toInt16 = (f) => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const v = Math.max(-1, Math.min(1, f[i])); o[i] = v < 0 ? v * 0x8000 : v * 0x7fff; } return o; };
+    const left = toInt16(audio.getChannelData(0));
+    const right = ch > 1 ? toInt16(audio.getChannelData(1)) : null;
+    const parts = [], block = 1152 * 20;
+    for (let i = 0; i < left.length; i += block) {
+      const l = left.subarray(i, i + block);
+      const out = right ? enc.encodeBuffer(l, right.subarray(i, i + block)) : enc.encodeBuffer(l);
+      if (out.length) parts.push(new Uint8Array(out));
+      if ((i / block) % 10 === 0) { onProgress(i / left.length); await new Promise((r) => setTimeout(r)); }
+    }
+    const end = enc.flush();
+    if (end.length) parts.push(new Uint8Array(end));
+    onProgress(1);
+    return new Blob(parts, { type: 'audio/mpeg' });
   }
 
   function triggerSave(href, name) {
