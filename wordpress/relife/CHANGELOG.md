@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.49.1
+- **Favicon:** téma má vlastnú ikonu RELIFE (písmeno R v písme loga na tyrkysovej, SVG + PNG + `/favicon.ico` + ikona pre Apple). Použije sa vždy, keď nie je v Vzhľad → Prispôsobiť → Identita webu nastavená „Ikona webu“; ak ju nastavíte, má prednosť. Bez toho WordPress posielal prehliadaču svoje logo alebo nič.
+
 ## 1.49.0
 - **Úvodná stránka: bloky Lacné letenky a Kam na jedlo** namiesto kariet ETF / Sporiaci účet v sekcii Versus. Každý blok má ikonu (lietadlo, príbor) v kruhu v štýle RELIFE, krátky popis a je celý odkazom na podstránku (Lacné letenky, Kam na jedlo). Text a odkaz sa menia vo Vzhľad → Prispôsobiť → RELIFE – Úvodná stránka (Versus: karta A/B a odkaz karty). Sekcia sa zobrazí aj bez článku Versus.
 - **Dlaždice „Objav svoj ďalší krok“:** v tom istom paneli je pre každú dlaždicu (Trendy, Tech, Health, Money, Travel, Style, Life) výber kategórie, kam vedie odkaz. Oprava neklikateľnej dlaždice Money: ak kategória s takým názvom neexistovala, odkaz viedol na úvodnú stránku.

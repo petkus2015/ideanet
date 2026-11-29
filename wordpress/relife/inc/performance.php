@@ -248,3 +248,36 @@ function relife_early_background(): void {
 	echo '<style>html,body{background:#131313;color:#F5F5F2;color-scheme:dark}</style>' . "\n";
 }
 add_action( 'wp_head', 'relife_early_background', 0 );
+
+/**
+ * Favicon: ak nie je v Prispôsobiť → Identita webu nastavená „Ikona webu“, použije sa ikona RELIFE (písmeno R) priložená k téme.
+ */
+function relife_favicon_links(): void {
+	if ( has_site_icon() ) {
+		return;
+	}
+	$u = RELIFE_URI . '/assets/img/';
+	echo '<link rel="icon" href="' . esc_url( $u . 'favicon.svg' ) . '" type="image/svg+xml">' . "\n";
+	echo '<link rel="icon" href="' . esc_url( $u . 'favicon-32.png' ) . '" sizes="32x32" type="image/png">' . "\n";
+	echo '<link rel="icon" href="' . esc_url( $u . 'favicon-192.png' ) . '" sizes="192x192" type="image/png">' . "\n";
+	echo '<link rel="shortcut icon" href="' . esc_url( home_url( '/favicon.ico' ) ) . '">' . "\n";
+	echo '<link rel="apple-touch-icon" href="' . esc_url( $u . 'apple-touch-icon.png' ) . '">' . "\n";
+}
+add_action( 'wp_head', 'relife_favicon_links', 2 );
+add_action( 'admin_head', 'relife_favicon_links', 2 );
+add_action( 'login_head', 'relife_favicon_links', 2 );
+
+/** Požiadavka prehliadača na /favicon.ico: bez Ikony webu sa pošle ikona témy (inak by WordPress poslal svoje logo). */
+function relife_favicon_ico(): void {
+	if ( has_site_icon() ) {
+		return;
+	}
+	$file = RELIFE_DIR . '/assets/img/favicon.ico';
+	if ( is_readable( $file ) ) {
+		header( 'Content-Type: image/x-icon' );
+		header( 'Cache-Control: public, max-age=604800' );
+		readfile( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
+		exit;
+	}
+}
+add_action( 'do_faviconico', 'relife_favicon_ico', 1 );
