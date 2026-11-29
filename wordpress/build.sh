@@ -37,7 +37,7 @@ root = 'relife'
 def tree(path):
     d = {}
     for n in sorted(os.listdir(path)):
-        if n in ('playground', 'screenshot.png', 'fonts'):
+        if n in ('playground', 'screenshot.png', 'fonts') or n.endswith(('.png', '.ico')):
             continue
         fp = os.path.join(path, n)
         d[n] = tree(fp) if os.path.isdir(fp) else open(fp, encoding='utf-8').read()
