@@ -22,9 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function relife_ord_defaults(): array {
 	return array(
 		'prices'         => array( '1' => 190, '3' => 480, '10' => 1400 ),
-		'links'          => array( '1' => '', '1r' => '', '3' => '', '3r' => '', '10' => '', '10r' => '' ),
-		'surcharge'      => 150,
-		'surcharge_mode' => 'per_article',
+		'links'          => array( '1' => '', '3' => '', '10' => '' ),
 		'future_price'   => 0,
 		'future_from'    => '',
 		'valid_text'     => 'Predplatený balík môžete čerpať aj počas budúceho roka.',
@@ -63,20 +61,14 @@ function relife_ord_valid_link( string $url ): bool {
 	return (bool) preg_match( '#^https://(buy|checkout|donate)\.stripe\.com/#i', trim( $url ) );
 }
 
-function relife_ord_price( int $pkg, bool $redakcia ): float {
-	$s     = relife_ord_settings();
-	$base  = (float) ( $s['prices'][ (string) $pkg ] ?? 0 );
-	$extra = 0.0;
-	if ( $redakcia ) {
-		$extra = (float) $s['surcharge'] * ( 'per_article' === $s['surcharge_mode'] ? $pkg : 1 );
-	}
-	return $base + $extra;
+function relife_ord_price( int $pkg ): float {
+	$s = relife_ord_settings();
+	return (float) ( $s['prices'][ (string) $pkg ] ?? 0 );
 }
 
-function relife_ord_link( int $pkg, bool $redakcia ): string {
+function relife_ord_link( int $pkg ): string {
 	$s   = relife_ord_settings();
-	$key = $pkg . ( $redakcia ? 'r' : '' );
-	$url = (string) ( $s['links'][ $key ] ?? '' );
+	$url = (string) ( $s['links'][ (string) $pkg ] ?? '' );
 	return relife_ord_valid_link( $url ) ? $url : '';
 }
 
@@ -369,7 +361,7 @@ function relife_ord_rest_create( WP_REST_Request $req ) {
 	$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 	$key = 'relife_ord_' . md5( $ip );
 	$cnt = (int) get_transient( $key );
-	if ( $cnt >= 5 ) {
+	if ( $cnt >= 10 ) {
 		return relife_ord_err( __( 'Príliš veľa pokusov. Skúste to o chvíľu.', 'relife' ), 429 );
 	}
 	set_transient( $key, $cnt + 1, 10 * MINUTE_IN_SECONDS );
@@ -401,7 +393,7 @@ function relife_ord_rest_create( WP_REST_Request $req ) {
 		return relife_ord_err( __( 'Napíšte zadanie: o čom má článok byť.', 'relife' ) );
 	}
 
-	$total = relife_ord_price( $pkg, $redakcia );
+	$total = relife_ord_price( $pkg );
 	$id    = wp_insert_post(
 		array(
 			'post_type'   => 'relife_order',
@@ -468,7 +460,7 @@ function relife_ord_rest_create( WP_REST_Request $req ) {
 		update_post_meta( $id, '_rl_ord_image_urls', $urls );
 	}
 
-	$link     = relife_ord_link( $pkg, $redakcia );
+	$link     = relife_ord_link( $pkg );
 	$redirect = '';
 	if ( '' !== $link ) {
 		$redirect = add_query_arg( array( 'client_reference_id' => 'RL' . $id, 'prefilled_email' => rawurlencode( $email ) ), $link );
@@ -536,8 +528,6 @@ function relife_ord_settings_save(): void {
 		}
 		$out['links'][ $k ] = $u;
 	}
-	$out['surcharge']      = max( 0, (float) str_replace( ',', '.', (string) ( $in['surcharge'] ?? 150 ) ) );
-	$out['surcharge_mode'] = 'once' === ( $in['surcharge_mode'] ?? '' ) ? 'once' : 'per_article';
 	$out['future_price']   = max( 0, (float) str_replace( ',', '.', (string) ( $in['future_price'] ?? 0 ) ) );
 	$out['future_from']    = sanitize_text_field( (string) ( $in['future_from'] ?? '' ) );
 	$out['valid_text']     = sanitize_text_field( (string) ( $in['valid_text'] ?? $d['valid_text'] ) );
@@ -560,10 +550,8 @@ function relife_ord_settings_page(): void {
 	$bad  = isset( $_GET['badlinks'] ) ? array_filter( explode( ',', sanitize_text_field( wp_unslash( $_GET['badlinks'] ) ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
 	$miss = array();
 	foreach ( array( 1, 3, 10 ) as $n ) {
-		foreach ( array( false, true ) as $r ) {
-			if ( '' === relife_ord_link( $n, $r ) ) {
-				$miss[] = $n . ( $r ? 'r' : '' );
-			}
+		if ( '' === relife_ord_link( $n ) ) {
+			$miss[] = (string) $n;
 		}
 	}
 	?>
@@ -577,41 +565,27 @@ function relife_ord_settings_page(): void {
 			<div class="notice notice-error"><p><?php esc_html_e( 'Niektoré odkazy neboli uložené: musia začínať https://buy.stripe.com/ (Payment Link zo Stripe).', 'relife' ); ?></p></div>
 		<?php endif; ?>
 		<?php if ( $miss ) : ?>
-			<div class="notice notice-warning"><p><?php esc_html_e( 'Chýbajú Stripe odkazy pre niektoré kombinácie. Objednávka sa pri nich uloží, ale zákazník nebude presmerovaný na platbu (dostane e-mail, že mu pošlete platobný odkaz).', 'relife' ); ?></p></div>
+			<div class="notice notice-warning"><p><?php esc_html_e( 'Chýbajú Stripe odkazy pre niektoré balíky. Objednávka sa pri nich uloží, ale zákazník nebude presmerovaný na platbu (dostane e-mail, že mu pošlete platobný odkaz).', 'relife' ); ?></p></div>
 		<?php endif; ?>
-		<p><?php esc_html_e( 'Zákazník na stránke Objednať publikáciu vyberie balík, prípadne zaškrtne „článok píše redakcia“. Kalkulačka spočíta cenu a podľa výberu otvorí príslušný Stripe odkaz.', 'relife' ); ?>
+		<p><?php esc_html_e( 'Zákazník na stránke Objednať publikáciu vyberie balík. Kalkulačka ukáže cenu a podľa výberu otvorí príslušný Stripe odkaz. Voľba „článok píše redakcia“ cenu nemení, ide len ako informácia do objednávky.', 'relife' ); ?>
 			<?php if ( $url ) : ?> <a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Zobraziť stránku ↗', 'relife' ); ?></a><?php endif; ?></p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="relife_ord_settings">
 			<?php wp_nonce_field( 'relife_ord_settings' ); ?>
 			<div class="card postbox">
 				<h2><?php esc_html_e( 'Ceny a Stripe odkazy', 'relife' ); ?></h2>
-				<p class="description"><?php esc_html_e( 'V Stripe vytvorte pre každý riadok produkt s rovnakou cenou (Produkty → Payment Links) a vložte jeho odkaz. Šesť odkazov = šesť kombinácií výberu.', 'relife' ); ?></p>
+				<p class="description"><?php esc_html_e( 'V Stripe vytvorte pre každý riadok produkt s rovnakou cenou (Produkty → Payment Links) a vložte jeho odkaz. Tri odkazy = tri balíky.', 'relife' ); ?></p>
 				<table class="widefat striped"><thead><tr>
 					<th><?php esc_html_e( 'Balík', 'relife' ); ?></th><th><?php esc_html_e( 'Cena (€)', 'relife' ); ?></th>
-					<th><?php esc_html_e( 'Stripe odkaz – článok dodá zákazník', 'relife' ); ?></th>
-					<th><?php esc_html_e( 'Stripe odkaz – článok píše redakcia', 'relife' ); ?></th></tr></thead><tbody>
+					<th><?php esc_html_e( 'Stripe odkaz (Payment Link)', 'relife' ); ?></th></tr></thead><tbody>
 					<?php foreach ( array( 1, 3, 10 ) as $n ) : ?>
 						<tr>
 							<td><strong><?php echo esc_html( $pk[ $n ] ); ?></strong></td>
 							<td><input type="number" step="0.01" min="0" class="small-text" name="ord[prices][<?php echo (int) $n; ?>]" value="<?php echo esc_attr( (string) $s['prices'][ (string) $n ] ); ?>"></td>
 							<td><input type="url" class="rl-url" name="ord[links][<?php echo (int) $n; ?>]" value="<?php echo esc_attr( (string) $s['links'][ (string) $n ] ); ?>" placeholder="https://buy.stripe.com/…"></td>
-							<td><input type="url" class="rl-url" name="ord[links][<?php echo (int) $n; ?>r]" value="<?php echo esc_attr( (string) $s['links'][ $n . 'r' ] ); ?>" placeholder="https://buy.stripe.com/…"></td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody></table>
-			</div>
-			<div class="card postbox">
-				<h2><?php esc_html_e( 'Priplatok za písanie redakciou', 'relife' ); ?></h2>
-				<p>
-					<label><?php esc_html_e( 'Priplatok (€)', 'relife' ); ?> <input type="number" step="0.01" min="0" class="small-text" name="ord[surcharge]" value="<?php echo esc_attr( (string) $s['surcharge'] ); ?>"></label>
-					&nbsp;
-					<select name="ord[surcharge_mode]">
-						<option value="per_article" <?php selected( $s['surcharge_mode'], 'per_article' ); ?>><?php esc_html_e( 'za každý článok (v balíku 3 sa násobí tromi)', 'relife' ); ?></option>
-						<option value="once" <?php selected( $s['surcharge_mode'], 'once' ); ?>><?php esc_html_e( 'jednorazovo za celú objednávku', 'relife' ); ?></option>
-					</select>
-				</p>
-				<p class="description"><?php esc_html_e( 'Zahŕňa napísanie článku redakciou a dve kolá revízií. Cena v tabuľke vyššie (aj Stripe odkaz) musí zodpovedať základ + priplatok.', 'relife' ); ?></p>
 			</div>
 			<div class="card postbox">
 				<h2><?php esc_html_e( 'Texty na stránke', 'relife' ); ?></h2>

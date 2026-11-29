@@ -17,8 +17,6 @@ $single   = (float) $s['prices']['1'];
 $adv_url  = relife_adv_url();
 $cfg      = array(
 	'prices'    => array_map( 'floatval', $s['prices'] ),
-	'surcharge' => (float) $s['surcharge'],
-	'mode'      => (string) $s['surcharge_mode'],
 	'rest'      => esc_url_raw( rest_url( 'relife/v1/order' ) ),
 	'links'     => array_map( static fn( $u ): bool => relife_ord_valid_link( (string) $u ), $s['links'] ),
 );
@@ -95,8 +93,7 @@ get_header();
 				<input type="checkbox" name="redakcia" value="1" class="js-ord-red">
 				<span>
 					<strong><?php esc_html_e( 'Článok napíše redakcia', 'relife' ); ?></strong>
-					<em><?php echo esc_html( sprintf( /* translators: %s surcharge */ __( 'priplatok %s', 'relife' ), relife_ord_money( (float) $s['surcharge'] ) . ( 'per_article' === $s['surcharge_mode'] ? ' ' . __( 'za každý článok', 'relife' ) : '' ) ) ); ?></em>
-					<small><?php esc_html_e( 'Napíšeme ho za vás podľa zadania a v cene sú dve kolá revízií. Bez zaškrtnutia dodáte hotový článok.', 'relife' ); ?></small>
+					<small><?php esc_html_e( 'Napíšeme ho za vás podľa zadania a v cene sú dve kolá revízií. Bez zaškrtnutia dodáte hotový článok. Cena sa nemení.', 'relife' ); ?></small>
 				</span>
 			</label>
 		</fieldset>

@@ -26,16 +26,14 @@
 		var r = form.querySelector( 'input[name="package"]:checked' );
 		return r ? parseInt( r.value, 10 ) : 1;
 	}
-	function total( n, withRed ) {
-		var base = ( cfg.prices && cfg.prices[ n ] ) || 0;
-		var extra = withRed ? ( cfg.surcharge || 0 ) * ( cfg.mode === 'per_article' ? n : 1 ) : 0;
-		return base + extra;
+	function total( n ) {
+		return ( cfg.prices && cfg.prices[ n ] ) || 0;
 	}
 	function show( el, on ) { if ( el ) { el.hidden = ! on; } }
 
 	function update() {
 		var n = pkg(), r = !! ( red && red.checked );
-		if ( elTotal ) { elTotal.textContent = fmt( total( n, r ) ); }
+		if ( elTotal ) { elTotal.textContent = fmt( total( n ) ); }
 		if ( elLine ) { elLine.textContent = ( names[ n ] || '' ) + ( r ? ' + článok píše redakcia' : '' ); }
 		var single = n === 1;
 		show( article, single );
@@ -49,7 +47,7 @@
 		}
 		var send = form.querySelector( 'input[name="images"]:checked' );
 		show( imgFile, single && !! send && send.value === 'send' );
-		var key = n + ( r ? 'r' : '' );
+		var key = String( n );
 		if ( goT ) { goT.textContent = ( cfg.links && cfg.links[ key ] ) ? 'Pokračovať na platbu' : 'Odoslať objednávku'; }
 	}
 

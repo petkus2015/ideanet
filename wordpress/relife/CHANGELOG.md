@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.48.1
+- **Objednávka: priplatok za redakciu je odstránený.** Cena závisí len od balíka (1 / 3 / 10 článkov), preto stačia **3 Stripe odkazy** namiesto šiestich. Voľba „Článok napíše redakcia“ ostáva len ako informácia v objednávke (cena sa nemení). Z nastavení zmizla karta Priplatok. Limit pokusov o odoslanie zvýšený na 10 za 10 minút.
+
 ## 1.48.0
 - **Objednávka publikácie článku pod Inzerciou** (`/inzercia/objednat-clanok/`, vytvorí sa sama; na Inzercii pribudlo tlačidlo „Objednať publikáciu a balíky“). Zákazník vyberie **jeden článok, balík 3 alebo balík 10 článkov** (predplatené, dajú sa čerpať aj v budúcom roku; upozornenie, že ceny porastú, sa zapína v nastaveniach). Voliteľne zaškrtne **„Článok napíše redakcia“** (2 kolá revízií, priplatok 150 €). **Kalkulačka** hneď prepočíta cenu a podľa výberu otvorí príslušný **Stripe odkaz na platbu** (6 kombinácií).
 - Pri jednorazovej platbe zákazník priloží **článok vo Worde** (.docx/.doc), OpenDocument, RTF, PDF alebo textovom súbore (.txt/.md), prípadne text vloží do formulára; **obrázky** buď pošle (až 8), alebo výber nechá na redakcii.
