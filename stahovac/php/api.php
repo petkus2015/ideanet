@@ -13,21 +13,47 @@ declare(strict_types=1);
 require __DIR__ . '/common.php';
 
 ensure_dirs();
+security_headers();
 @set_time_limit(120);
 
 $route = trim((string) ($_GET['r'] ?? ''), '/');
+$isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+
+/** Akcie, ktoré niečo spúšťajú: len POST z vlastnej stránky. */
+function guard_post(bool $isPost): void
+{
+    if (!$isPost) {
+        throw new UserError('Nepovolená metóda.', 405);
+    }
+    require_same_origin();
+}
 
 try {
     cleanup();
-    if ($route === 'info') {
+    if ($route === 'challenge') {                 // úloha overenia proti robotom
+        rate_limit('pow', 40, 600);
+        respond(pow_challenge());
+    } elseif ($route === 'verify') {
+        guard_post($isPost);
+        rate_limit('verify', 40, 600);
+        pow_verify(read_json());
+        respond(['ok' => true]);
+    } elseif ($route === 'info') {
+        guard_post($isPost);
+        require_human();
+        rate_limit('info', 40, 600);
         respond(api_info(read_json()));
     } elseif ($route === 'download') {
+        guard_post($isPost);
+        require_human();
+        rate_limit('dl', 15, 600);
         api_download(read_json());   // odpovedá sama (môže pokračovať na pozadí)
     } elseif (preg_match('#^jobs/([0-9a-f]{32})$#', $route, $m)) {
         respond(job_status($m[1]));
     } elseif (preg_match('#^jobs/([0-9a-f]{32})/file$#', $route, $m)) {
         send_file($m[1]);
     } elseif (preg_match('#^jobs/([0-9a-f]{32})/cancel$#', $route, $m)) {
+        guard_post($isPost);
         respond(cancel_job($m[1]));
     } elseif (preg_match('#^thumb/([0-9a-f]{32})$#', $route, $m)) {
         send_thumb($m[1]);
@@ -35,7 +61,7 @@ try {
         respond(['error' => 'Neznáma požiadavka.'], 404);
     }
 } catch (UserError $e) {
-    respond(['error' => $e->getMessage()], $e->status);
+    respond(['error' => $e->getMessage()] + ($e->status === 401 ? ['code' => 'verify'] : []), $e->status);
 } catch (Throwable $e) {
     error_log('stahovac: ' . $e);
     respond(['error' => 'Na serveri nastala chyba. Skúste to znova.'], 500);
@@ -180,7 +206,7 @@ function api_info(array $in): array
 
     if ($ytdlp) {
         [$code, $out, $err] = run(array_merge($ytdlp, ['-J', '--no-playlist', '--no-warnings', '--no-cache-dir',
-            '--socket-timeout', '20', $url]), 90);
+            '--socket-timeout', '20', '--', $url]), 90);
         $info = $code === 0 ? json_decode($out, true) : null;
         if (is_array($info)) {
             return info_from_ytdlp($info, $platform, $url);
@@ -676,6 +702,7 @@ function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bo
     } else {
         $args = array_merge($args, ['--merge-output-format', 'mp4']);
     }
+    $args[] = '--';      // URL nikdy nemôže byť chápaná ako voľba programu
     $args[] = $url;
     $quoted = implode(' ', array_map('escapeshellarg', $args));
     $script = "cd " . escapeshellarg($dir) . "\n"
@@ -977,6 +1004,11 @@ function cleanup(): void
     }
     foreach (glob(DATA_DIR . '/thumbs/*') ?: [] as $f) {
         if ($now - filemtime($f) > JOB_TTL) {
+            @unlink($f);
+        }
+    }
+    foreach (array_merge(glob(DATA_DIR . '/pow/*') ?: [], glob(DATA_DIR . '/rl/*') ?: []) as $f) {
+        if ($now - filemtime($f) > 3600) {
             @unlink($f);
         }
     }

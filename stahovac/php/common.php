@@ -206,65 +206,322 @@ function ffmpeg_path(): ?string
 
 // ------------------------------------------------------------------ HTTP
 
+// ------------------------------------------------------------------ HTTP (chránené pred SSRF)
+
+/** Domény, na ktoré sa server smie pripojiť (stránky platforiem a ich CDN). */
+const FETCH_HOSTS = ['tiktok.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokcdn-eu.com', 'tiktokv.com', 'tiktokv.us',
+    'byteoversea.com', 'ibytedtos.com', 'ibyteimg.com', 'muscdn.com',
+    'facebook.com', 'fbcdn.net', 'fb.watch', 'fb.com', 'fbsbx.com', 'instagram.com', 'cdninstagram.com', 'instagr.am',
+    'youtube.com', 'youtu.be', 'ytimg.com', 'googlevideo.com', 'ggpht.com'];
+/** Presmerovače na ľubovoľné weby – nikdy ich nenasledujeme. */
+const LINK_SHIMS = ['l.facebook.com', 'lm.facebook.com', 'l.instagram.com', 'l.messenger.com'];
+
+function is_public_ip(string $ip): bool
+{
+    return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+}
+
+/**
+ * Overí, že URL smeruje na povolenú doménu a verejnú IP adresu.
+ * Vráti voľby pre cURL (pripnutie IP proti DNS rebinding), alebo vyhodí UserError.
+ */
+function fetch_target(string $url): array
+{
+    $u = parse_url($url);
+    $scheme = strtolower($u['scheme'] ?? '');
+    $host = strtolower(rtrim($u['host'] ?? '', '.'));
+    if (!in_array($scheme, ['https', 'http'], true) || $host === '' || isset($u['user']) || isset($u['pass'])) {
+        throw new UserError('Neplatná adresa.', 400);
+    }
+    if (in_array($host, LINK_SHIMS, true)) {
+        throw new UserError('Odkaz vedie mimo podporovanú platformu.', 400);
+    }
+    $ok = false;
+    foreach (FETCH_HOSTS as $d) {
+        if ($host === $d || str_ends_with($host, '.' . $d)) {
+            $ok = true;
+            break;
+        }
+    }
+    if (!$ok) {
+        throw new UserError('Odkaz vedie mimo podporovanú platformu.', 400);
+    }
+    $port = (int) ($u['port'] ?? ($scheme === 'https' ? 443 : 80));
+    if (!in_array($port, [80, 443], true)) {
+        throw new UserError('Neplatná adresa.', 400);
+    }
+    // za proxy (niektoré hostingy) rieši DNS aj odchádzajúce spojenia proxy
+    if (getenv('HTTPS_PROXY') || getenv('https_proxy') || getenv('ALL_PROXY')) {
+        return [];
+    }
+    $ips = @gethostbynamel($host) ?: [];
+    if (!$ips) {
+        throw new UserError('Platforma je nedostupná. Skúste to znova.', 502);
+    }
+    foreach ($ips as $ip) {
+        if (!is_public_ip($ip)) {
+            throw new UserError('Odkaz vedie mimo podporovanú platformu.', 400);
+        }
+    }
+    return [CURLOPT_RESOLVE => ["$host:$port:{$ips[0]}"]];
+}
+
+/**
+ * Jedna požiadavka s ručným sledovaním presmerovaní – každá adresa sa overí cez fetch_target().
+ * $fh: ak je zadaný súbor, telo sa zapisuje doň (pri presmerovaní sa súbor vyprázdni).
+ */
+function safe_curl(string $url, array $opts, $fh = null): array
+{
+    for ($hop = 0; $hop < 8; $hop++) {
+        $ch = curl_init($url);
+        $o = $opts + fetch_target($url) + [
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP,
+            CURLOPT_USERAGENT => UA,
+            CURLOPT_CONNECTTIMEOUT => 12,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+        ];
+        if ($fh) {
+            ftruncate($fh, 0);
+            rewind($fh);
+            $o[CURLOPT_FILE] = $fh;
+        } else {
+            $o[CURLOPT_RETURNTRANSFER] = true;
+        }
+        curl_setopt_array($ch, $o);
+        $body = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $next = (string) curl_getinfo($ch, CURLINFO_REDIRECT_URL);
+        $err = curl_errno($ch);
+        curl_close($ch);
+        if ($code >= 300 && $code < 400 && $next !== '') {
+            $url = $next;
+            continue;
+        }
+        return [$code, $body === false ? '' : $body, $url, $err];
+    }
+    throw new UserError('Príliš veľa presmerovaní.', 502);
+}
+
 /** GET cez cURL. Vráti [kód, telo, efektívna URL]. */
 function http_get(string $url, array $headers = [], ?string $cookieJar = null, int $timeout = 25): array
 {
-    $ch = curl_init($url);
     $opts = [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_MAXREDIRS => 8,
-        CURLOPT_USERAGENT => UA,
         CURLOPT_TIMEOUT => $timeout,
-        CURLOPT_CONNECTTIMEOUT => 10,
         CURLOPT_ENCODING => '',
+        CURLOPT_MAXFILESIZE => 20 * 1024 * 1024,
         CURLOPT_HTTPHEADER => array_merge(['Accept-Language: sk,en;q=0.8'], $headers),
     ];
     if ($cookieJar) {
         $opts[CURLOPT_COOKIEJAR] = $cookieJar;
         $opts[CURLOPT_COOKIEFILE] = $cookieJar;
     }
-    curl_setopt_array($ch, $opts);
-    $body = curl_exec($ch);
-    $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    $eff = (string) curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-    curl_close($ch);
-    return [$code, $body === false ? '' : $body, $eff];
+    try {
+        [$code, $body, $eff] = safe_curl($url, $opts);
+    } catch (UserError $e) {
+        return [0, '', $url];
+    }
+    return [$code, $body, $eff];
 }
 
-/** Stiahne URL do súboru. $onProgress(downloaded, total) sa volá priebežne. */
+/** Stiahne URL do súboru. $onProgress(downloaded, total) sa volá priebežne; vráti true = zrušiť. */
 function http_download(string $url, string $dest, array $headers = [], ?string $cookieJar = null, ?callable $onProgress = null): bool
 {
     $fh = fopen($dest, 'wb');
     if (!$fh) {
         return false;
     }
-    $ch = curl_init($url);
+    $limit = MAX_FILESIZE_MB * 1024 * 1024;
     $opts = [
-        CURLOPT_FILE => $fh,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_USERAGENT => UA,
-        CURLOPT_CONNECTTIMEOUT => 15,
         CURLOPT_HTTPHEADER => $headers,
         CURLOPT_FAILONERROR => true,
-        CURLOPT_NOPROGRESS => $onProgress === null,
+        CURLOPT_MAXFILESIZE_LARGE => $limit,
+        CURLOPT_NOPROGRESS => false,
+        CURLOPT_PROGRESSFUNCTION => function ($ch, $dlTotal, $dlNow) use ($onProgress, $limit) {
+            if ($dlNow > $limit) {
+                return 1;                                   // príliš veľký súbor
+            }
+            return $onProgress && $onProgress((int) $dlNow, (int) $dlTotal) ? 1 : 0;
+        },
     ];
     if ($cookieJar) {
         $opts[CURLOPT_COOKIEFILE] = $cookieJar;
     }
-    if ($onProgress) {
-        $opts[CURLOPT_PROGRESSFUNCTION] = function ($ch, $dlTotal, $dlNow) use ($onProgress) {
-            return $onProgress((int) $dlNow, (int) $dlTotal) ? 1 : 0;   // 1 = zrušiť
-        };
+    try {
+        [$code, , , $err] = safe_curl($url, $opts, $fh);
+        $ok = $err === 0 && $code >= 200 && $code < 300;
+    } catch (UserError $e) {
+        $ok = false;
     }
-    curl_setopt_array($ch, $opts);
-    $ok = curl_exec($ch) !== false;
-    curl_close($ch);
     fclose($fh);
     if (!$ok) {
         @unlink($dest);
     }
     return $ok;
+}
+
+// ------------------------------------------------------------------ bezpečnosť
+
+/** Tajný kľúč servera (vznikne pri prvom spustení, uložený ako PHP – cez web sa nedá prečítať). */
+function app_secret(): string
+{
+    static $secret = null;
+    if ($secret !== null) {
+        return $secret;
+    }
+    $f = DATA_DIR . '/secret.php';
+    if (is_file($f)) {
+        $secret = (string) (include $f);
+    }
+    if (!$secret || strlen($secret) < 32) {
+        $secret = bin2hex(random_bytes(32));
+        @file_put_contents($f, "<?php return '" . $secret . "';\n", LOCK_EX);
+        @chmod($f, 0600);
+    }
+    return $secret;
+}
+
+function client_ip(): string
+{
+    return (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+}
+
+/** Bezpečnostné hlavičky pre všetky odpovede. */
+function security_headers(): void
+{
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: no-referrer');
+    header('X-Frame-Options: DENY');
+    header('Cross-Origin-Opener-Policy: same-origin');
+    header('Cross-Origin-Resource-Policy: same-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
+}
+
+/** API sa smie volať len z vlastnej stránky (nie z cudzích webov). */
+function require_same_origin(): void
+{
+    $site = strtolower((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? ''));
+    if ($site === 'cross-site' || $site === 'same-site') {
+        throw new UserError('Požiadavka z cudzej stránky bola zablokovaná.', 403);
+    }
+    $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+    if ($origin !== '') {
+        $host = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+        if (strtolower((string) parse_url($origin, PHP_URL_HOST)) !== $host) {
+            throw new UserError('Požiadavka z cudzej stránky bola zablokovaná.', 403);
+        }
+    }
+}
+
+/**
+ * Obmedzenie počtu požiadaviek z jednej IP adresy (posuvné okno).
+ * IP sa ukladá len ako hash s tajným kľúčom.
+ */
+function rate_limit(string $bucket, int $max, int $window): void
+{
+    $dir = DATA_DIR . '/rl';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $file = $dir . '/' . substr(hash_hmac('sha256', client_ip(), app_secret()), 0, 32) . '-' . $bucket . '.json';
+    $fh = @fopen($file, 'c+');
+    if (!$fh) {
+        return;
+    }
+    flock($fh, LOCK_EX);
+    $now = time();
+    $hits = array_filter(json_decode((string) stream_get_contents($fh), true) ?: [], fn($t) => $t > $now - $window);
+    if (count($hits) >= $max) {
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        $wait = max(1, (int) ceil((min($hits) + $window - $now) / 60));
+        throw new UserError("Príliš veľa požiadaviek. Skúste to o $wait min.", 429);
+    }
+    $hits[] = $now;
+    ftruncate($fh, 0);
+    rewind($fh);
+    fwrite($fh, json_encode(array_values($hits)));
+    flock($fh, LOCK_UN);
+    fclose($fh);
+}
+
+// ------------------------------------------------------------------ overenie proti robotom (proof-of-work)
+
+const POW_MAX = 300000;          // náročnosť: v priemere ~150 000 výpočtov SHA-256 (≈ 0,3 s na počítači, ~1 s na mobile)
+const POW_TTL = 600;             // úloha platí 10 minút
+const PASS_TTL = 12 * 3600;      // po overení platí priepustka 12 hodín
+const PASS_COOKIE = 'sg_pass';
+
+/** Nová úloha (formát ako ALTCHA). Riešenie: číslo n, pre ktoré sha256(salt + n) = challenge. */
+function pow_challenge(): array
+{
+    $salt = bin2hex(random_bytes(12)) . '?expires=' . (time() + POW_TTL);
+    $number = random_int(1000, POW_MAX);
+    $challenge = hash('sha256', $salt . $number);
+    return ['algorithm' => 'SHA-256', 'challenge' => $challenge, 'maxnumber' => POW_MAX, 'salt' => $salt,
+        'signature' => hash_hmac('sha256', $challenge, app_secret())];
+}
+
+function pass_value(int $exp): string
+{
+    $ua = substr(hash('sha256', (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')), 0, 16);
+    return $exp . '.' . hash_hmac('sha256', "pass|$exp|$ua", app_secret());
+}
+
+/** Overí vyriešenú úlohu a nastaví priepustku (HttpOnly cookie). */
+function pow_verify(array $p): void
+{
+    $salt = (string) ($p['salt'] ?? '');
+    $challenge = (string) ($p['challenge'] ?? '');
+    $number = $p['number'] ?? null;
+    $sig = (string) ($p['signature'] ?? '');
+    $bad = new UserError('Overenie sa nepodarilo. Obnovte stránku.', 403);
+    if (!is_int($number) || $number < 0 || $number > POW_MAX || !preg_match('/^[0-9a-f]{64}$/', $challenge)) {
+        throw $bad;
+    }
+    if (!hash_equals(hash_hmac('sha256', $challenge, app_secret()), $sig)
+        || !hash_equals($challenge, hash('sha256', $salt . $number))) {
+        throw $bad;
+    }
+    if (!preg_match('/\?expires=(\d+)$/', $salt, $m) || (int) $m[1] < time()) {
+        throw new UserError('Overenie vypršalo. Obnovte stránku.', 403);
+    }
+    // každú úlohu možno použiť len raz
+    $dir = DATA_DIR . '/pow';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $fh = @fopen("$dir/$challenge", 'x');
+    if (!$fh) {
+        throw $bad;
+    }
+    fclose($fh);
+    $exp = time() + PASS_TTL;
+    $path = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/'))), '/') . '/';
+    setcookie(PASS_COOKIE, pass_value($exp), [
+        'expires' => $exp, 'path' => $path, 'httponly' => true, 'samesite' => 'Strict',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    ]);
+}
+
+function has_pass(): bool
+{
+    $v = (string) ($_COOKIE[PASS_COOKIE] ?? '');
+    if (!preg_match('/^(\d+)\.[0-9a-f]{64}$/', $v, $m) || (int) $m[1] < time()) {
+        return false;
+    }
+    return hash_equals(pass_value((int) $m[1]), $v);
+}
+
+function require_human(): void
+{
+    if (!has_pass()) {
+        throw new UserError('Treba overiť, že nie ste robot.', 401);
+    }
 }
 
 function rrmdir(string $dir): void

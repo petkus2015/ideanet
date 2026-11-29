@@ -4,21 +4,22 @@ set -euo pipefail
 cd "$(dirname "$0")"
 OUT=dist/stahovac
 rm -rf dist && mkdir -p "$OUT"
-cp static/styles.css static/app.js static/manifest.webmanifest static/icon.svg static/sw.js "$OUT/"
+cp static/styles.css static/app.js static/pow-worker.js static/manifest.webmanifest static/icon.svg static/sw.js "$OUT/"
 cp -r static/vendor "$OUT/vendor"
 cp php/api.php php/common.php php/setup.php php/index.php "$OUT/"
 cp php/NAVOD.txt "$OUT/NAVOD.txt"
-# index.html: rozhranie volá api.php namiesto /api/…
-sed 's#<script src="app.js"></script>#<script>window.STAHOVAC_API = "api.php";</script>\n  <script src="app.js"></script>#' \
-  static/index.html > "$OUT/index.html"
-grep -q 'STAHOVAC_API = "api.php"' "$OUT/index.html"
+# app.html (zobrazí ho index.php s bezpečnostnými hlavičkami): rozhranie volá api.php namiesto /api/…
+sed 's#<meta name="theme-color" content="\#0b0d1a">#<meta name="theme-color" content="\#0b0d1a">\n  <meta name="stahovac-api" content="api.php">#' \
+  static/index.html > "$OUT/app.html"
+grep -q 'name="stahovac-api" content="api.php"' "$OUT/app.html"
+! grep -q '<script>' "$OUT/app.html"   # žiadny inline skript (CSP)
 cat > "$OUT/.htaccess" <<'HT'
 # úvodná stránka: index.php (funguje aj tam, kde hosting hľadá len index.php)
-DirectoryIndex index.php index.html
+DirectoryIndex index.php
 <IfModule mod_autoindex.c>
   Options -Indexes
 </IfModule>
-<FilesMatch "^(common\.php|NAVOD\.txt)$">
+<FilesMatch "^(common\.php|NAVOD\.txt|app\.html)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

@@ -15,7 +15,7 @@
   };
 
   // Python server: /api/…  ·  PHP hosting (FTP): index.html nastaví window.STAHOVAC_API = 'api.php'
-  const API_BASE = window.STAHOVAC_API || null;
+  const API_BASE = window.STAHOVAC_API || document.querySelector('meta[name="stahovac-api"]')?.content || null;
   const apiUrl = (path) => (API_BASE ? `${API_BASE}?r=${encodeURIComponent(path)}` : `/api/${path}`);
 
   const PLATFORM_NAMES = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', other: 'Web' };
@@ -72,15 +72,57 @@
   };
   const vibrate = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* */ } };
 
-  async function api(path, opts = {}) {
+  async function api(path, opts = {}, retried = false) {
     const res = await fetch(path, {
       ...opts,
       headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
     });
     let data = {};
     try { data = await res.json(); } catch { /* */ }
+    if (res.status === 401 && data.code === 'verify' && !retried) {   // priepustka vypršala: overíme znova
+      store.set('passUntil', 0);
+      await ensureHuman(true);
+      return api(path, opts, true);
+    }
     if (!res.ok) throw new Error(data.error || 'Server je nedostupný. Skúste to znova.');
     return data;
+  }
+
+  // ------------------------------------------------------------------ overenie proti robotom
+  // Prehliadač na pozadí vyrieši výpočtovú úlohu (proof-of-work, ~1 s) a server mu dá priepustku
+  // na 12 hodín. Človek nič nerobí; robot by musel za každú požiadavku zaplatiť výpočtovým výkonom.
+  let humanPromise = null;
+  function ensureHuman(force = false) {
+    if (!API_BASE) return Promise.resolve(true);            // Python server overenie nepoužíva
+    if (!force && store.get('passUntil', 0) > Date.now() + 60000) return Promise.resolve(true);
+    if (humanPromise && !force) return humanPromise;
+    humanPromise = (async () => {
+      const ch = await fetch(apiUrl('challenge'), { cache: 'no-store' }).then((r) => {
+        if (!r.ok) throw new Error('challenge');
+        return r.json();
+      });
+      const number = await solvePow(ch);
+      const res = await fetch(apiUrl('verify'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...ch, number }),
+      });
+      if (!res.ok) throw new Error('verify');
+      store.set('passUntil', Date.now() + 11.5 * 3600 * 1000);
+      return true;
+    })().catch((err) => {
+      humanPromise = null;
+      throw new Error('Overenie proti robotom sa nepodarilo. Obnovte stránku a skúste to znova.');
+    });
+    return humanPromise;
+  }
+
+  function solvePow(ch) {
+    return new Promise((resolve, reject) => {
+      let w;
+      try { w = new Worker('pow-worker.js'); } catch (e) { reject(e); return; }
+      w.onmessage = (e) => { w.terminate(); e.data && Number.isInteger(e.data.number) ? resolve(e.data.number) : reject(new Error('pow')); };
+      w.onerror = () => { w.terminate(); reject(new Error('pow')); };
+      w.postMessage({ salt: ch.salt, challenge: ch.challenge, maxnumber: ch.maxnumber });
+    });
   }
 
   // ------------------------------------------------------------------ vstup
@@ -128,6 +170,7 @@
     el.fetch.disabled = true;
     el.url.blur();
     try {
+      await ensureHuman();
       current = await api(apiUrl('info'), { method: 'POST', body: JSON.stringify({ url }) });
       renderResult();
       addHistory(current);
@@ -207,6 +250,7 @@
     el.progress.hidden = false;
     setProgress('Pripravujem…', null, '');
     try {
+      await ensureHuman();
       const { id } = await api(apiUrl('download'), {
         method: 'POST',
         body: JSON.stringify({ url: current.url, spec: selected.spec, audio: !!selected.audio, aformat: selected.client ? 'best' : (selected.aformat || 'best') }),
@@ -440,6 +484,7 @@
   const params = new URLSearchParams(location.search);
   const shared = params.get('url') || params.get('text') || params.get('title');
   renderHistory();
+  ensureHuman().catch(() => { /* zopakuje sa pri prvom hľadaní */ });
   if (shared) {
     el.url.value = extractUrl(shared);
     onInput();

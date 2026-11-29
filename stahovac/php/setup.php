@@ -107,13 +107,33 @@ function install_ffmpeg(array &$messages): void
     $messages[] = $c === 0 ? ['ok', 'ffmpeg nainštalovaný: ' . strtok($o, "\n")] : ['err', 'ffmpeg sa nepodarilo spustiť na tomto hostingu.'];
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+security_headers();
+header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+// po úspešnej inštalácii sa setup zamkne – odomknete ho zmazaním súboru data/setup.lock cez FTP
+$lockFile = DATA_DIR . '/setup.lock';
+$locked = is_file($lockFile);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $locked) {
+    $messages[] = ['err', 'Nastavenie je zamknuté. Na odomknutie zmažte cez FTP súbor data/setup.lock.'];
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        require_same_origin();
+        rate_limit('setup', 10, 3600);
+    } catch (UserError $e) {
+        http_response_code($e->status);
+        exit(htmlspecialchars($e->getMessage()));
+    }
     $action = $_POST['action'] ?? '';
     if ($action === 'ytdlp' || $action === 'all') {
         install_ytdlp($messages);
     }
     if ($action === 'ffmpeg' || $action === 'all') {
         install_ffmpeg($messages);
+    }
+    if (ytdlp_cmd() || ffmpeg_path()) {
+        @file_put_contents($lockFile, date('c'));
+        $locked = true;
+        $messages[] = ['ok', 'Nastavenie je teraz zamknuté (bezpečnosť). Na opätovnú inštaláciu zmažte cez FTP súbor data/setup.lock.'];
     }
 }
 
@@ -176,7 +196,13 @@ $ready = $checks[0][1] && $checks[1][1] && $checks[2][1];
     <?php endforeach; ?>
   </section>
 
-  <?php if ($ready): ?>
+  <?php if ($ready && $locked): ?>
+  <section class="card">
+    <b>Nastavenie je zamknuté</b>
+    <p>Kvôli bezpečnosti sa nástroje nedajú preinštalovať cez web. yt-dlp sa aktualizuje sám raz týždenne.
+      Ak chcete inštaláciu zopakovať, zmažte cez FTP súbor <code>data/setup.lock</code> a obnovte túto stránku.</p>
+  </section>
+  <?php elseif ($ready): ?>
   <section class="card">
     <b>Inštalácia nástrojov</b>
     <p>Stiahne <code>yt-dlp</code> (z GitHubu) a <code>ffmpeg</code> (z PyPI) do priečinka <code>bin/</code>. Trvá to asi minútu.</p>

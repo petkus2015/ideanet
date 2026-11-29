@@ -27,6 +27,19 @@ Zvuk MP3 (320 kbps) a WAV:
 - bez neho (aj na hostingu, ktorý zakazuje programy) ho prevedie prehliadač
   návštevníka – stačí obyčajné PHP.
 
+Bezpečnosť (zapnutá automaticky, nič netreba nastavovať):
+- Overenie proti robotom bez captchy: prehliadač na pozadí vyrieši výpočtovú
+  úlohu (proof-of-work, cca 1 s), návštevník nič neklikne. Beží na vašom
+  serveri – žiadny Google ani Cloudflare, žiadne cookies tretích strán.
+- Limit požiadaviek z jednej IP adresy (napr. 15 sťahovaní za 10 minút).
+- Server sa pripája len na TikTok, Facebook, Instagram, YouTube a ich CDN –
+  nedá sa zneužiť na útok na iné weby ani vnútornú sieť.
+- API funguje len z vašej stránky, nie z cudzích webov.
+- Bezpečnostné hlavičky (CSP, zákaz vloženia do rámu, …).
+- setup.php sa po inštalácii zamkne. Odomknete ho zmazaním súboru
+  data/setup.lock cez FTP.
+- Odporúčame zapnúť HTTPS (u väčšiny hostingov zadarmo – Let's Encrypt).
+
 Poznámky:
 - Stiahnuté súbory sa na serveri mažú po 30 minútach (priečinok data/).
 - yt-dlp sa raz týždenne aktualizuje sám; ručne cez setup.php → „Aktualizovať“.

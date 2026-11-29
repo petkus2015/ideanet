@@ -472,6 +472,32 @@ def register_thumb(url: str | None) -> str | None:
 
 # --------------------------------------------------------------------------- API
 
+@app.before_request
+def same_origin_only():
+    """Akcie (POST) len z vlastnej stránky, nie z cudzích webov."""
+    if request.method != "POST":
+        return None
+    site = request.headers.get("Sec-Fetch-Site", "")
+    origin = request.headers.get("Origin", "")
+    host = (request.host or "").split(":")[0].lower()
+    if site in ("cross-site", "same-site") or (origin and (urlparse(origin).hostname or "").lower() != host):
+        return jsonify(error="Požiadavka z cudzej stránky bola zablokovaná."), 403
+    return None
+
+
+@app.after_request
+def security_headers(resp):
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if resp.mimetype == "text/html":
+        resp.headers.setdefault("Content-Security-Policy",
+                                "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; "
+                                "worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+    return resp
+
+
 @app.errorhandler(UserError)
 def handle_user_error(exc: UserError):
     return jsonify(error=str(exc)), exc.status
