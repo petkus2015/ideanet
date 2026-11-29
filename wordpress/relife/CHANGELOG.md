@@ -2,6 +2,12 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.48.0
+- **Objednávka publikácie článku pod Inzerciou** (`/inzercia/objednat-clanok/`, vytvorí sa sama; na Inzercii pribudlo tlačidlo „Objednať publikáciu a balíky“). Zákazník vyberie **jeden článok, balík 3 alebo balík 10 článkov** (predplatené, dajú sa čerpať aj v budúcom roku; upozornenie, že ceny porastú, sa zapína v nastaveniach). Voliteľne zaškrtne **„Článok napíše redakcia“** (2 kolá revízií, priplatok 150 €). **Kalkulačka** hneď prepočíta cenu a podľa výberu otvorí príslušný **Stripe odkaz na platbu** (6 kombinácií).
+- Pri jednorazovej platbe zákazník priloží **článok vo Worde** (.docx/.doc), OpenDocument, RTF, PDF alebo textovom súbore (.txt/.md), prípadne text vloží do formulára; **obrázky** buď pošle (až 8), alebo výber nechá na redakcii.
+- Objednávka sa pred presmerovaním uloží v administrácii (**Objednávky**: balík, cena, zákazník, zadanie, prílohy, stav, zostávajúce články balíka) a príde e-mail redakcii aj zákazníkovi. Odkaz na Stripe nesie číslo objednávky (`client_reference_id`) a e-mail zákazníka.
+- Nastavenia: **Objednávky → Cenník a platby** (ceny, 6 Stripe odkazov, priplatok za redakciu, texty, e-mail pre oznámenia). Prílohy sa ukladajú do neverejne vypísateľného priečinka s náhodným názvom.
+
 ## 1.47.2
 - **Opravy z reálneho testovania:** (1) tlačidlá zdieľania článku po kliknutí zmizli, lebo ich ovládala staršia funkcia – teraz funguje aj kopírovanie odkazu (so záložným postupom, keď prehliadač schránku odmietne); (2) na mobile pretekalo vyhľadávacie pole a tlačidlo Hľadať mimo obrazovky; (3) na stránke Inzercia na mobile pretekal text kariet o 2 px; (4) na nástenke sa už v Aktivite nezobrazujú komentáre.
 

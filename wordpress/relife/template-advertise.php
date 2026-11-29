@@ -21,7 +21,12 @@ get_header();
 		<p class="rl-kicker"><?php esc_html_e( 'INZEROVANIE', 'relife' ); ?></p>
 		<h1 class="rl-pagetitle"><?php esc_html_e( 'Inzerujte u nás', 'relife' ); ?></h1>
 		<p class="rl-muted rl-lead"><?php echo esc_html( relife_adv_meta( 'intro', relife_adv_default_intro() ) ); ?></p>
-		<a class="rl-pill rl-pill--accent" href="#kontakt"><?php esc_html_e( 'Pošlite nám dopyt', 'relife' ); ?></a>
+		<div class="rl-adv-hero__cta">
+			<a class="rl-pill rl-pill--accent" href="#kontakt"><?php esc_html_e( 'Pošlite nám dopyt', 'relife' ); ?></a>
+			<?php if ( function_exists( 'relife_ord_url' ) && '' !== relife_ord_url() ) : ?>
+				<a class="rl-pill rl-pill--outline" href="<?php echo esc_url( relife_ord_url() ); ?>"><?php esc_html_e( 'Objednať publikáciu a balíky', 'relife' ); ?></a>
+			<?php endif; ?>
+		</div>
 	</div>
 </section>
 
