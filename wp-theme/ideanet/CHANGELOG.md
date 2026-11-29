@@ -8,6 +8,16 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.24.2
+
+- Menšia medzera medzi sekciami s posúvacím pásom (Portfólio, Fotky,
+  Vizuály, Webdizajn). Pás si nesie vlastné odsadenie, aby sa žiara
+  aktívnej karty neorezala, a plné odsadenie sekcie navrch z toho
+  robilo priepasť — na počítači vyše 200 px medzi poslednou kartou
+  a ďalším nadpisom. Teraz je to okolo 140 px.
+- Sekcií bez pásu sa to netýka, takže prechod z portfólia do služieb
+  zostáva výraznejší.
+
 ## 1.24.1
 
 - Ďalší pokus o čiernu lištu nad stránkou na iPhone. Téma posielala
