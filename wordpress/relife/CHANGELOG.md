@@ -2,6 +2,10 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.50.0
+- **Kam na jedlo je jedna stránka s výberom mesta.** Návštevník vyberie **Bratislavu, Žilinu alebo Brno** (tlačidlá s počtom podnikov); predvolene sa zobrazí Bratislava. Mesto je v adrese (`/kam-na-jedlo/?mesto=zilina`), takže sa dá poslať odkaz, a v názve stránky je „Kam na jedlo – Žilina“. Mestá bez podnikov (napr. Brno, kým ho nenaplníte) ukážu text, že zoznam sa pripravuje.
+- Mestá Bratislava, Žilina a Brno sa vytvoria samy. V administrácii (**Podniky → Mestá a zoznamy**) pri každom meste vložíte odkaz na zdieľaný zoznam z Google Máp a aktualizujete ho; ďalšie mesto sa dá pridať kedykoľvek a objaví sa vo výbere. Staré samostatné stránky miest sa presmerujú na hlavnú stránku s vybraným mestom. Stránka „Kam na jedlo v BA“ sa premenuje na „Kam na jedlo“.
+
 ## 1.49.1
 - **Favicon:** téma má vlastnú ikonu RELIFE (písmeno R v písme loga na tyrkysovej, SVG + PNG + `/favicon.ico` + ikona pre Apple). Použije sa vždy, keď nie je v Vzhľad → Prispôsobiť → Identita webu nastavená „Ikona webu“; ak ju nastavíte, má prednosť. Bez toho WordPress posielal prehliadaču svoje logo alebo nič.
 

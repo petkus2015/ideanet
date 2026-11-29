@@ -11,12 +11,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$city_slug  = (string) get_post_meta( get_the_ID(), '_rl_places_city', true );
-$city       = '' !== $city_slug ? get_term_by( 'slug', $city_slug, 'relife_place_city' ) : null;
+$city       = relife_places_current_city();
+$city_slug  = $city instanceof WP_Term ? $city->slug : '';
 $city_name  = $city instanceof WP_Term ? $city->name : '';
 $places     = relife_places_data( $city_slug );
 $maps_url   = $city instanceof WP_Term ? (string) get_term_meta( $city->term_id, 'rl_maps_url', true ) : '';
 $all_cities = relife_places_cities();
+$def_city   = relife_places_default_city();
+if ( $def_city instanceof WP_Term ) {
+	usort( $all_cities, static fn( WP_Term $a, WP_Term $b ): int => (int) ( $b->term_id === $def_city->term_id ) <=> (int) ( $a->term_id === $def_city->term_id ) );
+}
 $palette  = array( '#FF3D8B', '#3CFFD0', '#FFE14D', '#8F5CFF', '#FF7A2B', '#A6FF4D' );
 
 // Kategórie, ktoré sa naozaj používajú, s počtom podnikov.
@@ -86,8 +90,8 @@ get_header();
 		<p class="rl-muted rl-lead"><?php esc_html_e( 'Overené podniky, kam sa oplatí zájsť na jedlo. Vyber si kategóriu alebo cenu a nájdeš to pravé miesto.', 'relife' ); ?></p>
 		<?php if ( count( $all_cities ) > 1 ) : ?>
 			<div class="rl-places__chips rl-places__cities" role="navigation" aria-label="<?php esc_attr_e( 'Mesto', 'relife' ); ?>">
-				<?php foreach ( $all_cities as $c ) : $cp = (int) get_term_meta( $c->term_id, 'rl_page_id', true ); if ( ! $cp || 'publish' !== get_post_status( $cp ) ) { continue; } ?>
-					<a class="rl-chip<?php echo $c->slug === $city_slug ? ' is-on' : ''; ?>" href="<?php echo esc_url( (string) get_permalink( $cp ) ); ?>"<?php echo $c->slug === $city_slug ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $c->name ); ?></a>
+				<?php foreach ( $all_cities as $c ) : ?>
+					<a class="rl-chip<?php echo $c->slug === $city_slug ? ' is-on' : ''; ?>" href="<?php echo esc_url( relife_places_city_url( $c ) ); ?>"<?php echo $c->slug === $city_slug ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $c->name ); ?> <small><?php echo (int) $c->count; ?></small></a>
 				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
@@ -154,7 +158,7 @@ get_header();
 		<p class="rl-muted rl-places__empty js-places-empty" hidden><?php esc_html_e( 'Pre tento výber sme nič nenašli. Skús inú kategóriu alebo hľadanie.', 'relife' ); ?></p>
 	<?php else : ?>
 		<div class="rl-places__none">
-			<p><strong><?php esc_html_e( 'Zoznam podnikov sa pripravuje.', 'relife' ); ?></strong></p>
+			<p><strong><?php echo esc_html( '' !== $city_name ? sprintf( /* translators: %s city */ __( 'Zoznam podnikov pre mesto %s sa pripravuje.', 'relife' ), $city_name ) : __( 'Zoznam podnikov sa pripravuje.', 'relife' ) ); ?></strong></p>
 			<?php if ( current_user_can( 'edit_pages' ) ) : ?>
 				<p class="rl-muted"><?php esc_html_e( 'Admin: zoznam z Google Máp načítate v menu Podniky (jedlo) → Mestá a zoznamy.', 'relife' ); ?></p>
 			<?php endif; ?>

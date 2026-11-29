@@ -200,30 +200,73 @@ function relife_places_valid_maps_url( string $url ): bool {
 }
 
 /**
- * Stránka mesta (šablóna Kam na jedlo); vytvorí sa, ak ešte neexistuje.
+ * Jediná stránka „Kam na jedlo“ (šablóna), na ktorej sa vyberá mesto. Vytvorí sa, ak ešte neexistuje.
  */
-function relife_places_ensure_page( WP_Term $t ): int {
-	$pid = (int) get_term_meta( $t->term_id, 'rl_page_id', true );
-	if ( $pid && 'page' === get_post_type( $pid ) && 'trash' !== get_post_status( $pid ) ) {
-		return $pid;
+function relife_places_main_page(): int {
+	$id = (int) get_option( 'relife_places_main', 0 );
+	if ( $id && 'page' === get_post_type( $id ) && 'trash' !== get_post_status( $id ) ) {
+		return $id;
 	}
-	$found = get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => 1, 'fields' => 'ids', 'meta_key' => '_rl_places_city', 'meta_value' => $t->slug ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+	$found = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'posts_per_page' => 20, 'orderby' => 'ID', 'order' => 'ASC', 'meta_key' => '_wp_page_template', 'meta_value' => 'template-places.php' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	if ( $found ) {
-		update_term_meta( $t->term_id, 'rl_page_id', (int) $found[0] );
-		return (int) $found[0];
+		$pick = $found[0];
+		foreach ( $found as $f ) {
+			if ( 'kam-na-jedlo-v-ba' === $f->post_name ) {
+				$pick = $f;
+				break;
+			}
+		}
+		update_option( 'relife_places_main', (int) $pick->ID, false );
+		return (int) $pick->ID;
 	}
-	$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Kam na jedlo – ' . $t->name, 'post_name' => 'kam-na-jedlo-' . $t->slug, 'post_content' => '' ) );
-	if ( ! $id || is_wp_error( $id ) ) {
+	if ( ! current_user_can( 'edit_pages' ) ) {
 		return 0;
 	}
-	update_post_meta( (int) $id, '_wp_page_template', 'template-places.php' );
-	update_post_meta( (int) $id, '_rl_places_city', $t->slug );
-	update_term_meta( $t->term_id, 'rl_page_id', (int) $id );
-	return (int) $id;
+	$new = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Kam na jedlo', 'post_name' => 'kam-na-jedlo', 'post_content' => '' ) );
+	if ( ! $new || is_wp_error( $new ) ) {
+		return 0;
+	}
+	update_post_meta( (int) $new, '_wp_page_template', 'template-places.php' );
+	update_option( 'relife_places_main', (int) $new, false );
+	return (int) $new;
+}
+
+/** Zachované pre staršie volania: stránka mesta je vždy hlavná stránka. */
+function relife_places_ensure_page( WP_Term $t ): int {
+	unset( $t );
+	return relife_places_main_page();
 }
 
 /**
- * Vytvorí mesto (term + stránka). Vráti term alebo WP_Error.
+ * Predvolené mesto (Bratislava, inak prvé v zozname).
+ */
+function relife_places_default_city(): ?WP_Term {
+	$b = get_term_by( 'slug', 'bratislava', 'relife_place_city' );
+	if ( $b instanceof WP_Term ) {
+		return $b;
+	}
+	$all = relife_places_cities();
+	return $all ? $all[0] : null;
+}
+
+/**
+ * Adresa stránky Kam na jedlo s vybraným mestom (predvolené mesto bez parametra).
+ */
+function relife_places_city_url( ?WP_Term $city = null ): string {
+	$pid = relife_places_main_page();
+	if ( ! $pid ) {
+		return '';
+	}
+	$url = (string) get_permalink( $pid );
+	$def = relife_places_default_city();
+	if ( $city instanceof WP_Term && ! ( $def instanceof WP_Term && $def->term_id === $city->term_id ) ) {
+		$url = add_query_arg( 'mesto', $city->slug, $url );
+	}
+	return $url;
+}
+
+/**
+ * Vytvorí mesto (zobrazí sa na stránke Kam na jedlo). Vráti term alebo WP_Error.
  *
  * @return WP_Term|WP_Error
  */
@@ -247,7 +290,6 @@ function relife_places_add_city( string $name, string $maps_url = '' ) {
 	if ( '' !== $maps_url ) {
 		update_term_meta( $t->term_id, 'rl_maps_url', esc_url_raw( $maps_url ) );
 	}
-	relife_places_ensure_page( $t );
 	return $t;
 }
 
@@ -269,13 +311,7 @@ function relife_places_migrate(): void {
 	if ( '' === (string) get_term_meta( $t->term_id, 'rl_maps_url', true ) ) {
 		update_term_meta( $t->term_id, 'rl_maps_url', (string) get_theme_mod( 'relife_places_maps_url', 'https://maps.app.goo.gl/JgE1WtDw7LtKG1dD8?g_st=i' ) );
 	}
-	$page = get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => 1, 'fields' => 'ids', 'meta_key' => '_wp_page_template', 'meta_value' => 'template-places.php' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
-	if ( $page ) {
-		update_post_meta( (int) $page[0], '_rl_places_city', $t->slug );
-		update_term_meta( $t->term_id, 'rl_page_id', (int) $page[0] );
-	} else {
-		relife_places_ensure_page( $t );
-	}
+	relife_places_main_page();
 	$orphans = get_posts( array( 'post_type' => 'relife_place', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids', 'tax_query' => array( array( 'taxonomy' => 'relife_place_city', 'operator' => 'NOT EXISTS' ) ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	foreach ( $orphans as $oid ) {
 		wp_set_object_terms( (int) $oid, array( (int) $t->term_id ), 'relife_place_city' );
@@ -285,18 +321,80 @@ function relife_places_migrate(): void {
 add_action( 'admin_init', 'relife_places_migrate' );
 
 /**
- * Adresa stránky Kam na jedlo: prvé mesto s verejnou stránkou, inak akákoľvek stránka so šablónou, inak ''.
+ * Verzia 2: mestá Bratislava, Žilina a Brno existujú vždy; hlavná stránka sa volá „Kam na jedlo“.
  */
-function relife_places_page_url(): string {
-	foreach ( relife_places_cities() as $c ) {
-		$pid = (int) get_term_meta( $c->term_id, 'rl_page_id', true );
-		if ( $pid && 'publish' === get_post_status( $pid ) ) {
-			return (string) get_permalink( $pid );
+function relife_places_migrate_v2(): void {
+	if ( get_option( 'relife_places_cities_v2' ) || ! current_user_can( 'edit_pages' ) ) {
+		return;
+	}
+	relife_places_migrate();
+	foreach ( array( 'Bratislava', 'Žilina', 'Brno' ) as $name ) {
+		if ( ! get_term_by( 'name', $name, 'relife_place_city' ) ) {
+			wp_insert_term( $name, 'relife_place_city' );
 		}
 	}
-	$pages = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'template-places.php', 'number' => 1 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
-	return $pages ? (string) get_permalink( $pages[0] ) : '';
+	$pid = relife_places_main_page();
+	if ( $pid ) {
+		$t = get_the_title( $pid );
+		if ( in_array( $t, array( 'Kam na jedlo v BA', 'Kam na jedlo – Bratislava' ), true ) ) {
+			wp_update_post( array( 'ID' => $pid, 'post_title' => 'Kam na jedlo' ) );
+		}
+	}
+	update_option( 'relife_places_cities_v2', 1, false );
 }
+add_action( 'admin_init', 'relife_places_migrate_v2', 20 );
+
+/**
+ * Ostatné stránky so šablónou Kam na jedlo (staré stránky miest) presmeruje na hlavnú stránku s vybraným mestom.
+ */
+function relife_places_redirect_old_pages(): void {
+	if ( ! is_page() || 'template-places.php' !== get_page_template_slug() ) {
+		return;
+	}
+	$main = relife_places_main_page();
+	$id   = (int) get_queried_object_id();
+	if ( ! $main || $id === $main ) {
+		return;
+	}
+	$slug = (string) get_post_meta( $id, '_rl_places_city', true );
+	$city = '' !== $slug ? get_term_by( 'slug', $slug, 'relife_place_city' ) : null;
+	wp_safe_redirect( relife_places_city_url( $city instanceof WP_Term ? $city : null ), 301 );
+	exit;
+}
+add_action( 'template_redirect', 'relife_places_redirect_old_pages' );
+
+/**
+ * Adresa stránky Kam na jedlo (predvolené mesto).
+ */
+function relife_places_page_url(): string {
+	return relife_places_city_url( null );
+}
+
+/**
+ * Mesto vybrané na stránke (parameter ?mesto=), inak predvolené.
+ */
+function relife_places_current_city(): ?WP_Term {
+	$slug = isset( $_GET['mesto'] ) ? sanitize_title( wp_unslash( $_GET['mesto'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	if ( '' !== $slug ) {
+		$t = get_term_by( 'slug', $slug, 'relife_place_city' );
+		if ( $t instanceof WP_Term ) {
+			return $t;
+		}
+	}
+	return relife_places_default_city();
+}
+
+/** Názov dokumentu: „Kam na jedlo – Žilina“. */
+function relife_places_doc_title( array $parts ): array {
+	if ( is_page_template( 'template-places.php' ) ) {
+		$c = relife_places_current_city();
+		if ( $c instanceof WP_Term ) {
+			$parts['title'] = trim( (string) ( $parts['title'] ?? '' ) ) . ' – ' . $c->name;
+		}
+	}
+	return $parts;
+}
+add_filter( 'document_title_parts', 'relife_places_doc_title' );
 
 function relife_places_enqueue(): void {
 	if ( is_page_template( 'template-places.php' ) ) {
@@ -607,7 +705,7 @@ function relife_places_notices(): void {
 	}
 	if ( isset( $_GET['city_added'] ) ) {
 		/* translators: %s: city */
-		echo '<div class="notice notice-success"><p>' . esc_html( sprintf( __( 'Mesto %s bolo pridané a bola preň vytvorená stránka.', 'relife' ), rawurldecode( sanitize_text_field( wp_unslash( $_GET['city_added'] ) ) ) ) ) . '</p></div>';
+		echo '<div class="notice notice-success"><p>' . esc_html( sprintf( __( 'Mesto %s bolo pridané a objaví sa vo výbere miest na stránke Kam na jedlo.', 'relife' ), rawurldecode( sanitize_text_field( wp_unslash( $_GET['city_added'] ) ) ) ) ) . '</p></div>';
 	}
 	if ( isset( $_GET['saved'] ) ) {
 		echo '<div class="notice notice-success"><p>' . esc_html__( 'Uložené.', 'relife' ) . '</p></div>';
@@ -640,12 +738,12 @@ function relife_places_hub_page(): void {
 	</style>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Kam na jedlo – mestá a zoznamy', 'relife' ); ?></h1>
-		<p><?php esc_html_e( 'Každé mesto má vlastnú stránku a vlastný zoznam podnikov. Vložte odkaz na zdieľaný zoznam z Google Máp a kliknite na „Uložiť a aktualizovať z Máp“. Keď v Mapách niečo pridáte, stačí kliknúť znova – pribudnú len nové miesta, hodnotenia, popisy, fotky a kategórie sa nemenia.', 'relife' ); ?></p>
+		<p><?php esc_html_e( 'Návštevník si na stránke Kam na jedlo vyberie mesto (predvolene Bratislava), každé mesto má vlastný zoznam podnikov. Vložte odkaz na zdieľaný zoznam z Google Máp a kliknite na „Uložiť a aktualizovať z Máp“. Keď v Mapách niečo pridáte, stačí kliknúť znova – pribudnú len nové miesta, hodnotenia, popisy, fotky a kategórie sa nemenia.', 'relife' ); ?></p>
 		<?php relife_places_notices(); ?>
 
 		<?php foreach ( $cities as $c ) : ?>
 			<?php
-			$pid   = relife_places_ensure_page( $c );
+			$pid   = relife_places_main_page();
 			$count = (int) $c->count;
 			$last  = (int) get_term_meta( $c->term_id, 'rl_last_sync', true );
 			$url   = (string) get_term_meta( $c->term_id, 'rl_maps_url', true );
@@ -654,8 +752,8 @@ function relife_places_hub_page(): void {
 				<h2><?php echo esc_html( $c->name ); ?> <small><?php echo esc_html( sprintf( /* translators: %d: number of places */ _n( '%d podnik', '%d podnikov', $count, 'relife' ), $count ) ); ?><?php if ( $last ) : ?> · <?php echo esc_html( sprintf( /* translators: %s: date */ __( 'naposledy z Máp: %s', 'relife' ), wp_date( 'j. n. Y H:i', $last ) ) ); ?><?php endif; ?></small></h2>
 				<p class="rlc-links">
 					<?php if ( $pid ) : ?>
-						<a href="<?php echo esc_url( (string) get_permalink( $pid ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Zobraziť stránku ↗', 'relife' ); ?></a>
-						<a href="<?php echo esc_url( (string) get_edit_post_link( $pid, 'raw' ) ); ?>"><?php esc_html_e( 'Upraviť stránku', 'relife' ); ?></a>
+						<a href="<?php echo esc_url( relife_places_city_url( $c ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Zobraziť na webe ↗', 'relife' ); ?></a>
+						<a href="<?php echo esc_url( (string) get_edit_post_link( $pid, 'raw' ) ); ?>"><?php esc_html_e( 'Upraviť stránku Kam na jedlo', 'relife' ); ?></a>
 					<?php endif; ?>
 					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=relife_place&rl_city=' . rawurlencode( $c->slug ) ) ); ?>"><?php esc_html_e( 'Podniky tohto mesta', 'relife' ); ?></a>
 					<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=relife_place' ) ); ?>"><?php esc_html_e( 'Pridať podnik ručne', 'relife' ); ?></a>
@@ -691,7 +789,7 @@ function relife_places_hub_page(): void {
 
 		<div class="rlc-card" style="border-style:dashed">
 			<h2><?php esc_html_e( 'Pridať ďalšie mesto', 'relife' ); ?></h2>
-			<p class="description"><?php esc_html_e( 'Vytvorí sa nová stránka „Kam na jedlo – <mesto>“ (pridajte ju do menu vo Vzhľad → Menu) a samostatný zoznam podnikov.', 'relife' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Mesto sa objaví vo výbere miest na stránke Kam na jedlo a bude mať samostatný zoznam podnikov.', 'relife' ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="relife_places_city">
 				<input type="hidden" name="term_id" value="0">
