@@ -12,7 +12,7 @@ Wedos, Active24, Forpsi). Databáza netreba.
 4. V prehliadači otvorte  https://vasa-domena.sk/stahovac/setup.php
    a kliknite na „Nainštalovať všetko“. Stiahne sa yt-dlp a ffmpeg (asi minúta,
    zaberú cca 210 MB miesta na hostingu).
-5. Otvorte  https://vasa-domena.sk/stahovac/  – hotovo. Na telefóne ju cez
+5. Otvorte  https://vasa-domena.sk/stahovac/  – hotovo (index.html písať netreba). Na telefóne ju cez
    „Pridať na plochu“ máte ako aplikáciu (vyžaduje HTTPS).
 
 Čo funguje na akom hostingu (setup.php to ukáže):

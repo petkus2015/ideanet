@@ -5,21 +5,38 @@ cd "$(dirname "$0")"
 OUT=dist/stahovac
 rm -rf dist && mkdir -p "$OUT"
 cp static/styles.css static/app.js static/manifest.webmanifest static/icon.svg static/sw.js "$OUT/"
-cp php/api.php php/common.php php/setup.php "$OUT/"
+cp php/api.php php/common.php php/setup.php php/index.php "$OUT/"
 cp php/NAVOD.txt "$OUT/NAVOD.txt"
 # index.html: rozhranie volá api.php namiesto /api/…
 sed 's#<script src="app.js"></script>#<script>window.STAHOVAC_API = "api.php";</script>\n  <script src="app.js"></script>#' \
   static/index.html > "$OUT/index.html"
 grep -q 'STAHOVAC_API = "api.php"' "$OUT/index.html"
 cat > "$OUT/.htaccess" <<'HT'
-Options -Indexes
-DirectoryIndex index.html
+# úvodná stránka: index.php (funguje aj tam, kde hosting hľadá len index.php)
+DirectoryIndex index.php index.html
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
 <FilesMatch "^(common\.php|NAVOD\.txt)$">
-  Require all denied
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
 </FilesMatch>
 HT
 mkdir -p "$OUT/data" "$OUT/bin"
-printf 'Require all denied\nDeny from all\n' > "$OUT/data/.htaccess"
-printf 'Require all denied\nDeny from all\n' > "$OUT/bin/.htaccess"
+for d in data bin; do cat > "$OUT/$d/.htaccess" <<'HT'
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
+HT
+done
 (cd dist && zip -qr stahovac-web.zip stahovac)
 echo "Hotovo: $(pwd)/dist/stahovac-web.zip"

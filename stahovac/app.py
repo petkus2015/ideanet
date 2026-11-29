@@ -290,10 +290,24 @@ def build_options(info: dict) -> list[dict]:
     else:
         muxed = max((f for f in videos if has_audio(f)), key=lambda f: -(f.get("height") or 0), default=best)
         a_spec, a_size, a_codec = muxed["format_id"], None, muxed.get("acodec") or ""
-    options.append({"id": "audio", "label": "Iba zvuk", "hint": "Zvuková stopa z videa",
-                    "spec": a_spec, "size": a_size, "audio": True,
-                    "codec": a_codec.split(".")[0].upper() if a_codec != "none" else ""})
+    options.extend(audio_options(a_spec, a_size, a_codec, duration, bool(FFMPEG)))
     return options
+
+
+def audio_options(spec: str, size: int | None, codec: str, duration: float | None, has_ffmpeg: bool) -> list[dict]:
+    """Zvuk na výber: MP3 320 kbps (prehrá všetko) a WAV (bezstratový, najvyššia kvalita).
+    Bez ffmpeg sa prevádzať nedá, vtedy sa ponúkne pôvodná stopa."""
+    codec = (codec or "").split(".")[0].upper()
+    codec = {"MP4A": "AAC", "OPUS": "Opus", "NONE": ""}.get(codec, codec)
+    if not has_ffmpeg:
+        return [{"id": "audio", "label": "Zvuk", "hint": "Pôvodná stopa (M4A)", "spec": spec, "audio": True,
+                 "aformat": "best", "codec": codec, "size": size}]
+    return [
+        {"id": "audio-mp3", "label": "Zvuk MP3", "hint": "320 kbps – prehrá každé zariadenie", "spec": spec,
+         "audio": True, "aformat": "mp3", "codec": "MP3", "size": int(duration * 320000 / 8) if duration else None},
+        {"id": "audio-wav", "label": "Zvuk WAV", "hint": "Bezstratový – najvyššia kvalita, na strih", "spec": spec,
+         "audio": True, "aformat": "wav", "codec": "WAV", "size": int(duration * 48000 * 2 * 2) if duration else None},
+    ]
 
 
 # --------------------------------------------------------------------------- úlohy
@@ -353,7 +367,7 @@ def nice_filename(path: str, title: str | None, video_id: str | None) -> str:
     return name + ext
 
 
-def run_job(job_id: str, url: str, spec: str, audio_only: bool) -> None:
+def run_job(job_id: str, url: str, spec: str, audio_only: bool, aformat: str = "best") -> None:
     job = JOBS[job_id]
     out_dir = os.path.join(WORK_DIR, job_id)
     os.makedirs(out_dir, exist_ok=True)
@@ -392,7 +406,12 @@ def run_job(job_id: str, url: str, spec: str, audio_only: bool) -> None:
     if audio_only:
         opts["merge_output_format"] = None
         # z video súboru ponecháme len zvukovú stopu, bez prekódovania
-        opts["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "best"}]
+        if aformat == "mp3":   # MP3 v najvyššej kvalite (320 kbps)
+            opts["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "320"}]
+        elif aformat == "wav":  # bezstratový WAV
+            opts["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "wav"}]
+        else:
+            opts["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "best"}]
 
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
@@ -505,7 +524,8 @@ def api_download():
             raise UserError("Server práve sťahuje iné videá. Skúste to o chvíľu.", 429)
         job_id = uuid.uuid4().hex
         JOBS[job_id] = {"status": "queued", "percent": 0, "created": time.time()}
-    threading.Thread(target=run_job, args=(job_id, url, spec, bool(data.get("audio"))), daemon=True).start()
+    aformat = data.get("aformat") if data.get("aformat") in ("mp3", "wav") else "best"
+    threading.Thread(target=run_job, args=(job_id, url, spec, bool(data.get("audio")), aformat), daemon=True).start()
     return jsonify(id=job_id)
 
 

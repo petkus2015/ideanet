@@ -209,7 +209,7 @@
     try {
       const { id } = await api(apiUrl('download'), {
         method: 'POST',
-        body: JSON.stringify({ url: current.url, spec: selected.spec, audio: !!selected.audio }),
+        body: JSON.stringify({ url: current.url, spec: selected.spec, audio: !!selected.audio, aformat: selected.aformat || 'best' }),
       });
       job = { id, timer: null };
       el.cancel.hidden = false;

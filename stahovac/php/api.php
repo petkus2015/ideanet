@@ -145,6 +145,23 @@ function short_codec(?string $c): string
     return strtoupper(explode('.', $c)[0]);
 }
 
+/** Zvuk na výber: MP3 320 kbps a WAV (bezstratový). Bez ffmpeg sa prevádzať nedá – vtedy pôvodná stopa. */
+function audio_options(string $spec, ?int $size, string $codec, $duration, bool $canOriginal = true): array
+{
+    $codec = strtoupper(explode('.', $codec)[0]);
+    $codec = ['MP4A' => 'AAC', 'OPUS' => 'Opus', 'NONE' => ''][$codec] ?? $codec;
+    if (!ffmpeg_path()) {
+        return $canOriginal ? [['id' => 'audio', 'label' => 'Zvuk', 'hint' => 'Pôvodná stopa (M4A)', 'audio' => true,
+            'aformat' => 'best', 'spec' => $spec, 'codec' => $codec, 'size' => $size]] : [];
+    }
+    return [
+        ['id' => 'audio-mp3', 'label' => 'Zvuk MP3', 'hint' => '320 kbps – prehrá každé zariadenie', 'audio' => true,
+            'aformat' => 'mp3', 'spec' => $spec, 'codec' => 'MP3', 'size' => $duration ? (int) ($duration * 320000 / 8) : null],
+        ['id' => 'audio-wav', 'label' => 'Zvuk WAV', 'hint' => 'Bezstratový – najvyššia kvalita, na strih', 'audio' => true,
+            'aformat' => 'wav', 'spec' => $spec, 'codec' => 'WAV', 'size' => $duration ? (int) ($duration * 48000 * 4) : null],
+    ];
+}
+
 // =================================================================== info
 
 function api_info(array $in): array
@@ -298,13 +315,11 @@ function info_from_ytdlp(array $info, string $platform, string $url): array
 
     $split = (bool) array_filter($videos, fn($f) => !$hasAudio($f));
     if ($split && $bestAudio) {
-        $options[] = ['id' => 'audio', 'label' => 'Iba zvuk', 'hint' => 'Zvuková stopa z videa', 'audio' => true,
-            'spec' => 'ba/b', 'size' => $size($bestAudio), 'codec' => strtoupper(explode('.', (string) ($bestAudio['acodec'] ?? ''))[0])];
+        $options = array_merge($options, audio_options('ba/b', $size($bestAudio), (string) ($bestAudio['acodec'] ?? ''), $dur));
     } elseif ($hasFF) {
         $muxed = array_values(array_filter($videos, $hasAudio));
         $small = end($muxed) ?: $best;
-        $options[] = ['id' => 'audio', 'label' => 'Iba zvuk', 'hint' => 'Zvuková stopa z videa', 'audio' => true,
-            'spec' => $small['format_id'], 'size' => null, 'codec' => strtoupper(explode('.', (string) ($small['acodec'] ?? ''))[0])];
+        $options = array_merge($options, audio_options($small['format_id'], null, (string) ($small['acodec'] ?? ''), $dur));
     }
 
     $thumb = $info['thumbnail'] ?? null;
@@ -412,8 +427,7 @@ function info_from_tiktok(string $url): array
     }
     if (ffmpeg_path()) {
         $small = end($vars);
-        $options[] = ['id' => 'audio', 'label' => 'Iba zvuk', 'hint' => 'Zvuková stopa z videa', 'audio' => true,
-            'spec' => 'tt:' . $small['id'], 'size' => null, 'codec' => 'AAC'];
+        $options = array_merge($options, audio_options('tt:' . $small['id'], null, 'aac', $item['video']['duration'] ?? null));
     }
     return [
         'platform' => 'tiktok',
@@ -548,8 +562,7 @@ function info_from_facebook(string $url): array
         throw new UserError('Toto video má oddelený obraz a zvuk – na serveri treba nainštalovať ffmpeg (setup.php).', 422);
     }
     if ($a) {
-        $options[] = ['id' => 'audio', 'label' => 'Iba zvuk', 'hint' => 'Zvuková stopa z videa', 'audio' => true,
-            'spec' => 'fb:' . $a['id'], 'size' => $est($a), 'codec' => strtoupper(explode('.', $a['codec'])[0])];
+        $options = array_merge($options, audio_options('fb:' . $a['id'], $est($a), $a['codec'], $fb['duration']));
     }
     return [
         'platform' => 'facebook', 'url' => $fb['url'], 'title' => $fb['title'], 'uploader' => null,
@@ -577,6 +590,7 @@ function api_download(array $in): void
     $url = normalize_url((string) ($in['url'] ?? ''));
     $spec = trim((string) ($in['spec'] ?? 'b'));
     $audio = !empty($in['audio']);
+    $aformat = in_array($in['aformat'] ?? '', ['mp3', 'wav'], true) ? $in['aformat'] : 'best';
     $platform = platform_of($url);
     if (strlen($spec) > 200 || !preg_match('#^[\w\-+/*\[\]^=<>.,: ]+$#', $spec)) {
         throw new UserError('Neplatná kvalita.');
@@ -587,7 +601,7 @@ function api_download(array $in): void
     $id = bin2hex(random_bytes(16));
     $dir = job_dir($id);
     mkdir($dir, 0755, true);
-    $meta = ['url' => $url, 'spec' => $spec, 'audio' => $audio, 'platform' => $platform, 'created' => time()];
+    $meta = ['url' => $url, 'spec' => $spec, 'audio' => $audio, 'aformat' => $aformat, 'platform' => $platform, 'created' => time()];
 
     if (str_starts_with($spec, 'tt:') || str_starts_with($spec, 'fb:')) {
         $meta['engine'] = 'php';
@@ -603,7 +617,7 @@ function api_download(array $in): void
     }
     $meta['engine'] = 'ytdlp';
     save_json("$dir/meta.json", $meta);
-    start_ytdlp_job($id, $ytdlp, $url, $spec, $audio);
+    start_ytdlp_job($id, $ytdlp, $url, $spec, $audio, $aformat);
     respond(['id' => $id]);
 }
 
@@ -632,7 +646,7 @@ function respond_and_continue(array $data): void
     }
 }
 
-function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bool $audio): void
+function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bool $audio, string $aformat = 'best'): void
 {
     $dir = job_dir($id);
     $args = array_merge($ytdlp, [
@@ -649,7 +663,11 @@ function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bo
     }
     if ($audio) {
         if ($ff) {
-            $args = array_merge($args, ['-x', '--audio-format', 'best']);
+            $args = array_merge($args, match ($aformat) {
+                'mp3' => ['-x', '--audio-format', 'mp3', '--audio-quality', '320K'],   // MP3 v najvyššej kvalite
+                'wav' => ['-x', '--audio-format', 'wav'],                               // bezstratový WAV
+                default => ['-x', '--audio-format', 'best'],
+            });
         }
     } else {
         $args = array_merge($args, ['--merge-output-format', 'mp4']);
@@ -774,7 +792,21 @@ function run_php_job(string $id, array $meta): void
                 throw new UserError('Obraz a zvuk sa nepodarilo spojiť.');
             }
         }
-        if (!empty($meta['audio']) && is_file("$dir/out.mp4") && $ff) {   // TikTok: zvuk z videa
+        $af = $meta['aformat'] ?? 'best';
+        if (!empty($meta['audio']) && ($af === 'mp3' || $af === 'wav')) {   // MP3 320 kbps alebo bezstratový WAV
+            $src = is_file("$dir/out.mp4") ? "$dir/out.mp4" : "$dir/out.m4a";
+            if (!$ff || !is_file($src)) {
+                throw new UserError('Na prevod zvuku treba na serveri ffmpeg (setup.php).');
+            }
+            $progress(['status' => 'processing']);
+            $enc = $af === 'mp3' ? ['-c:a', 'libmp3lame', '-b:a', '320k'] : ['-c:a', 'pcm_s16le'];
+            [$c] = run(array_merge([$ff, '-y', '-v', 'error', '-i', $src, '-vn'], $enc, ["$dir/out.$af"]), 900);
+            if ($c !== 0) {
+                @unlink("$dir/out.$af");
+                throw new UserError('Zvuk sa nepodarilo previesť do ' . strtoupper($af) . '.');
+            }
+            @unlink($src);
+        } elseif (!empty($meta['audio']) && is_file("$dir/out.mp4") && $ff) {   // TikTok: zvuk z videa bez prekódovania
             $progress(['status' => 'processing']);
             [$c] = run([$ff, '-y', '-v', 'error', '-i', "$dir/out.mp4", '-vn', '-c:a', 'copy', "$dir/out.m4a"], 300);
             if ($c === 0) {
@@ -885,7 +917,7 @@ function send_file(string $id): void
         throw new UserError('Súbor ešte nie je pripravený.', 404);
     }
     $types = ['mp4' => 'video/mp4', 'm4a' => 'audio/mp4', 'webm' => 'video/webm', 'mkv' => 'video/x-matroska',
-        'mp3' => 'audio/mpeg', 'opus' => 'audio/ogg', 'ogg' => 'audio/ogg'];
+        'mp3' => 'audio/mpeg', 'wav' => 'audio/wav', 'opus' => 'audio/ogg', 'ogg' => 'audio/ogg'];
     $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
     @set_time_limit(0);
     while (ob_get_level() > 0) {

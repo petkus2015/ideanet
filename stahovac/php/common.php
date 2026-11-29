@@ -95,7 +95,8 @@ function ensure_dirs(): void
     // zákaz priameho prístupu cez web (Apache); pri nginx chránia súbory náhodné názvy
     foreach ([DATA_DIR, BIN_DIR] as $dir) {
         if (is_dir($dir) && !is_file($dir . '/.htaccess')) {
-            @file_put_contents($dir . '/.htaccess', "Require all denied\nDeny from all\n");
+            @file_put_contents($dir . '/.htaccess', "<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n"
+                . "<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n");
         }
     }
 }
