@@ -170,6 +170,18 @@ button{font:inherit;color:inherit}
 .rl-versus__title{font-family:var(--rl-display);font-weight:800;font-size:clamp(28px,3.4vw,42px);line-height:1;letter-spacing:-.025em;margin:18px 0 12px}
 .rl-versus__cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .rl-vs{border-radius:18px;padding:22px;color:#131313}
+.rl-versus--solo{grid-template-columns:minmax(0,1fr)}
+a.rl-vs{display:flex;flex-direction:column;text-decoration:none;transition:filter .15s ease}
+a.rl-vs:hover{filter:brightness(.94)}
+a.rl-vs:focus-visible{outline:3px solid var(--rl-ink);outline-offset:3px}
+.rl-vs__head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.rl-vs__head h3{margin:0}
+.rl-vs__ic{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#131313}
+.rl-vs--a .rl-vs__ic{color:#3CFFD0}
+.rl-vs--b .rl-vs__ic{color:#FFE14D}
+.rl-vs__ic svg{display:block}
+@media (prefers-reduced-motion:no-preference){.rl-vs__ic{transition:transform .2s ease}a.rl-vs:hover .rl-vs__ic{transform:rotate(-8deg) scale(1.06)}}
+.rl-vs__go{margin-top:auto;padding-top:6px;font-weight:800}
 .rl-vs--a{background:#3CFFD0}.rl-vs--b{background:#FFE14D}
 .rl-vs h3{font-family:var(--rl-display);font-weight:800;font-size:28px;margin:0 0 12px}
 .rl-vs dl{margin:0}

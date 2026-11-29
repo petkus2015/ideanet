@@ -284,6 +284,20 @@ function relife_places_migrate(): void {
 }
 add_action( 'admin_init', 'relife_places_migrate' );
 
+/**
+ * Adresa stránky Kam na jedlo: prvé mesto s verejnou stránkou, inak akákoľvek stránka so šablónou, inak ''.
+ */
+function relife_places_page_url(): string {
+	foreach ( relife_places_cities() as $c ) {
+		$pid = (int) get_term_meta( $c->term_id, 'rl_page_id', true );
+		if ( $pid && 'publish' === get_post_status( $pid ) ) {
+			return (string) get_permalink( $pid );
+		}
+	}
+	$pages = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'template-places.php', 'number' => 1 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+	return $pages ? (string) get_permalink( $pages[0] ) : '';
+}
+
 function relife_places_enqueue(): void {
 	if ( is_page_template( 'template-places.php' ) ) {
 		wp_enqueue_script( 'relife-places', RELIFE_URI . '/assets/js/places.js', array(), RELIFE_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );

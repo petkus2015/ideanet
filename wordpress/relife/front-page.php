@@ -159,31 +159,47 @@ $guides = relife_posts_by_format( 'ultimate-guide', 4 );
 	</div>
 </section>
 
-<?php if ( ! empty( $versus ) ) : ?>
 <section class="rl-wrap rl-block">
-	<div class="rl-versus">
+	<div class="rl-versus<?php echo empty( $versus ) ? ' rl-versus--solo' : ''; ?>">
+		<?php if ( ! empty( $versus ) ) : ?>
 		<div>
 			<span class="rl-badge rl-badge--accent"><?php echo esc_html( relife_home_text( 'versus_badge' ) ); ?></span>
 			<h2 class="rl-versus__title"><?php echo esc_html( get_the_title( $versus[0] ) ); ?></h2>
 			<p class="rl-muted"><?php echo esc_html( wp_trim_words( (string) get_the_excerpt( $versus[0] ), 30 ) ); ?></p>
 			<a class="rl-pill rl-pill--accent" href="<?php echo esc_url( (string) get_permalink( $versus[0] ) ); ?>"><?php echo esc_html( relife_home_text( 'versus_button' ) ); ?></a>
 		</div>
+		<?php endif; ?>
 		<div class="rl-versus__cards">
 			<?php foreach ( array( 'a', 'b' ) as $vw ) : ?>
-				<?php $vc = relife_versus_card( $vw ); ?>
-				<div class="rl-vs rl-vs--<?php echo esc_attr( $vw ); ?>">
-					<h3><?php echo esc_html( $vc['title'] ); ?></h3>
+				<?php
+				$vc  = relife_versus_card( $vw );
+				$url = relife_versus_card_url( $vw );
+				$tag = '' !== $url ? 'a' : 'div';
+				?>
+				<<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput ?> class="rl-vs rl-vs--<?php echo esc_attr( $vw ); ?>"<?php echo '' !== $url ? ' href="' . esc_url( $url ) . '"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
+					<div class="rl-vs__head">
+						<h3><?php echo esc_html( $vc['title'] ); ?></h3>
+						<span class="rl-vs__ic" aria-hidden="true">
+							<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+								<?php if ( 'a' === $vw ) : ?>
+									<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.2.4c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.4-.2c.4-.3.6-.7.5-1.2z"/>
+								<?php else : ?>
+									<path d="M7 3v6a2 2 0 0 0 4 0V3M9 11v10"/><path d="M17 3c-2 2-2.5 5-2.5 8H17v10"/>
+								<?php endif; ?>
+							</svg>
+						</span>
+					</div>
 					<dl>
 						<?php foreach ( $vc['rows'] as $row ) : ?>
 							<dt><?php echo esc_html( $row[0] ); ?></dt><dd><?php echo esc_html( $row[1] ); ?></dd>
 						<?php endforeach; ?>
 					</dl>
-				</div>
+					<?php if ( '' !== $url ) : ?><span class="rl-vs__go"><?php esc_html_e( 'Otvoriť', 'relife' ); ?> →</span><?php endif; ?>
+				</<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 			<?php endforeach; ?>
 		</div>
 	</div>
 </section>
-<?php endif; ?>
 
 <section class="rl-wrap rl-block" id="sekcie">
 	<h2 class="rl-sechead__title"><?php echo esc_html( relife_home_text( 'tiles_title' ) ); ?></h2>

@@ -2,6 +2,10 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.49.0
+- **Úvodná stránka: bloky Lacné letenky a Kam na jedlo** namiesto kariet ETF / Sporiaci účet v sekcii Versus. Každý blok má ikonu (lietadlo, príbor) v kruhu v štýle RELIFE, krátky popis a je celý odkazom na podstránku (Lacné letenky, Kam na jedlo). Text a odkaz sa menia vo Vzhľad → Prispôsobiť → RELIFE – Úvodná stránka (Versus: karta A/B a odkaz karty). Sekcia sa zobrazí aj bez článku Versus.
+- **Dlaždice „Objav svoj ďalší krok“:** v tom istom paneli je pre každú dlaždicu (Trendy, Tech, Health, Money, Travel, Style, Life) výber kategórie, kam vedie odkaz. Oprava neklikateľnej dlaždice Money: ak kategória s takým názvom neexistovala, odkaz viedol na úvodnú stránku.
+
 ## 1.48.1
 - **Objednávka: priplatok za redakciu je odstránený.** Cena závisí len od balíka (1 / 3 / 10 článkov), preto stačia **3 Stripe odkazy** namiesto šiestich. Voľba „Článok napíše redakcia“ ostáva len ako informácia v objednávke (cena sa nemení). Z nastavení zmizla karta Priplatok. Limit pokusov o odoslanie zvýšený na 10 za 10 minút.
 

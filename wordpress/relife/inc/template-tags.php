@@ -37,6 +37,13 @@ function relife_section_aliases(): array {
  * inak nájde kategóriu s prezývkou alebo slugom s číslom (health-2) a s najviac článkami.
  */
 function relife_section_term( string $slug ): ?WP_Term {
+	$picked = (int) get_theme_mod( 'relife_tile_' . $slug, 0 );
+	if ( $picked > 0 ) {
+		$pt = get_term( $picked, 'category' );
+		if ( $pt instanceof WP_Term ) {
+			return $pt;
+		}
+	}
 	static $map = null;
 	if ( null === $map ) {
 		$map   = array();

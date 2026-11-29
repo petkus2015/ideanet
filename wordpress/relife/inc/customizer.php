@@ -49,8 +49,22 @@ function relife_home_text( string $key ): string {
 
 function relife_versus_default( string $which ): string {
 	return 'a' === $which
-		? "ETF\nRIZIKO | Vyššie, hodnota kolíše\nČASOVÝ HORIZONT | Skôr roky než mesiace\nHODÍ SA NA | Dlhodobé ciele"
-		: "Sporiaci účet\nRIZIKO | Nízke\nČASOVÝ HORIZONT | Kedykoľvek\nHODÍ SA NA | Rezervu a krátke ciele";
+		? "Lacné letenky\nODKIAĽ | Z Bratislavy, Viedne a okolia\nKEDY | Aj na predĺžený víkend\nHODÍ SA NA | Rýchly útek a plánovanie ciest"
+		: "Kam na jedlo\nKDE | Bratislava, Žilina a ďalšie mestá\nČO | Overené podniky podľa kategórie\nHODÍ SA NA | Obed, večeru aj kávu";
+}
+
+/**
+ * Odkaz karty Versus: nastavený v Customizeri, inak podstránka Lacné letenky (A) alebo Kam na jedlo (B).
+ */
+function relife_versus_card_url( string $which ): string {
+	$set = trim( (string) get_theme_mod( 'relife_versus_link_' . $which, '' ) );
+	if ( '' !== $set ) {
+		return $set;
+	}
+	if ( 'a' === $which ) {
+		return function_exists( 'relife_flights_url' ) ? relife_flights_url() : '';
+	}
+	return function_exists( 'relife_places_page_url' ) ? relife_places_page_url() : '';
 }
 
 /**
@@ -219,6 +233,22 @@ function relife_customize_register( WP_Customize_Manager $wp_customize ): void {
 		);
 	}
 
+	// Dlaždice „Objav svoj ďalší krok“: kam vedie odkaz každej dlaždice.
+	foreach ( array_keys( relife_sections() ) as $tile ) {
+		$wp_customize->add_setting( 'relife_tile_' . $tile, array( 'default' => 0, 'sanitize_callback' => 'absint' ) );
+		$wp_customize->add_control(
+			'relife_tile_' . $tile,
+			array(
+				/* translators: %s: tile name */
+				'label'       => sprintf( __( 'Dlaždica %s: kategória, kam vedie odkaz', 'relife' ), ucfirst( $tile ) ),
+				'description' => 'money' === $tile ? __( 'Dlaždice v sekcii „Objav svoj ďalší krok“. Automaticky = kategória s názvom alebo adresou ako dlaždica; ak taká neexistuje, odkaz vedie na úvodnú stránku.', 'relife' ) : '',
+				'section'     => 'relife_home',
+				'type'        => 'select',
+				'choices'     => $cats,
+			)
+		);
+	}
+
 	// Texty sekcií úvodnej stránky.
 	foreach ( relife_home_texts() as $key => $def ) {
 		$wp_customize->add_setting( 'relife_t_' . $key, array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ) );
@@ -270,6 +300,17 @@ function relife_customize_register( WP_Customize_Manager $wp_customize ): void {
 				'description' => __( 'Prvý riadok je názov, ďalšie riadky „POPIS | hodnota“. Prázdne = ukážka:', 'relife' ) . ' ' . str_replace( "\n", ' / ', relife_versus_default( $w ) ),
 				'section'     => 'relife_home',
 				'type'        => 'textarea',
+			)
+		);
+		$wp_customize->add_setting( 'relife_versus_link_' . $w, array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
+		$wp_customize->add_control(
+			'relife_versus_link_' . $w,
+			array(
+				/* translators: %s: A or B */
+				'label'       => sprintf( __( 'Versus: odkaz karty %s', 'relife' ), $label ),
+				'description' => 'a' === $w ? __( 'Prázdne = stránka Lacné letenky.', 'relife' ) : __( 'Prázdne = stránka Kam na jedlo.', 'relife' ),
+				'section'     => 'relife_home',
+				'type'        => 'url',
 			)
 		);
 	}
