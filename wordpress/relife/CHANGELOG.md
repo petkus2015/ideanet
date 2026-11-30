@@ -2,6 +2,14 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.51.0
+- **Kam na jedlo: metodika hodnotenia a autorita sprievodcu.**
+  - **Ako hodnotíme:** sekcia pod zoznamom (odkaz aj v hlavičke) s piatimi kritériami a váhami (jedlo a chuť 40 %, suroviny 20 %, obsluha 15 %, prostredie 10 %, cena za hodnotu 15 %), pravidlami nezávislosti (minimum návštev, platíme si sami, spolupráca označená, preverenie po 12 mesiacoch) a vysvetlením štítkov.
+  - **Stavy podnikov:** *Overené redakciou* (hviezdičky, dátum návštevy, počet návštev), *Odporúčané čitateľmi* (z Google zoznamu, bez hviezdičiek) a *Nové*. Pribudol filter „Overené redakciou“. Karta môže mať „Čo si dať“ a rozbaliteľné „Hodnotenie podrobne“ s pruhmi kritérií.
+  - **Autorita:** v hlavičke riadok „N podnikov · X overených · aktualizované dátum“, blok **Kto hodnotí** (meno, funkcia, popis, fotka, odkaz na redakčnú politiku) a formulár **Navrhni podnik alebo oprav údaj**.
+  - **Administrácia:** pri podniku nové pole *Hodnotenie redakcie* (päť skóre, po vyplnení všetkých sa celkové hodnotenie vypočíta samo, stav, posledná návšteva, počet návštev, Čo si dať). Metodika a autor sa upravujú v Podniky → Mestá a zoznamy.
+  - **Google:** štruktúrované dáta (ItemList s Restaurant a recenziou redakcie len pri overených podnikoch).
+
 ## 1.50.0
 - **Kam na jedlo je jedna stránka s výberom mesta.** Návštevník vyberie **Bratislavu, Žilinu alebo Brno** (tlačidlá s počtom podnikov); predvolene sa zobrazí Bratislava. Mesto je v adrese (`/kam-na-jedlo/?mesto=zilina`), takže sa dá poslať odkaz, a v názve stránky je „Kam na jedlo – Žilina“. Mestá bez podnikov (napr. Brno, kým ho nenaplníte) ukážu text, že zoznam sa pripravuje.
 - Mestá Bratislava, Žilina a Brno sa vytvoria samy. V administrácii (**Podniky → Mestá a zoznamy**) pri každom meste vložíte odkaz na zdieľaný zoznam z Google Máp a aktualizujete ho; ďalšie mesto sa dá pridať kedykoľvek a objaví sa vo výbere. Staré samostatné stránky miest sa presmerujú na hlavnú stránku s vybraným mestom. Stránka „Kam na jedlo v BA“ sa premenuje na „Kam na jedlo“.

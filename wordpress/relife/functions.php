@@ -27,6 +27,7 @@ require_once RELIFE_DIR . '/inc/stats.php';
 require_once RELIFE_DIR . '/inc/polls.php';
 require_once RELIFE_DIR . '/inc/charts.php';
 require_once RELIFE_DIR . '/inc/places.php';
+require_once RELIFE_DIR . '/inc/places-guide.php';
 require_once RELIFE_DIR . '/inc/next-article.php';
 require_once RELIFE_DIR . '/inc/ads.php';
 require_once RELIFE_DIR . '/inc/tables.php';

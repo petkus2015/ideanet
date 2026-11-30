@@ -21,6 +21,10 @@ $def_city   = relife_places_default_city();
 if ( $def_city instanceof WP_Term ) {
 	usort( $all_cities, static fn( WP_Term $a, WP_Term $b ): int => (int) ( $b->term_id === $def_city->term_id ) <=> (int) ( $a->term_id === $def_city->term_id ) );
 }
+$g          = relife_places_guide();
+$verified_n = count( array_filter( $places, static fn( $p ): bool => 'verified' === $p['review']['status'] ) );
+$updated    = $places ? (int) max( array_column( $places, 'modified' ) ) : 0;
+$navrh      = isset( $_GET['navrh'] ) ? sanitize_key( wp_unslash( $_GET['navrh'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 $palette  = array( '#FF3D8B', '#3CFFD0', '#FFE14D', '#8F5CFF', '#FF7A2B', '#A6FF4D' );
 
 // Kategórie, ktoré sa naozaj používajú, s počtom podnikov.
@@ -88,6 +92,14 @@ get_header();
 		<p class="rl-kicker"><?php echo esc_html( ( '' !== $city_name ? mb_strtoupper( $city_name ) : __( 'SLOVENSKO', 'relife' ) ) . ' · ' . __( 'JEDLO', 'relife' ) ); ?></p>
 		<h1 class="rl-pagetitle"><?php the_title(); ?></h1>
 		<p class="rl-muted rl-lead"><?php esc_html_e( 'Overené podniky, kam sa oplatí zájsť na jedlo. Vyber si kategóriu alebo cenu a nájdeš to pravé miesto.', 'relife' ); ?></p>
+		<?php if ( $places ) : ?>
+			<p class="rl-places__trust">
+				<strong><?php echo (int) count( $places ); ?></strong> <?php esc_html_e( 'podnikov', 'relife' ); ?> ·
+				<strong><?php echo (int) $verified_n; ?></strong> <?php esc_html_e( 'overených redakciou', 'relife' ); ?>
+				<?php if ( $updated ) : ?> · <?php echo esc_html( sprintf( /* translators: %s date */ __( 'aktualizované %s', 'relife' ), wp_date( 'j. n. Y', $updated ) ) ); ?><?php endif; ?>
+				· <a href="#metodika"><?php esc_html_e( 'Ako hodnotíme', 'relife' ); ?></a>
+			</p>
+		<?php endif; ?>
 		<?php if ( count( $all_cities ) > 1 ) : ?>
 			<div class="rl-places__chips rl-places__cities" role="navigation" aria-label="<?php esc_attr_e( 'Mesto', 'relife' ); ?>">
 				<?php foreach ( $all_cities as $c ) : ?>
@@ -111,6 +123,11 @@ get_header();
 				<?php $cs = relife_places_cat_style( (int) $c['id'] ); ?><button type="button" class="rl-chip js-places-cat<?php echo '' !== $cs ? ' has-c' : ''; ?>" data-cat="<?php echo esc_attr( $slug ); ?>" aria-pressed="false"<?php echo '' !== $cs ? ' style="' . esc_attr( $cs ) . '"' : ''; ?>><span class="rl-chip__ic"><?php echo $cat_icon( $c['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php echo esc_html( $c['name'] ); ?> <small><?php echo (int) $c['n']; ?></small></button>
 			<?php endforeach; ?>
 		</div>
+		<div class="rl-places__chips" role="group" aria-label="<?php esc_attr_e( 'Stav', 'relife' ); ?>">
+			<span class="rl-places__label"><?php esc_html_e( 'Overenie', 'relife' ); ?></span>
+			<button type="button" class="rl-chip is-on js-places-status" data-status="" aria-pressed="true"><?php esc_html_e( 'Všetky', 'relife' ); ?></button>
+			<button type="button" class="rl-chip js-places-status" data-status="verified" aria-pressed="false"><?php esc_html_e( 'Overené redakciou', 'relife' ); ?> <small><?php echo (int) $verified_n; ?></small></button>
+		</div>
 		<?php if ( $has_price ) : ?>
 			<div class="rl-places__chips rl-places__chips--price" role="group" aria-label="<?php esc_attr_e( 'Cena', 'relife' ); ?>">
 				<span class="rl-places__label"><?php esc_html_e( 'Cena', 'relife' ); ?></span>
@@ -129,9 +146,12 @@ get_header();
 				$slugs = array_map( static fn( $t ): string => $t->slug, $pl['cats'] );
 				$first = $pl['cats'] ? $pl['cats'][0]->slug : '';
 				$color = $first && isset( $cat_color[ $first ] ) ? $cat_color[ $first ] : $palette[ $i % count( $palette ) ];
-				$r     = '' !== $pl['rating'] ? (float) $pl['rating'] : 0.0;
+				$rv    = $pl['review'];
+				$is_v  = 'verified' === $rv['status'];
+				$r     = $is_v && '' !== $pl['rating'] ? (float) $pl['rating'] : 0.0;
+				$vl    = relife_places_visit_label( (string) $rv['visit'] );
 				?>
-				<article class="rl-place js-place" style="--c:<?php echo esc_attr( $color ); ?>" data-name="<?php echo esc_attr( mb_strtolower( $pl['name'] ) ); ?>" data-cats="<?php echo esc_attr( implode( ' ', $slugs ) ); ?>" data-rating="<?php echo esc_attr( (string) $r ); ?>" data-price="<?php echo (int) $pl['price']; ?>">
+				<article class="rl-place js-place" style="--c:<?php echo esc_attr( $color ); ?>" data-name="<?php echo esc_attr( mb_strtolower( $pl['name'] ) ); ?>" data-cats="<?php echo esc_attr( implode( ' ', $slugs ) ); ?>" data-rating="<?php echo esc_attr( (string) $r ); ?>" data-status="<?php echo esc_attr( (string) $rv['status'] ); ?>" data-price="<?php echo (int) $pl['price']; ?>">
 					<div class="rl-place__media">
 						<?php if ( '' !== $pl['thumb'] ) { echo $pl['thumb']; } else { // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							<span class="rl-place__initial" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $pl['name'], 0, 1 ) ) ); ?></span>
@@ -142,8 +162,22 @@ get_header();
 						<?php if ( $pl['cats'] ) : ?>
 							<div class="rl-place__tags"><?php foreach ( $pl['cats'] as $t ) : ?><?php $cs = relife_places_cat_style( (int) $t->term_id ); ?><span class="rl-place__tag<?php echo '' !== $cs ? ' has-c' : ''; ?>"<?php echo '' !== $cs ? ' style="' . esc_attr( $cs ) . '"' : ''; ?>><?php echo $cat_icon( $t->name ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php echo esc_html( $t->name ); ?></span><?php endforeach; ?></div>
 						<?php endif; ?>
+						<p class="rl-place__status rl-place__status--<?php echo esc_attr( (string) $rv['status'] ); ?>"><?php echo esc_html( relife_places_status_labels()[ $rv['status'] ] ?? '' ); ?><?php if ( $is_v && ( '' !== $vl || $rv['visits'] > 0 ) ) : ?> <span><?php echo esc_html( trim( ( '' !== $vl ? sprintf( /* translators: %s month/year */ __( 'navštívené %s', 'relife' ), $vl ) : '' ) . ( $rv['visits'] > 0 ? ' · ' . sprintf( /* translators: %d number of visits */ _n( '%d návšteva', '%d návštevy', (int) $rv['visits'], 'relife' ), (int) $rv['visits'] ) : '' ), ' ·' ) ); ?></span><?php endif; ?></p>
 						<h2 class="rl-place__name"><?php echo esc_html( $pl['name'] ); ?><?php if ( $pl['price'] > 0 ) : ?> <small class="rl-place__price"><?php echo esc_html( str_repeat( '€', $pl['price'] ) ); ?></small><?php endif; ?></h2>
 						<?php if ( '' !== $pl['desc'] ) : ?><p class="rl-place__desc"><?php echo esc_html( $pl['desc'] ); ?></p><?php endif; ?>
+						<?php if ( '' !== $rv['tip'] ) : ?><p class="rl-place__tip"><strong><?php esc_html_e( 'Čo si dať:', 'relife' ); ?></strong> <?php echo esc_html( (string) $rv['tip'] ); ?></p><?php endif; ?>
+						<?php if ( $is_v && $rv['scores'] ) : ?>
+							<details class="rl-place__crit">
+								<summary><?php esc_html_e( 'Hodnotenie podrobne', 'relife' ); ?></summary>
+								<ul>
+									<?php foreach ( relife_places_criteria() as $ck => $cc ) : ?>
+										<?php if ( isset( $rv['scores'][ $ck ] ) ) : ?>
+											<li><span><?php echo esc_html( $cc[0] ); ?></span><i style="--w:<?php echo esc_attr( (string) ( (float) $rv['scores'][ $ck ] * 20 ) ); ?>%"></i><b><?php echo esc_html( number_format_i18n( (float) $rv['scores'][ $ck ], 1 ) ); ?></b></li>
+										<?php endif; ?>
+									<?php endforeach; ?>
+								</ul>
+							</details>
+						<?php endif; ?>
 						<div class="rl-place__foot">
 							<?php if ( '' !== $pl['address'] ) : ?><span class="rl-place__addr"><?php echo esc_html( $pl['address'] ); ?></span><?php else : ?><span></span><?php endif; ?>
 							<span class="rl-place__acts">
@@ -164,6 +198,69 @@ get_header();
 			<?php endif; ?>
 		</div>
 	<?php endif; ?>
+</section>
+
+<section id="metodika" class="rl-wrap rl-block rl-method">
+	<h2 class="rl-sechead__title"><?php esc_html_e( 'Ako hodnotíme', 'relife' ); ?></h2>
+	<p class="rl-muted rl-lead"><?php echo esc_html( (string) $g['intro'] ); ?></p>
+	<div class="rl-method__grid">
+		<div class="rl-method__card">
+			<h3><?php esc_html_e( 'Päť kritérií, stupnica 0 – 5', 'relife' ); ?></h3>
+			<ul class="rl-method__crit">
+				<?php foreach ( relife_places_criteria() as $cc ) : ?>
+					<li><span><?php echo esc_html( $cc[0] ); ?></span><i style="--w:<?php echo (int) $cc[1] * 2; ?>%"></i><b><?php echo (int) $cc[1]; ?> %</b></li>
+				<?php endforeach; ?>
+			</ul>
+			<p class="rl-muted"><?php esc_html_e( 'Celkové hodnotenie je vážený priemer kritérií na desatiny bodu.', 'relife' ); ?></p>
+		</div>
+		<div class="rl-method__card">
+			<h3><?php esc_html_e( 'Pravidlá nezávislosti', 'relife' ); ?></h3>
+			<ul class="rl-method__rules">
+				<li><?php echo esc_html( sprintf( /* translators: %d number of visits */ _n( 'Hodnotíme po minimálne %d návšteve.', 'Hodnotíme po minimálne %d návštevách.', (int) $g['min_visits'], 'relife' ), (int) $g['min_visits'] ) ); ?></li>
+				<li><?php esc_html_e( 'Za jedlo si platíme sami. Za zaradenie ani hodnotenie sa neplatí.', 'relife' ); ?></li>
+				<li><?php esc_html_e( 'Spoluprácu vždy jasne označíme.', 'relife' ); ?></li>
+				<li><?php echo esc_html( sprintf( /* translators: %d months */ __( 'Hodnotenie preverujeme najneskôr po %d mesiacoch. Pri podniku je dátum poslednej návštevy.', 'relife' ), (int) $g['recheck'] ) ); ?></li>
+			</ul>
+		</div>
+		<div class="rl-method__card">
+			<h3><?php esc_html_e( 'Čo znamenajú štítky', 'relife' ); ?></h3>
+			<ul class="rl-method__badges">
+				<li><span class="rl-place__status rl-place__status--verified"><?php esc_html_e( 'Overené redakciou', 'relife' ); ?></span> <?php esc_html_e( 'Navštívili sme ho a má hodnotenie.', 'relife' ); ?></li>
+				<li><span class="rl-place__status rl-place__status--reader"><?php esc_html_e( 'Odporúčané čitateľmi', 'relife' ); ?></span> <?php esc_html_e( 'Je v zozname, ale zatiaľ nehodnotené.', 'relife' ); ?></li>
+				<li><span class="rl-place__status rl-place__status--new"><?php esc_html_e( 'Nové', 'relife' ); ?></span> <?php esc_html_e( 'Čaká na prvú návštevu.', 'relife' ); ?></li>
+			</ul>
+		</div>
+	</div>
+	<div class="rl-method__author">
+		<?php if ( '' !== (string) $g['author_img'] ) : ?><img src="<?php echo esc_url( (string) $g['author_img'] ); ?>" alt="" width="72" height="72" loading="lazy"><?php endif; ?>
+		<div>
+			<p class="rl-kicker"><?php esc_html_e( 'KTO HODNOTÍ', 'relife' ); ?></p>
+			<p class="rl-method__name"><?php echo esc_html( (string) $g['author_name'] ); ?><?php if ( '' !== (string) $g['author_role'] ) : ?> <small><?php echo esc_html( (string) $g['author_role'] ); ?></small><?php endif; ?></p>
+			<?php if ( '' !== (string) $g['author_bio'] ) : ?><p class="rl-muted"><?php echo esc_html( (string) $g['author_bio'] ); ?></p><?php endif; ?>
+			<?php if ( '' !== (string) $g['policy_url'] ) : ?><p><a href="<?php echo esc_url( (string) $g['policy_url'] ); ?>"><?php esc_html_e( 'Redakčná politika', 'relife' ); ?> →</a></p><?php endif; ?>
+		</div>
+	</div>
+</section>
+
+<section id="navrh" class="rl-wrap rl-block">
+	<h2 class="rl-sechead__title"><?php esc_html_e( 'Navrhni podnik alebo oprav údaj', 'relife' ); ?></h2>
+	<?php if ( 'ok' === $navrh ) : ?>
+		<p class="rl-adv-note rl-adv-note--ok" role="status"><?php esc_html_e( 'Ďakujeme, návrh sme prijali.', 'relife' ); ?></p>
+	<?php elseif ( 'err' === $navrh ) : ?>
+		<p class="rl-adv-note rl-adv-note--err" role="alert"><?php esc_html_e( 'Návrh sa nepodarilo odoslať. Skontrolujte údaje a skúste to o chvíľu.', 'relife' ); ?></p>
+	<?php endif; ?>
+	<form class="rl-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="relife_place_suggest">
+		<p class="rl-form__hp" aria-hidden="true"><label>Web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+		<div class="rl-form__row">
+			<label class="rl-field"><span><?php esc_html_e( 'Podnik', 'relife' ); ?></span><input type="text" name="place" required></label>
+			<label class="rl-field"><span><?php esc_html_e( 'Mesto', 'relife' ); ?></span>
+				<select name="city"><?php foreach ( $all_cities as $c ) : ?><option <?php selected( $c->slug, $city_slug ); ?>><?php echo esc_html( $c->name ); ?></option><?php endforeach; ?></select></label>
+		</div>
+		<label class="rl-field"><span><?php esc_html_e( 'Prečo ho odporúčaš, alebo čo treba opraviť (voliteľné)', 'relife' ); ?></span><textarea name="note" rows="3"></textarea></label>
+		<label class="rl-field"><span><?php esc_html_e( 'Tvoj e-mail, ak chceš odpoveď (voliteľné)', 'relife' ); ?></span><input type="email" name="email" autocomplete="email"></label>
+		<button type="submit" class="rl-pill rl-pill--accent"><?php esc_html_e( 'Odoslať návrh', 'relife' ); ?></button>
+	</form>
 </section>
 <?php
 get_footer();

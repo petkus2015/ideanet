@@ -10,7 +10,7 @@
 	var sortSel = root.querySelector( '.js-places-sort' );
 	var nEl = root.querySelector( '.js-places-n' );
 	var empty = root.querySelector( '.js-places-empty' );
-	var state = { cat: '', price: '', q: '', sort: root.getAttribute( 'data-sort' ) === 'rating' ? 'rating' : 'name' };
+	var state = { cat: '', price: '', status: '', q: '', sort: root.getAttribute( 'data-sort' ) === 'rating' ? 'rating' : 'name' };
 
 	function setPressed( btns, attr, val ) {
 		btns.forEach( function ( b ) {
@@ -27,6 +27,7 @@
 			var cats = ( c.getAttribute( 'data-cats' ) || '' ).split( ' ' );
 			var ok = ( ! state.cat || cats.indexOf( state.cat ) !== -1 ) &&
 				( ! state.price || c.getAttribute( 'data-price' ) === state.price ) &&
+				( ! state.status || c.getAttribute( 'data-status' ) === state.status ) &&
 				( ! term || ( c.getAttribute( 'data-name' ) || '' ).indexOf( term ) !== -1 || ( c.textContent || '' ).toLowerCase().indexOf( term ) !== -1 );
 			c.hidden = ! ok;
 			if ( ok ) { shown++; }
@@ -47,6 +48,10 @@
 	var priceBtns = Array.prototype.slice.call( root.querySelectorAll( '.js-places-price' ) );
 	priceBtns.forEach( function ( b ) {
 		b.addEventListener( 'click', function () { state.price = b.getAttribute( 'data-price' ) || ''; setPressed( priceBtns, 'data-price', state.price ); apply(); } );
+	} );
+	var statusBtns = Array.prototype.slice.call( root.querySelectorAll( '.js-places-status' ) );
+	statusBtns.forEach( function ( b ) {
+		b.addEventListener( 'click', function () { state.status = b.getAttribute( 'data-status' ) || ''; setPressed( statusBtns, 'data-status', state.status ); apply(); } );
 	} );
 	if ( q ) { q.addEventListener( 'input', function () { state.q = q.value; apply(); } ); }
 	if ( sortSel ) { sortSel.addEventListener( 'change', function () { state.sort = sortSel.value; apply(); } ); }

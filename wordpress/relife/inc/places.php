@@ -435,6 +435,8 @@ function relife_places_data( string $city = '' ): array {
 			'url'     => (string) get_post_meta( $p->ID, '_rl_place_url', true ),
 			'book'    => (string) get_post_meta( $p->ID, '_rl_place_book', true ),
 			'cats'    => $terms,
+			'modified' => (int) get_post_modified_time( 'U', true, $p ),
+			'review'  => function_exists( 'relife_places_review_data' ) ? relife_places_review_data( (int) $p->ID ) : array( 'status' => '' !== (string) get_post_meta( $p->ID, '_rl_place_rating', true ) ? 'verified' : 'reader', 'scores' => array(), 'visit' => '', 'visits' => 0, 'tip' => '' ),
 			'thumb'   => has_post_thumbnail( $p ) ? get_the_post_thumbnail( $p, 'relife-card', array( 'alt' => '', 'loading' => 'lazy', 'sizes' => '(max-width: 760px) 100vw, 330px' ) ) : '',
 		);
 	}
@@ -786,6 +788,8 @@ function relife_places_hub_page(): void {
 				</details>
 			</div>
 		<?php endforeach; ?>
+
+		<?php if ( function_exists( 'relife_places_guide_card' ) ) { relife_places_guide_card(); } ?>
 
 		<div class="rlc-card" style="border-style:dashed">
 			<h2><?php esc_html_e( 'Pridať ďalšie mesto', 'relife' ); ?></h2>
