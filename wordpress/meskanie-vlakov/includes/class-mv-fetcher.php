@@ -67,7 +67,8 @@ class MV_Fetcher {
 	}
 
 	private static function today() {
-		return new DateTimeImmutable( 'now', new DateTimeZone( 'Europe/Bratislava' ) );
+		// filter mv_now: iný „dnešný“ čas (napr. na skúšku prechodu na nový grafikon)
+		return new DateTimeImmutable( (string) apply_filters( 'mv_now', 'now' ), new DateTimeZone( 'Europe/Bratislava' ) );
 	}
 
 	/* ---------- poloha vlakov ---------- */
@@ -476,13 +477,13 @@ class MV_Fetcher {
 	 * Cestovný poriadok na dnes vo formáte, ktorý číta assets/app.js:
 	 * {"date", "stations": [[názov, lat, lon, [kódy]]], "trips": [[typ, číslo, názov, [[stanica, príchod, odchod]], dopravca]]}
 	 */
-	public static function build_timetable( $local_only = false ) {
+	public static function build_timetable( $local_only = false, $uploaded = '' ) {
 		if ( get_transient( 'mv_tt_running' ) ) {
 			return;
 		}
 		set_transient( 'mv_tt_running', 1, 15 * MINUTE_IN_SECONDS );
 		try {
-			list( $count, $note ) = self::build_timetable_unlocked( $local_only );
+			list( $count, $note ) = self::build_timetable_unlocked( $local_only, $uploaded );
 			self::set_status( array( 'tt_ok' => time(), 'tt_count' => $count, 'tt_error' => '', 'tt_note' => $note ) );
 		} catch ( Exception $e ) {
 			self::set_status( array( 'tt_error' => $e->getMessage(), 'tt_error_at' => time() ) );
@@ -574,7 +575,17 @@ class MV_Fetcher {
 		return $root . preg_replace( '#/[^/]*$#', '/', $p['path'] ?? '/' ) . $link;
 	}
 
-	private static function build_timetable_unlocked( $local_only = false ) {
+	/** Odložený budúci cestovný poriadok (stiahnutý pred začiatkom platnosti nového grafikonu). */
+	public static function gtfs_next() {
+		return self::dir() . 'gtfs-next.zip';
+	}
+
+	/**
+	 * $uploaded: ručne nahratý súbor (spracuje sa ako čerstvo stiahnutý).
+	 * Zdroje v poradí: stiahnutý/nahratý, uložená kópia, odložený budúci, pribalený; použije sa prvý,
+	 * ktorý má na dnes nejaké spoje. Nový grafikon stiahnutý vopred sa odloží a použije sa od dňa platnosti.
+	 */
+	private static function build_timetable_unlocked( $local_only = false, $uploaded = '' ) {
 		if ( ! class_exists( 'ZipArchive' ) ) {
 			throw new RuntimeException( 'Na serveri chýba PHP rozšírenie zip (ZipArchive).' );
 		}
@@ -585,55 +596,149 @@ class MV_Fetcher {
 		}
 
 		wp_mkdir_p( self::dir() );
-		$url    = mv_settings()['gtfs_url'];
-		$copy   = self::gtfs_copy();
-		// bez vlastnej kópie použijeme cestovný poriadok pribalený k pluginu (platí do 12. 12. 2026)
-		$bundled = ! self::is_zip( $copy ) && self::is_zip( self::GTFS_BUNDLED );
-		if ( $bundled ) {
-			$copy = self::GTFS_BUNDLED;
-		}
-		$tmp    = null;
-		$note   = '';
-		$source = $url;
-		if ( ! $local_only ) {
+		$url   = mv_settings()['gtfs_url'];
+		$fresh = $uploaded ? $uploaded : null;
+		$src   = $uploaded ? 'nahratý súbor' : '';
+		$note  = '';
+		$err   = null;
+		if ( ! $local_only && ! $fresh ) {
 			// adresa z nastavení, potom ArcGIS a zsr.sk; prvý platný ZIP vyhráva
-			$e = null;
 			foreach ( array_unique( array( $url, self::GTFS_URL, self::GTFS_URL_ZSR ) ) as $try ) {
 				try {
-					$tmp    = self::download_gtfs( $try );
-					$source = $try;
-					$e      = null;
+					$fresh = self::download_gtfs( $try );
+					$src   = $try;
+					$err   = null;
 					break;
-				} catch ( RuntimeException $err ) {
-					$e = $e ? $e : $err; // hlásime chybu prvej (hlavnej) adresy
+				} catch ( RuntimeException $e ) {
+					$err = $err ? $err : $e; // hlásime chybu prvej (hlavnej) adresy
 				}
 			}
-			if ( $e ) {
-				if ( ! self::is_zip( $copy ) ) {
-					throw $e;
-				}
-				// sťahovanie zlyhalo, ale máme uloženú kópiu: cestovný poriadok platí celý rok
-				$note = ( $bundled ? 'Sťahovanie zlyhalo, použil sa cestovný poriadok pribalený k pluginu. ' : 'Sťahovanie zlyhalo, použil sa uložený súbor. ' ) . $e->getMessage();
-			}
-		} elseif ( ! self::is_zip( $copy ) ) {
-			throw new RuntimeException( 'Nahratý súbor GTFS chýba.' );
-		}
-		if ( ! $tmp ) {
-			$source = $bundled ? 'GTFS pribalený k pluginu' : 'gtfs.zip (uložená kópia z ' . wp_date( 'j. n. Y', (int) filemtime( $copy ) ) . ')';
 		}
 
-		$zip = new ZipArchive();
-		if ( true !== $zip->open( $tmp ? $tmp : $copy ) ) {
-			if ( $tmp ) {
-				wp_delete_file( $tmp );
+		$candidates = array();
+		if ( $fresh ) {
+			$candidates[] = array( $fresh, $src, 'fresh' );
+		}
+		foreach ( array(
+			array( self::gtfs_copy(), 'gtfs.zip (uložená kópia)', 'copy' ),
+			array( self::gtfs_next(), 'gtfs-next.zip (nový grafikon)', 'next' ),
+			array( self::GTFS_BUNDLED, 'GTFS pribalený k pluginu', 'bundled' ),
+		) as $c ) {
+			if ( self::is_zip( $c[0] ) ) {
+				$candidates[] = $c;
 			}
+		}
+		if ( ! $candidates ) {
+			throw $err ? $err : new RuntimeException( 'Nahratý súbor GTFS chýba.' );
+		}
+
+		$used   = null;
+		$parsed = null;
+		$fresh_ok    = false;
+		$fresh_end   = '';
+		$fresh_start = '';
+		try {
+			foreach ( $candidates as $c ) {
+				try {
+					$p = self::parse_gtfs( $c[0] );
+				} catch ( RuntimeException $e ) {
+					if ( 'fresh' === $c[2] ) {
+						$err = $e;
+					}
+					continue;
+				}
+				if ( 'fresh' === $c[2] ) {
+					$fresh_ok    = true;
+					$fresh_end   = $p['end'];
+					$fresh_start = self::gtfs_start( $c[0] );
+				}
+				if ( $p['trips'] ) {
+					$used   = $c;
+					$parsed = $p;
+					break;
+				}
+			}
+			// čerstvý platný súbor si necháme: platí dnes -> gtfs.zip, platí až od budúceho grafikonu -> gtfs-next.zip
+			if ( $fresh && $fresh_ok ) {
+				$target = ( $used && 'fresh' === $used[2] ) ? self::gtfs_copy() : self::gtfs_next();
+				if ( $fresh_end && $fresh_end < self::today()->format( 'Ymd' ) ) {
+					$target = null; // starý súbor, nič neukladáme
+				}
+				if ( $target && ! @copy( $fresh, $target ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+					$note = trim( $note . ' Zálohu GTFS sa nepodarilo uložiť.' );
+				}
+			}
+			// odložený nový grafikon už platí: stane sa hlavnou kópiou
+			if ( $used && 'next' === $used[2] && @rename( self::gtfs_next(), self::gtfs_copy() ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+				$used[0] = self::gtfs_copy();
+			}
+		} finally {
+			if ( $fresh && ! $uploaded ) {
+				wp_delete_file( $fresh );
+			}
+		}
+
+		if ( ! $used ) {
+			throw new RuntimeException(
+				'Žiadny dostupný cestovný poriadok (GTFS) neobsahuje spoje na dnešný deň, pravdepodobne začal platiť nový grafikon. Nahrajte aktuálny súbor GTFS nižšie.'
+				. ( $err ? ' Sťahovanie: ' . $err->getMessage() : '' )
+			);
+		}
+		if ( 'fresh' !== $used[2] && $err ) {
+			$note = trim( 'Sťahovanie zlyhalo, použil sa ' . $used[1] . '. ' . $err->getMessage() . ' ' . $note );
+		} elseif ( 'fresh' !== $used[2] && $fresh_ok ) {
+			$note = trim( 'Nový cestovný poriadok platí od ' . self::ymd_human( $fresh_start ) . ', odložil sa a použije sa od toho dňa. ' . $note );
+		}
+		$stations = $parsed['stations'];
+		$out      = $parsed['trips'];
+
+		self::write_json(
+			'timetable.json',
+			array(
+				'date'     => self::today()->format( 'Y-m-d' ),
+				'v'        => self::TT_FORMAT,
+				'source'   => $used[1],
+				'stations' => $stations,
+				'trips'    => $out,
+			)
+		);
+		self::set_status( array( 'tt_valid_to' => $parsed['end'], 'tt_next_from' => self::is_zip( self::gtfs_next() ) ? self::gtfs_start( self::gtfs_next() ) : '' ) );
+		return array( count( $out ), $note );
+	}
+
+	/** „20261213“ -> „13. 12. 2026“ */
+	public static function ymd_human( $ymd ) {
+		return preg_match( '/^(\d{4})(\d\d)(\d\d)$/', (string) $ymd, $m ) ? (int) $m[3] . '. ' . (int) $m[2] . '. ' . $m[1] : '?';
+	}
+
+	/** Prvý deň platnosti GTFS (feed_info, inak najskorší začiatok v calendar.txt). */
+	public static function gtfs_start( $path ) {
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $path ) ) {
+			return '';
+		}
+		$start = '';
+		foreach ( self::gtfs_rows( $zip, 'feed_info.txt' ) as $r ) {
+			$start = (string) ( $r['feed_start_date'] ?? '' );
+		}
+		if ( '' === $start ) {
+			foreach ( self::gtfs_rows( $zip, 'calendar.txt' ) as $r ) {
+				$d     = (string) ( $r['start_date'] ?? '' );
+				$start = ( '' === $start || ( '' !== $d && $d < $start ) ) ? $d : $start;
+			}
+		}
+		$zip->close();
+		return $start;
+	}
+
+	/** Spoje na dnes z jedného súboru GTFS: stations, trips a posledný deň platnosti (end). */
+	private static function parse_gtfs( $path ) {
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $path ) ) {
 			throw new RuntimeException( 'Súbor GTFS je poškodený alebo neúplný (napr. hosting prerušil sťahovanie). Stiahnite ho v prehliadači a nahrajte ho nižšie.' );
 		}
 		if ( ! $zip->locateName( 'stop_times.txt' ) || ! $zip->locateName( 'trips.txt' ) ) {
 			$zip->close();
-			if ( $tmp ) {
-				wp_delete_file( $tmp );
-			}
 			throw new RuntimeException( 'ZIP neobsahuje cestovný poriadok GTFS (chýba stop_times.txt alebo trips.txt).' );
 		}
 
@@ -643,7 +748,14 @@ class MV_Fetcher {
 			$wd    = strtolower( $today->format( 'l' ) );
 
 			$services = array();
+			$end      = '';
+			foreach ( self::gtfs_rows( $zip, 'feed_info.txt' ) as $r ) {
+				$end = (string) ( $r['feed_end_date'] ?? '' );
+			}
 			foreach ( self::gtfs_rows( $zip, 'calendar.txt' ) as $r ) {
+				if ( '' === $end || ( $r['end_date'] ?? '' ) > $end ) {
+					$end = (string) ( $r['end_date'] ?? $end );
+				}
 				if ( ( $r['start_date'] ?? '' ) <= $ymd && $ymd <= ( $r['end_date'] ?? '' ) && '1' === ( $r[ $wd ] ?? '' ) ) {
 					$services[ $r['service_id'] ] = true;
 				}
@@ -715,14 +827,8 @@ class MV_Fetcher {
 			}
 		} finally {
 			$zip->close();
-			if ( $tmp ) {
-				// platný čerstvý súbor si necháme ako zálohu pre prípad, že ďalšie sťahovanie zlyhá
-				if ( ! @copy( $tmp, self::gtfs_copy() ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-					$note = trim( $note . ' Zálohu GTFS sa nepodarilo uložiť.' );
-				}
-				wp_delete_file( $tmp );
-			}
 		}
+
 
 		$out = array();
 		foreach ( $times as $tid => $st ) {
@@ -742,17 +848,7 @@ class MV_Fetcher {
 		}
 		usort( $out, fn( $a, $b ) => ( $a[3][0][2] ?? 0 ) <=> ( $b[3][0][2] ?? 0 ) );
 
-		self::write_json(
-			'timetable.json',
-			array(
-				'date'     => self::today()->format( 'Y-m-d' ),
-				'v'        => self::TT_FORMAT,
-				'source'   => $source,
-				'stations' => $stations,
-				'trips'    => $out,
-			)
-		);
-		return array( count( $out ), $note );
+		return array( 'stations' => $stations, 'trips' => $out, 'end' => $end );
 	}
 }
 

@@ -87,10 +87,13 @@ class MV_Admin {
 			$msg = 'Nahratý súbor nie je ZIP. Vyberte súbor gtfs.zip.';
 		} else {
 			wp_mkdir_p( MV_Fetcher::dir() );
-			if ( ! move_uploaded_file( $file['tmp_name'], MV_Fetcher::gtfs_copy() ) ) {
+			// spracuje sa ako stiahnutý: platí dnes -> gtfs.zip, nový grafikon platný neskôr -> odloží sa do gtfs-next.zip
+			$up = MV_Fetcher::dir() . 'upload-tmp.zip';
+			if ( ! move_uploaded_file( $file['tmp_name'], $up ) ) {
 				$msg = 'Súbor sa nepodarilo uložiť do ' . MV_Fetcher::dir() . '.';
 			} else {
-				MV_Fetcher::build_timetable( true );
+				MV_Fetcher::build_timetable( true, $up );
+				wp_delete_file( $up );
 				$st  = (array) get_option( 'mv_status', array() );
 				$msg = empty( $st['tt_error'] ) ? 'Súbor nahratý, cestovný poriadok zostavený: ' . (int) ( $st['tt_count'] ?? 0 ) . ' spojov na dnes.' : 'Chyba: ' . $st['tt_error'];
 			}
@@ -157,6 +160,14 @@ class MV_Admin {
 							<?php endif; ?>
 							<?php if ( ! empty( $st['tt_note'] ) ) : ?>
 								<br><span style="color:#996800"><?php echo esc_html( $st['tt_note'] ); ?></span>
+							<?php endif; ?>
+							<?php if ( ! empty( $st['tt_valid_to'] ) ) : ?>
+								<br>Cestovný poriadok platí do: <strong><?php echo esc_html( MV_Fetcher::ymd_human( $st['tt_valid_to'] ) ); ?></strong>
+								<?php if ( ! empty( $st['tt_next_from'] ) ) : ?>
+									· nový grafikon pripravený, použije sa od <strong><?php echo esc_html( MV_Fetcher::ymd_human( $st['tt_next_from'] ) ); ?></strong>
+								<?php elseif ( $st['tt_valid_to'] <= wp_date( 'Ymd', time() + 14 * DAY_IN_SECONDS ) ) : ?>
+									<br><strong style="color:#b32d2e">Cestovný poriadok čoskoro skončí a nový sa zatiaľ nepodarilo stiahnuť. Keď ŽSR zverejní nový GTFS, nahrajte ho nižšie (môžete aj vopred, použije sa od dňa platnosti).</strong>
+								<?php endif; ?>
 							<?php endif; ?>
 							<?php if ( MV_Fetcher::is_zip( MV_Fetcher::gtfs_copy() ) ) : ?>
 								<br>Uložená kópia GTFS: <?php echo esc_html( size_format( filesize( MV_Fetcher::gtfs_copy() ) ) ); ?> z <?php echo self::when( filemtime( MV_Fetcher::gtfs_copy() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
