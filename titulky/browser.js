@@ -869,7 +869,7 @@ function detectAspect(w, h) {
 // Predvolene jeden rečník a jeden štýl. Ďalších rečníkov pridáva a odoberá používateľ; každý má meno,
 // farbu (na časovej osi a v zozname), vlastný štýl titulkov a vlastnú polohu pre každý formát.
 // Rečník s id 1 je hlavný: jeho štýl je state.style a nedá sa odobrať.
-const SPK_COLORS = ["#6c5cff", "#19b8e8", "#f5a524", "#ef5da8", "#22c55e", "#f97316"];
+const SPK_COLORS = ["#8AB4FF", "#5EEAD4", "#FFB05C", "#ef5da8", "#22c55e", "#f97316"]; // farby ORBITA: Ľad, Aurora, Slnko
 const newSpk = (id) => ({ id, name: tr("Rečník") + " " + id, color: SPK_COLORS[(id - 1) % SPK_COLORS.length] });
 const multiSpk = () => state.spk.length > 1;
 const spkById = (id) => state.spk.find((x) => x.id === id) || state.spk[0] || newSpk(1);
@@ -2309,7 +2309,7 @@ function renderStats() {
   const rows = statSeries(statDays), sum = (k) => rows.reduce((a, x) => a + x[k], 0);
   const card = (label, val) => `<div class="stat-card"><small>${label}</small><strong>${val.toLocaleString(LOCALE)}</strong></div>`;
   $("statCards").innerHTML = card("Zobrazenia", sum("v")) + card("Unikátni návštevníci", sum("u")) + card("Registrácie", sum("r")) + card("Aktívne predplatné", statData.active || 0);
-  drawStatChart($("chartVisits"), rows, [["v", "#7c6cff"], ["u", "#19b8e8"]]);
+  drawStatChart($("chartVisits"), rows, [["v", "#8AB4FF"], ["u", "#5EEAD4"]]);
   drawStatChart($("chartRegs"), rows, [["r", "#ff8a3d"]]);
   document.querySelectorAll("#statRange button").forEach((b) => b.classList.toggle("on", +b.dataset.d === statDays));
 }

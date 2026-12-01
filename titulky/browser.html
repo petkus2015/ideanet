@@ -10,10 +10,10 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c6cff'/%3E%3Cstop offset='1' stop-color='%2319b8e8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url%28%23g%29'/%3E%3Crect x='11' y='16' width='42' height='32' rx='6' fill='none' stroke='%23fff' stroke-width='4.5'/%3E%3Cpath d='M19 30h9M33 30h12M19 39h16M40 39h5' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#060916">
+<meta name="theme-color" content="#05060A">
 <link rel="canonical" href="https://subgen.ideanet.sk/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,400;0,700;1,800&family=Poppins:wght@400;700&family=Bebas+Neue&family=Roboto+Slab:wght@400;700&family=Cairo:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,400;0,700;1,800&family=Poppins:wght@400;700&family=Bebas+Neue&family=Roboto+Slab:wght@400;700&family=Cairo:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;700;900&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#060916;--side:#070b1d;--card:rgba(13,19,46,.72);--card2:#111836;--line:rgba(130,150,255,.12);--line2:rgba(130,150,255,.22);--text:#eef0fb;--muted:#8c93b8;--a:#7c6cff;--b:#19b8e8;--grad:linear-gradient(90deg,#7c6cff,#19b8e8);--sun:linear-gradient(135deg,#6c5cff,#c04dff 40%,#ff3d8a 70%,#ff9a3d);--disp:"Barlow",Inter,system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -890,13 +890,174 @@ summary{font-size:15px;min-height:44px;align-items:center}
   .steps{top:64px}
   .card,.panel{padding:16px}
 }
+/* ===== vzhľad ORBITA (návrh „Jednotný dizajn služieb“) =====
+   čierny priestor, tenké linky, svetlo len tam, kde sa niečo deje. Akcent služby Titulky = Ľad #8AB4FF,
+   používa sa iba ako žiara (tlačidlo, aktívny krok, výber, priebeh), nikdy ako plocha.
+   Písmo: Barlow verzálkami (nadpisy), Inter (texty), JetBrains Mono (štítky, časy, technické údaje). */
+:root{--o-bg:#05060A;--o-card:#0B0D13;--o-in:#07080D;--o-tile:#11141C;--o-sel:#141824;--o-txt:#F2F4F8;--o-txt2:#C9CEDA;--o-sub:#A3A9B7;--o-lbl:#8A91A2;
+  --ac:138,180,255;--o-ok:#5EEAD4;--o-line:rgba(255,255,255,.08);--o-line2:rgba(255,255,255,.14);
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--disp:Barlow,Inter,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --bg:var(--o-bg);--side:rgba(5,6,10,.86);--card:var(--o-card);--card2:var(--o-in);--card3:var(--o-tile);--line:var(--o-line);--line2:var(--o-line2);
+  --text:var(--o-txt);--text2:var(--o-txt2);--muted:var(--o-sub);--a:#8AB4FF;--a-hover:#A6C6FF;--b:#8AB4FF;--grad:#8AB4FF;--sun:#F2F4F8;
+  --hover:rgba(255,255,255,.04);--fill:rgba(255,255,255,.05);--sel:#0F1320;--pop:#0E111A;--shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+html,body{background:var(--o-bg)!important}
+body{font-family:var(--font);color:var(--o-txt);letter-spacing:0}
+.app{background:var(--o-bg)!important;position:relative;isolation:isolate}
+/* tenký svietiaci oblúk hore (obežná dráha) */
+.app::before{content:"";position:fixed;left:-15%;right:-15%;top:-1660px;height:1800px;border-radius:50%;border-bottom:1px solid rgba(var(--ac),.26);box-shadow:0 30px 100px -20px rgba(var(--ac),.15);pointer-events:none;z-index:-1}
+::selection{background:rgba(var(--ac),.35)}
+/* typografia */
+h1,.side-name,.disp-t{font-family:var(--disp)!important;text-transform:uppercase!important;font-weight:500!important}
+h1{font-size:clamp(30px,4vw,52px)!important;line-height:1!important;letter-spacing:.08em!important}
+.grad{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--o-txt)!important}
+.sub{color:var(--o-sub)!important;font-size:15px!important;line-height:1.6;letter-spacing:0!important}
+.side-name{font-size:15px!important;font-weight:600!important;letter-spacing:.34em!important}
+.plabel,.panel h3,.card h3,.side-h,.lsec,.sellbl,.trsubs-row label,.stat-card small{font-family:var(--mono)!important;font-size:11px!important;font-weight:400!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:var(--o-lbl)!important}
+.card-title{font-family:var(--font)!important;font-size:15px!important;font-weight:600!important;color:var(--o-txt)!important;letter-spacing:0!important;text-transform:none!important}
+.lsec{font-size:12px!important}
+.tl-time,.out-time,.ct-tc,.segment button,.segments .segment button:first-child,output,.cut-sum b,.asr-banner output,.busy output,.drop small,.mono{font-family:var(--mono)!important}
+.nav,.step b,.tname,.fuse,.btn,.mini,.mini-btn,.libpos button,.speeds button,.cut-head,.tb .lbl,.cbt,.ct-hd b,.mbox h2,.mtabs button,.drop strong,.tr-btn,.export-all{font-family:var(--font)!important;letter-spacing:0!important;text-transform:none!important}
+/* logo: dlaždica so symbolom obežnej dráhy a žiarou */
+.logo,.side .logo,.mlogo{width:36px!important;height:36px!important;border-radius:10px!important;background:var(--o-tile)!important;border:1px solid rgba(255,255,255,.1);box-shadow:0 0 22px -6px rgba(var(--ac),.7)!important;color:var(--o-txt);display:grid;place-items:center;font-size:0!important}
+.logo svg,.mlogo svg{width:20px;height:20px}
+.avatar{background:var(--o-tile)!important;color:var(--o-txt)!important;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 18px -6px rgba(var(--ac),.6)!important}
+/* plochy */
+.side{background:var(--side)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-right:1px solid rgba(255,255,255,.06)!important}
+.card,.panel,#timelineCard,.lcard,.fcard,.out,.stat-card,.plan,.asr-banner{background:var(--o-card)!important;border:1px solid var(--o-line)!important;border-radius:20px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)!important}
+.mbox,.selbar,.setmenu,.spk-menu{background:var(--pop)!important;border:1px solid rgba(var(--ac),.35)!important;border-radius:16px!important;box-shadow:0 24px 60px -20px rgba(0,0,0,.9),0 0 30px -14px rgba(var(--ac),.7)!important}
+.modal{background:rgba(5,6,10,.72)}
+/* kroky: očíslované linky 01–04 */
+.steps{counter-reset:krok;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:16px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.content.ws .steps{background:transparent!important}
+.step{counter-increment:krok;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;padding:14px 2px 6px!important;border:0!important;border-top:2px solid rgba(255,255,255,.08)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;min-height:0!important;color:var(--o-lbl)!important;font-size:13px!important;text-align:left}
+.step::before{content:counter(krok,decimal-leading-zero);font-family:var(--mono);font-size:12px;color:var(--o-lbl)}
+.step .ic{display:none!important}
+.step b{font-size:15px!important;font-weight:500!important;color:var(--o-txt2)!important}
+.step:hover:not(:disabled){background:transparent!important;border-top-color:rgba(255,255,255,.2)!important}
+.step.on{border-top-color:rgb(var(--ac))!important;box-shadow:0 -10px 18px -14px rgba(var(--ac),.9)!important;background:transparent!important}
+.step.on::before{color:rgb(var(--ac))}
+.step.on b{color:var(--o-txt)!important;font-weight:600!important}
+/* navigácia v menu */
+.nav{border-radius:999px!important;color:var(--o-sub)!important;font-size:14px!important}
+.nav.on{background:var(--o-sel)!important;color:var(--o-txt)!important;box-shadow:inset 0 0 0 1px rgba(var(--ac),.4),0 0 22px -6px rgba(var(--ac),.8)!important}
+.nav[data-page]:not(.on):hover{background:transparent!important;color:var(--o-txt)!important}
+/* tlačidlá: hlavné biela pilulka so žiarou, ostatné obrysové pilulky */
+.export-all{background:var(--o-txt)!important;color:var(--o-bg)!important;border:0!important;border-radius:999px!important;font-size:12px!important;font-weight:600!important;letter-spacing:.12em!important;text-transform:uppercase!important;min-height:48px;box-shadow:0 0 28px -6px rgba(var(--ac),.9)!important;transition:box-shadow .2s,transform .2s}
+.export-all:hover:not(:disabled){box-shadow:0 0 36px -4px rgba(var(--ac),1)!important;transform:translateY(-1px)}
+.export-all:disabled{opacity:.4;box-shadow:none!important}
+.btn,.mini,.mini-btn,.fuse,.libpos button,.row-btns button,.stat-refresh,.seg-btns button,.add-btn,.tr-btn,.login-btn,.ghost-btn,.asr-banner button,.support-link{background:transparent!important;border:1px solid rgba(255,255,255,.16)!important;color:var(--o-txt)!important;border-radius:999px!important;font-size:13px!important;font-weight:500!important;box-shadow:none!important}
+.btn:hover,.mini:hover,.mini-btn:hover,.fuse:hover,.libpos button:hover,.row-btns button:hover,.stat-refresh:hover,.seg-btns button:hover,.add-btn:hover,.tr-btn:hover,.tr-btn[aria-expanded=true],.login-btn:hover,.ghost-btn:hover,.asr-banner button:hover,.support-link:hover{background:rgba(255,255,255,.04)!important;border-color:rgba(var(--ac),.5)!important;color:var(--o-txt)!important}
+.btn{text-transform:uppercase!important;letter-spacing:.12em!important;font-size:12px!important;font-weight:600!important}
+.login-btn,.support-link{border-radius:14px!important}
+.gear,.icon-btn,.tl-play,.transport button,.sel-x{background:transparent!important;border:1px solid rgba(255,255,255,.12)!important;color:var(--o-txt2)!important;border-radius:999px!important}
+.gear:hover,.icon-btn:hover,.tl-play:hover,.gear[aria-expanded=true]{border-color:rgba(var(--ac),.5)!important;color:var(--o-txt)!important;box-shadow:0 0 16px -6px rgba(var(--ac),.9)!important}
+.tl-play{border-color:rgba(var(--ac),.5)!important;color:var(--o-txt)!important;box-shadow:0 0 18px -6px rgba(var(--ac),.9)!important}
+.fcard.on .fuse,.libpos button.on,.mini-btn.on,.seg-btns button.on{background:var(--o-sel)!important;color:var(--o-txt)!important;border-color:rgba(var(--ac),.6)!important;box-shadow:0 0 16px -4px rgba(var(--ac),.8)!important}
+.btn-stop{background:transparent!important;border:1px solid rgba(255,92,122,.5)!important;color:#FF8FA3!important;border-radius:999px!important}
+.btn-stop:hover{background:rgba(255,92,122,.12)!important}
+.tr-btn svg,.support-link svg,.ghost-btn svg,.cbt svg,.trsubs-arrow,.drop-icon{color:rgb(var(--ac))!important;text-shadow:none!important}
+.mlink,.acct-set,a{color:#C9D3E6}
+.mlink:hover,a:hover{color:#fff}
+/* výbery: štýly, animácie, voľby */
+.opt,.trt,.speeds button,.cbt{background:var(--o-in)!important;border:1px solid var(--o-line)!important;border-radius:12px!important;color:var(--o-sub)!important;box-shadow:none!important}
+.opt:hover,.trt:hover,.speeds button:hover,.cbt:hover:not(:disabled){border-color:rgba(255,255,255,.2)!important;background:var(--o-in)!important}
+.opt.on,.trt.on,.speeds button.on{color:var(--o-txt)!important;border-color:rgba(var(--ac),.6)!important;box-shadow:0 0 18px -6px rgba(var(--ac),.8)!important;background:var(--o-in)!important}
+.tile,.atile,.stile{border-radius:12px!important;border:1px solid var(--o-line)!important;background:var(--o-in)!important;box-shadow:none!important;overflow:hidden}
+.tile .tsample,.atile .asmp,.sample{background:#151925!important}
+.tile .tname,.atile .tname{background:var(--o-in)!important;color:var(--o-sub)!important;font-size:12px!important;font-weight:400!important;padding:7px 0!important}
+.tile.on,.atile.on,.stile.on,.lcard.on,.fcard.on{border-color:rgba(var(--ac),.7)!important;box-shadow:0 0 22px -6px rgba(var(--ac),.85)!important}
+.tile.on .tname,.atile.on .tname{color:var(--o-txt)!important;font-weight:500!important}
+.favwrap.fav>.tile,.favwrap.fav>.atile{border-color:rgba(255,176,92,.45)!important}
+.lcard.fav,.fcard.fav{border-color:rgba(255,176,92,.4)!important}
+.spk-row{background:var(--o-in)!important;border:1px solid var(--o-line)!important;border-radius:12px!important}
+.spk-row.on{background:#0F1320!important;border-color:color-mix(in srgb,var(--c) 60%,transparent)!important;box-shadow:0 0 22px -10px var(--c)!important}
+.spk-row .dot,.segments .spk .dot{box-shadow:0 0 10px var(--c)}
+.spk-badge,.ftag{border-color:rgba(255,255,255,.14)!important;color:var(--o-txt2)!important}
+/* prepínač: zapnutý = akcent so žiarou, tmavý gombík */
+.sw{background:#1A1E29!important;width:44px!important;height:26px!important}
+.sw::after{width:20px!important;height:20px!important;top:3px!important;left:3px!important;background:var(--o-txt)!important;box-shadow:none!important}
+.sw[aria-checked=true]{background:rgb(var(--ac))!important;box-shadow:0 0 16px -2px rgba(var(--ac),.8)}
+.sw[aria-checked=true]::after{left:21px!important;background:var(--o-bg)!important}
+.mtabs{background:var(--o-in)!important;border:1px solid var(--o-line);border-radius:16px!important;padding:4px}
+.mtabs button{border-radius:12px!important;color:var(--o-lbl)!important;font-size:13px!important}
+.mtabs button.on{background:var(--o-sel)!important;color:var(--o-txt)!important;box-shadow:inset 0 0 0 1px rgba(var(--ac),.4),0 0 18px -8px rgba(var(--ac),.9)!important}
+/* polia */
+select,input[type=color],.mform input,.seg-search,.brand-tools input[type=text],.lang-note select,.trsubs-row select,#tlSpeed,.ct-tools select{background-color:var(--o-in)!important;color:var(--o-txt)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:12px!important;min-height:44px;font-family:var(--font)}
+select:focus-visible,.mform input:focus-visible,.seg-search:focus-visible,.brand-tools input[type=text]:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid rgb(var(--ac))!important;outline-offset:2px;box-shadow:none}
+input[type=range]{accent-color:rgb(var(--ac))!important}
+/* text titulkov: čas v mono akcentom, vybraný riadok so žiarou */
+.segment{background:transparent!important;border:1px solid transparent!important;border-radius:12px!important}
+.segment:hover{background:#0F1219!important}
+.segment button,.segments .segment button:first-child{color:rgb(var(--ac))!important;font-size:12px!important}
+.segment.active{background:#0F1320!important;border-color:rgba(var(--ac),.45)!important;box-shadow:0 0 22px -10px rgba(var(--ac),.9)!important}
+.segment.sel{background:#0F1320!important;border-color:rgba(var(--ac),.6)!important}
+.segments.spk-on .segment{border-left:3px solid var(--c)!important}
+.segment textarea{color:var(--o-txt2)!important}
+.segment.active textarea{color:var(--o-txt)!important}
+/* nahratie */
+.drop{background:var(--o-in)!important;border:1px dashed rgba(var(--ac),.4)!important;border-radius:16px!important;box-shadow:inset 0 0 60px -20px rgba(var(--ac),.22)!important;min-height:300px;justify-content:center}
+.drop:hover,.drop.over{border-color:rgba(var(--ac),.8)!important;box-shadow:inset 0 0 70px -16px rgba(var(--ac),.35)!important;background:var(--o-in)!important}
+.drop-icon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(var(--ac),.5);box-shadow:0 0 36px -6px rgba(var(--ac),.8)!important;color:var(--o-txt)!important;font-size:24px!important}
+.drop strong{font-size:20px!important;font-weight:600!important}
+.drop small{color:var(--o-lbl)!important;font-size:12px!important}
+.rowlang{color:var(--o-txt2)!important}
+/* stav a priebeh */
+.bar{background:rgba(255,255,255,.08)!important;height:3px!important}
+.bar i,.out-prog .bar i,.plan .bar i{background:rgb(var(--ac))!important;box-shadow:0 0 10px rgba(var(--ac),.9)}
+.spinner{border-color:rgba(255,255,255,.08)!important;border-top-color:rgb(var(--ac))!important}
+.asr-banner b{font-weight:600}
+.plan strong{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--o-txt)!important;font-family:var(--disp)!important;text-transform:uppercase;letter-spacing:.14em!important}
+.banner{background:rgba(255,176,92,.08)!important;border:1px solid rgba(255,176,92,.35)!important;color:var(--o-txt)!important;border-radius:14px!important}
+.mok,.mmsg.ok{color:var(--o-ok)!important}
+/* menu účtu */
+.acct:hover,.acct[aria-expanded=true]{background:rgba(255,255,255,.03)!important}
+.spk-menu button:hover,.spk-menu button:focus-visible{background:var(--o-sel)!important}
+.trsubs{background:var(--o-in)!important;border:1px solid var(--o-line)!important;border-radius:16px!important}
+.side-empty{border:1px dashed rgba(255,255,255,.12)!important;border-radius:16px!important;color:var(--o-sub)!important}
+/* časová os titulkov a strihu */
+.tl-scroll{background:var(--o-in)!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:12px!important}
+.tl-band{background:rgba(var(--ac),.16)!important;border-color:rgba(var(--ac),.7)!important}
+.tl-playhead,.ct-playhead{background:var(--o-txt)!important;box-shadow:0 0 12px 1px rgba(var(--ac),.9)!important}
+.ct-playhead::before{background:var(--o-txt)!important}
+#timelineCard.cut-mode{background:var(--o-card)!important}
+.ct-tools,.ct-heads,.ct-tc{background:var(--o-in)!important}
+.ct-body,.ct-scroll{background:#090B11!important}
+.ct-inner{background:linear-gradient(#07080D 0 34px,transparent 34px)!important}
+.clip{background:rgba(var(--ac),.12)!important;box-shadow:inset 0 0 0 1px rgba(var(--ac),.4)!important}
+.clip .cl-name{background:rgba(var(--ac),.22)!important;color:#DCE6FF!important}
+.clip.sel{box-shadow:inset 0 0 0 2px rgb(var(--ac)),0 0 16px -4px rgba(var(--ac),.9)!important}
+.clip.sel .cl-name{background:rgba(var(--ac),.45)!important;color:#fff!important}
+.trim{background:rgb(var(--ac))!important}
+.aclip{background:rgba(94,234,212,.08)!important;box-shadow:inset 0 0 0 1px rgba(94,234,212,.4)!important}
+.aclip.sel{box-shadow:inset 0 0 0 2px #5EEAD4!important}
+.ctr.on{background:rgb(var(--ac))!important;color:var(--o-bg)!important}
+.ct-hd::before{background:rgb(var(--ac))!important}.ct-hd.a::before{background:#5EEAD4!important}
+.ct-add{border-color:rgba(var(--ac),.5)!important;background:rgba(var(--ac),.08)!important}
+.ct-add:hover{background:rgba(var(--ac),.18)!important;box-shadow:0 0 18px -6px rgba(var(--ac),.9)}
+.tb.red svg{color:#FF8FA3!important}
+.ct-tc{color:var(--o-txt)!important}
+/* rozloženie */
+.content{padding-top:28px}
+.head{margin-bottom:24px!important}
+.steps{background:var(--o-bg)!important}
+.lg .c1{background:#8AB4FF!important}.lg .c2{background:#5EEAD4!important}
+@media(max-width:820px){
+  .app::before{left:-60%;right:-60%;top:-880px;height:1000px}
+  .step{font-size:0!important}
+  .side{border-bottom:1px solid rgba(255,255,255,.06)!important}
+  .steps{gap:6px!important}
+  .step{padding:10px 0 4px!important;align-items:center!important;text-align:center!important}
+  .step::before{font-size:11px}
+  .step b{font-size:12px!important}
+  .export-all{min-height:52px}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="side" id="side">
     <div class="side-top">
-      <div class="logo">▶</div>
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 11h10M8.5 15h7"/><circle cx="19.07" cy="4.93" r="2" fill="#8AB4FF" stroke="#11141C" stroke-width="2"/></svg></div>
       <span class="side-name">Subgen</span>
     </div>
     <div class="setmenu" id="setMenu" hidden>
@@ -1207,7 +1368,7 @@ summary{font-size:15px;min-height:44px;align-items:center}
 <div class="modal" id="authModal" hidden>
   <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <button class="sel-x mclose" id="authClose" type="button" aria-label="Zavrieť" title="Zavrieť">✕</button>
-    <div class="mlogo">▶</div>
+    <div class="mlogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 11h10M8.5 15h7"/><circle cx="19.07" cy="4.93" r="2" fill="#8AB4FF" stroke="#11141C" stroke-width="2"/></svg></div>
     <h2 id="authTitle">Prihlás sa a exportuj</h2>
     <p class="msub" id="authSub">Export videa je pre predplatiteľov Subgen za 4,90 € ročne.</p>
     <div class="mtabs" id="authTabs" role="tablist">
