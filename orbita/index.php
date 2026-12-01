@@ -19,7 +19,7 @@ $config = [
     // Verejná adresa stránky (pre canonical a Open Graph), napr. https://orbita.sk/
     'site_url' => '',
     'title'    => 'ORBITA — titulky, konvertor a sťahovač videí',
-    'description' => 'Orbita prepíše reč na titulky, prevedie súbory medzi formátmi a stiahne video. Tri nástroje s rovnakým ovládaním, priamo v prehliadači.',
+    'description' => 'Orbita prepíše reč na titulky, prevedie súbory medzi formátmi a stiahne video. Tri nástroje s rovnakým ovládaním, priamo v prehliadači. Video na titulky sa nikam neposiela.',
     // Adresy jednotlivých nástrojov (relatívne alebo celé URL).
     'urls' => [
         'titulky'   => 'titulky/',
@@ -43,8 +43,8 @@ function e(mixed $s): string
 $services = [
     'titulky' => [
         'name'  => 'Titulky',
-        'text'  => 'Prepis reči na titulky, ktoré si v editore prejdete a upravíte po riadkoch.',
-        'chips' => ['Prepis', 'Editor', 'Úpravy'],
+        'text'  => 'Prepis reči na titulky priamo vo vašom prehliadači. Video sa nikam neposiela, stiahne sa iba model na rozpoznávanie reči. Titulky potom upravíte v editore po riadkoch.',
+        'chips' => ['Video zostáva u vás', 'Prepis', 'Editor'],
         'rgb'   => '138,180,255',
         'icon'  => '<path d="M7 11h10M8.5 15h7"/>',
     ],
@@ -195,6 +195,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
         <h2 id="preco-h" class="disp">Menej okolo, viac v strede</h2>
       </div>
       <div class="grid grid-why">
+        <div class="card why why-accent t-titulky"><svg class="why-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg><h3>Súkromie pri titulkoch</h3><p>Video sa nikam nenahráva. Otvorí sa vo vašom prehliadači, zo servera sa stiahne iba model na rozpoznávanie reči a prepis aj úpravy prebiehajú u vás.</p></div>
         <div class="card why"><h3>Jedno ovládanie</h3><p>Rovnaké rozloženie, tlačidlá a farby vo všetkých troch nástrojoch. Čo sa naučíte raz, platí všade.</p></div>
         <div class="card why"><h3>Bez inštalácie</h3><p>Všetko beží vo webovom prehliadači, na počítači aj v telefóne.</p></div>
         <div class="card why"><h3>Čitateľné za tmy</h3><p>Čierne pozadie, vysoký kontrast a svetlo len tam, kde sa niečo deje.</p></div>
