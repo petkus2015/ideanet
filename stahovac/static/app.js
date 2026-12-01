@@ -2,6 +2,9 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
+  // preklady (i18n.js): jazyk podľa prehliadača; srv() preloží hlášku zo servera
+  const I = window.I18N || { lang: 'sk', t: (k) => k, srv: (m) => m };
+  const t = I.t, srv = I.srv;
   const el = {
     url: $('url'), clear: $('clear'), paste: $('paste'), fetch: $('fetch'),
     notice: $('notice'), loading: $('loading'), result: $('result'),
@@ -84,7 +87,7 @@
       await ensureHuman(true);
       return api(path, opts, true);
     }
-    if (!res.ok) throw new Error(data.error || 'Server je nedostupný. Skúste to znova.');
+    if (!res.ok) throw new Error(data.error ? srv(data.error) : t('serverDown'));
     return data;
   }
 
@@ -110,7 +113,7 @@
       return true;
     })().catch((err) => {
       humanPromise = null;
-      throw new Error('Overenie proti robotom sa nepodarilo. Obnovte stránku a skúste to znova.');
+      throw new Error(t('verifyFail'));
     });
     return humanPromise;
   }
@@ -138,13 +141,13 @@
   el.paste.addEventListener('click', async () => {
     try {
       const text = await navigator.clipboard.readText();
-      if (!text) { toast('Schránka je prázdna'); return; }
+      if (!text) { toast(t('clipEmpty')); return; }
       el.url.value = extractUrl(text);
       onInput();
       findVideo();
     } catch {
       el.url.focus();
-      toast('Podržte prst v poli a zvoľte Vložiť');
+      toast(t('clipHint'));
     }
   });
   el.fetch.addEventListener('click', findVideo);
@@ -161,8 +164,8 @@
     el.url.value = url;
     onInput();
     el.notice.hidden = true;
-    if (!url) { showError('Vložte odkaz na video.'); return; }
-    if (!platformOf(url)) { showError('Podporované sú odkazy z TikToku, Instagramu, YouTube a Facebooku.'); return; }
+    if (!url) { showError(srv('Vložte odkaz na video.')); return; }
+    if (!platformOf(url)) { showError(srv('Podporované sú odkazy z TikToku, Instagramu, YouTube a Facebooku.')); return; }
 
     stopJob(true);
     el.result.hidden = true;
@@ -196,7 +199,7 @@
     el.uploader.textContent = v.uploader ? (/\s/.test(v.uploader) ? String(v.uploader) : `@${String(v.uploader).replace(/^@/, '')}`) : '';
     el.uploader.hidden = !v.uploader;
     el.dims.textContent = v.width && v.height
-      ? `Originál: ${v.width} × ${v.height}${v.width < v.height ? ' (na výšku)' : ''}` : '';
+      ? t('dims', { w: v.width, h: v.height }) + (v.width < v.height ? t('portrait') : '') : '';
 
     el.options.innerHTML = '';
     v.options.forEach((o, i) => {
@@ -206,14 +209,14 @@
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', i === 0 ? 'true' : 'false');
       const res = o.width && o.height ? `${o.width}×${o.height}` : '';
-      const sub = [res, o.fps && o.fps > 30 ? `${o.fps} fps` : '', o.codec, o.hint].filter(Boolean).join(' · ');
+      const sub = [res, o.fps && o.fps > 30 ? `${o.fps} fps` : '', o.codec, srv(o.hint)].filter(Boolean).join(' · ');
       b.innerHTML = `<span class="radio"></span>
         <span class="txt"><span class="name"></span><span class="sub"></span></span>
         <span class="size"></span>`;
-      b.querySelector('.name').textContent = o.label;
+      b.querySelector('.name').textContent = srv(o.label);
       if (o.id === 'original') {
-        const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'NAJLEPŠIA';
-        b.querySelector('.name').appendChild(t);
+        const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = t('best');
+        b.querySelector('.name').appendChild(tag);
       }
       b.querySelector('.sub').textContent = sub;
       b.querySelector('.size').textContent = o.size ? `~${fmtBytes(o.size)}` : '';
@@ -237,7 +240,7 @@
   function resetDownloadButton() {
     el.download.disabled = false;
     el.download.classList.remove('done');
-    el.download.querySelector('span').textContent = 'Stiahnuť';
+    el.download.querySelector('span').textContent = t('download');
     el.download.onclick = startDownload;
     el.cancel.hidden = true;
   }
@@ -246,9 +249,9 @@
     if (!current || !selected || job) return;
     el.notice.hidden = true;
     el.download.disabled = true;
-    el.download.querySelector('span').textContent = 'Sťahujem…';
+    el.download.querySelector('span').textContent = t('downloading');
     el.progress.hidden = false;
-    setProgress('Pripravujem…', null, '');
+    setProgress(t('preparing'), null, '');
     try {
       await ensureHuman();
       const { id } = await api(apiUrl('download'), {
@@ -292,24 +295,24 @@
     if (!job || job.id !== id) return;
 
     if (s.status === 'queued') {
-      setProgress('V poradí…', null, '');
+      setProgress(t('queued'), null, '');
     } else if (s.status === 'downloading') {
-      const part = selected.audio ? 'zvuk' : (s.stream > 1 ? 'zvukovú stopu' : 'video');
+      const label = selected.audio ? t('dlAudio') : (s.stream > 1 ? t('dlTrack') : t('dlVideo'));
       const sub = [
-        s.total ? `${fmtBytes(s.downloaded)} z ${fmtBytes(s.total)}` : fmtBytes(s.downloaded),
+        s.total ? t('of', { a: fmtBytes(s.downloaded), b: fmtBytes(s.total) }) : fmtBytes(s.downloaded),
         s.speed ? `${fmtBytes(s.speed)}/s` : '',
-        s.eta ? `zostáva ${fmtDur(s.eta)}` : '',
+        s.eta ? t('left', { t: fmtDur(s.eta) }) : '',
       ].filter(Boolean).join(' · ');
-      setProgress(`Sťahujem ${part}…`, s.percent, sub);
+      setProgress(label, s.percent, sub);
     } else if (s.status === 'processing') {
-      setProgress('Spájam obraz a zvuk…', null, 'bez prekódovania, kvalita zostáva pôvodná');
+      setProgress(t('merging'), null, t('mergingSub'));
     } else if (s.status === 'done') {
       finishJob(id, s);
       return;
     } else if (s.status === 'error' || s.status === 'cancelled') {
       stopJob();
       el.progress.hidden = true;
-      if (s.status === 'error') showError(s.error || 'Sťahovanie zlyhalo.');
+      if (s.status === 'error') showError(s.error ? srv(s.error) : t('failed'));
       return;
     }
     job.timer = setTimeout(poll, 700);
@@ -320,46 +323,46 @@
     el.cancel.hidden = true;
     const href = apiUrl(`jobs/${id}/file`);
     if (selected && selected.client) { finishClientConvert(href, s, selected.aformat); return; }
-    setProgress('Hotovo', 100, `${s.filename} · ${fmtBytes(s.size)}`);
+    setProgress(t('done'), 100, `${s.filename} · ${fmtBytes(s.size)}`);
     triggerSave(href, s.filename);
     vibrate(40);
-    toast('Video sa ukladá do zariadenia');
+    toast(t('savingVideo'));
     el.download.disabled = false;
     el.download.classList.add('done');
-    el.download.querySelector('span').textContent = 'Uložiť znova';
+    el.download.querySelector('span').textContent = t('saveAgain');
     el.download.onclick = () => triggerSave(href, s.filename);
   }
 
   // ------------------------------------------------------------------ prevod zvuku v prehliadači
   // Keď server nemá ffmpeg (bežný PHP hosting), stiahne pôvodný zvuk a do MP3/WAV ho prevedie prehliadač.
   async function finishClientConvert(href, s, fmt) {
-    const label = fmt === 'mp3' ? 'Prevádzam do MP3…' : 'Prevádzam do WAV…';
+    const label = fmt === 'mp3' ? t('toMp3') : t('toWav');
     el.download.disabled = true;
     el.download.querySelector('span').textContent = label;
-    setProgress(label, null, 'prevod beží v prehliadači');
+    setProgress(label, null, t('inBrowser'));
     try {
       const res = await fetch(href);
       if (!res.ok) throw new Error('download');
       const audio = await decodeAudio(await res.arrayBuffer());
       const blob = fmt === 'mp3'
-        ? await encodeMp3(audio, (p) => setProgress(label, p * 100, 'prevod beží v prehliadači'))
+        ? await encodeMp3(audio, (p) => setProgress(label, p * 100, t('inBrowser')))
         : encodeWav(audio);
       const name = (s.filename || 'zvuk').replace(/\.[^.]+$/, '') + '.' + fmt;
       const url = URL.createObjectURL(blob);
-      setProgress('Hotovo', 100, `${name} · ${fmtBytes(blob.size)}`);
+      setProgress(t('done'), 100, `${name} · ${fmtBytes(blob.size)}`);
       triggerSave(url, name);
       vibrate(40);
-      toast('Zvuk sa ukladá do zariadenia');
+      toast(t('savingAudio'));
       el.download.disabled = false;
       el.download.classList.add('done');
-      el.download.querySelector('span').textContent = 'Uložiť znova';
+      el.download.querySelector('span').textContent = t('saveAgain');
       el.download.onclick = () => triggerSave(url, name);
     } catch (err) {
       el.progress.hidden = true;
       resetDownloadButton();
       showError(err && err.message === 'download'
-        ? 'Zvuk sa nepodarilo stiahnuť zo servera. Skúste to znova.'
-        : 'Tento prehliadač nevie zvuk previesť. Skúste Chrome, Safari alebo Firefox.');
+        ? t('audioDlFail')
+        : t('audioConvFail'));
     }
   }
 
@@ -443,7 +446,7 @@
   el.cancel.addEventListener('click', () => {
     stopJob();
     el.progress.hidden = true;
-    toast('Sťahovanie zrušené');
+    toast(t('cancelled'));
   });
 
   // ------------------------------------------------------------------ história
@@ -470,7 +473,7 @@
       txt.className = 'h-txt';
       txt.innerHTML = '<div class="h-title"></div><div class="h-sub"></div>';
       txt.querySelector('.h-title').textContent = h.title;
-      txt.querySelector('.h-sub').textContent = `${PLATFORM_NAMES[h.platform] || ''} · ${new Date(h.at).toLocaleDateString('sk-SK')}`;
+      txt.querySelector('.h-sub').textContent = `${PLATFORM_NAMES[h.platform] || ''} · ${new Date(h.at).toLocaleDateString(I.lang)}`;
       b.append(img, txt);
       b.addEventListener('click', () => { el.url.value = h.url; onInput(); findVideo(); });
       li.appendChild(b);

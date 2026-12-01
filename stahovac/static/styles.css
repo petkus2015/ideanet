@@ -337,6 +337,7 @@ html { overflow-x: clip; }
   .actions { gap: 10px; flex-wrap: nowrap; }
   .actions .ghost { flex: 1; padding: 0 18px; }
   .actions .primary { flex: 1.6; padding: 0 20px; }
+  .actions .btn { white-space: nowrap; padding: 0 14px; gap: 8px; letter-spacing: .08em; }
   .steps { display: none; }
   .meta { padding: 16px 18px 4px; }
   .result .section-title { padding: 18px 18px 10px; }

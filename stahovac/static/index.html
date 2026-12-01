@@ -26,34 +26,34 @@
       </span>
       <span class="brand-name">ORBITA</span>
       <span class="brand-sep" aria-hidden="true"></span>
-      <span class="brand-svc">Sťahovač</span>
+      <span class="brand-svc" data-i18n="svcS">Sťahovač</span>
     </a>
-    <nav class="services" aria-label="Služby">
-      <a href="../titulky/" class="svc-titulky">Titulky</a>
-      <a href="../konvertor/" class="svc-konvertor">Konvertor</a>
-      <a href="./" class="svc-stahovac on" aria-current="page">Sťahovač</a>
+    <nav class="services" aria-label="Služby" data-i18n-aria="services">
+      <a href="../titulky/" class="svc-titulky" data-i18n="svcT">Titulky</a>
+      <a href="../konvertor/" class="svc-konvertor" data-i18n="svcK">Konvertor</a>
+      <a href="./" class="svc-stahovac on" aria-current="page" data-i18n="svcS">Sťahovač</a>
     </nav>
   </header>
 
   <main class="screen" id="screen">
     <div class="hero">
-      <span class="lbl">Služba 03 · videá</span>
-      <h1 class="disp"><span class="h-desk">Sťahovač</span><span class="h-mob">Videá v pôvodnej kvalite</span></h1>
-      <p class="lead"><span class="h-desk">Videá v pôvodnej kvalite. Vložte odkaz a nájdeme dostupné verzie.</span><span class="h-mob">Vložte odkaz zo sociálnej siete.</span></p>
+      <span class="lbl" data-i18n="eyebrow">Služba 03 · videá</span>
+      <h1 class="disp"><span class="h-desk" data-i18n="svcS">Sťahovač</span><span class="h-mob" data-i18n="h1Mob">Videá v pôvodnej kvalite</span></h1>
+      <p class="lead"><span class="h-desk" data-i18n="leadDesk">Videá v pôvodnej kvalite. Vložte odkaz a nájdeme dostupné verzie.</span><span class="h-mob" data-i18n="leadMob">Vložte odkaz zo sociálnej siete.</span></p>
     </div>
 
     <!-- Vstup -->
     <section class="card input-card" aria-labelledby="urlLabel">
-      <label for="url" class="lbl" id="urlLabel">Odkaz na video</label>
+      <label for="url" class="lbl" id="urlLabel" data-i18n="urlLabel">Odkaz na video</label>
       <div class="field">
         <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off"
                spellcheck="false" placeholder="https://…">
-        <button class="clear-btn" id="clear" type="button" aria-label="Vymazať odkaz" hidden>
+        <button class="clear-btn" id="clear" type="button" aria-label="Vymazať odkaz" data-i18n-aria="clearUrl" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </div>
       <div class="platforms" id="platforms">
-        <span class="platforms-lbl">Podporované:</span>
+        <span class="platforms-lbl" data-i18n="supported">Podporované:</span>
         <span class="chip" data-p="tiktok">TikTok</span>
         <span class="chip" data-p="instagram">Instagram</span>
         <span class="chip" data-p="youtube">YouTube</span>
@@ -62,11 +62,11 @@
       <div class="actions">
         <button class="btn ghost" id="paste" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 4.5V3.5h5v1"/></svg>
-          Vložiť
+          <span data-i18n="paste">Vložiť</span>
         </button>
         <button class="btn primary" id="fetch" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
-          Nájsť video
+          <span data-i18n="find">Nájsť video</span>
         </button>
       </div>
     </section>
@@ -75,7 +75,7 @@
     <div class="notice" id="notice" role="status" hidden></div>
 
     <!-- Načítavanie -->
-    <section class="card skeleton" id="loading" hidden aria-label="Načítavam video">
+    <section class="card skeleton" id="loading" hidden aria-label="Načítavam video" data-i18n-aria="loadingAria">
       <div class="sk-thumb"></div>
       <div class="sk-line"></div>
       <div class="sk-line short"></div>
@@ -94,12 +94,12 @@
         <p class="dims" id="dims"></p>
       </div>
 
-      <h3 class="lbl section-title">Vyberte kvalitu</h3>
-      <div class="options" id="options" role="radiogroup" aria-label="Kvalita"></div>
+      <h3 class="lbl section-title" data-i18n="chooseQuality">Vyberte kvalitu</h3>
+      <div class="options" id="options" role="radiogroup" aria-label="Kvalita" data-i18n-aria="qualityAria"></div>
 
       <div class="progress" id="progress" hidden>
         <div class="progress-head">
-          <span id="progressLabel">Pripravujem…</span>
+          <span id="progressLabel" data-i18n="preparing">Pripravujem…</span>
           <span id="progressPct"></span>
         </div>
         <div class="bar"><span id="progressBar"></span></div>
@@ -108,41 +108,42 @@
 
       <button class="btn primary big" id="download" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>
-        <span>Stiahnuť</span>
+        <span data-i18n="download">Stiahnuť</span>
       </button>
-      <button class="btn ghost big" id="cancel" type="button" hidden>Zrušiť</button>
+      <button class="btn ghost big" id="cancel" type="button" hidden data-i18n="cancel">Zrušiť</button>
     </section>
 
     <!-- Ako to funguje -->
     <ol class="steps">
-      <li><span class="num">01</span><b>Vložte odkaz</b><span>Z aplikácie cez Zdieľať → Kopírovať odkaz.</span></li>
-      <li><span class="num">02</span><b>Vyberte kvalitu</b><span>Ponúkneme všetky dostupné rozlíšenia aj zvuk.</span></li>
-      <li><span class="num">03</span><b>Stiahnite</b><span>Súbor ide priamo do vášho zariadenia.</span></li>
+      <li><span class="num">01</span><b data-i18n="s1t">Vložte odkaz</b><span data-i18n="s1d">Z aplikácie cez Zdieľať → Kopírovať odkaz.</span></li>
+      <li><span class="num">02</span><b data-i18n="s2t">Vyberte kvalitu</b><span data-i18n="s2d">Ponúkneme všetky dostupné rozlíšenia aj zvuk.</span></li>
+      <li><span class="num">03</span><b data-i18n="s3t">Stiahnite</b><span data-i18n="s3d">Súbor ide priamo do vášho zariadenia.</span></li>
     </ol>
 
     <!-- História -->
     <section class="history" id="historyWrap" hidden aria-labelledby="historyTitle">
       <div class="history-head">
-        <h3 class="lbl" id="historyTitle">Nedávne</h3>
-        <button class="link" id="clearHistory" type="button">Vymazať</button>
+        <h3 class="lbl" id="historyTitle" data-i18n="recent">Nedávne</h3>
+        <button class="link" id="clearHistory" type="button" data-i18n="clearHistory">Vymazať</button>
       </div>
       <ul id="history"></ul>
     </section>
 
-    <p class="legal">Sťahujte len videá, ku ktorým máte práva, alebo na osobné použitie v súlade s podmienkami platformy. Chránené automatickým overením proti robotom, bez captchy.</p>
+    <p class="legal" data-i18n="legal">Sťahujte len videá, ku ktorým máte práva, alebo na osobné použitie v súlade s podmienkami platformy. Chránené automatickým overením proti robotom, bez captchy.</p>
   </main>
 
   <!-- Mobil: služby v spodnom paneli -->
-  <nav class="tabbar" aria-label="Služby">
+  <nav class="tabbar" aria-label="Služby" data-i18n-aria="services">
     <a href="../titulky/" class="svc-titulky">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 11h10M8.5 15h7"/></svg>Titulky</a>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 11h10M8.5 15h7"/></svg><span data-i18n="svcT">Titulky</span></a>
     <a href="../konvertor/" class="svc-konvertor">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 10h9l-2.5-2.5M16.5 14h-9l2.5 2.5"/></svg>Konvertor</a>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 10h9l-2.5-2.5M16.5 14h-9l2.5 2.5"/></svg><span data-i18n="svcK">Konvertor</span></a>
     <a href="./" class="svc-stahovac on" aria-current="page">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6.5v8M8.5 11.5 12 15l3.5-3.5M8 17.5h8"/></svg>Sťahovač</a>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6.5v8M8.5 11.5 12 15l3.5-3.5M8 17.5h8"/></svg><span data-i18n="svcS">Sťahovač</span></a>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
