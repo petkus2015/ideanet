@@ -4,8 +4,8 @@
 return [
     'site_url' => 'https://orbita.sk/',
     'urls' => [
-        'titulky'   => 'https://orbita.sk/titulky/',
-        'konvertor' => 'https://orbita.sk/konvertor/',
-        'stahovac'  => 'https://orbita.sk/stahovac/',
+        'titulky'   => 'https://orbita.sk/subgen/',
+        'konvertor' => 'https://orbita.sk/convertor/',
+        'stahovac'  => 'https://orbita.sk/download/',
     ],
 ];

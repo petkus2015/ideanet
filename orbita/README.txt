@@ -6,8 +6,8 @@ ORBITA — landing page
 
 Nahratie na hosting (PHP 8.0 alebo novšie):
 1. Nahrajte obsah priečinka orbita/ cez FTP (index.php, assets/).
-2. Ak nástroje nebežia v podpriečinkoch titulky/, konvertor/, stahovac/
-   vedľa index.php, skopírujte config-vzor.php ako config.php a vpíšte adresy.
+2. Ak nástroje nebežia na orbita.sk/subgen/ (Titulky), /convertor/ (Konvertor) a /download/ (Sťahovač)
+   skopírujte config-vzor.php ako config.php a vpíšte adresy.
 
 Písma Barlow, Inter a JetBrains Mono sú na serveri (assets/fonts, licencia OFL),
 stránka nenačítava nič z cudzích serverov.

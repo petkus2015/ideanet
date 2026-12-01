@@ -22,9 +22,9 @@ $config = [
     'description' => 'Orbita prepíše reč na titulky, prevedie súbory medzi formátmi a stiahne video. Tri nástroje s rovnakým ovládaním, priamo v prehliadači. Video na titulky sa nikam neposiela.',
     // Adresy jednotlivých nástrojov (relatívne alebo celé URL).
     'urls' => [
-        'titulky'   => 'titulky/',
-        'konvertor' => 'konvertor/',
-        'stahovac'  => 'stahovac/',
+        'titulky'   => '/subgen/',
+        'konvertor' => '/convertor/',
+        'stahovac'  => '/download/',
     ],
 ];
 
