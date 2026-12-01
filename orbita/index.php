@@ -9,6 +9,12 @@
 
 declare(strict_types=1);
 
+if (PHP_VERSION_ID < 80000) {
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit('ORBITA vyžaduje PHP 8.0 alebo novšie (na serveri je ' . PHP_VERSION . '). Zmeňte verziu PHP v administrácii hostingu.');
+}
+
 $config = [
     // Verejná adresa stránky (pre canonical a Open Graph), napr. https://orbita.sk/
     'site_url' => '',
@@ -29,9 +35,9 @@ if (is_file(__DIR__ . '/config.php')) {
     }
 }
 
-function e(string $s): string
+function e(mixed $s): string
 {
-    return htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    return htmlspecialchars((string) $s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 }
 
 $services = [

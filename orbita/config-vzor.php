@@ -1,4 +1,5 @@
 <?php
+// Vyžaduje PHP 8.0+.
 // Skopírujte ako config.php a upravte. Zadajte len to, čo chcete zmeniť.
 return [
     'site_url' => 'https://www.vasa-domena.sk/',

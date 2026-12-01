@@ -4,7 +4,7 @@ ORBITA — landing page
 Úvodná stránka pre služby Titulky, Konvertor a Sťahovač podľa návrhu
 „Landing page — desktop / mobil“ (canvas Jednotný dizajn služieb).
 
-Nahratie na hosting (PHP 7.4+):
+Nahratie na hosting (PHP 8.0 alebo novšie):
 1. Nahrajte obsah priečinka orbita/ cez FTP (index.php, assets/).
 2. Ak nástroje nebežia v podpriečinkoch titulky/, konvertor/, stahovac/
    vedľa index.php, skopírujte config-vzor.php ako config.php a vpíšte adresy.
