@@ -6,10 +6,11 @@ OUT=dist/stahovac
 rm -rf dist && mkdir -p "$OUT"
 cp static/styles.css static/app.js static/pow-worker.js static/manifest.webmanifest static/icon.svg static/sw.js "$OUT/"
 cp -r static/vendor "$OUT/vendor"
+cp -r static/fonts "$OUT/fonts"
 cp php/api.php php/common.php php/setup.php php/index.php "$OUT/"
 cp php/NAVOD.txt "$OUT/NAVOD.txt"
 # app.html (zobrazí ho index.php s bezpečnostnými hlavičkami): rozhranie volá api.php namiesto /api/…
-sed 's#<meta name="theme-color" content="\#0b0d1a">#<meta name="theme-color" content="\#0b0d1a">\n  <meta name="stahovac-api" content="api.php">#' \
+sed 's#<meta name="theme-color" content="\#05060A">#<meta name="theme-color" content="\#05060A">\n  <meta name="stahovac-api" content="api.php">#' \
   static/index.html > "$OUT/app.html"
 grep -q 'name="stahovac-api" content="api.php"' "$OUT/app.html"
 ! grep -q '<script>' "$OUT/app.html"   # žiadny inline skript (CSP)
