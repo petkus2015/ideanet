@@ -77,7 +77,6 @@ $action = (string) get_theme_mod( 'relife_newsletter_action', '' );
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
 				<?php if ( '' !== $host_url ) : ?>
 					<a href="<?php echo esc_url( $host_url ); ?>" target="_blank" rel="sponsored noopener"><?php echo esc_html( $host_txt ); ?></a>
-					<span class="rl-footer__host-note"><?php esc_html_e( '(affiliate odkaz)', 'relife' ); ?></span>
 				<?php else : ?>
 					<span><?php echo esc_html( $host_txt ); ?></span>
 				<?php endif; ?>

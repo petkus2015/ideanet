@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.51.1
+- **Pätička:** pri riadku o hostingu je odstránená poznámka „(affiliate odkaz)“. Odkaz ostáva s `rel="sponsored"`; označenie affiliate odkazov je ďalej v pätičke v riadku „Označenie spolupráce a affiliate odkazov“.
+
 ## 1.51.0
 - **Kam na jedlo: metodika hodnotenia a autorita sprievodcu.**
   - **Ako hodnotíme:** sekcia pod zoznamom (odkaz aj v hlavičke) s piatimi kritériami a váhami (jedlo a chuť 40 %, suroviny 20 %, obsluha 15 %, prostredie 10 %, cena za hodnotu 15 %), pravidlami nezávislosti (minimum návštev, platíme si sami, spolupráca označená, preverenie po 12 mesiacoch) a vysvetlením štítkov.
