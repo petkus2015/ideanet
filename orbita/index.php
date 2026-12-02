@@ -58,7 +58,7 @@ $services = [
     'stahovac' => [
         'name'  => 'Sťahovač',
         'text'  => 'Videá v pôvodnej kvalite. Vložíte odkaz a vyberiete z dostupných verzií.',
-        'chips' => ['TikTok', 'Instagram', 'YouTube', 'Facebook'],
+        'chips' => ['TikTok', 'Instagram', 'YouTube', 'Facebook', 'X (Twitter)'],
         'rgb'   => '255,176,92',
         'icon'  => '<path d="M12 6.5v8M8.5 11.5 12 15l3.5-3.5M8 17.5h8"/>',
     ],
