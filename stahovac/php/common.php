@@ -417,7 +417,7 @@ function client_ip(): string
 function security_headers(): void
 {
     header('X-Content-Type-Options: nosniff');
-    header('Referrer-Policy: no-referrer');
+    header('Referrer-Policy: same-origin');
     header('X-Frame-Options: DENY');
     header('Cross-Origin-Opener-Policy: same-origin');
     header('Cross-Origin-Resource-Policy: same-origin');
@@ -430,17 +430,29 @@ function security_headers(): void
 /** API sa smie volať len z vlastnej stránky (nie z cudzích webov). */
 function require_same_origin(): void
 {
+    // Moderné prehliadače posielajú Sec-Fetch-Site – tomu veríme ako prvému.
     $site = strtolower((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? ''));
     if ($site === 'cross-site' || $site === 'same-site') {
         throw new UserError('Požiadavka z cudzej stránky bola zablokovaná.', 403);
     }
-    $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
-    if ($origin !== '') {
-        $host = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
-        if (strtolower((string) parse_url($origin, PHP_URL_HOST)) !== $host) {
-            throw new UserError('Požiadavka z cudzej stránky bola zablokovaná.', 403);
+    if ($site === 'same-origin' || $site === 'none') {
+        return;
+    }
+    // Staršie prehliadače: porovnáme Origin s hostiteľom (aj za proxy/CDN).
+    $origin = strtolower(trim((string) ($_SERVER['HTTP_ORIGIN'] ?? '')));
+    if ($origin === '' || $origin === 'null') {
+        return;
+    }
+    $oh = preg_replace('/^www\./', '', (string) parse_url($origin, PHP_URL_HOST));
+    foreach ([$_SERVER['HTTP_HOST'] ?? '', $_SERVER['HTTP_X_FORWARDED_HOST'] ?? '', $_SERVER['SERVER_NAME'] ?? ''] as $h) {
+        foreach (explode(',', strtolower((string) $h)) as $one) {
+            $one = preg_replace(['/:\d+$/', '/^www\./'], '', trim($one));
+            if ($one !== '' && $one === $oh) {
+                return;
+            }
         }
     }
+    throw new UserError('Požiadavka z cudzej stránky bola zablokovaná.', 403);
 }
 
 /**

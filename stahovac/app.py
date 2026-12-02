@@ -485,7 +485,13 @@ def same_origin_only():
     site = request.headers.get("Sec-Fetch-Site", "")
     origin = request.headers.get("Origin", "")
     host = (request.host or "").split(":")[0].lower()
-    if site in ("cross-site", "same-site") or (origin and (urlparse(origin).hostname or "").lower() != host):
+    if site in ("cross-site", "same-site"):
+        return jsonify(error="Požiadavka z cudzej stránky bola zablokovaná."), 403
+    if site in ("same-origin", "none") or origin in ("", "null"):
+        return None
+    hosts = {h.strip().split(":")[0].removeprefix("www.") for h in
+             [host, *request.headers.get("X-Forwarded-Host", "").lower().split(",")] if h.strip()}
+    if (urlparse(origin).hostname or "").lower().removeprefix("www.") not in hosts:
         return jsonify(error="Požiadavka z cudzej stránky bola zablokovaná."), 403
     return None
 
@@ -493,7 +499,7 @@ def same_origin_only():
 @app.after_request
 def security_headers(resp):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
-    resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    resp.headers.setdefault("Referrer-Policy", "same-origin")
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     if resp.mimetype == "text/html":
