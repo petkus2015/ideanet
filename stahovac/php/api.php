@@ -42,7 +42,9 @@ try {
         guard_post($isPost);
         require_human();
         rate_limit('info', 40, 600);
-        respond(api_info(read_json()));
+        $info = api_info(read_json());
+        $info['h264'] = can_run() && ffmpeg_path() !== null;   // server vie prekódovať do H.264
+        respond($info);
     } elseif ($route === 'download') {
         guard_post($isPost);
         require_human();
@@ -714,6 +716,10 @@ function api_download(array $in): void
     $spec = trim((string) ($in['spec'] ?? 'b'));
     $audio = !empty($in['audio']);
     $aformat = in_array($in['aformat'] ?? '', ['mp3', 'wav'], true) ? $in['aformat'] : 'best';
+    $h264 = !$audio && !empty($in['h264']);
+    if ($h264 && ffmpeg_path() === null) {
+        throw new UserError('Na prevod do H.264 treba na serveri ffmpeg (setup.php).', 503);
+    }
     $platform = platform_of($url);
     if (strlen($spec) > 200 || !preg_match('#^[\w\-+/*\[\]^=<>.,: ]+$#', $spec)) {
         throw new UserError('Neplatná kvalita.');
@@ -724,7 +730,7 @@ function api_download(array $in): void
     $id = bin2hex(random_bytes(16));
     $dir = job_dir($id);
     mkdir($dir, 0755, true);
-    $meta = ['url' => $url, 'spec' => $spec, 'audio' => $audio, 'aformat' => $aformat, 'platform' => $platform, 'created' => time()];
+    $meta = ['url' => $url, 'spec' => $spec, 'audio' => $audio, 'aformat' => $aformat, 'h264' => $h264, 'platform' => $platform, 'created' => time()];
 
     if (str_starts_with($spec, 'tt:') || str_starts_with($spec, 'fb:') || str_starts_with($spec, 'xx:')) {
         $meta['engine'] = 'php';
@@ -740,7 +746,7 @@ function api_download(array $in): void
     }
     $meta['engine'] = 'ytdlp';
     save_json("$dir/meta.json", $meta);
-    start_ytdlp_job($id, $ytdlp, $url, $spec, $audio, $aformat);
+    start_ytdlp_job($id, $ytdlp, $url, $spec, $audio, $aformat, $h264);
     respond(['id' => $id]);
 }
 
@@ -769,7 +775,14 @@ function respond_and_continue(array $data): void
     }
 }
 
-function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bool $audio, string $aformat = 'best'): void
+/** Parametre ffmpeg pre prevod na H.264 + AAC v MP4 – prehrá každý telefón, počítač aj strihový program. */
+function h264_args(): array
+{
+    return ['-map', '0:v:0', '-map', '0:a:0?', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
+        '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart'];
+}
+
+function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bool $audio, string $aformat = 'best', bool $h264 = false): void
 {
     $dir = job_dir($id);
     $args = array_merge($ytdlp, ytdlp_js_args(), [
@@ -778,7 +791,7 @@ function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bo
         '-f', $spec, '-o', 'out.%(ext)s', '--max-filesize', MAX_FILESIZE_MB . 'M',
         '--socket-timeout', '20', '--retries', '3', '--concurrent-fragments', '4',
         '--print-to-file', '%(title)s', 'title.txt', '--print-to-file', '%(id)s', 'id.txt',
-        '--print-to-file', '%(uploader)s', 'uploader.txt',
+        '--print-to-file', '%(uploader)s', 'uploader.txt', '--print-to-file', '%(duration)s', 'duration.txt',
     ]);
     $ff = ffmpeg_path();
     if ($ff) {
@@ -801,7 +814,24 @@ function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bo
     $script = "cd " . escapeshellarg($dir) . "\n"
         . "export HOME=" . escapeshellarg(DATA_DIR . '/tmp') . " TMPDIR=" . escapeshellarg(DATA_DIR . '/tmp') . " LANG=C.UTF-8 LC_ALL=C.UTF-8\n"
         . "sh -c 'echo \$\$ > pid; exec \"\$0\" \"\$@\"' $quoted > log 2>&1\n"
-        . "echo \$? > exit\n";
+        . "code=\$?\n";
+    if ($h264 && $ff) {
+        // po stiahnutí prekódujeme obraz do H.264 (priebeh ide do conv.txt)
+        $conv = implode(' ', array_map('escapeshellarg', array_merge([$ff, '-y', '-v', 'error', '-i'], ['__IN__'],
+            h264_args(), ['-progress', 'conv.txt', 'conv.mp4'])));
+        $conv = str_replace("'__IN__'", '"$f"', $conv);
+        $script .= "if [ \$code -eq 0 ] && [ ! -f cancel ]; then\n"
+            . "  f=\$(ls -S out.* 2>/dev/null | grep -v -e '\\.part\$' -e '\\.f[0-9]' | head -n 1)\n"
+            . "  if [ -n \"\$f\" ]; then\n"
+            . "    : > conv.txt\n"
+            . "    sh -c 'echo \$\$ > pid; exec \"\$0\" \"\$@\"' $conv >> log 2>&1\n"
+            . "    code=\$?\n"
+            . "    if [ \$code -eq 0 ]; then rm -f \"\$f\"; mv conv.mp4 out.mp4; else rm -f conv.mp4; "
+            . "[ -f cancel ] || echo 'Video sa nepodarilo previesť na H.264.' > error.txt; fi\n"
+            . "  fi\n"
+            . "fi\n";
+    }
+    $script .= "echo \$code > exit\n";
     file_put_contents("$dir/run.sh", $script);
     $proc = proc_open('nohup sh ' . escapeshellarg("$dir/run.sh") . ' > /dev/null 2>&1 &', [], $pipes);
     if (is_resource($proc)) {
@@ -923,6 +953,25 @@ function run_php_job(string $id, array $meta): void
                 throw new UserError('Obraz a zvuk sa nepodarilo spojiť.');
             }
         }
+        if (!empty($meta['h264']) && empty($meta['audio']) && is_file("$dir/out.mp4")) {   // prevod do H.264
+            if (!$ff) {
+                throw new UserError('Na prevod do H.264 treba na serveri ffmpeg (setup.php).');
+            }
+            [, , $probe] = run([$ff, '-hide_banner', '-i', "$dir/out.mp4"], 60);
+            if (preg_match('/Duration: (\d+):(\d+):([\d.]+)/', $probe, $d)) {
+                file_put_contents("$dir/duration.txt", (string) ($d[1] * 3600 + $d[2] * 60 + (float) $d[3]));
+            }
+            if (!preg_match('/Video: h264/', $probe)) {   // už je H.264 – netreba nič robiť
+                file_put_contents("$dir/conv.txt", '');
+                [$c] = run(array_merge([$ff, '-y', '-v', 'error', '-i', "$dir/out.mp4"], h264_args(),
+                    ['-progress', "$dir/conv.txt", "$dir/conv.mp4"]), 7200);
+                if ($c !== 0 || !is_file("$dir/conv.mp4")) {
+                    @unlink("$dir/conv.mp4");
+                    throw new UserError('Video sa nepodarilo previesť na H.264.');
+                }
+                rename("$dir/conv.mp4", "$dir/out.mp4");
+            }
+        }
         $af = $meta['aformat'] ?? 'best';
         if (!empty($meta['audio']) && ($af === 'mp3' || $af === 'wav')) {   // MP3 320 kbps alebo bezstratový WAV
             $src = is_file("$dir/out.mp4") ? "$dir/out.mp4" : "$dir/out.m4a";
@@ -982,6 +1031,15 @@ function job_status(string $id): array
         $log = (string) @file_get_contents("$dir/log");
         preg_match_all('/^ERROR: .*$/m', $log, $m);
         return ['status' => 'error', 'error' => friendly_error(end($m[0]) ?: $log)];
+    }
+    if (is_file("$dir/conv.txt")) {   // prevod do H.264
+        $dur = (float) @file_get_contents("$dir/duration.txt");
+        $prog = (string) @file_get_contents("$dir/conv.txt");
+        $pct = null;
+        if ($dur > 0 && preg_match_all('/^out_time_(?:us|ms)=(\d+)/m', $prog, $m)) {
+            $pct = min(99.0, round((int) end($m[1]) / 1e6 / $dur * 100, 1));
+        }
+        return ['status' => 'converting', 'percent' => $pct];
     }
     if (($meta['engine'] ?? '') === 'php') {
         $p = is_file("$dir/progress.json") ? json_decode((string) file_get_contents("$dir/progress.json"), true) : null;

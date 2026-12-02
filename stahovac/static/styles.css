@@ -257,6 +257,28 @@ html { overflow-x: clip; }
 }
 .option .sub { display: block; font-size: 12px; color: var(--ink-4); margin-top: 3px; line-height: 1.45; }
 .option .size { font: 400 12px var(--mono); color: var(--ink-3); white-space: nowrap; }
+.convert {
+  display: flex; align-items: center; gap: 14px; margin: 12px 24px 0; padding: 14px 16px; min-height: 64px;
+  border-radius: 14px; border: 1px dashed var(--line-2); cursor: pointer; position: relative;
+}
+.convert .txt { flex: 1; min-width: 0; }
+.convert .name { display: block; font-family: var(--disp); font-weight: 600; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; }
+.convert .sub { display: block; font-size: 12px; color: var(--ink-4); margin-top: 3px; line-height: 1.45; }
+.convert input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.convert .switch {
+  flex: none; width: 46px; height: 28px; border-radius: 999px; background: #252A36; position: relative;
+  transition: background .2s, box-shadow .2s;
+}
+.convert .switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #C9CEDA; transition: transform .2s, background .2s;
+}
+.convert input:checked + .switch { background: rgba(var(--a), .9); box-shadow: 0 0 18px -4px rgba(var(--a), .9); }
+.convert input:checked + .switch::after { transform: translateX(18px); background: #05060A; }
+.convert input:focus-visible + .switch { outline: 2px solid rgb(var(--a)); outline-offset: 3px; }
+.convert:has(input:checked) { border-style: solid; border-color: rgba(var(--a), .45); }
+.convert:has(input:disabled) { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .convert .switch, .convert .switch::after { transition: none; } }
 .result > .btn { width: calc(100% - 48px); margin: 20px 24px 0; }
 .result > .btn:last-child { margin-bottom: 24px; }
 #cancel { margin-top: 10px !important; margin-bottom: 24px; }
@@ -342,6 +364,7 @@ html { overflow-x: clip; }
   .meta { padding: 16px 18px 4px; }
   .result .section-title { padding: 18px 18px 10px; }
   .options { padding: 0 18px; }
+  .convert { margin: 12px 18px 0; }
   .result > .btn { width: calc(100% - 36px); margin-left: 18px; margin-right: 18px; }
   .progress { margin: 18px 18px 0; }
   .legal { font-size: 12px; }

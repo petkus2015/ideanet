@@ -10,6 +10,7 @@
     notice: $('notice'), loading: $('loading'), result: $('result'),
     thumb: $('thumb'), badge: $('platformBadge'), duration: $('duration'),
     title: $('title'), uploader: $('uploader'), dims: $('dims'), options: $('options'),
+    convertRow: $('convertRow'), convert: $('convert'),
     progress: $('progress'), pLabel: $('progressLabel'), pPct: $('progressPct'),
     pBar: $('progressBar'), pSub: $('progressSub'),
     download: $('download'), cancel: $('cancel'),
@@ -226,20 +227,33 @@
         el.options.querySelectorAll('.option').forEach((x) => x.setAttribute('aria-checked', 'false'));
         b.setAttribute('aria-checked', 'true');
         selected = o;
+        updateConvert();
         resetDownloadButton();
       });
       el.options.appendChild(b);
     });
     selected = v.options[0];
+    updateConvert();
     resetDownloadButton();
     el.progress.hidden = true;
     el.result.hidden = false;
     requestAnimationFrame(() => el.result.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
+  // ------------------------------------------------------------------ prevod do H.264
+  // VP9 / AV1 / H.265 neprehrá každé zariadenie ani strihový program – server ich vie prekódovať.
+  const needsH264 = (o) => !!(o && !o.audio && o.codec && !/^H\.264/.test(o.codec));
+  function updateConvert() {
+    const show = !!(current && current.h264 && needsH264(selected));
+    el.convertRow.hidden = !show;
+    if (show) el.convert.checked = store.get('h264', true) !== false;
+  }
+  el.convert.addEventListener('change', () => store.set('h264', el.convert.checked));
+
   // ------------------------------------------------------------------ sťahovanie
   function resetDownloadButton() {
     el.download.disabled = false;
+    el.convert.disabled = false;
     el.download.classList.remove('done');
     el.download.querySelector('span').textContent = t('download');
     el.download.onclick = startDownload;
@@ -251,13 +265,18 @@
     el.notice.hidden = true;
     el.download.disabled = true;
     el.download.querySelector('span').textContent = t('downloading');
+    el.convert.disabled = true;
     el.progress.hidden = false;
     setProgress(t('preparing'), null, '');
     try {
       await ensureHuman();
       const { id } = await api(apiUrl('download'), {
         method: 'POST',
-        body: JSON.stringify({ url: current.url, spec: selected.spec, audio: !!selected.audio, aformat: selected.client ? 'best' : (selected.aformat || 'best') }),
+        body: JSON.stringify({
+          url: current.url, spec: selected.spec, audio: !!selected.audio,
+          aformat: selected.client ? 'best' : (selected.aformat || 'best'),
+          h264: !el.convertRow.hidden && el.convert.checked,
+        }),
       });
       job = { id, timer: null };
       el.cancel.hidden = false;
@@ -305,6 +324,8 @@
         s.eta ? t('left', { t: fmtDur(s.eta) }) : '',
       ].filter(Boolean).join(' · ');
       setProgress(label, s.percent, sub);
+    } else if (s.status === 'converting') {
+      setProgress(t('toH264'), s.percent, t('toH264Sub'));
     } else if (s.status === 'processing') {
       setProgress(t('merging'), null, t('mergingSub'));
     } else if (s.status === 'done') {
@@ -320,7 +341,7 @@
   }
 
   function finishJob(id, s) {
-    job = null;
+    job = null; el.convert.disabled = false;
     el.cancel.hidden = true;
     const href = apiUrl(`jobs/${id}/file`);
     if (selected && selected.client) { finishClientConvert(href, s, selected.aformat); return; }
@@ -440,7 +461,7 @@
       clearTimeout(job.timer);
       if (!silent) { /* */ }
       fetch(apiUrl(`jobs/${job.id}/cancel`), { method: 'POST' }).catch(() => {});
-      job = null;
+      job = null; el.convert.disabled = false;
     }
     resetDownloadButton();
   }

@@ -322,7 +322,7 @@ JOBS_LOCK = threading.Lock()
 
 
 def active_jobs() -> int:
-    return sum(1 for j in JOBS.values() if j["status"] in ("queued", "downloading", "processing"))
+    return sum(1 for j in JOBS.values() if j["status"] in ("queued", "downloading", "processing", "converting"))
 
 
 MP4_VIDEO = {"h264", "hevc", "av1", "vp9", "mpeg4"}
@@ -357,6 +357,42 @@ def remux_to_mp4(path: str) -> str:
         return path
 
 
+H264_ARGS = ["-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+             "-pix_fmt", "yuv420p", "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
+
+
+def convert_to_h264(path: str, job: dict, duration: float | None) -> str:
+    """Prekóduje obraz do H.264 (+ AAC) v MP4 – prehrá každý telefón, počítač aj strihový program."""
+    probe = subprocess.run([FFMPEG, "-hide_banner", "-i", path], capture_output=True, text=True, timeout=60)
+    if "Video: h264" in probe.stderr:
+        return path   # už je H.264
+    if not duration:
+        m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", probe.stderr)
+        duration = int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else None
+    target = os.path.splitext(path)[0] + ".h264.mp4"
+    job.update(status="converting", percent=None)
+    proc = subprocess.Popen([FFMPEG, "-y", "-v", "error", "-i", path, *H264_ARGS, "-progress", "pipe:1", target],
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    job["proc"] = proc
+    for line in proc.stdout:
+        if job.get("cancel"):
+            proc.kill()
+            break
+        m = re.match(r"out_time_(?:us|ms)=(\d+)", line)
+        if m and duration:
+            job["percent"] = min(99.0, round(int(m[1]) / 1e6 / duration * 100, 1))
+    proc.wait()
+    job.pop("proc", None)
+    if job.get("cancel"):
+        raise yt_dlp.utils.DownloadCancelled("cancelled")
+    if proc.returncode != 0 or not os.path.exists(target):
+        raise UserError("Video sa nepodarilo previesť na H.264.")
+    os.remove(path)
+    final = os.path.splitext(path)[0] + ".mp4"
+    os.replace(target, final)
+    return final
+
+
 def nice_filename(path: str, title: str | None, video_id: str | None) -> str:
     """Čitateľný názov bez znakov, ktoré prehliadače odmietajú (napr. „...“, lomky, emoji)."""
     ext = os.path.splitext(path)[1].lower()
@@ -372,7 +408,7 @@ def nice_filename(path: str, title: str | None, video_id: str | None) -> str:
     return name + ext
 
 
-def run_job(job_id: str, url: str, spec: str, audio_only: bool, aformat: str = "best") -> None:
+def run_job(job_id: str, url: str, spec: str, audio_only: bool, aformat: str = "best", to_h264: bool = False) -> None:
     job = JOBS[job_id]
     out_dir = os.path.join(WORK_DIR, job_id)
     os.makedirs(out_dir, exist_ok=True)
@@ -429,6 +465,8 @@ def run_job(job_id: str, url: str, spec: str, audio_only: bool, aformat: str = "
         if not audio_only:
             job.update(status="processing")
             path = remux_to_mp4(path)
+            if to_h264 and FFMPEG:
+                path = convert_to_h264(path, job, info.get("duration"))
         job.update(status="done", percent=100, path=path,
                    filename=nice_filename(path, clean_title(info.get("title"), info.get("uploader")), info.get("id")),
                    size=os.path.getsize(path), finished=time.time())
@@ -545,6 +583,7 @@ def api_info():
         width=options[0].get("width"),
         height=options[0].get("height"),
         options=options,
+        h264=bool(FFMPEG),   # server vie prekódovať do H.264
     )
 
 
@@ -562,7 +601,11 @@ def api_download():
         job_id = uuid.uuid4().hex
         JOBS[job_id] = {"status": "queued", "percent": 0, "created": time.time()}
     aformat = data.get("aformat") if data.get("aformat") in ("mp3", "wav") else "best"
-    threading.Thread(target=run_job, args=(job_id, url, spec, bool(data.get("audio")), aformat), daemon=True).start()
+    to_h264 = bool(data.get("h264")) and not data.get("audio")
+    if to_h264 and not FFMPEG:
+        raise UserError("Na prevod do H.264 treba na serveri ffmpeg (setup.php).", 503)
+    threading.Thread(target=run_job, args=(job_id, url, spec, bool(data.get("audio")), aformat, to_h264),
+                     daemon=True).start()
     return jsonify(id=job_id)
 
 

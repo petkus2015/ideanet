@@ -98,6 +98,16 @@
       <h3 class="lbl section-title" data-i18n="chooseQuality">Vyberte kvalitu</h3>
       <div class="options" id="options" role="radiogroup" aria-label="Kvalita" data-i18n-aria="qualityAria"></div>
 
+      <!-- Prevod do H.264: zobrazí sa pri VP9 / AV1 / H.265 -->
+      <label class="convert" id="convertRow" hidden>
+        <span class="txt">
+          <span class="name" data-i18n="h264Title">Previesť na H.264</span>
+          <span class="sub" id="convertSub" data-i18n="h264Sub">Prehrá každý telefón, počítač aj strihový program. Prevod chvíľu trvá.</span>
+        </span>
+        <input type="checkbox" id="convert" role="switch">
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+
       <div class="progress" id="progress" hidden>
         <div class="progress-head">
           <span id="progressLabel" data-i18n="preparing">Pripravujem…</span>
