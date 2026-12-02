@@ -28,7 +28,7 @@
       audioDlFail: 'Zvuk sa nepodarilo stiahnuť zo servera. Skúste to znova.', audioConvFail: 'Tento prehliadač nevie zvuk previesť. Skúste Chrome, Safari alebo Firefox.',
       cancelled: 'Sťahovanie zrušené',
       tooMany: 'Príliš veľa požiadaviek. Skúste to o {n} min.', needYtdlp: 'Pre {x} treba na serveri nainštalovať yt-dlp. Otvorte setup.php.',
-      hostNo: 'Tento webhosting nedovoľuje sťahovanie z platformy {x} (zakazuje spúšťanie programov). Funguje TikTok a Facebook.', convNo: 'Zvuk sa nepodarilo previesť do {x}.',
+      hostNo: 'Tento webhosting nedovoľuje sťahovanie z platformy {x} (zakazuje spúšťanie programov). Funguje TikTok, Facebook a X.', convNo: 'Zvuk sa nepodarilo previesť do {x}.',
     },
     cs: {
       title: 'Stahovač videí · ORBITA', svcT: 'Titulky', svcK: 'Konvertor', svcS: 'Stahovač', services: 'Služby',
@@ -52,7 +52,7 @@
       audioDlFail: 'Zvuk se nepodařilo stáhnout ze serveru. Zkuste to znovu.', audioConvFail: 'Tento prohlížeč neumí zvuk převést. Zkuste Chrome, Safari nebo Firefox.',
       cancelled: 'Stahování zrušeno',
       tooMany: 'Příliš mnoho požadavků. Zkuste to za {n} min.', needYtdlp: 'Pro {x} je třeba na serveru nainstalovat yt-dlp. Otevřete setup.php.',
-      hostNo: 'Tento webhosting nepovoluje stahování z platformy {x} (zakazuje spouštění programů). Funguje TikTok a Facebook.', convNo: 'Zvuk se nepodařilo převést do {x}.',
+      hostNo: 'Tento webhosting nepovoluje stahování z platformy {x} (zakazuje spouštění programů). Funguje TikTok, Facebook a X.', convNo: 'Zvuk se nepodařilo převést do {x}.',
     },
     en: {
       title: 'Video Downloader · ORBITA', svcT: 'Subtitles', svcK: 'Converter', svcS: 'Downloader', services: 'Services',
@@ -76,7 +76,7 @@
       audioDlFail: 'The audio could not be downloaded from the server. Please try again.', audioConvFail: 'This browser cannot convert audio. Try Chrome, Safari or Firefox.',
       cancelled: 'Download cancelled',
       tooMany: 'Too many requests. Try again in {n} min.', needYtdlp: '{x} needs yt-dlp installed on the server. Open setup.php.',
-      hostNo: 'This web host does not allow downloads from {x} (running programs is disabled). TikTok and Facebook work.', convNo: 'The audio could not be converted to {x}.',
+      hostNo: 'This web host does not allow downloads from {x} (running programs is disabled). TikTok, Facebook and X work.', convNo: 'The audio could not be converted to {x}.',
     },
     de: {
       title: 'Video-Downloader · ORBITA', svcT: 'Untertitel', svcK: 'Konverter', svcS: 'Downloader', services: 'Dienste',
@@ -100,7 +100,7 @@
       audioDlFail: 'Der Ton konnte nicht vom Server geladen werden. Bitte erneut versuchen.', audioConvFail: 'Dieser Browser kann den Ton nicht umwandeln. Versuchen Sie Chrome, Safari oder Firefox.',
       cancelled: 'Download abgebrochen',
       tooMany: 'Zu viele Anfragen. Versuchen Sie es in {n} Min. erneut.', needYtdlp: 'Für {x} muss yt-dlp auf dem Server installiert sein. Öffnen Sie setup.php.',
-      hostNo: 'Dieses Webhosting erlaubt keine Downloads von {x} (Programme dürfen nicht ausgeführt werden). TikTok und Facebook funktionieren.', convNo: 'Der Ton konnte nicht in {x} umgewandelt werden.',
+      hostNo: 'Dieses Webhosting erlaubt keine Downloads von {x} (Programme dürfen nicht ausgeführt werden). TikTok, Facebook und X funktionieren.', convNo: 'Der Ton konnte nicht in {x} umgewandelt werden.',
     },
     pl: {
       title: 'Pobieranie wideo · ORBITA', svcT: 'Napisy', svcK: 'Konwerter', svcS: 'Pobieranie', services: 'Usługi',
@@ -124,7 +124,7 @@
       audioDlFail: 'Nie udało się pobrać dźwięku z serwera. Spróbuj ponownie.', audioConvFail: 'Ta przeglądarka nie potrafi przekonwertować dźwięku. Spróbuj Chrome, Safari lub Firefox.',
       cancelled: 'Pobieranie anulowane',
       tooMany: 'Zbyt wiele żądań. Spróbuj za {n} min.', needYtdlp: 'Dla {x} trzeba zainstalować yt-dlp na serwerze. Otwórz setup.php.',
-      hostNo: 'Ten hosting nie pozwala na pobieranie z {x} (blokuje uruchamianie programów). Działa TikTok i Facebook.', convNo: 'Nie udało się przekonwertować dźwięku do {x}.',
+      hostNo: 'Ten hosting nie pozwala na pobieranie z {x} (blokuje uruchamianie programów). Działa TikTok, Facebook i X.', convNo: 'Nie udało się przekonwertować dźwięku do {x}.',
     },
     hu: {
       title: 'Videóletöltő · ORBITA', svcT: 'Feliratok', svcK: 'Konverter', svcS: 'Letöltő', services: 'Szolgáltatások',
@@ -148,14 +148,14 @@
       audioDlFail: 'A hangot nem sikerült letölteni a szerverről. Próbálja újra.', audioConvFail: 'Ez a böngésző nem tudja átalakítani a hangot. Próbálja Chrome-mal, Safarival vagy Firefoxszal.',
       cancelled: 'Letöltés megszakítva',
       tooMany: 'Túl sok kérés. Próbálja újra {n} perc múlva.', needYtdlp: 'A(z) {x} platformhoz yt-dlp kell a szerveren. Nyissa meg a setup.php-t.',
-      hostNo: 'Ez a tárhely nem engedi a letöltést innen: {x} (programok futtatása tiltott). A TikTok és a Facebook működik.', convNo: 'A hangot nem sikerült {x} formátumba alakítani.',
+      hostNo: 'Ez a tárhely nem engedi a letöltést innen: {x} (programok futtatása tiltott). A TikTok, a Facebook és az X működik.', convNo: 'A hangot nem sikerült {x} formátumba alakítani.',
     },
   };
 
   /* Hlášky servera: slovenský text → preklady [cs, en, de, pl, hu] */
   const SRV = [
     ['Vložte odkaz na video.', 'Vložte odkaz na video.', 'Paste a video link.', 'Fügen Sie einen Videolink ein.', 'Wklej link do wideo.', 'Illesszen be egy videólinket.'],
-    ['Podporované sú odkazy z TikToku, Instagramu, YouTube a Facebooku.', 'Podporované jsou odkazy z TikToku, Instagramu, YouTube a Facebooku.', 'Links from TikTok, Instagram, YouTube and Facebook are supported.', 'Unterstützt werden Links von TikTok, Instagram, YouTube und Facebook.', 'Obsługiwane są linki z TikToka, Instagrama, YouTube i Facebooka.', 'TikTok-, Instagram-, YouTube- és Facebook-linkek támogatottak.'],
+    ['Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku a X.', 'Podporované jsou odkazy z TikToku, Instagramu, YouTube, Facebooku a X.', 'Links from TikTok, Instagram, YouTube, Facebook and X are supported.', 'Unterstützt werden Links von TikTok, Instagram, YouTube, Facebook und X.', 'Obsługiwane są linki z TikToka, Instagrama, YouTube, Facebooka i X.', 'TikTok-, Instagram-, YouTube-, Facebook- és X-linkek támogatottak.'],
     ['Vložte celý odkaz začínajúci na https://', 'Vložte celý odkaz začínající https://', 'Paste the full link starting with https://', 'Fügen Sie den vollständigen Link mit https:// ein', 'Wklej pełny link zaczynający się od https://', 'Illessze be a teljes, https://-sel kezdődő linket'],
     ['Toto nevyzerá ako platný odkaz.', 'Tohle nevypadá jako platný odkaz.', 'This doesn’t look like a valid link.', 'Das sieht nicht wie ein gültiger Link aus.', 'To nie wygląda na prawidłowy link.', 'Ez nem tűnik érvényes linknek.'],
     ['Video je súkromné alebo vyžaduje prihlásenie, nedá sa stiahnuť.', 'Video je soukromé nebo vyžaduje přihlášení, nelze ho stáhnout.', 'The video is private or requires sign-in, so it can’t be downloaded.', 'Das Video ist privat oder erfordert eine Anmeldung und kann nicht geladen werden.', 'Wideo jest prywatne lub wymaga logowania, nie da się go pobrać.', 'A videó privát vagy bejelentkezést igényel, nem tölthető le.'],
@@ -232,7 +232,7 @@
     let x;
     if ((x = /^Príliš veľa požiadaviek\. Skúste to o (\d+) min\.$/.exec(m))) return t('tooMany', { n: x[1] });
     if ((x = /^Pre (.+) treba na serveri nainštalovať yt-dlp\. Otvorte setup\.php\.$/.exec(m))) return t('needYtdlp', { x: x[1] });
-    if ((x = /^Tento webhosting nedovoľuje sťahovanie z platformy (.+) \(zakazuje spúšťanie programov\)\. Funguje TikTok a Facebook\.$/.exec(m))) return t('hostNo', { x: x[1] });
+    if ((x = /^Tento webhosting nedovoľuje sťahovanie z platformy (.+) \(zakazuje spúšťanie programov\)\. Funguje TikTok, Facebook a X\.$/.exec(m))) return t('hostNo', { x: x[1] });
     if ((x = /^Zvuk sa nepodarilo previesť do (\w+)\.$/.exec(m))) return t('convNo', { x: x[1] });
     return m;
   };

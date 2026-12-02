@@ -205,16 +205,16 @@ function api_info(array $in): array
     $ytdlp = ytdlp_cmd();
 
     if ($ytdlp) {
-        [$code, $out, $err] = run(array_merge($ytdlp, ['-J', '--no-playlist', '--no-warnings', '--no-cache-dir',
+        [$code, $out, $err] = run(array_merge($ytdlp, ytdlp_js_args(), ['-J', '--no-playlist', '--no-warnings', '--no-cache-dir',
             '--socket-timeout', '20', '--', $url]), 90);
         $info = $code === 0 ? json_decode($out, true) : null;
         if (is_array($info)) {
             return info_from_ytdlp($info, $platform, $url);
         }
-        if (!in_array($platform, ['tiktok', 'facebook'], true)) {
+        if (!in_array($platform, ['tiktok', 'facebook', 'x'], true)) {
             throw new UserError(friendly_error($err ?: $out), 422);
         }
-        // TikTok a Facebook: skúsime ešte čisté PHP
+        // TikTok, Facebook a X: skúsime ešte čisté PHP
     }
     if ($platform === 'tiktok') {
         return info_from_tiktok($url);
@@ -222,9 +222,12 @@ function api_info(array $in): array
     if ($platform === 'facebook') {
         return info_from_facebook($url);
     }
+    if ($platform === 'x') {
+        return info_from_x($url);
+    }
     $name = ['youtube' => 'YouTube', 'instagram' => 'Instagram', 'facebook' => 'Facebook'][$platform] ?? $platform;
     if (!can_run()) {
-        throw new UserError("Tento webhosting nedovoľuje sťahovanie z platformy $name (zakazuje spúšťanie programov). Funguje TikTok a Facebook.", 503);
+        throw new UserError("Tento webhosting nedovoľuje sťahovanie z platformy $name (zakazuje spúšťanie programov). Funguje TikTok, Facebook a X.", 503);
     }
     throw new UserError("Pre $name treba na serveri nainštalovať yt-dlp. Otvorte setup.php.", 503);
 }
@@ -255,6 +258,11 @@ function info_from_ytdlp(array $info, string $platform, string $url): array
         // Facebook „hd“/„sd“ = progresívne MP4 (H.264 + AAC), kodek v údajoch chýba
         if (in_array($f['format_id'] ?? '', ['hd', 'sd'], true) && empty($f['vcodec']) && empty($f['acodec'])) {
             $f['vcodec'] = 'avc1';
+            $f['acodec'] = 'mp4a';
+        }
+        // X: progresívne MP4 (http-*) majú obraz aj zvuk (H.264 + AAC), kodeky v údajoch chýbajú
+        if ($platform === 'x' && str_starts_with((string) ($f['format_id'] ?? ''), 'http-') && empty($f['acodec'])) {
+            $f['vcodec'] = $f['vcodec'] ?? 'avc1';
             $f['acodec'] = 'mp4a';
         }
     }
@@ -601,6 +609,91 @@ function info_from_facebook(string $url): array
     ];
 }
 
+// ------------------------------------------------------------------- X (Twitter) bez yt-dlp
+
+function x_tweet_id(?string $url): ?string
+{
+    return $url && preg_match('#/status(?:es)?/(\d{5,25})#', $url, $m) ? $m[1] : null;
+}
+
+/** Video z tweetu cez verejné rozhranie na vkladanie tweetov (cdn.syndication.twimg.com). */
+function x_item(string $url): array
+{
+    $id = x_tweet_id($url);
+    if (!$id) {   // skrátený odkaz t.co a pod.: nasledujeme presmerovanie
+        [, $body, $eff] = http_get($url);
+        $id = x_tweet_id($eff) ?? (preg_match('#(?:x|twitter)\.com/[A-Za-z0-9_]+/status/(\d{5,25})#', $body, $m) ? $m[1] : null);
+    }
+    if (!$id) {
+        throw new UserError('Na tomto odkaze sa nenašlo video.', 422);
+    }
+    [$code, $json] = http_get('https://cdn.syndication.twimg.com/tweet-result?id=' . $id . '&lang=en&token=a', ['Accept: application/json']);
+    $d = json_decode($json, true);
+    if ($code >= 400 || !is_array($d) || ($d['__typename'] ?? '') === 'TweetTombstone') {
+        throw new UserError('Video už nie je dostupné alebo je súkromné.', 422);
+    }
+    // video priamo v tweete, v citovanom tweete alebo v karte (unified_card)
+    $media = array_merge($d['mediaDetails'] ?? [], $d['quoted_tweet']['mediaDetails'] ?? []);
+    $uc = $d['card']['binding_values']['unified_card']['string_value'] ?? null;
+    if ($uc && ($ucd = json_decode($uc, true))) {
+        foreach ($ucd['media_entities'] ?? [] as $m) {
+            $media[] = $m;
+        }
+    }
+    $video = null;
+    foreach ($media as $m) {
+        if (in_array($m['type'] ?? '', ['video', 'animated_gif'], true) && !empty($m['video_info']['variants'])) {
+            $video = $m;
+            break;
+        }
+    }
+    if (!$video) {
+        throw new UserError('Za odkazom sa nenachádza video (možno ide o fotku).', 422);
+    }
+    $vars = [];
+    foreach ($video['video_info']['variants'] as $v) {
+        if (($v['content_type'] ?? '') !== 'video/mp4' || empty($v['url'])) {
+            continue;
+        }
+        preg_match('#/(\d+)x(\d+)/#', $v['url'], $wh);
+        $vars[] = ['url' => $v['url'], 'bitrate' => (int) ($v['bitrate'] ?? 0),
+            'width' => isset($wh[1]) ? (int) $wh[1] : null, 'height' => isset($wh[2]) ? (int) $wh[2] : null];
+    }
+    usort($vars, fn($a, $b) => [$b['height'] ?? 0, $b['bitrate']] <=> [$a['height'] ?? 0, $a['bitrate']]);
+    if (!$vars) {
+        throw new UserError('Za odkazom sa nenachádza video (možno ide o fotku).', 422);
+    }
+    $text = trim((string) preg_replace('#\s*https://t\.co/\S+#', '', (string) ($d['text'] ?? '')));
+    return ['id' => $id, 'title' => clean_title(html_entity_decode($text, ENT_QUOTES | ENT_HTML5)) ?: 'X video',
+        'uploader' => $d['user']['screen_name'] ?? null, 'thumb' => $video['media_url_https'] ?? null,
+        'duration' => isset($video['video_info']['duration_millis']) ? $video['video_info']['duration_millis'] / 1000 : null,
+        'url' => 'https://x.com/' . ($d['user']['screen_name'] ?? 'i') . '/status/' . $id, 'variants' => $vars];
+}
+
+function info_from_x(string $url): array
+{
+    $x = x_item($url);
+    $vars = $x['variants'];
+    $opt = fn($v, $i) => ['width' => $v['width'], 'height' => $v['height'], 'fps' => null, 'codec' => 'H.264',
+        'size' => $v['bitrate'] && $x['duration'] ? (int) ($v['bitrate'] * $x['duration'] / 8) : null, 'spec' => 'xx:' . $i];
+    $options = [array_merge($opt($vars[0], 0), ['id' => 'original', 'label' => 'Originál', 'hint' => 'Najvyššia kvalita, bez prekódovania'])];
+    $short = fn($v) => min((int) $v['height'], (int) ($v['width'] ?? $v['height']));
+    $seen = [$short($vars[0]) => true];
+    foreach ($vars as $i => $v) {
+        $k = $short($v);
+        if ($k && !isset($seen[$k])) {
+            $seen[$k] = true;
+            $options[] = array_merge($opt($v, $i), ['id' => "r$k", 'label' => "{$k}p", 'hint' => 'Menší súbor']);
+        }
+    }
+    $options = array_merge($options, audio_options('xx:' . (count($vars) - 1), null, 'aac', $x['duration']));
+    return [
+        'platform' => 'x', 'url' => $x['url'], 'title' => $x['title'], 'uploader' => $x['uploader'],
+        'duration' => $x['duration'], 'thumbnail' => register_thumb($x['thumb']),
+        'width' => $vars[0]['width'], 'height' => $vars[0]['height'], 'options' => $options,
+    ];
+}
+
 // =================================================================== sťahovanie
 
 function active_jobs(): int
@@ -633,7 +726,7 @@ function api_download(array $in): void
     mkdir($dir, 0755, true);
     $meta = ['url' => $url, 'spec' => $spec, 'audio' => $audio, 'aformat' => $aformat, 'platform' => $platform, 'created' => time()];
 
-    if (str_starts_with($spec, 'tt:') || str_starts_with($spec, 'fb:')) {
+    if (str_starts_with($spec, 'tt:') || str_starts_with($spec, 'fb:') || str_starts_with($spec, 'xx:')) {
         $meta['engine'] = 'php';
         save_json("$dir/meta.json", $meta);
         respond_and_continue(['id' => $id]);
@@ -679,8 +772,8 @@ function respond_and_continue(array $data): void
 function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bool $audio, string $aformat = 'best'): void
 {
     $dir = job_dir($id);
-    $args = array_merge($ytdlp, [
-        '--no-playlist', '--no-warnings', '--no-cache-dir', '--newline', '--no-colors', '--no-part',
+    $args = array_merge($ytdlp, ytdlp_js_args(), [
+        '--no-playlist', '--playlist-items', '1', '--no-warnings', '--no-cache-dir', '--newline', '--no-colors', '--no-part',
         '--progress-template', 'download:[P] %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.speed)s %(progress.eta)s',
         '-f', $spec, '-o', 'out.%(ext)s', '--max-filesize', MAX_FILESIZE_MB . 'M',
         '--socket-timeout', '20', '--retries', '3', '--concurrent-fragments', '4',
@@ -732,6 +825,13 @@ function php_plan(array $meta, string $jar): array
         return ['title' => (string) ($item['desc'] ?? 'TikTok video'), 'id' => (string) ($item['id'] ?? ''),
             'headers' => ['Referer: https://www.tiktok.com/'],
             'parts' => [['urls' => $sel['urls'], 'file' => 'out.mp4', 'size' => $sel['size']]]];
+    }
+    if (str_starts_with($spec, 'xx:')) {
+        $x = x_item($meta['url']);
+        $v = $x['variants'][(int) substr($spec, 3)] ?? $x['variants'][0];
+        return ['title' => $x['title'], 'id' => $x['id'], 'headers' => ['Referer: https://x.com/'],
+            'parts' => [['urls' => [$v['url']], 'file' => 'out.mp4',
+                'size' => $v['bitrate'] && $x['duration'] ? (int) ($v['bitrate'] * $x['duration'] / 8) : null]]];
     }
     $fb = facebook_item($meta['url'], $jar);
     $what = substr($spec, 3);

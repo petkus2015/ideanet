@@ -4,6 +4,7 @@
  * Otvorte https://vasa-domena.sk/stahovac/setup.php po nahratí súborov cez FTP.
  */
 declare(strict_types=1);
+define('STAHOVAC_SETUP', true);   // inštalátor smie sťahovať aj z GitHubu a PyPI
 require __DIR__ . '/common.php';
 ensure_dirs();
 @set_time_limit(300);
@@ -36,7 +37,8 @@ function install_ytdlp(array &$messages): void
     // 1) samostatný program (nepotrebuje Python)
     $bin = BIN_DIR . '/yt-dlp';
     $name = arch() === 'aarch64' ? 'yt-dlp_linux_aarch64' : 'yt-dlp_linux';
-    if (http_download($base . $name, $bin . '.new') && filesize($bin . '.new') > 1000000) {
+    $downloaded = http_download($base . $name, $bin . '.new') && filesize($bin . '.new') > 1000000;
+    if ($downloaded) {
         rename($bin . '.new', $bin);
         chmod($bin, 0755);
         if ($v = try_ytdlp([$bin])) {
@@ -57,7 +59,42 @@ function install_ytdlp(array &$messages): void
             }
         }
     }
-    $messages[] = ['err', 'yt-dlp sa nepodarilo spustiť. Hosting pravdepodobne blokuje spúšťanie stiahnutých programov. TikTok pôjde aj tak; pre ostatné platformy treba VPS alebo hosting s Pythonom.'];
+    $messages[] = ['err', $downloaded
+        ? 'yt-dlp sa stiahol, ale nedá sa spustiť. Hosting pravdepodobne blokuje spúšťanie programov. TikTok, Facebook a X pôjdu aj tak; pre YouTube a Instagram treba VPS alebo hosting s Pythonom.'
+        : 'yt-dlp sa nepodarilo stiahnuť z GitHubu. Skontrolujte, či server môže sťahovať z internetu (github.com), a skúste znova.'];
+}
+
+/** Deno: JavaScript runtime, ktorý yt-dlp potrebuje na YouTube. */
+function install_deno(array &$messages): void
+{
+    if (!can_run() || PHP_OS_FAMILY !== 'Linux') {
+        return;
+    }
+    if (!class_exists('ZipArchive')) {
+        $messages[] = ['err', 'Chýba PHP rozšírenie zip – Deno (potrebný pre YouTube) nahrajte ručne do priečinka bin/.'];
+        return;
+    }
+    $name = arch() === 'aarch64' ? 'deno-aarch64-unknown-linux-gnu.zip' : 'deno-x86_64-unknown-linux-gnu.zip';
+    $tmp = DATA_DIR . '/tmp/deno.zip';
+    if (!http_download('https://github.com/denoland/deno/releases/latest/download/' . $name, $tmp)) {
+        $messages[] = ['err', 'Deno (potrebný pre YouTube) sa nepodarilo stiahnuť z GitHubu.'];
+        return;
+    }
+    $zip = new ZipArchive();
+    $ok = false;
+    if ($zip->open($tmp) === true) {
+        $data = $zip->getFromName('deno');
+        $zip->close();
+        if ($data !== false && file_put_contents(BIN_DIR . '/deno.new', $data)) {
+            rename(BIN_DIR . '/deno.new', BIN_DIR . '/deno');
+            chmod(BIN_DIR . '/deno', 0755);
+            $ok = true;
+        }
+    }
+    @unlink($tmp);
+    [$c, $o] = $ok ? run([BIN_DIR . '/deno', '--version'], 60) : [1, ''];
+    $messages[] = $c === 0 ? ['ok', 'Deno nainštalovaný (pre YouTube): ' . strtok($o, "\n")]
+        : ['err', 'Deno sa nepodarilo spustiť – YouTube nemusí fungovať.'];
 }
 
 function install_ffmpeg(array &$messages): void
@@ -111,7 +148,7 @@ security_headers();
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 // po úspešnej inštalácii sa setup zamkne – odomknete ho zmazaním súboru data/setup.lock cez FTP
 $lockFile = DATA_DIR . '/setup.lock';
-$locked = is_file($lockFile);
+$locked = is_file($lockFile) && ytdlp_cmd() !== null;   // zámok bez funkčného yt-dlp neplatí
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $locked) {
     $messages[] = ['err', 'Nastavenie je zamknuté. Na odomknutie zmažte cez FTP súbor data/setup.lock.'];
@@ -130,7 +167,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $locked) {
     if ($action === 'ffmpeg' || $action === 'all') {
         install_ffmpeg($messages);
     }
-    if (ytdlp_cmd() || ffmpeg_path()) {
+    if ($action === 'deno' || $action === 'all') {
+        install_deno($messages);
+    }
+    if (ytdlp_cmd()) {   // zamkne sa len vtedy, keď sa yt-dlp naozaj nainštaloval
         @file_put_contents($lockFile, date('c'));
         $locked = true;
         $messages[] = ['ok', 'Nastavenie je teraz zamknuté (bezpečnosť). Na opätovnú inštaláciu zmažte cez FTP súbor data/setup.lock.'];
@@ -146,9 +186,11 @@ $checks[] = ['Zápis do priečinkov data/ a bin/', $writable, $writable ? 'Áno'
 $checks[] = ['Spúšťanie programov (proc_open)', can_run(), can_run() ? 'Povolené' : 'Zakázané – pôjde TikTok a Facebook', false];
 $ytdlp = ytdlp_cmd();
 $ytv = $ytdlp ? (json_decode((string) file_get_contents(BIN_DIR . '/engine.json'), true)['version'] ?? '?') : null;
-$checks[] = ['yt-dlp (YouTube, Instagram, Facebook)', (bool) $ytdlp, $ytdlp ? "Verzia $ytv" : 'Nenainštalovaný', false];
+$checks[] = ['yt-dlp (YouTube, Instagram, Facebook, X)', (bool) $ytdlp, $ytdlp ? "Verzia $ytv" : 'Nenainštalovaný', false];
 $ff = ffmpeg_path();
 $checks[] = ['ffmpeg (spájanie obrazu a zvuku)', (bool) $ff, $ff ? 'Nájdený' : 'Nenainštalovaný – YouTube len v nižšej kvalite', false];
+$deno = deno_path();
+$checks[] = ['Deno (YouTube)', (bool) $deno, $deno ? 'Nájdený' : 'Nenainštalovaný – bez neho YouTube nefunguje', false];
 $net = function_exists('curl_init') ? (http_get('https://www.tiktok.com/robots.txt', [], null, 10)[0] ?? 0) : 0;
 $checks[] = ['Prístup na internet zo servera', $net > 0 && $net < 500, $net ? "HTTP $net" : 'Server sa nedostane von', true];
 $ready = $checks[0][1] && $checks[1][1] && $checks[2][1];
@@ -205,11 +247,12 @@ $ready = $checks[0][1] && $checks[1][1] && $checks[2][1];
   <?php elseif ($ready): ?>
   <section class="card">
     <b>Inštalácia nástrojov</b>
-    <p>Stiahne <code>yt-dlp</code> (z GitHubu) a <code>ffmpeg</code> (z PyPI) do priečinka <code>bin/</code>. Trvá to asi minútu.</p>
+    <p>Stiahne <code>yt-dlp</code> a <code>Deno</code> (z GitHubu) a <code>ffmpeg</code> (z PyPI) do priečinka <code>bin/</code>. Trvá to asi minútu, zaberú cca 350 MB.</p>
     <form method="post">
       <button name="action" value="all"><?= $ytdlp ? 'Aktualizovať všetko' : 'Nainštalovať všetko' ?></button>
       <button class="ghost" name="action" value="ytdlp">Len yt-dlp</button>
       <button class="ghost" name="action" value="ffmpeg">Len ffmpeg</button>
+      <button class="ghost" name="action" value="deno">Len Deno</button>
     </form>
   </section>
   <?php endif; ?>
@@ -217,9 +260,10 @@ $ready = $checks[0][1] && $checks[1][1] && $checks[2][1];
   <section class="card">
     <b>Čo bude fungovať</b>
     <p><?php
-      if ($ytdlp && $ff) echo 'Všetko: TikTok, Instagram, YouTube a Facebook v pôvodnej kvalite.';
-      elseif ($ytdlp) echo 'TikTok, Instagram, Facebook. YouTube len do 360p (na vyššie treba ffmpeg).';
-      elseif ($ready) echo 'TikTok a Facebook (čisté PHP). Pre Instagram a YouTube nainštalujte yt-dlp – ak to hosting nedovolí, treba VPS.';
+      if ($ytdlp && $ff && $deno) echo 'Všetko: TikTok, Instagram, YouTube, Facebook a X v pôvodnej kvalite.';
+      elseif ($ytdlp && $ff) echo 'TikTok, Instagram, Facebook a X. YouTube potrebuje aj Deno – kliknite na Nainštalovať všetko.';
+      elseif ($ytdlp) echo 'TikTok, Instagram, Facebook, X. YouTube potrebuje aj ffmpeg a Deno.';
+      elseif ($ready) echo 'TikTok, Facebook a X (čisté PHP). Pre Instagram a YouTube nainštalujte yt-dlp – ak to hosting nedovolí, treba VPS.';
       else echo 'Najprv opravte červené položky.';
     ?></p>
     <a class="btn" href="./">Otvoriť aplikáciu</a>

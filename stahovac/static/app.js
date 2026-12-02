@@ -21,12 +21,13 @@
   const API_BASE = window.STAHOVAC_API || document.querySelector('meta[name="stahovac-api"]')?.content || null;
   const apiUrl = (path) => (API_BASE ? `${API_BASE}?r=${encodeURIComponent(path)}` : `/api/${path}`);
 
-  const PLATFORM_NAMES = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', other: 'Web' };
+  const PLATFORM_NAMES = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', x: 'X', other: 'Web' };
   const PATTERNS = {
     tiktok: /(^|\.)tiktok\.com$/i,
     instagram: /(^|\.)(instagram\.com|instagr\.am)$/i,
     youtube: /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/i,
     facebook: /(^|\.)(facebook\.com|fb\.watch|fb\.com)$/i,
+    x: /(^|\.)(x\.com|twitter\.com|t\.co)$/i,
   };
 
   let current = null;     // údaje o nájdenom videu
@@ -51,7 +52,7 @@
   const extractUrl = (text) => {
     const t = text || '';
     const m = t.match(/https?:\/\/[^\s<>"']+/i)
-      || t.match(/(?:^|\s)((?:[\w-]+\.)*(?:tiktok\.com|instagram\.com|instagr\.am|youtube\.com|youtu\.be|facebook\.com|fb\.watch|fb\.com)\/[^\s<>"']*)/i);
+      || t.match(/(?:^|\s)((?:[\w-]+\.)*(?:tiktok\.com|instagram\.com|instagr\.am|youtube\.com|youtu\.be|facebook\.com|fb\.watch|fb\.com|x\.com|twitter\.com|t\.co)\/[^\s<>"']*)/i);
     if (!m) return t.trim();
     const u = m[1] || m[0];
     return /^https?:\/\//i.test(u) ? u : `https://${u}`;
@@ -165,7 +166,7 @@
     onInput();
     el.notice.hidden = true;
     if (!url) { showError(srv('Vložte odkaz na video.')); return; }
-    if (!platformOf(url)) { showError(srv('Podporované sú odkazy z TikToku, Instagramu, YouTube a Facebooku.')); return; }
+    if (!platformOf(url)) { showError(srv('Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku a X.')); return; }
 
     stopJob(true);
     el.result.hidden = true;

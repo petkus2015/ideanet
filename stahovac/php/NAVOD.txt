@@ -10,15 +10,15 @@ Wedos, Active24, Forpsi). Databáza netreba.
 3. Priečinkom „data“ a „bin“ nastavte práva 755 (vo FileZille: pravý klik →
    Prístupové práva súboru). Väčšinou sú už správne.
 4. V prehliadači otvorte  https://vasa-domena.sk/stahovac/setup.php
-   a kliknite na „Nainštalovať všetko“. Stiahne sa yt-dlp a ffmpeg (asi minúta,
-   zaberú cca 210 MB miesta na hostingu).
+   a kliknite na „Nainštalovať všetko“. Stiahne sa yt-dlp, ffmpeg a Deno
+   (Deno potrebuje yt-dlp pre YouTube; asi minúta, cca 350 MB miesta na hostingu).
 5. Otvorte  https://vasa-domena.sk/stahovac/  – hotovo (index.html písať netreba). Na telefóne ju cez
    „Pridať na plochu“ máte ako aplikáciu (vyžaduje HTTPS).
 
 Čo funguje na akom hostingu (setup.php to ukáže):
 - Hosting povoľuje spúšťať programy → TikTok, Instagram, YouTube, Facebook
-  v pôvodnej kvalite.
-- Hosting spúšťanie programov zakazuje → funguje TikTok a Facebook (čisté PHP).
+  a X (Twitter) v pôvodnej kvalite.
+- Hosting spúšťanie programov zakazuje → funguje TikTok, Facebook a X (čisté PHP).
   Pre Instagram a YouTube treba VPS alebo hosting s Pythonom
   (Python verzia aplikácie je v repozitári, priečinok stahovac/).
 
@@ -46,3 +46,7 @@ Poznámky:
 - Instagram a Facebook niekedy blokujú servery hostingov. Vtedy pomôže
   aktualizácia yt-dlp alebo iný server.
 - Sťahujte len obsah, ku ktorému máte práva, alebo na osobné použitie.
+
+Ak YouTube hlási „treba nainštalovať yt-dlp“ alebo prestane fungovať:
+otvorte setup.php. Ak je nastavenie zamknuté, zmažte cez FTP súbor
+data/setup.lock, obnovte stránku a kliknite na „Nainštalovať všetko“.

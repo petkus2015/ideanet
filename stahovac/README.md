@@ -1,7 +1,7 @@
 # Sťahovač videí
 
 Webová aplikácia, ktorá vyzerá a správa sa ako mobilná (dá sa pridať na plochu ako PWA).
-Vložíte odkaz z **TikToku, Instagramu, YouTube alebo Facebooku**, aplikácia zistí, či je za
+Vložíte odkaz z **TikToku, Instagramu, YouTube, Facebooku alebo X (Twitter)**, aplikácia zistí, či je za
 odkazom video, ukáže náhľad a ponúkne ho na stiahnutie v **pôvodnej (originálnej) kvalite**.
 
 - **Originál** – najvyššie dostupné rozlíšenie, obraz ani zvuk sa neprekódujú

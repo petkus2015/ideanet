@@ -16,6 +16,7 @@ const PLATFORMS = [
     'tiktok' => ['tiktok.com'],
     'instagram' => ['instagram.com', 'instagr.am'],
     'facebook' => ['facebook.com', 'fb.watch', 'fb.com'],
+    'x' => ['x.com', 'twitter.com', 't.co'],
 ];
 
 if (is_file(__DIR__ . '/config.php')) {
@@ -56,7 +57,7 @@ function platform_of(string $url): string
             }
         }
     }
-    throw new UserError('Podporované sú odkazy z TikToku, Instagramu, YouTube a Facebooku.');
+    throw new UserError('Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku a X.');
 }
 
 /** Facebook/Instagram dávajú do názvu „Reakcie: 11 | popis | autor“ – necháme len popis. */
@@ -184,6 +185,27 @@ function ytdlp_cmd(): ?array
     return is_array($cmd) && $cmd ? $cmd : null;
 }
 
+/** Deno – JavaScript runtime, ktorý yt-dlp potrebuje pre YouTube (od konca 2025). */
+function deno_path(): ?string
+{
+    if (!can_run()) {
+        return null;
+    }
+    foreach ([BIN_DIR . '/deno', '/usr/local/bin/deno', '/usr/bin/deno'] as $c) {
+        if (@is_file($c) && @is_executable($c)) {
+            return $c;
+        }
+    }
+    return null;
+}
+
+/** Voľby pre yt-dlp: cesta k Denu (bez neho YouTube nefunguje). */
+function ytdlp_js_args(): array
+{
+    $deno = deno_path();
+    return $deno ? ['--js-runtimes', 'deno:' . $deno] : [];
+}
+
 function ffmpeg_path(): ?string
 {
     static $cached = false;
@@ -212,7 +234,10 @@ function ffmpeg_path(): ?string
 const FETCH_HOSTS = ['tiktok.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokcdn-eu.com', 'tiktokv.com', 'tiktokv.us',
     'byteoversea.com', 'ibytedtos.com', 'ibyteimg.com', 'muscdn.com',
     'facebook.com', 'fbcdn.net', 'fb.watch', 'fb.com', 'fbsbx.com', 'instagram.com', 'cdninstagram.com', 'instagr.am',
-    'youtube.com', 'youtu.be', 'ytimg.com', 'googlevideo.com', 'ggpht.com'];
+    'youtube.com', 'youtu.be', 'ytimg.com', 'googlevideo.com', 'ggpht.com',
+    'x.com', 'twitter.com', 'twimg.com', 't.co'];
+/** Len pre setup.php: odkiaľ sa sťahujú nástroje (yt-dlp, Deno z GitHubu, ffmpeg z PyPI). */
+const SETUP_HOSTS = ['github.com', 'githubusercontent.com', 'pypi.org', 'pythonhosted.org'];
 /** Presmerovače na ľubovoľné weby – nikdy ich nenasledujeme. */
 const LINK_SHIMS = ['l.facebook.com', 'lm.facebook.com', 'l.instagram.com', 'l.messenger.com'];
 
@@ -237,7 +262,8 @@ function fetch_target(string $url): array
         throw new UserError('Odkaz vedie mimo podporovanú platformu.', 400);
     }
     $ok = false;
-    foreach (FETCH_HOSTS as $d) {
+    $allowed = defined('STAHOVAC_SETUP') ? array_merge(FETCH_HOSTS, SETUP_HOSTS) : FETCH_HOSTS;
+    foreach ($allowed as $d) {
         if ($host === $d || str_ends_with($host, '.' . $d)) {
             $ok = true;
             break;

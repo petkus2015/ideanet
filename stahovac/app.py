@@ -56,6 +56,7 @@ PLATFORMS = {
     "tiktok": ("tiktok.com",),
     "instagram": ("instagram.com", "instagr.am"),
     "facebook": ("facebook.com", "fb.watch", "fb.com"),
+    "x": ("x.com", "twitter.com", "t.co"),
 }
 # Ďalšie povolené domény (napr. na testy): STAHOVAC_EXTRA_HOSTS="example.com,localhost"
 EXTRA_HOSTS = tuple(h.strip().lower() for h in os.environ.get("STAHOVAC_EXTRA_HOSTS", "").split(",") if h.strip())
@@ -97,7 +98,7 @@ def detect_platform(url: str) -> str:
             return name
     if any(matches(d) for d in EXTRA_HOSTS):
         return "other"
-    raise UserError("Podporované sú odkazy z TikToku, Instagramu, YouTube a Facebooku.")
+    raise UserError("Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku a X.")
 
 
 def base_opts() -> dict:
@@ -105,6 +106,7 @@ def base_opts() -> dict:
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
+        "playlist_items": "1",           # tweet s viacerými videami: prvé
         "noprogress": True,
         "socket_timeout": 20,
         "retries": 3,
@@ -214,6 +216,9 @@ def build_options(info: dict) -> list[dict]:
         # Facebook „hd“/„sd“ = progresívne MP4 (H.264 + AAC), kodek v údajoch chýba
         if f.get("format_id") in ("hd", "sd") and not f.get("vcodec") and not f.get("acodec"):
             f["vcodec"], f["acodec"] = "avc1", "mp4a"
+        # X: progresívne MP4 (http-*) majú obraz aj zvuk, kodeky v údajoch chýbajú
+        if info.get("extractor_key") == "Twitter" and str(f.get("format_id", "")).startswith("http-") and not f.get("acodec"):
+            f["vcodec"], f["acodec"] = f.get("vcodec") or "avc1", "mp4a"
 
     videos = [f for f in formats if has_video(f) and (f.get("url") or f.get("fragments") or f.get("manifest_url"))]
     if not videos:
