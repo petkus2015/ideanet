@@ -18,7 +18,7 @@ if (PHP_VERSION_ID < 80000) {
 $config = [
     // Verejná adresa stránky (pre canonical a Open Graph), napr. https://orbita.sk/
     'site_url' => 'https://orbita.sk/',
-    'title'    => 'ORBITA — titulky, konvertor a sťahovač videí',
+    'title'    => 'ORBITA — titulky, konvertor zvuku a obrázkov, sťahovač videí',
     'description' => 'Orbita prepíše reč na titulky, prevedie súbory medzi formátmi a stiahne video. Tri nástroje s rovnakým ovládaním, priamo v prehliadači. Video na titulky sa nikam neposiela.',
     // Adresy jednotlivých nástrojov (relatívne alebo celé URL).
     'urls' => [
@@ -129,7 +129,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
     <section class="wrap hero" aria-labelledby="hero-h">
       <div class="hero-text">
         <span class="lbl">Webové nástroje · <?= count($services) ?> služby</span>
-        <h1 id="hero-h" class="disp">Video, zvuk, titulky</h1>
+        <h1 id="hero-h" class="disp">Video, zvuk, obrázky, titulky</h1>
         <p>Orbita prepíše reč na titulky, prevedie súbory medzi formátmi a stiahne video. Tri nástroje s rovnakým ovládaním, priamo v prehliadači.</p>
         <div class="actions">
           <a class="btn btn-p" href="#nastroje">Vybrať nástroj</a>
