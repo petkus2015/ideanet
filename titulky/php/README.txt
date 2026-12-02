@@ -1,7 +1,9 @@
 TITULKY: verzia pre PHP webhosting (FTP)
 =========================================
 
-Čo nahrať (do jedného priečinka, napr. subdoména captions.tvojweb.sk):
+Adresa: https://orbit.sk/subgen/ (presun zo subgen.ideanet.sk: MIGRACIA.txt). Aplikácia funguje v koreni domény aj v podpriečinku.
+
+Čo nahrať (do jedného priečinka, napr. orbit.sk/subgen/):
   index.php, app.html, favicon.ico, favicon-32.png, apple-touch-icon.png
 
 Požiadavky:
@@ -54,12 +56,12 @@ Spoločné fonty (Značka):
   1. Stripe -> Products: produkt "Subgen" za 4,90 € ročne (Recurring, Yearly).
   2. Stripe -> Payment Links -> nový odkaz na tento produkt. V časti "After payment" zvoľ
      "Don't show confirmation page" a presmerovanie na:
-        https://subgen.ideanet.sk/?platba={CHECKOUT_SESSION_ID}
+        https://orbit.sk/subgen/?platba={CHECKOUT_SESSION_ID}
   3. Stripe -> Developers -> API keys -> "Create restricted key": práva Read pre Checkout Sessions
      a Subscriptions (stačí to, nič iné). Skopíruj kľúč rk_live_...
   4. Súbor config-vzor.php premenuj na config.php, vlož doň kľúč a odkaz z kroku 2, nahraj cez FTP.
      config.php pri ďalších aktualizáciách NEPREPISUJ (v ZIP-e nie je).
-  5. Odporúčané: Stripe -> Developers -> Webhooks -> endpoint https://subgen.ideanet.sk/?auth=webhook
+  5. Odporúčané: Stripe -> Developers -> Webhooks -> endpoint https://orbit.sk/subgen/?auth=webhook
      s udalosťami invoice.paid a customer.subscription.deleted. "Signing secret" (whsec_...) daj do config.php.
      Vďaka tomu sa ročné obnovenie a zrušenie predplatného prejaví v účte samo.
   6. Over cez ?diag=1: má ukázať "config.php: ok, Stripe kľúč: nastavený, platobný odkaz: nastavený".

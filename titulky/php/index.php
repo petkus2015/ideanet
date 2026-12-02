@@ -26,6 +26,13 @@ $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
     || (($_SERVER['SERVER_PORT'] ?? '') == 443);
 $host = $_SERVER['HTTP_HOST'] ?? '';
+// Aplikácia môže bežať v koreni domény aj v podpriečinku (napr. https://orbit.sk/subgen/).
+$base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/') . '/';
+$reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+if ($base !== '/' && $reqPath === rtrim($base, '/')) { // /subgen → /subgen/ (inak by relatívne cesty k models/ smerovali vedľa)
+    $q = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY);
+    header('Location: ' . $base . ($q !== null && $q !== '' ? '?' . $q : ''), true, 301); exit;
+}
 $local = preg_match('/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/', $host);
 if ($forceHttps && !$https && !$local && preg_match('/^[A-Za-z0-9.\-]+(:\d+)?$/', $host)) {
     header('Location: https://' . $host . ($_SERVER['REQUEST_URI'] ?? '/'), true, 302);
@@ -150,7 +157,7 @@ $cfg += ['stripe_secret_key' => '', 'stripe_webhook_secret' => '', 'payment_link
 function authStart() {
     global $https;
     session_name('subgen');
-    session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 60, 'path' => '/', 'secure' => (bool)$https, 'httponly' => true, 'samesite' => 'Lax']);
+    global $base; session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 60, 'path' => $base, 'secure' => (bool)$https, 'httponly' => true, 'samesite' => 'Lax']);
     session_start();
 }
 function stripeGet($path) { // čítanie zo Stripe API tajným kľúčom zo servera

@@ -1,0 +1,42 @@
+MIGRÁCIA SUBGEN: subgen.ideanet.sk  ->  orbit.sk/subgen/
+========================================================
+
+Poradie krokov je dôležité. Celý presun trvá kým sa nahrajú modely (~5 GB), samotné prepnutie pár minút.
+
+A) PRÍPRAVA NA NOVOM MIESTE (stará stránka zatiaľ beží ďalej)
+   1. Nahraj kompletný balík do orbit.sk/subgen/ podľa NAVOD-FTP.txt (body 1 až 4).
+   2. Over, že orbit.sk má HTTPS (certifikát). Bez HTTPS nefunguje prihlásenie ani rozpoznávanie reči.
+   3. Over https://orbit.sk/subgen/?diag=1 a vyskúšaj nahrať krátke video.
+
+B) PRESUN ÚČTOV (aby si zákazníci nemuseli znova platiť ani registrovať)
+   4. Cez FTP stiahni zo starého servera celý priečinok data/ (vedľa index.php na subgen.ideanet.sk).
+      Obsahuje účty (users.php), platby (claims.php), štatistiky (stats.php), salt.php a pod.
+      Heslá sú v ňom len ako bezpečný hash.
+   5. Nahraj ho do orbit.sk/subgen/data/ (prepíš, ak tam už niečo je). Priečinok musí byť zapisovateľný pre PHP.
+      Všetky súbory nechaj s príponou .php – zvonka sa nedajú prečítať.
+
+C) STRIPE (platby)
+   6. Stripe -> Payment Links -> tvoj odkaz -> After payment -> presmerovanie zmeň na:
+         https://orbit.sk/subgen/?platba={CHECKOUT_SESSION_ID}
+   7. Ak máš webhook: Stripe -> Developers -> Webhooks -> endpoint zmeň na:
+         https://orbit.sk/subgen/?auth=webhook
+      (presmerovanie zo starej adresy webhooky NEPRENESIE, Stripe ich posiela ako POST)
+      Signing secret ostáva rovnaký, config.php meniť netreba.
+
+D) PREPNUTIE STAREJ ADRESY
+   8. Na subgen.ideanet.sk zmaž (alebo premenuj) obsah a nahraj tam LEN 2 súbory z presmerovanie.zip:
+         index.php, .htaccess
+      Každá stará adresa sa potom trvalo (301) presmeruje na rovnaké miesto pod orbit.sk/subgen/,
+      vrátane odkazov na obnovu hesla, návratu zo Stripe a modelov. Google prenesie hodnotenie na novú adresu.
+      (.htaccess je skrytý súbor – vo FTP klientovi zapni zobrazenie skrytých súborov.)
+   9. Skontroluj: https://subgen.ideanet.sk/?diag=1 musí presmerovať na https://orbit.sk/subgen/?diag=1
+
+E) PO MIGRÁCII
+   10. Reklamy, popisy na Instagrame/Facebooku a odkazy na webe zmeň na https://orbit.sk/subgen/
+   11. Presmerovanie na starej adrese nechaj aspoň 12 mesiacov (ročné predplatné, staré odkazy).
+
+ČO SI POUŽÍVATELIA VŠIMNÚ
+   - Musia sa raz znova prihlásiť (prihlásenie patrí k adrese stránky). Účet, heslo a predplatné ostávajú.
+   - Jazykový model sa im na novej adrese raz znova stiahne (prehliadač ho ukladá zvlášť pre každú adresu).
+   - Vlastné písma, obľúbené štýly a poradie písiem sú uložené v prehliadači pri starej adrese –
+     na novej si ich nastavia znova (vlastné písmo stačí znova nahrať).
