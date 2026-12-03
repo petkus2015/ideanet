@@ -5,6 +5,10 @@ Statická jednostránka pre videografa, ktorý pre klientov **natáča a strihá
 
 Bez build kroku a bez závislostí — čisté HTML, CSS a JavaScript.
 
+## Podstránky
+
+- [`vila/`](vila/) — ukážkový web nehnuteľnosti s prechádzkou riadenou skrolovaním
+
 ## Spustenie
 
 ```bash

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vila Svetlina — horské sídlo nad plesom</title>
+  <meta name="description" content="Prejdite sa vilou Svetlina: od terasy s bazénom cez obývačku s krbom až do knižnice s výhľadom na štíty.">
+  <meta name="theme-color" content="#0b1424">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/hero-bg.webp">
+  <link rel="preload" as="image" href="media/hero-house.webp">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#prechadzka">Preskočiť na prechádzku</a>
+
+  <header class="bar" id="bar">
+    <a class="brand" href="#top" aria-label="Vila Svetlina, na začiatok">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V10l7-6 7 6v10M10 20v-5h4v5"/></svg>
+      <span>Svetlina</span>
+    </a>
+    <nav class="links" aria-label="Hlavná navigácia">
+      <a href="#prechadzka">Prechádzka</a>
+      <a href="#koncept">Koncept</a>
+      <a href="#priestory">Priestory</a>
+      <a href="#interier">Interiér</a>
+      <a href="#lokalita">Lokalita</a>
+    </nav>
+    <a class="cta" href="#obhliadka">Dohodnúť obhliadku</a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Otvoriť menu">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <nav aria-label="Menu">
+      <a href="#prechadzka"><i>01</i>Prechádzka</a>
+      <a href="#koncept"><i>02</i>Koncept</a>
+      <a href="#priestory"><i>03</i>Priestory</a>
+      <a href="#interier"><i>04</i>Interiér</a>
+      <a href="#lokalita"><i>05</i>Lokalita</a>
+      <a href="#obhliadka"><i>06</i>Obhliadka</a>
+    </nav>
+    <p class="menu-foot">Vila Svetlina · 1 240 m n. m.</p>
+  </div>
+
+  <main id="top">
+    <!-- HERO: pozadie → obrovský nápis → dom → odraz na hladine -->
+    <section class="hero" aria-label="Úvod">
+      <div class="stage" id="stage">
+        <div class="layer bg"><img src="media/hero-bg.webp" alt="" width="1920" height="900"></div>
+        <h1 class="layer word" id="word" aria-label="Svetlina">
+          <span aria-hidden="true">SVETLINA</span>
+        </h1>
+        <div class="layer house"><img src="media/hero-house.webp" alt="Vila Svetlina za súmraku: presklená sieň so sedlovou strechou, kamenná veža a osvetlený bazén" width="1920" height="900"></div>
+      </div>
+      <div class="mirror" id="mirror" aria-hidden="true"></div>
+      <div class="hero-meta">
+        <p class="kicker">Horské sídlo nad plesom</p>
+        <p class="lead">Presklená sieň, kamenná veža a ticho lesa. Skrolujte a vstúpte dnu.</p>
+      </div>
+      <a class="scroll-cue" href="#prechadzka"><span>Vstúpiť</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+    </section>
+
+    <!-- PRECHÁDZKA: snímky videa riadené skrolovaním so zotrvačnosťou -->
+    <section class="walk" id="prechadzka" aria-label="Prechádzka vilou">
+      <div class="walk-pin">
+        <canvas id="walkCanvas" role="img" aria-label="Prechádzka vilou: terasa a bazén"></canvas>
+        <div class="walk-shade" aria-hidden="true"></div>
+        <div class="chapters" id="chapters" aria-live="polite"></div>
+        <ol class="rail" id="rail" aria-label="Miestnosti"></ol>
+        <div class="walk-progress" aria-hidden="true"><i id="walkBar"></i></div>
+        <p class="walk-load" id="walkLoad">Načítavam prechádzku… <b>0 %</b></p>
+      </div>
+    </section>
+
+    <!-- ANALÝZA -->
+    <section class="sheet" id="koncept">
+      <div class="sheet-head">
+        <div class="sheet-photo">
+          <img src="media/walk/0024.webp" alt="Vila Svetlina z terasy pri bazéne" loading="lazy" width="1280" height="720">
+        </div>
+        <div class="sheet-title">
+          <p class="kicker dark">Projekt · Vysoké Tatry</p>
+          <h2>Vila<br>Svetlina</h2>
+          <p>Dom ako lampáš na brehu plesa. Za súmraku svieti presklená sieň do lesa a cez deň sa v nej odráža hladina.</p>
+          <ul class="stats" id="stats">
+            <li><b data-to="420">0</b><span>m² úžitkovej plochy</span></li>
+            <li><b data-to="1240">0</b><span>m nad morom</span></li>
+            <li><b data-to="0.62" data-dec="2">0</b><span>ha pozemku</span></li>
+            <li><b data-to="5">0</b><span>spální</span></li>
+          </ul>
+        </div>
+        <div class="sheet-diag" aria-hidden="true"><span>ANALÝZA</span></div>
+      </div>
+
+      <div class="board">
+        <article class="panel light">
+          <p class="num">01</p>
+          <h3>Hlavná myšlienka</h3>
+          <p class="sub">Lampáš na tichej vode</p>
+          <ul class="ideas">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M5 12H2M22 12h-3M6 6 4 4M18 6l2-2M8 15a4 4 0 1 1 8 0v3H8z"/></svg><span><b>Svetlo von</b>Sieň presklená od podlahy po hrebeň.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 9 8l4 7 3-5 5 10z"/></svg><span><b>Výhľad dnu</b>Okná rámujú štíty, nie susedov.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16c3-2 5 2 8 0s5-2 8 0 3 1 4 0M2 20c3-2 5 2 8 0s5-2 8 0 3 1 4 0"/></svg><span><b>Pokoj vody</b>Bazén nadväzuje na hladinu plesa.</span></li>
+          </ul>
+          <svg class="site" id="siteMap" viewBox="0 0 320 200" role="img" aria-label="Situácia: vila medzi lesom a plesom"></svg>
+        </article>
+
+        <article class="panel tan" aria-label="Axonometria domu">
+          <svg class="iso" id="iso" viewBox="0 0 400 420" role="img" aria-label="Axonometrický pohľad na vilu: sieň so sedlovou strechou a kamenná veža"></svg>
+          <ul class="swatches">
+            <li><i style="--c:#e9e2d6"></i>Vápenná omietka</li>
+            <li><i style="--c:#b7a58c"></i>Lomový kameň</li>
+            <li><i style="--c:#2b2f36"></i>Titánzinok</li>
+            <li><i style="--c:#c89a6a"></i>Dubové drevo</li>
+          </ul>
+        </article>
+
+        <article class="panel light" id="priestory">
+          <p class="num">02</p>
+          <h3>Priestorová funkcia</h3>
+          <p class="sub">Jedna sieň, štyri zóny</p>
+          <svg class="plan" id="plan" viewBox="0 0 400 300" role="img" aria-label="Pôdorys prízemia: obývačka s krbom, knižnica, kuchyňa a jedáleň vo veži, vstup z terasy"></svg>
+          <ol class="legend" id="legend"></ol>
+        </article>
+      </div>
+
+      <div class="board flip">
+        <article class="panel light" id="interier">
+          <p class="num">03</p>
+          <h3>Interiér</h3>
+          <div class="shots">
+            <figure><img src="media/walk/0090.webp" alt="Obývačka s krbom a sedačkou" loading="lazy" width="1280" height="720"><figcaption>Obývačka</figcaption></figure>
+            <figure><img src="media/walk/0128.webp" alt="Kuchynský ostrov s barovými stoličkami" loading="lazy" width="1280" height="720"><figcaption>Kuchyňa</figcaption></figure>
+            <figure><img src="media/walk/0160.webp" alt="Knižnica s veľkým oknom do hôr" loading="lazy" width="1280" height="720"><figcaption>Knižnica</figcaption></figure>
+          </div>
+        </article>
+
+        <article class="panel tan" aria-label="Rozložená axonometria">
+          <svg class="iso" id="isoExploded" viewBox="0 0 400 420" role="img" aria-label="Rozložená axonometria: strecha, podlažie veže a prízemie"></svg>
+          <p class="note">Strecha, poschodie veže a prízemie rozložené nad sebou.</p>
+        </article>
+
+        <article class="panel light" id="lokalita">
+          <p class="num">04</p>
+          <h3>Prostredie</h3>
+          <p class="sub">Slnko, vietor, voda</p>
+          <svg class="elev" id="elev" viewBox="0 0 400 240" role="img" aria-label="Pohľad od juhu s dráhou slnka v zime a v lete"></svg>
+          <dl class="facts">
+            <div><dt>Orientácia siene</dt><dd>juh, 12° na západ</dd></div>
+            <div><dt>Ku plesu</dt><dd>80 m</dd></div>
+            <div><dt>Najbližšia obec</dt><dd>6 km</dd></div>
+            <div><dt>Vykurovanie</dt><dd>tepelné čerpadlo zem–voda</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="visit" id="obhliadka">
+      <p class="kicker">Súkromná obhliadka</p>
+      <h2>Príďte sa prejsť naživo.</h2>
+      <p>Obhliadky robíme po dohode, cez víkend aj za súmraku, keď sieň svieti najkrajšie.</p>
+      <a class="btn" id="visitBtn" href="mailto:obhliadka@example.com?subject=Obhliadka%20vily%20Svetlina">Napísať e-mail</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Vila Svetlina je ukážkový projekt. Vizualizácie sú zástupné, vyrenderované z jednoduchého 3D modelu.</p>
+    <a href="../">← IDEANET</a>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

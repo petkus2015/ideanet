@@ -1,2 +1,3 @@
 vlaky/data/*.json
 __pycache__/
+vila/tools/node_modules/
