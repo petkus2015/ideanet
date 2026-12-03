@@ -207,6 +207,12 @@ html { overflow-x: clip; }
   background: rgba(255, 90, 90, .07); border: 1px solid rgba(255, 120, 120, .35); color: #FFD0D0;
   animation: pop .25s ease;
 }
+.notice-action {
+  display: inline-block; margin-left: 4px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+  background: rgba(var(--a), .16); border: 1px solid rgba(var(--a), .5); color: rgb(var(--a));
+  font: 600 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+.notice-action:hover { background: rgba(var(--a), .26); }
 
 /* načítavanie */
 .skeleton { padding: 20px; }
@@ -384,3 +390,43 @@ html { overflow-x: clip; }
 
 @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ------------------------------------------------------------- Prihlásenie (cookies) */
+.signin-link {
+  display: inline-flex; align-self: flex-start; align-items: center; gap: 7px; margin: -4px 0 0;
+  padding: 4px 2px; border: 0; background: none; color: var(--ink-3);
+  font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  cursor: pointer; transition: color .2s; -webkit-appearance: none; appearance: none;
+}
+.signin-link:hover { color: var(--ink); }
+.signin-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.signin-link .dot { width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--a)); box-shadow: 0 0 8px rgb(var(--a)); }
+
+.sheet { position: fixed; inset: 0; z-index: 60; display: grid; place-items: end center; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(2, 3, 6, .66); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sheet-card {
+  position: relative; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+  background: var(--card); border: 1px solid var(--line-2); border-radius: 22px 22px 0 0;
+  padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .8);
+  animation: sheetUp .28s cubic-bezier(.22, 1, .36, 1);
+}
+@media (min-width: 620px) { .sheet { place-items: center; } .sheet-card { border-radius: 22px; } }
+@keyframes sheetUp { from { transform: translateY(16px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet-card { animation: none; } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-head h2 { margin: 0; font-family: var(--disp); font-weight: 600; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; }
+.sheet-head .clear-btn { position: static; }
+.sheet-lead { margin: 10px 0 14px; color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+.sheet-steps { margin: 0 0 14px; padding-left: 20px; color: var(--ink-2); font-size: 13px; line-height: 1.6; }
+.sheet-steps li { margin-bottom: 4px; }
+.sheet-card textarea {
+  width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; padding: 12px 14px;
+  background: var(--well); border: 1px solid var(--line-2); border-radius: 12px; color: var(--ink);
+  font: 400 12px/1.5 var(--mono); outline: none; transition: border-color .2s;
+}
+.sheet-card textarea:focus { border-color: rgba(var(--a), .7); }
+.sheet-note { margin: 12px 0 0; font: 500 12px var(--mono); color: var(--ink-4); }
+.sheet-note.on { color: rgb(var(--a)); }
+.sheet-warn { margin: 10px 0 0; color: var(--ink-4); font-size: 12px; line-height: 1.5; }
+.sheet-actions { display: flex; gap: 10px; margin-top: 18px; }
+.sheet-actions .btn { flex: 1; }

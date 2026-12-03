@@ -16,6 +16,9 @@
     download: $('download'), cancel: $('cancel'),
     historyWrap: $('historyWrap'), history: $('history'), clearHistory: $('clearHistory'),
     toast: $('toast'),
+    openSignin: $('openSignin'), signinSheet: $('signinSheet'), signinBackdrop: $('signinBackdrop'),
+    signinClose: $('signinClose'), cookieText: $('cookieText'), signinState: $('signinState'),
+    signinDot: $('signinDot'), cookieSave: $('cookieSave'), cookieClear: $('cookieClear'),
   };
 
   // Python server: /api/…  ·  PHP hosting (FTP): index.html nastaví window.STAHOVAC_API = 'api.php'
@@ -155,10 +158,71 @@
   el.fetch.addEventListener('click', findVideo);
 
   function showError(msg) {
-    el.notice.textContent = msg;
+    el.notice.textContent = '';
+    el.notice.append(document.createTextNode(msg));
+    if (/cookies|prihlás|přihláš|robot|sign.?in|bejelentkez|logowan|anmeld/i.test(msg)) {
+      const a = document.createElement('button');
+      a.type = 'button'; a.className = 'notice-action'; a.textContent = t('signin');
+      a.addEventListener('click', openSignin);
+      el.notice.append(' ', a);
+    }
     el.notice.hidden = false;
     vibrate([30, 40, 30]);
   }
+
+  // ------------------------------------------------------------------ prihlásenie (cookies)
+  let cookiesPresent = false;
+  function paintSignin() {
+    el.signinDot.hidden = !cookiesPresent;
+    el.cookieClear.hidden = !cookiesPresent;
+    el.signinState.textContent = cookiesPresent ? t('signinSet') : t('signinNone');
+    el.signinState.classList.toggle('on', cookiesPresent);
+  }
+  async function loadSigninState() {
+    if (!API_BASE) { el.openSignin.hidden = true; return; }   // Python server: cookies rieši start.sh
+    try { cookiesPresent = !!(await api(apiUrl('cookies'))).present; paintSignin(); } catch { /* */ }
+  }
+  function openSignin() {
+    el.signinSheet.hidden = false;
+    paintSignin();
+    setTimeout(() => el.cookieText.focus(), 50);
+  }
+  function closeSignin() { el.signinSheet.hidden = true; el.cookieText.value = ''; }
+  el.openSignin.addEventListener('click', openSignin);
+  el.signinClose.addEventListener('click', closeSignin);
+  el.signinBackdrop.addEventListener('click', closeSignin);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.signinSheet.hidden) closeSignin(); });
+
+  el.cookieSave.addEventListener('click', async () => {
+    const text = el.cookieText.value.trim();
+    if (!text) { toast(t('signinEmpty')); el.cookieText.focus(); return; }
+    el.cookieSave.disabled = true;
+    try {
+      await ensureHuman();
+      cookiesPresent = !!(await api(apiUrl('cookies'), { method: 'POST', body: JSON.stringify({ text }) })).present;
+      paintSignin();
+      el.cookieText.value = '';
+      toast(t('signinSaved'));
+      closeSignin();
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      el.cookieSave.disabled = false;
+    }
+  });
+  el.cookieClear.addEventListener('click', async () => {
+    el.cookieClear.disabled = true;
+    try {
+      await ensureHuman();
+      cookiesPresent = !!(await api(apiUrl('cookies'), { method: 'POST', body: JSON.stringify({ clear: true }) })).present;
+      paintSignin();
+      toast(t('signinRemoved'));
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      el.cookieClear.disabled = false;
+    }
+  });
 
   // ------------------------------------------------------------------ hľadanie videa
   async function findVideo() {
@@ -509,6 +573,7 @@
   const params = new URLSearchParams(location.search);
   const shared = params.get('url') || params.get('text') || params.get('title');
   renderHistory();
+  loadSigninState();
   ensureHuman().catch(() => { /* zopakuje sa pri prvom hľadaní */ });
   if (shared) {
     el.url.value = extractUrl(shared);

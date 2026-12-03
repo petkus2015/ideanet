@@ -206,6 +206,75 @@ function ytdlp_js_args(): array
     return $deno ? ['--js-runtimes', 'deno:' . $deno] : [];
 }
 
+/**
+ * Prihlásenie používateľa: cookies vo formáte Netscape (export z prehliadača).
+ * Umožní stiahnuť vekovo obmedzené, členské a vlastné súkromné videá a rieši hlášku
+ * „potvrďte, že nie ste robot“, ktorú platformy hádžu serverom bez prihlásenia.
+ */
+const COOKIE_FILE = DATA_DIR . '/cookies.txt';
+const MAX_COOKIE_BYTES = 524288;
+
+function cookies_present(): bool
+{
+    return is_file(COOKIE_FILE) && filesize(COOKIE_FILE) > 0;
+}
+
+/** Voľby pre yt-dlp: súbor s prihlásením, ak ho používateľ pridal. */
+function ytdlp_cookie_args(): array
+{
+    return cookies_present() ? ['--cookies', COOKIE_FILE] : [];
+}
+
+/** Nový cookie jar pre čisté PHP (curl) – naplnený prihlásením používateľa, ak existuje. */
+function new_cookie_jar(): string
+{
+    $jar = tempnam(DATA_DIR . '/tmp', 'ck');
+    if (cookies_present()) {
+        @copy(COOKIE_FILE, $jar);   // Netscape formát číta curl natívne (CURLOPT_COOKIEFILE)
+    }
+    return $jar;
+}
+
+function looks_like_netscape(string $text): bool
+{
+    if (str_contains($text, '# Netscape HTTP Cookie File') || str_contains($text, '# HTTP Cookie File')) {
+        return true;
+    }
+    foreach (explode("\n", $text) as $line) {
+        if ($line !== '' && $line[0] !== '#' && substr_count($line, "\t") >= 5) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function save_cookies(string $text): void
+{
+    $text = trim(str_replace("\r\n", "\n", $text));
+    if (strlen($text) > MAX_COOKIE_BYTES) {
+        throw new UserError('Súbor s prihlásením je príliš veľký.');
+    }
+    if (!looks_like_netscape($text)) {
+        if (str_contains($text, '=') && !str_contains($text, "\t")) {
+            throw new UserError('Vložte súbor cookies.txt (formát Netscape), nie zoznam „name=value“. '
+                . 'Použite rozšírenie prehliadača „Get cookies.txt LOCALLY“.');
+        }
+        throw new UserError('Toto nevyzerá ako súbor cookies.txt. Exportujte ho rozšírením '
+            . '„Get cookies.txt LOCALLY“ a vložte celý obsah.');
+    }
+    if (!str_starts_with($text, '# Netscape')) {
+        $text = "# Netscape HTTP Cookie File\n" . $text;
+    }
+    ensure_dirs();
+    file_put_contents(COOKIE_FILE, $text . "\n");
+    @chmod(COOKIE_FILE, 0600);
+}
+
+function clear_cookies(): void
+{
+    @unlink(COOKIE_FILE);
+}
+
 function ffmpeg_path(): ?string
 {
     static $cached = false;

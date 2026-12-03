@@ -51,6 +51,55 @@ def find_ffmpeg() -> str | None:
 
 FFMPEG = find_ffmpeg()
 
+# Prihlásenie používateľa: cookies vo formáte Netscape (export z prehliadača).
+# Umožní stiahnuť vekovo obmedzené, členské a vlastné súkromné videá a rieši
+# hlášku „potvrďte, že nie ste robot“ (platformy ju hádžu serverom bez prihlásenia).
+DATA_DIR = os.environ.get("STAHOVAC_DATA") or os.path.join(BASE_DIR, "data")
+COOKIE_FILE = os.path.join(DATA_DIR, "cookies.txt")
+MAX_COOKIE_BYTES = 512 * 1024
+
+
+def cookies_file() -> str | None:
+    return COOKIE_FILE if os.path.isfile(COOKIE_FILE) and os.path.getsize(COOKIE_FILE) > 0 else None
+
+
+def looks_like_netscape(text: str) -> bool:
+    if "# Netscape HTTP Cookie File" in text or "# HTTP Cookie File" in text:
+        return True
+    for line in text.splitlines():
+        if line and not line.startswith("#") and line.count("\t") >= 5:
+            return True
+    return False
+
+
+def save_cookies(text: str) -> None:
+    text = text.replace("\r\n", "\n").strip()
+    if len(text.encode()) > MAX_COOKIE_BYTES:
+        raise UserError("Súbor s prihlásením je príliš veľký.")
+    # povolíme aj „name=value; name2=value2“ z riadka document.cookie – prevedieme na Netscape
+    if not looks_like_netscape(text) and "=" in text and "\t" not in text:
+        raise UserError("Vložte súbor cookies.txt (formát Netscape), nie zoznam „name=value“. "
+                        "Použite rozšírenie prehliadača „Get cookies.txt LOCALLY“.")
+    if not looks_like_netscape(text):
+        raise UserError("Toto nevyzerá ako súbor cookies.txt. Exportujte ho rozšírením "
+                        "„Get cookies.txt LOCALLY“ a vložte celý obsah.")
+    os.makedirs(DATA_DIR, exist_ok=True)
+    if not text.startswith("# Netscape"):
+        text = "# Netscape HTTP Cookie File\n" + text
+    with open(COOKIE_FILE, "w", encoding="utf-8") as fh:
+        fh.write(text + "\n")
+    try:
+        os.chmod(COOKIE_FILE, 0o600)
+    except OSError:
+        pass
+
+
+def clear_cookies() -> None:
+    try:
+        os.remove(COOKIE_FILE)
+    except OSError:
+        pass
+
 PLATFORMS = {
     "youtube": ("youtube.com", "youtu.be", "youtube-nocookie.com"),
     "tiktok": ("tiktok.com",),
@@ -113,6 +162,7 @@ def base_opts() -> dict:
         "geo_bypass": True,
         "http_headers": {"Accept-Language": "sk,en;q=0.8"},
         **({"ffmpeg_location": FFMPEG} if FFMPEG else {}),
+        **({"cookiefile": cookies_file()} if cookies_file() else {}),
     }
 
 
@@ -120,7 +170,11 @@ def friendly_error(exc: Exception) -> str:
     text = re.sub(r"\x1b\[[0-9;]*m", "", str(exc))
     low = text.lower()
     if "private" in low or "login" in low or "log in" in low or "cookies" in low:
-        return "Video je súkromné alebo vyžaduje prihlásenie, nedá sa stiahnuť."
+        return ("Video je súkromné alebo vyžaduje prihlásenie. Pridajte svoje prihlásenie "
+                "(cookies) cez tlačidlo „Prihlásenie“ a skúste znova.")
+    if "not a bot" in low or "confirm you" in low or "sign in to confirm" in low:
+        return ("Platforma žiada overenie (potvrďte, že nie ste robot). Pridajte svoje "
+                "prihlásenie (cookies) cez tlačidlo „Prihlásenie“ a skúste znova.")
     if "unsupported url" in low:
         return "Na tomto odkaze sa nenašlo video."
     if "not available" in low or "unavailable" in low or "removed" in low or "404" in low:
@@ -614,6 +668,21 @@ def get_job(job_id: str) -> dict:
     if not job:
         abort(404)
     return job
+
+
+@app.get("/api/cookies")
+def api_cookies_state():
+    return jsonify(present=bool(cookies_file()))
+
+
+@app.post("/api/cookies")
+def api_cookies_set():
+    data = request.get_json(silent=True) or {}
+    if data.get("clear"):
+        clear_cookies()
+        return jsonify(present=False)
+    save_cookies(str(data.get("text") or ""))
+    return jsonify(present=True)
 
 
 @app.get("/api/thumb/<token>")

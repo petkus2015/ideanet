@@ -59,6 +59,21 @@ try {
         respond(cancel_job($m[1]));
     } elseif (preg_match('#^thumb/([0-9a-f]{32})$#', $route, $m)) {
         send_thumb($m[1]);
+    } elseif ($route === 'cookies') {          // prihlásenie používateľa (cookies)
+        if ($isPost) {
+            guard_post($isPost);
+            require_human();
+            rate_limit('cookies', 20, 600);
+            $in = read_json();
+            if (!empty($in['clear'])) {
+                clear_cookies();
+            } else {
+                save_cookies((string) ($in['text'] ?? ''));
+            }
+            respond(['present' => cookies_present()]);
+        } else {
+            respond(['present' => cookies_present()]);
+        }
     } else {
         respond(['error' => 'Neznáma požiadavka.'], 404);
     }
@@ -108,8 +123,11 @@ function save_json(string $file, array $data): void
 function friendly_error(string $text): string
 {
     $low = strtolower($text);
+    if (preg_match('/not a bot|confirm you|sign in to confirm/', $low)) {
+        return 'Platforma žiada overenie (potvrďte, že nie ste robot). Pridajte svoje prihlásenie (cookies) cez tlačidlo „Prihlásenie“ a skúste znova.';
+    }
     if (preg_match('/private|login|log in|cookies|sign in/', $low)) {
-        return 'Video je súkromné alebo vyžaduje prihlásenie, nedá sa stiahnuť.';
+        return 'Video je súkromné alebo vyžaduje prihlásenie. Pridajte svoje prihlásenie (cookies) cez tlačidlo „Prihlásenie“ a skúste znova.';
     }
     if (str_contains($low, 'unsupported url')) {
         return 'Na tomto odkaze sa nenašlo video.';
@@ -207,7 +225,7 @@ function api_info(array $in): array
     $ytdlp = ytdlp_cmd();
 
     if ($ytdlp) {
-        [$code, $out, $err] = run(array_merge($ytdlp, ytdlp_js_args(), ['-J', '--no-playlist', '--no-warnings', '--no-cache-dir',
+        [$code, $out, $err] = run(array_merge($ytdlp, ytdlp_js_args(), ytdlp_cookie_args(), ['-J', '--no-playlist', '--no-warnings', '--no-cache-dir',
             '--socket-timeout', '20', '--', $url]), 90);
         $info = $code === 0 ? json_decode($out, true) : null;
         if (is_array($info)) {
@@ -424,7 +442,7 @@ function tiktok_variants(array $item): array
 
 function info_from_tiktok(string $url): array
 {
-    $jar = tempnam(DATA_DIR . '/tmp', 'ck');
+    $jar = new_cookie_jar();
     try {
         $item = tiktok_item($url, $jar);
     } finally {
@@ -557,7 +575,7 @@ function facebook_item(string $url, string $jar): array
 
 function info_from_facebook(string $url): array
 {
-    $jar = tempnam(DATA_DIR . '/tmp', 'ck');
+    $jar = new_cookie_jar();
     try {
         $fb = facebook_item($url, $jar);
     } finally {
@@ -785,7 +803,7 @@ function h264_args(): array
 function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bool $audio, string $aformat = 'best', bool $h264 = false): void
 {
     $dir = job_dir($id);
-    $args = array_merge($ytdlp, ytdlp_js_args(), [
+    $args = array_merge($ytdlp, ytdlp_js_args(), ytdlp_cookie_args(), [
         '--no-playlist', '--playlist-items', '1', '--no-warnings', '--no-cache-dir', '--newline', '--no-colors', '--no-part',
         '--progress-template', 'download:[P] %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.speed)s %(progress.eta)s',
         '-f', $spec, '-o', 'out.%(ext)s', '--max-filesize', MAX_FILESIZE_MB . 'M',
@@ -894,7 +912,7 @@ function run_php_job(string $id, array $meta): void
     $progress = function (array $p) use ($dir) {
         save_json("$dir/progress.json", $p);
     };
-    $jar = tempnam(DATA_DIR . '/tmp', 'ck');
+    $jar = new_cookie_jar();
     try {
         $plan = php_plan($meta, $jar);
         file_put_contents("$dir/title.txt", $plan['title']);

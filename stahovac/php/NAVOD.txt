@@ -50,3 +50,14 @@ Poznámky:
 Ak YouTube hlási „treba nainštalovať yt-dlp“ alebo prestane fungovať:
 otvorte setup.php. Ak je nastavenie zamknuté, zmažte cez FTP súbor
 data/setup.lock, obnovte stránku a kliknite na „Nainštalovať všetko“.
+
+Prihlásenie (cookies) – súkromné a obmedzené videá:
+- V aplikácii je tlačidlo „Prihlásenie“. Umožní stiahnuť vekovo obmedzené,
+  členské a vaše súkromné videá a rieši hlášku „potvrďte, že nie ste robot“
+  (tú hosting dostáva často, lebo beží v dátovom centre).
+- Postup: do prehliadača nainštalujte rozšírenie „Get cookies.txt LOCALLY“,
+  prihláste sa na stránke (napr. YouTube) a exportujte súbor cookies.txt.
+  Jeho obsah vložte v aplikácii cez „Prihlásenie“ → Uložiť.
+- Prihlásenie sa uloží do data/cookies.txt (chránené, prístup cez web zakázaný).
+  Používajte vlastný účet; súbor nikomu neposielajte. Tlačidlom „Odstrániť“
+  ho kedykoľvek zmažete. Cookies po čase vypršia – vtedy ich vložte znova.
