@@ -42,16 +42,19 @@ $drv   = $p['driver'] ?? ( extension_loaded( 'pdo_sqlite' ) ? 'sqlite' : 'mysql'
 				<li class="<?= $r[1] ? 'ok' : ( $r[2] ? 'bad' : 'warn' ) ?>"><span><?= $r[1] ? '✓' : ( $r[2] ? '✕' : '!' ) ?></span><?= e( $r[0] ) ?></li>
 			<?php endforeach; ?>
 		</ul>
+		<ul class="reqs"><li class="warn" id="rewrite-test" data-url="<?= e( url( 'orbita-rewrite-test' ) ) ?>"><span>…</span>Presmerovanie adries sa overuje</li></ul>
+		<p class="muted small" id="rewrite-help" hidden>Presmerovanie adries nefunguje. Na Apache zapnite <code>mod_rewrite</code> a povoľte <code>AllowOverride All</code> (alebo kontaktujte hosting). Skontrolujte, či sa nahral súbor <code>.htaccess</code>. Je skrytý a nahrať sa nemusel: na Macu ho vo Finderi zobrazíte skratkou Cmd+Shift+. a ak ho nemáte, premenujte <code>htaccess.txt</code> na <code>.htaccess</code>. Bez presmerovania nebudú fungovať adresy ako /admin. Pri nginx pozri README.txt.</p>
 		<?php if ( ! $ok ) : ?>
 			<p class="alert alert--bad">Niektoré povinné požiadavky nie sú splnené. Opravte ich (napr. práva zápisu na priečinky storage/ a uploads/ na 755) a obnovte stránku.</p>
 		<?php endif; ?>
-		<div class="actions"><span></span><a class="btn btn--solid<?= $ok ? '' : ' is-disabled' ?>" href="<?= $ok ? e( url( 'install?krok=2' ) ) : '#' ?>">Pokračovať →</a></div>
+		<script src="<?= e( url( 'assets/install.js' ) ) ?>?v=<?= e( ORBITA_VERSION ) ?>"></script>
+		<div class="actions"><span></span><a class="btn btn--solid<?= $ok ? '' : ' is-disabled' ?>" href="<?= $ok ? e( url( 'index.php/install?krok=2' ) ) : '#' ?>">Pokračovať →</a></div>
 
 <?php elseif ( 2 === $step ) : ?>
 		<div class="kicker">KROK 2 Z 4</div>
 		<h2>Databáza</h2>
 		<?php if ( $error ) : ?><p class="alert alert--bad"><?= e( $error ) ?></p><?php endif; ?>
-		<form method="post" action="<?= e( url( 'install?krok=2' ) ) ?>" autocomplete="off">
+		<form method="post" action="<?= e( url( 'index.php/install?krok=2' ) ) ?>" autocomplete="off">
 			<?= Csrf::field() ?>
 			<fieldset class="choices">
 				<legend class="sr">Typ databázy</legend>
@@ -64,7 +67,7 @@ $drv   = $p['driver'] ?? ( extension_loaded( 'pdo_sqlite' ) ? 'sqlite' : 'mysql'
 				<label>Heslo<input type="password" name="pass" autocomplete="new-password"></label>
 				<label class="check"><input type="checkbox" name="create_db" value="1" checked> Vytvoriť databázu, ak neexistuje (vyžaduje oprávnenie CREATE)</label>
 			</div>
-			<div class="actions"><a class="btn" href="<?= e( url( 'install' ) ) ?>">← Späť</a><button class="btn btn--solid" type="submit">Overiť a pokračovať →</button></div>
+			<div class="actions"><a class="btn" href="<?= e( url( 'index.php/install' ) ) ?>">← Späť</a><button class="btn btn--solid" type="submit">Overiť a pokračovať →</button></div>
 		</form>
 		<script src="<?= e( url( 'assets/install.js' ) ) ?>?v=<?= e( ORBITA_VERSION ) ?>"></script>
 
@@ -72,13 +75,13 @@ $drv   = $p['driver'] ?? ( extension_loaded( 'pdo_sqlite' ) ? 'sqlite' : 'mysql'
 		<div class="kicker">KROK 3 Z 4</div>
 		<h2>Správca a web</h2>
 		<?php if ( $error ) : ?><p class="alert alert--bad"><?= e( $error ) ?></p><?php endif; ?>
-		<form method="post" action="<?= e( url( 'install?krok=3' ) ) ?>" autocomplete="off">
+		<form method="post" action="<?= e( url( 'index.php/install?krok=3' ) ) ?>" autocomplete="off">
 			<?= Csrf::field() ?>
 			<label>Názov webu<input name="site_name" value="<?= e( $p['site_name'] ?? '' ) ?>" required placeholder="napr. RELIFE"></label>
 			<div class="row"><label>Vaše meno<input name="admin_name" value="<?= e( $p['admin_name'] ?? '' ) ?>" required></label><label>E-mail (prihlasovacie meno)<input type="email" name="admin_email" value="<?= e( $p['admin_email'] ?? '' ) ?>" required></label></div>
 			<div class="row"><label>Heslo (min. 10 znakov)<input type="password" name="admin_pass" minlength="10" required autocomplete="new-password"></label><label>Heslo znova<input type="password" name="admin_pass2" minlength="10" required autocomplete="new-password"></label></div>
 			<p class="muted small">Orbita vytvorí tabuľky, ukážkový článok a stránku, zapíše konfiguráciu mimo verejných súborov a inštalátor zamkne.</p>
-			<div class="actions"><a class="btn" href="<?= e( url( 'install?krok=2' ) ) ?>">← Späť</a><button class="btn btn--solid" type="submit">Nainštalovať Orbitu</button></div>
+			<div class="actions"><a class="btn" href="<?= e( url( 'index.php/install?krok=2' ) ) ?>">← Späť</a><button class="btn btn--solid" type="submit">Nainštalovať Orbitu</button></div>
 		</form>
 
 <?php elseif ( 4 === $step ) : ?>

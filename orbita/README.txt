@@ -17,6 +17,17 @@ INŠTALÁCIA (cez FTP, približne 4 minúty)
 5. Prihláste sa na adrese  vasa-domena.sk/admin  a v Profile si zapnite
    dvojfázové overenie.
 
+SÚBOR .htaccess (skrytý súbor – dôležité najmä na Macu)
+-------------------------------------------------------
+Súbory, ktoré začínajú bodkou (.htaccess), systém skrýva a pri nahrávaní sa môžu vynechať.
+- Mac (Finder): skryté súbory zobrazíte skratkou  Cmd + Shift + .  (bodka). Až potom
+  označte všetko (Cmd + A) a nahrajte.
+- FTP programy: Cyberduck – menu Zobraziť › Zobraziť skryté súbory; FileZilla – menu
+  Server › Vynútiť zobrazenie skrytých súborov; Transmit – Zobraziť › Zobraziť neviditeľné súbory.
+- Ak sa .htaccess nenahral, nevadí: inštalátor chýbajúce súbory .htaccess pri otvorení
+  sám vytvorí. V krajnom prípade premenujte súbor  htaccess.txt  na  .htaccess.
+- Inštalátor si na prvej strane sám overí, či funguje presmerovanie adries.
+
 Ak inštalátor hlási nezapisovateľný priečinok: nastavte v FTP programe práva
 755 (ak nepomôže, 775) pre priečinky  storage/  a  uploads/.
 

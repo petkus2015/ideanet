@@ -1,0 +1,31 @@
+# Orbita CMS – Apache (mod_rewrite). Pri nginx pozri README.txt.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	# Citlivé priečinky a PHP súbory pluginov/tém sa nedajú otvoriť priamo.
+	RewriteRule ^(app|storage)(/|$) - [F,L]
+	RewriteRule ^(plugins|themes)/.+\.php$ - [F,L]
+	# Všetko, čo nie je existujúci súbor, ide cez index.php.
+	RewriteCond %{REQUEST_FILENAME} !-f
+	RewriteCond %{REQUEST_FILENAME} !-d
+	RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+	Header always set X-Content-Type-Options "nosniff"
+	<FilesMatch "\.(css|js|woff2|webp|jpe?g|png|gif|svg|ico)$">
+		Header set Cache-Control "public, max-age=2592000"
+	</FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+	AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+<FilesMatch "\.(sqlite|sqlite3|db|log|lock|md|txt)$">
+	<IfModule mod_authz_core.c>
+		Require all denied
+	</IfModule>
+</FilesMatch>

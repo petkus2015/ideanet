@@ -6,6 +6,27 @@
 declare(strict_types=1);
 
 final class Installer {
+	/** Vytvorí chýbajúce súbory .htaccess zo šablón (skryté súbory sa pri FTP z Macu často nenahrajú). */
+	public static function ensure_htaccess(): array {
+		$map  = array(
+			ORBITA_ROOT . '/.htaccess'         => 'root',
+			ORBITA_ROOT . '/storage/.htaccess' => 'deny',
+			ORBITA_ROOT . '/app/.htaccess'     => 'deny',
+			ORBITA_ROOT . '/uploads/.htaccess' => 'uploads',
+		);
+		$made = array();
+		foreach ( $map as $target => $tpl ) {
+			if ( is_file( $target ) ) {
+				continue;
+			}
+			$src = ORBITA_ROOT . '/app/templates/' . $tpl . '.htaccess.txt';
+			if ( is_file( $src ) && is_dir( dirname( $target ) ) && false !== @file_put_contents( $target, (string) file_get_contents( $src ) ) ) {
+				$made[] = str_replace( ORBITA_ROOT . '/', '', $target );
+			}
+		}
+		return $made;
+	}
+
 	public static function requirements(): array {
 		$w = static function ( string $p ): bool {
 			if ( ! is_dir( $p ) ) {
@@ -13,6 +34,7 @@ final class Installer {
 			}
 			return is_dir( $p ) && is_writable( $p );
 		};
+		self::ensure_htaccess();
 		return array(
 			array( 'PHP ' . ORBITA_MIN_PHP . ' alebo novší (máte ' . PHP_VERSION . ')', version_compare( PHP_VERSION, ORBITA_MIN_PHP, '>=' ), true ),
 			array( 'Rozšírenie PDO SQLite alebo PDO MySQL', extension_loaded( 'pdo_sqlite' ) || extension_loaded( 'pdo_mysql' ), true ),
@@ -24,6 +46,7 @@ final class Installer {
 			array( 'Rozšírenie GD s WebP (zmenšovanie a WebP, odporúčané)', function_exists( 'imagewebp' ), false ),
 			array( 'Hashovanie hesiel Argon2id (odporúčané)', defined( 'PASSWORD_ARGON2ID' ), false ),
 			array( 'Rozšírenie PDO SQLite (odporúčané, najrýchlejší štart)', extension_loaded( 'pdo_sqlite' ), false ),
+			array( 'Súbor .htaccess (presmerovanie adries a ochrana priečinkov)', is_file( ORBITA_ROOT . '/.htaccess' ) && is_file( ORBITA_ROOT . '/storage/.htaccess' ), false ),
 		);
 	}
 
@@ -61,20 +84,20 @@ final class Installer {
 			try {
 				if ( 2 === $step && $ok ) {
 					self::save_db_step();
-					redirect( 'install?krok=3' );
+					redirect( 'index.php/install?krok=3' );
 				} elseif ( 3 === $step && $ok ) {
 					self::finish();
-					redirect( 'install?krok=4' );
+					redirect( 'index.php/install?krok=4' );
 				}
 			} catch ( Throwable $t ) {
 				$error = $t->getMessage();
 			}
 		}
 		if ( 3 === $step && empty( $_SESSION['inst']['db'] ) ) {
-			redirect( 'install?krok=2' );
+			redirect( 'index.php/install?krok=2' );
 		}
 		if ( 4 === $step && ! is_file( ORBITA_STORAGE . '/installed.lock' ) ) {
-			redirect( 'install' );
+			redirect( 'index.php/install' );
 		}
 		echo view( 'app/views/install', array( 'step' => $step, 'reqs' => $reqs, 'ok' => $ok, 'error' => $error, 'post' => $_POST ) );
 	}

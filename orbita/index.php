@@ -24,9 +24,15 @@ require __DIR__ . '/app/bootstrap.php';
 
 $orbita_path = request_path();
 
+// Test presmerovania adries (volá ho inštalátor z prehliadača).
+if ( '/orbita-rewrite-test' === $orbita_path ) {
+	header( 'Content-Type: text/plain; charset=utf-8' );
+	exit( 'orbita-ok' );
+}
+
 if ( ! is_installed() ) {
 	if ( '/install' !== $orbita_path ) {
-		redirect( 'install' );
+		redirect( 'index.php/install' );
 	}
 	Installer::run();
 	exit;
