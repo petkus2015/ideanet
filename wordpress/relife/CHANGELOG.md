@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.52.1
+- **Ceny balíkov:** predvolené ceny sú **Jeden článok 149 €**, **Balík 3 články 379 €** (126,33 € za článok, ušetríte 68 €) a **Balík 10 článkov 1 099 €** (109,90 € za článok, ušetríte 391 €). Ceny aj Stripe odkazy sa menia v Objednávky → Cenník a platby; ak ste tam už niečo uložili, uložené hodnoty majú prednosť.
+
 ## 1.52.0
 - **Balíky publikácie priamo na stránke Inzercia** (`/inzercia/`, sekcia „Balíky publikácie článkov“ nad kontaktom): tri karty (Jeden článok, Balík 3 články, Balík 10 článkov) s cenou, cenou za článok, úsporou, upozornením na rast cien a tlačidlom Objednať, ktoré otvorí objednávku s vopred vybraným balíkom (`?balik=3`). Ceny sa berajú z Objednávky → Cenník a platby. V hornej časti Inzercie pribudlo tlačidlo „Balíky a ceny“.
 - **Oprava:** odkaz na stránku objednávky (podstránka Inzercie) sa nenašiel, ak bola stránka vnorená pod inú; hľadanie stránok Inzercia, Letenky a Objednávka už nezávisí od vnorenia.

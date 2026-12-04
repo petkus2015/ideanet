@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function relife_ord_defaults(): array {
 	return array(
-		'prices'         => array( '1' => 190, '3' => 480, '10' => 1400 ),
+		'prices'         => array( '1' => 149, '3' => 379, '10' => 1099 ),
 		'links'          => array( '1' => '', '3' => '', '10' => '' ),
 		'future_price'   => 0,
 		'future_from'    => '',
