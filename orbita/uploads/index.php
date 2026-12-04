@@ -1,0 +1,2 @@
+<?php
+// Ticho je zlato.

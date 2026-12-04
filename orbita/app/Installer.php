@@ -1,0 +1,216 @@
+<?php
+/**
+ * Orbita CMS – samoinštalátor: kontrola požiadaviek, vytvorenie databázy, správca, zamknutie.
+ */
+
+declare(strict_types=1);
+
+final class Installer {
+	public static function requirements(): array {
+		$w = static function ( string $p ): bool {
+			if ( ! is_dir( $p ) ) {
+				@mkdir( $p, 0755, true );
+			}
+			return is_dir( $p ) && is_writable( $p );
+		};
+		return array(
+			array( 'PHP ' . ORBITA_MIN_PHP . ' alebo novší (máte ' . PHP_VERSION . ')', version_compare( PHP_VERSION, ORBITA_MIN_PHP, '>=' ), true ),
+			array( 'Rozšírenie PDO SQLite alebo PDO MySQL', extension_loaded( 'pdo_sqlite' ) || extension_loaded( 'pdo_mysql' ), true ),
+			array( 'Rozšírenie mbstring', extension_loaded( 'mbstring' ), true ),
+			array( 'Rozšírenie json', extension_loaded( 'json' ), true ),
+			array( 'Zapisovateľný priečinok storage/', $w( ORBITA_STORAGE ), true ),
+			array( 'Zapisovateľný priečinok uploads/', $w( ORBITA_ROOT . '/uploads' ), true ),
+			array( 'Rozšírenie fileinfo / getimagesize (overenie obrázkov)', function_exists( 'getimagesize' ), true ),
+			array( 'Rozšírenie GD s WebP (zmenšovanie a WebP, odporúčané)', function_exists( 'imagewebp' ), false ),
+			array( 'Hashovanie hesiel Argon2id (odporúčané)', defined( 'PASSWORD_ARGON2ID' ), false ),
+			array( 'Rozšírenie PDO SQLite (odporúčané, najrýchlejší štart)', extension_loaded( 'pdo_sqlite' ), false ),
+		);
+	}
+
+	public static function run(): void {
+		Session::start();
+		header( 'Content-Type: text/html; charset=utf-8' );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'X-Frame-Options: DENY' );
+		header( 'Cache-Control: no-store' );
+		if ( is_file( ORBITA_STORAGE . '/installed.lock' ) ) {
+			if ( 4 === (int) ( $_GET['krok'] ?? 0 ) && ! empty( $_SESSION['inst_done'] ) ) {
+				echo view( 'app/views/install', array( 'step' => 4 ) );
+				return;
+			}
+			http_response_code( 403 );
+			echo view( 'app/views/install', array( 'step' => 'locked' ) );
+			return;
+		}
+		$step  = (int) ( $_GET['krok'] ?? 1 );
+		$step  = max( 1, min( 4, $step ) );
+		$error = '';
+		$reqs  = self::requirements();
+		$ok    = true;
+		foreach ( $reqs as $r ) {
+			if ( $r[2] && ! $r[1] ) {
+				$ok = false;
+			}
+		}
+		if ( ! $ok ) {
+			$step = 1;
+		}
+
+		if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+			Csrf::check();
+			try {
+				if ( 2 === $step && $ok ) {
+					self::save_db_step();
+					redirect( 'install?krok=3' );
+				} elseif ( 3 === $step && $ok ) {
+					self::finish();
+					redirect( 'install?krok=4' );
+				}
+			} catch ( Throwable $t ) {
+				$error = $t->getMessage();
+			}
+		}
+		if ( 3 === $step && empty( $_SESSION['inst']['db'] ) ) {
+			redirect( 'install?krok=2' );
+		}
+		if ( 4 === $step && ! is_file( ORBITA_STORAGE . '/installed.lock' ) ) {
+			redirect( 'install' );
+		}
+		echo view( 'app/views/install', array( 'step' => $step, 'reqs' => $reqs, 'ok' => $ok, 'error' => $error, 'post' => $_POST ) );
+	}
+
+	private static function save_db_step(): void {
+		$driver = 'mysql' === ( $_POST['driver'] ?? '' ) ? 'mysql' : 'sqlite';
+		if ( 'sqlite' === $driver ) {
+			if ( ! extension_loaded( 'pdo_sqlite' ) ) {
+				throw new RuntimeException( 'Na serveri chýba PDO SQLite. Vyberte MariaDB / MySQL.' );
+			}
+			$dir = ORBITA_STORAGE . '/db';
+			if ( ! is_dir( $dir ) && ! @mkdir( $dir, 0755, true ) ) {
+				throw new RuntimeException( 'Priečinok storage/db sa nepodarilo vytvoriť.' );
+			}
+			$path = $_SESSION['inst']['db']['path'] ?? ( 'storage/db/orbita-' . bin2hex( random_bytes( 8 ) ) . '.sqlite' );
+			$c    = array( 'driver' => 'sqlite', 'path' => $path );
+			Db::connect( $c ); // overí, že sa súbor dá vytvoriť.
+			$_SESSION['inst']['db'] = $c;
+			return;
+		}
+		if ( ! extension_loaded( 'pdo_mysql' ) ) {
+			throw new RuntimeException( 'Na serveri chýba PDO MySQL.' );
+		}
+		$c = array(
+			'driver' => 'mysql',
+			'host'   => trim( (string) ( $_POST['host'] ?? 'localhost' ) ),
+			'port'   => (int) ( $_POST['port'] ?? 3306 ) ?: 3306,
+			'name'   => trim( (string) ( $_POST['name'] ?? '' ) ),
+			'user'   => (string) ( $_POST['user'] ?? '' ),
+			'pass'   => (string) ( $_POST['pass'] ?? '' ),
+		);
+		if ( ! preg_match( '/^[A-Za-z0-9_]{1,64}$/', $c['name'] ) ) {
+			throw new RuntimeException( 'Názov databázy môže obsahovať len písmená, číslice a podčiarkovník.' );
+		}
+		if ( '' === $c['host'] || '' === $c['user'] ) {
+			throw new RuntimeException( 'Vyplňte server a používateľa databázy.' );
+		}
+		if ( ! empty( $_POST['create_db'] ) ) {
+			$pdo = Db::connect( $c, false );
+			$pdo->exec( 'CREATE DATABASE IF NOT EXISTS `' . $c['name'] . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci' );
+		}
+		Db::connect( $c ); // vyhodí výnimku, ak sa nedá pripojiť.
+		$_SESSION['inst']['db'] = $c;
+	}
+
+	private static function finish(): void {
+		$db = $_SESSION['inst']['db'] ?? null;
+		if ( ! is_array( $db ) ) {
+			throw new RuntimeException( 'Najprv nastavte databázu.' );
+		}
+		$site  = trim( (string) ( $_POST['site_name'] ?? '' ) );
+		$name  = trim( (string) ( $_POST['admin_name'] ?? '' ) );
+		$email = strtolower( trim( (string) ( $_POST['admin_email'] ?? '' ) ) );
+		$pass  = (string) ( $_POST['admin_pass'] ?? '' );
+		if ( '' === $site || '' === $name ) {
+			throw new RuntimeException( 'Vyplňte názov webu a vaše meno.' );
+		}
+		if ( ! filter_var( $email, FILTER_VALIDATE_EMAIL ) ) {
+			throw new RuntimeException( 'Zadajte platný e-mail.' );
+		}
+		if ( mb_strlen( $pass ) < 10 ) {
+			throw new RuntimeException( 'Heslo musí mať aspoň 10 znakov.' );
+		}
+		if ( $pass !== (string) ( $_POST['admin_pass2'] ?? '' ) ) {
+			throw new RuntimeException( 'Heslá sa nezhodujú.' );
+		}
+
+		$pdo = Db::connect( $db );
+		Db::use( $pdo, (string) $db['driver'] );
+		Db::migrate( $pdo, (string) $db['driver'] );
+		if ( (int) Db::val( 'SELECT COUNT(*) FROM users' ) > 0 ) {
+			throw new RuntimeException( 'Databáza už obsahuje používateľov. Vyberte prázdnu databázu.' );
+		}
+
+		$uid = Db::insert( 'users', array( 'email' => $email, 'name' => $name, 'pass_hash' => Auth::hash( $pass ), 'role' => 'admin', 'created_at' => now() ) );
+		foreach ( array( 'site_name' => $site, 'tagline' => 'Rýchly a bezpečný obsah', 'timezone' => 'Europe/Bratislava', 'per_page' => '10', 'head_code' => '', 'footer_code' => '' ) as $k => $v ) {
+			Settings::set( $k, $v );
+		}
+		self::sample_content( $uid );
+		Db::insert( 'plugins', array( 'slug' => 'reading-time', 'enabled' => 1 ) );
+
+		foreach ( array( 'sessions', 'cache', 'logs', 'db' ) as $d ) {
+			@mkdir( ORBITA_STORAGE . '/' . $d, 0755, true );
+		}
+		$cfg = "<?php\ndefined('ORBITA_ROOT') || exit;\nreturn " . var_export(
+			array(
+				'db'           => $db,
+				'key'          => bin2hex( random_bytes( 32 ) ),
+				'installed_at' => gmdate( 'c' ),
+				'version'      => ORBITA_VERSION,
+			),
+			true
+		) . ";\n";
+		if ( false === @file_put_contents( ORBITA_STORAGE . '/config.php', $cfg, LOCK_EX ) ) {
+			throw new RuntimeException( 'Nepodarilo sa zapísať storage/config.php (skontrolujte práva zápisu).' );
+		}
+		@chmod( ORBITA_STORAGE . '/config.php', 0640 );
+		file_put_contents( ORBITA_STORAGE . '/installed.lock', gmdate( 'c' ) );
+		unset( $_SESSION['inst'] );
+		$_SESSION['inst_done'] = true;
+		session_regenerate_id( true );
+	}
+
+	private static function sample_content( int $uid ): void {
+		$c1 = Db::insert( 'categories', array( 'name' => 'Novinky', 'slug' => 'novinky', 'description' => '' ) );
+		Db::insert( 'categories', array( 'name' => 'Návody', 'slug' => 'navody', 'description' => '' ) );
+		$body = "Orbita je rýchly a bezpečný redakčný systém pre PHP. Tento článok si môžete upraviť alebo zmazať.\n\n## Čo Orbita ponúka\n\n- články, stránky, kategórie a médiá\n- používatelia s rolami a dvojfázovým overením\n- pluginy a statická cache stránok\n\n## Prvé kroky\n\n1. Prihláste sa do administrácie na adrese `/admin`.\n2. Napíšte prvý článok v sekcii **Články**.\n3. Upravte nastavenia webu.\n";
+		Db::insert(
+			'posts',
+			array(
+				'type'         => 'post',
+				'title'        => 'Vitajte v Orbite',
+				'slug'         => 'vitajte-v-orbite',
+				'answer'       => 'Orbita je nainštalovaná a pripravená. Prihláste sa na /admin a napíšte prvý článok.',
+				'body'         => $body,
+				'status'       => 'published',
+				'category_id'  => $c1,
+				'author_id'    => $uid,
+				'published_at' => now(),
+				'created_at'   => now(),
+				'updated_at'   => now(),
+			)
+		);
+		Db::insert(
+			'posts',
+			array(
+				'type'         => 'page',
+				'title'        => 'O nás',
+				'slug'         => 'o-nas',
+				'body'         => "Toto je ukážková stránka. Upravte ju v administrácii v sekcii **Stránky**.\n",
+				'status'       => 'published',
+				'author_id'    => $uid,
+				'published_at' => now(),
+				'created_at'   => now(),
+				'updated_at'   => now(),
+			)
+		);
+	}
+}

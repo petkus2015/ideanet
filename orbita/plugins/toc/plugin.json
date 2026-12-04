@@ -1,0 +1,7 @@
+{
+	"name": "Obsah článku",
+	"version": "1.0.0",
+	"author": "Orbita",
+	"description": "Na začiatku dlhších článkov (aspoň 3 nadpisy) vloží prehľadný obsah s odkazmi na časti.",
+	"permissions": ["čítanie obsahu", "úprava výstupu článku"]
+}

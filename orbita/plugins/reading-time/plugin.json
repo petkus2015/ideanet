@@ -1,0 +1,7 @@
+{
+	"name": "Čas čítania",
+	"version": "1.0.0",
+	"author": "Orbita",
+	"description": "Pri článku zobrazí odhadovaný čas čítania.",
+	"permissions": ["čítanie obsahu"]
+}
