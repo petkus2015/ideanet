@@ -2,6 +2,10 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.52.0
+- **Balíky publikácie priamo na stránke Inzercia** (`/inzercia/`, sekcia „Balíky publikácie článkov“ nad kontaktom): tri karty (Jeden článok, Balík 3 články, Balík 10 článkov) s cenou, cenou za článok, úsporou, upozornením na rast cien a tlačidlom Objednať, ktoré otvorí objednávku s vopred vybraným balíkom (`?balik=3`). Ceny sa berajú z Objednávky → Cenník a platby. V hornej časti Inzercie pribudlo tlačidlo „Balíky a ceny“.
+- **Oprava:** odkaz na stránku objednávky (podstránka Inzercie) sa nenašiel, ak bola stránka vnorená pod inú; hľadanie stránok Inzercia, Letenky a Objednávka už nezávisí od vnorenia.
+
 ## 1.51.2
 - **Oprava aktualizácie zoznamu z Google Máp** („V odpovedi Google Máp sa nenašiel zoznam“): ak Google serveru hostingu nevrátil v stránke odkaz na dáta, téma teraz zistí ID zoznamu aj z konečnej adresy po presmerovaní (nový tvar `…/maps/@/data=…`), zo stránky so súhlasom cookies (parameter `continue`) a zo zadaného odkazu a dáta si vyžiada priamo. Overené na zoznamoch s 37 miestami. Chybová hláška teraz uvádza HTTP kód a adresu, na ktorú Google presmeroval, aby bolo vidieť príčinu. Pri novom podniku sa v odkaze do Máp používa názov mesta (nie vždy Bratislava).
 

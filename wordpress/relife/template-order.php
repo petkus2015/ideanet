@@ -21,6 +21,8 @@ $cfg      = array(
 	'links'     => array_map( static fn( $u ): bool => relife_ord_valid_link( (string) $u ), $s['links'] ),
 );
 $future_p = (float) $s['future_price'];
+$pre      = isset( $_GET['balik'] ) ? (int) $_GET['balik'] : 1; // phpcs:ignore WordPress.Security.NonceVerification
+$pre      = isset( $pk[ $pre ] ) ? $pre : 1;
 
 get_header();
 ?>
@@ -68,7 +70,7 @@ get_header();
 					$save  = $single * $n - $price;
 					?>
 					<label class="rl-ord__pkg">
-						<input type="radio" name="package" value="<?php echo (int) $n; ?>" <?php checked( 1, $n ); ?>>
+						<input type="radio" name="package" value="<?php echo (int) $n; ?>" <?php checked( $pre, $n ); ?>>
 						<span class="rl-ord__card">
 							<?php if ( 10 === $n ) : ?><span class="rl-ord__badge"><?php esc_html_e( 'Najvýhodnejšie', 'relife' ); ?></span><?php endif; ?>
 							<span class="rl-ord__name"><?php echo esc_html( $pk[ $n ] ); ?></span>

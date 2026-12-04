@@ -262,7 +262,7 @@ function relife_ord_maybe_create_page(): void {
 add_action( 'admin_init', 'relife_ord_maybe_create_page' );
 
 function relife_ord_url(): string {
-	$pages = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'template-order.php', 'number' => 1 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+	$pages = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'template-order.php', 'number' => 1, 'hierarchical' => 0 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	return $pages ? (string) get_permalink( $pages[0] ) : '';
 }
 

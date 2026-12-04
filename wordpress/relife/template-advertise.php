@@ -24,7 +24,7 @@ get_header();
 		<div class="rl-adv-hero__cta">
 			<a class="rl-pill rl-pill--accent" href="#kontakt"><?php esc_html_e( 'Pošlite nám dopyt', 'relife' ); ?></a>
 			<?php if ( function_exists( 'relife_ord_url' ) && '' !== relife_ord_url() ) : ?>
-				<a class="rl-pill rl-pill--outline" href="<?php echo esc_url( relife_ord_url() ); ?>"><?php esc_html_e( 'Objednať publikáciu a balíky', 'relife' ); ?></a>
+				<a class="rl-pill rl-pill--outline" href="#baliky"><?php esc_html_e( 'Balíky a ceny', 'relife' ); ?></a>
 			<?php endif; ?>
 		</div>
 	</div>
@@ -63,6 +63,53 @@ get_header();
 	<?php the_content(); ?>
 </section>
 <?php endwhile; endif; ?>
+
+<?php
+$ord_url = function_exists( 'relife_ord_url' ) ? relife_ord_url() : '';
+if ( '' !== $ord_url ) :
+	$os      = relife_ord_settings();
+	$opk     = relife_ord_packages();
+	$single  = (float) $os['prices']['1'];
+	$fut     = (float) $os['future_price'];
+	?>
+<section id="baliky" class="rl-wrap rl-block rl-adv-pkgs">
+	<div class="rl-sechead"><h2 class="rl-sechead__title"><?php esc_html_e( 'Balíky publikácie článkov', 'relife' ); ?></h2></div>
+	<p class="rl-muted rl-lead">
+		<?php esc_html_e( 'Objednajte jeden článok alebo výhodný predplatený balík. Platba prebehne kartou cez Stripe.', 'relife' ); ?>
+		<?php echo esc_html( (string) $os['valid_text'] ); ?>
+		<?php if ( $fut > 0 ) : ?>
+			<strong><?php echo esc_html( sprintf( /* translators: 1: date, 2: price */ __( 'Od %1$s bude jeden článok stáť %2$s, balík si zafixuje súčasnú cenu.', 'relife' ), '' !== $os['future_from'] ? (string) $os['future_from'] : __( 'nového cenníka', 'relife' ), relife_ord_money( $fut ) ) ); ?></strong>
+		<?php endif; ?>
+	</p>
+	<div class="rl-adv-pkgs__grid">
+		<?php
+		foreach ( array( 1, 3, 10 ) as $n ) :
+			$price = (float) $os['prices'][ (string) $n ];
+			$save  = $single * $n - $price;
+			?>
+			<article class="rl-adv-pkg<?php echo 10 === $n ? ' is-best' : ''; ?>">
+				<?php if ( 10 === $n ) : ?><span class="rl-adv-pkg__badge"><?php esc_html_e( 'Najvýhodnejšie', 'relife' ); ?></span><?php endif; ?>
+				<h3><?php echo esc_html( $opk[ $n ] ); ?></h3>
+				<p class="rl-adv-pkg__price"><?php echo esc_html( relife_ord_money( $price ) ); ?></p>
+				<?php if ( $n > 1 ) : ?>
+					<p class="rl-adv-pkg__per"><?php echo esc_html( sprintf( /* translators: %s price per article */ __( '%s za článok', 'relife' ), relife_ord_money( round( $price / $n, 2 ) ) ) ); ?>
+						<?php if ( $save > 0 ) : ?><span><?php echo esc_html( sprintf( /* translators: %s saved amount */ __( 'ušetríte %s', 'relife' ), relife_ord_money( $save ) ) ); ?></span><?php endif; ?></p>
+				<?php else : ?>
+					<p class="rl-adv-pkg__per"><?php esc_html_e( 'jednorazová platba', 'relife' ); ?></p>
+				<?php endif; ?>
+				<ul>
+					<li><?php esc_html_e( 'Overený, redakčne upravený článok', 'relife' ); ?></li>
+					<li><?php esc_html_e( 'Štruktúra pre odpovede Googlu a AI (AEO)', 'relife' ); ?></li>
+					<li><?php esc_html_e( 'Spolupráca jasne označená', 'relife' ); ?></li>
+					<li><?php echo $n > 1 ? esc_html__( 'Čerpanie aj v budúcom roku', 'relife' ) : esc_html__( 'Vlastný text alebo ho napíše redakcia', 'relife' ); ?></li>
+				</ul>
+				<a class="rl-pill <?php echo 10 === $n ? 'rl-pill--accent' : 'rl-pill--outline'; ?>" href="<?php echo esc_url( add_query_arg( 'balik', (string) $n, $ord_url ) ); ?>"><?php esc_html_e( 'Objednať', 'relife' ); ?></a>
+			</article>
+		<?php endforeach; ?>
+	</div>
+	<p class="rl-muted rl-adv-pkgs__note"><?php echo esc_html( (string) $os['vat_note'] ); ?></p>
+</section>
+<?php endif; ?>
 
 <section id="kontakt" class="rl-wrap rl-block">
 	<div class="rl-sechead"><h2 class="rl-sechead__title"><?php esc_html_e( 'Kontakt', 'relife' ); ?></h2></div>

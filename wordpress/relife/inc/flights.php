@@ -56,7 +56,7 @@ add_action( 'admin_init', 'relife_flights_notice_dismiss' );
  * Adresa stránky Lacné letenky alebo prázdny reťazec.
  */
 function relife_flights_url(): string {
-	$pages = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'template-flights.php', 'number' => 1 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+	$pages = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'template-flights.php', 'number' => 1, 'hierarchical' => 0 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	return $pages ? (string) get_permalink( $pages[0] ) : '';
 }
 

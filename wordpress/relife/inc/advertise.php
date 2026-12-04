@@ -229,6 +229,6 @@ add_action( 'admin_init', 'relife_maybe_create_adv_page' );
  * Adresa stránky „Inzerujte u nás“ alebo prázdny reťazec, ak ešte neexistuje.
  */
 function relife_adv_url(): string {
-	$pages = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'template-advertise.php', 'number' => 1 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+	$pages = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'template-advertise.php', 'number' => 1, 'hierarchical' => 0 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	return $pages ? (string) get_permalink( $pages[0] ) : '';
 }

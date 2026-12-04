@@ -933,3 +933,17 @@ a.rl-chip{text-decoration:none}
 .rl-method__name small{font-family:var(--rl-body);font-weight:500;font-size:14px;color:var(--rl-muted);margin-left:6px}
 .rl-method__author p.rl-muted{margin:4px 0 0}
 @media (max-width:900px){.rl-method__grid{grid-template-columns:1fr}.rl-method__author{align-items:flex-start}}
+
+/* Inzercia: balíky publikácie */
+.rl-adv-pkgs__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.rl-adv-pkg{position:relative;display:flex;flex-direction:column;gap:6px;padding:26px 24px;border-radius:20px;background:var(--rl-surface);border:1.5px solid var(--rl-line);min-width:0}
+.rl-adv-pkg.is-best{border-color:var(--rl-ink)}
+.rl-adv-pkg__badge{position:absolute;top:18px;right:18px;padding:3px 10px;border-radius:999px;background:var(--rl-accent);color:#131313;font-size:12px;font-weight:800}
+.rl-adv-pkg h3{margin:0;font-family:var(--rl-display);font-size:20px;color:var(--rl-soft)}
+.rl-adv-pkg__price{margin:0;font-family:var(--rl-display);font-weight:800;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}
+.rl-adv-pkg__per{margin:0;font-weight:700;color:var(--rl-soft)}
+.rl-adv-pkg__per span{margin-left:8px;color:var(--rl-accent)}
+.rl-adv-pkg ul{margin:12px 0 18px;padding-left:18px;display:grid;gap:6px;color:var(--rl-soft);font-size:15px}
+.rl-adv-pkg .rl-pill{margin-top:auto;align-self:flex-start}
+.rl-adv-pkgs__note{margin:14px 0 0;font-size:13px}
+@media (max-width:900px){.rl-adv-pkgs__grid{grid-template-columns:1fr}}
