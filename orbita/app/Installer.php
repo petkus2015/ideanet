@@ -126,7 +126,7 @@ final class Installer {
 			'host'   => trim( (string) ( $_POST['host'] ?? 'localhost' ) ),
 			'port'   => (int) ( $_POST['port'] ?? 3306 ) ?: 3306,
 			'name'   => trim( (string) ( $_POST['name'] ?? '' ) ),
-			'user'   => (string) ( $_POST['user'] ?? '' ),
+			'user'   => trim( (string) ( $_POST['user'] ?? '' ) ),
 			'pass'   => (string) ( $_POST['pass'] ?? '' ),
 		);
 		if ( ! preg_match( '/^[A-Za-z0-9_]{1,64}$/', $c['name'] ) ) {
@@ -135,12 +135,45 @@ final class Installer {
 		if ( '' === $c['host'] || '' === $c['user'] ) {
 			throw new RuntimeException( 'Vyplňte server a používateľa databázy.' );
 		}
-		if ( ! empty( $_POST['create_db'] ) ) {
-			$pdo = Db::connect( $c, false );
-			$pdo->exec( 'CREATE DATABASE IF NOT EXISTS `' . $c['name'] . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci' );
+		// Najprv sa skúsi pripojiť priamo k databáze (typicky ju vytvoril hosting). Až keď neexistuje
+		// a je zaškrtnuté vytvorenie, skúsi sa ju vytvoriť (vyžaduje právo CREATE).
+		try {
+			Db::connect( $c );
+		} catch ( PDOException $e ) {
+			if ( 1049 !== (int) ( $e->errorInfo[1] ?? 0 ) || empty( $_POST['create_db'] ) ) {
+				throw new RuntimeException( self::db_error( $e, $c ) );
+			}
+			try {
+				$pdo = Db::connect( $c, false );
+				$pdo->exec( 'CREATE DATABASE IF NOT EXISTS `' . $c['name'] . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci' );
+				Db::connect( $c );
+			} catch ( PDOException $e2 ) {
+				throw new RuntimeException( 'Databáza „' . $c['name'] . '“ neexistuje a nepodarilo sa ju vytvoriť (používateľ nemá právo CREATE). Vytvorte ju v administrácii hostingu a priraďte jej tohto používateľa. ' . self::db_error( $e2, $c ) );
+			}
 		}
-		Db::connect( $c ); // vyhodí výnimku, ak sa nedá pripojiť.
 		$_SESSION['inst']['db'] = $c;
+	}
+
+	/** Zrozumiteľná chyba pripojenia s radou (heslo sa nikdy nevypisuje). */
+	private static function db_error( PDOException $e, array $c ): string {
+		$code = (int) ( $e->errorInfo[1] ?? 0 );
+		$raw  = ' (server: ' . preg_replace( '/\s+/', ' ', $e->getMessage() ) . ')';
+		switch ( $code ) {
+			case 1045:
+				return 'Prihlásenie do databázy zlyhalo (1045): server nepozná používateľa „' . $c['user'] . '“ alebo heslo nesedí. Skontrolujte používateľa a heslo presne tak, ako sú v administrácii hostingu (rozlišujú sa veľké a malé písmená, na konci nesmie byť medzera) a že používateľ je priradený k tejto databáze. Pri niektorých hostingoch funguje ako server len „localhost“ alebo adresa z administrácie databázy. Ak to nejde, vyberte SQLite: nepotrebuje žiadne údaje.' . $raw;
+			case 1044:
+				return 'Používateľ „' . $c['user'] . '“ nemá prístup k databáze „' . $c['name'] . '“. Priraďte mu ju v administrácii hostingu.' . $raw;
+			case 1049:
+				return 'Databáza „' . $c['name'] . '“ neexistuje. Vytvorte ju v administrácii hostingu, alebo zaškrtnite vytvorenie databázy (vyžaduje právo CREATE).' . $raw;
+			case 1130:
+				return 'Databázový server nepovoľuje pripojenie z tohto hostingu (1130). Povoľte prístup v administrácii databázy alebo použite server, ktorý hosting uvádza pre webový priestor (často „localhost“).' . $raw;
+			case 2002:
+			case 2003:
+			case 2006:
+				return 'Nepodarilo sa spojiť so serverom „' . $c['host'] . '“ na porte ' . (int) $c['port'] . '. Skontrolujte názov servera a port.' . $raw;
+			default:
+				return 'Pripojenie k databáze zlyhalo.' . $raw;
+		}
 	}
 
 	private static function finish(): void {
