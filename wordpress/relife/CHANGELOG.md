@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.51.2
+- **Oprava aktualizácie zoznamu z Google Máp** („V odpovedi Google Máp sa nenašiel zoznam“): ak Google serveru hostingu nevrátil v stránke odkaz na dáta, téma teraz zistí ID zoznamu aj z konečnej adresy po presmerovaní (nový tvar `…/maps/@/data=…`), zo stránky so súhlasom cookies (parameter `continue`) a zo zadaného odkazu a dáta si vyžiada priamo. Overené na zoznamoch s 37 miestami. Chybová hláška teraz uvádza HTTP kód a adresu, na ktorú Google presmeroval, aby bolo vidieť príčinu. Pri novom podniku sa v odkaze do Máp používa názov mesta (nie vždy Bratislava).
+
 ## 1.51.1
 - **Pätička:** pri riadku o hostingu je odstránená poznámka „(affiliate odkaz)“. Odkaz ostáva s `rel="sponsored"`; označenie affiliate odkazov je ďalej v pätičke v riadku „Označenie spolupráce a affiliate odkazov“.
 

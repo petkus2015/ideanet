@@ -529,38 +529,48 @@ add_action( 'admin_post_relife_places_seed', 'relife_places_seed_handle' );
  *
  * @return array<int, array{name:string,address:string,url:string}>|WP_Error
  */
-function relife_places_fetch_gmaps_list( string $share_url ) {
+function relife_places_fetch_gmaps_list( string $share_url, string $city_name = '' ) {
 	$share_url = trim( $share_url );
 	if ( '' === $share_url || ! preg_match( '#^https://(maps\.app\.goo\.gl|www\.google\.[a-z.]+/maps|maps\.google\.[a-z.]+|goo\.gl/maps)#i', $share_url ) ) {
-		return new WP_Error( 'relife_places_url', __( 'Odkaz na zoznam v Google Mapách nie je zadaný alebo nie je platný (Vzhľad → Prispôsobiť → RELIFE – Úvodná stránka).', 'relife' ) );
+		return new WP_Error( 'relife_places_url', __( 'Odkaz na zoznam v Google Mapách nie je zadaný alebo nie je platný (Podniky → Mestá a zoznamy).', 'relife' ) );
 	}
 	$args = array(
-		'timeout'    => 25,
-		'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
-		'headers'    => array( 'Accept-Language' => 'sk,en;q=0.8', 'Cookie' => 'CONSENT=YES+cb; SOCS=CAI' ),
+		'timeout'     => 25,
+		'redirection' => 8,
+		'user-agent'  => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+		'headers'     => array( 'Accept-Language' => 'sk,en;q=0.8', 'Cookie' => 'CONSENT=YES+cb; SOCS=CAI' ),
 	);
 	$res = wp_remote_get( $share_url, $args );
 	if ( is_wp_error( $res ) ) {
 		return new WP_Error( 'relife_places_http', __( 'Zoznam sa nepodarilo načítať z Google Máp: ', 'relife' ) . $res->get_error_message() );
 	}
-	$html = (string) wp_remote_retrieve_body( $res );
-	$list = '';
-	if ( preg_match( '#<link href="(/maps/preview/entitylist/getlist[^"]+)"#', $html, $m ) ) {
-		$list = 'https://www.google.com' . html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' );
-	} else {
-		// Záloha: ID zoznamu z konečnej adresy po presmerovaní.
-		$final = '';
-		if ( isset( $res['http_response'] ) && is_object( $res['http_response'] ) && method_exists( $res['http_response'], 'get_response_object' ) ) {
-			$obj   = $res['http_response']->get_response_object();
-			$final = isset( $obj->url ) ? (string) $obj->url : '';
-		}
-		if ( preg_match( '#placelists/list/([A-Za-z0-9_-]+)#', $final . ' ' . $html, $m ) ) {
-			$list = 'https://www.google.com/maps/preview/entitylist/getlist?authuser=0&hl=sk&pb=' . rawurlencode( '!1m1!1s' . $m[1] . '!2e2!3e2!4i500' );
-		}
+	$html  = (string) wp_remote_retrieve_body( $res );
+	$final = '';
+	if ( isset( $res['http_response'] ) && is_object( $res['http_response'] ) && method_exists( $res['http_response'], 'get_response_object' ) ) {
+		$obj   = $res['http_response']->get_response_object();
+		$final = isset( $obj->url ) ? (string) $obj->url : '';
 	}
-	if ( '' === $list ) {
-		return new WP_Error( 'relife_places_parse', __( 'V odpovedi Google Máp sa nenašiel zoznam. Skontrolujte, či je zoznam zdieľaný („Každý s odkazom“).', 'relife' ) );
+	// ID zoznamu: z odkazu na dáta v stránke, z konečnej adresy po presmerovaní (aj z parametra „continue“ stránky so súhlasom), alebo zo zadanej adresy.
+	$id = relife_places_gmaps_list_id( $html );
+	if ( '' === $id ) {
+		$id = relife_places_gmaps_list_id( $final );
 	}
+	if ( '' === $id ) {
+		$id = relife_places_gmaps_list_id( $share_url );
+	}
+	if ( '' === $id ) {
+		$host = (string) wp_parse_url( $final, PHP_URL_HOST );
+		return new WP_Error(
+			'relife_places_parse',
+			sprintf(
+				/* translators: 1: HTTP code, 2: host */
+				__( 'V odpovedi Google Máp sa nenašiel zoznam (HTTP %1$d, %2$s). Skontrolujte, či je zoznam zdieľaný („Každý s odkazom“). Ak to tak je, Google možno blokuje server hostingu, použite import (CSV z Google Takeout).', 'relife' ),
+				(int) wp_remote_retrieve_response_code( $res ),
+				'' !== $host ? $host : '—'
+			)
+		);
+	}
+	$list = 'https://www.google.com/maps/preview/entitylist/getlist?authuser=0&hl=sk&pb=' . rawurlencode( '!1m1!1s' . $id . '!2e2!3e2!4i500' );
 	$res2 = wp_remote_get( $list, $args );
 	if ( is_wp_error( $res2 ) ) {
 		return new WP_Error( 'relife_places_http', __( 'Zoznam sa nepodarilo načítať z Google Máp: ', 'relife' ) . $res2->get_error_message() );
@@ -568,7 +578,14 @@ function relife_places_fetch_gmaps_list( string $share_url ) {
 	$body = (string) wp_remote_retrieve_body( $res2 );
 	$json = json_decode( (string) preg_replace( '/^\)\]\}\'\s*/', '', $body ), true );
 	if ( ! is_array( $json ) || ! isset( $json[0][8] ) || ! is_array( $json[0][8] ) ) {
-		return new WP_Error( 'relife_places_parse', __( 'Odpoveď Google Máp má iný tvar, než očakávame. Zoznam sa nedá načítať automaticky; použite import (CSV z Google Takeout).', 'relife' ) );
+		return new WP_Error(
+			'relife_places_parse',
+			sprintf(
+				/* translators: %d: HTTP code */
+				__( 'Odpoveď Google Máp má iný tvar, než očakávame (HTTP %d). Skontrolujte, či je zoznam zdieľaný („Každý s odkazom“), alebo použite import (CSV z Google Takeout).', 'relife' ),
+				(int) wp_remote_retrieve_response_code( $res2 )
+			)
+		);
 	}
 	$out = array();
 	foreach ( $json[0][8] as $it ) {
@@ -576,14 +593,39 @@ function relife_places_fetch_gmaps_list( string $share_url ) {
 		if ( '' === $name ) {
 			continue;
 		}
-		$addr   = isset( $it[1][4] ) ? trim( (string) $it[1][4] ) : '';
-		$out[]  = array(
+		$addr  = isset( $it[1][4] ) ? trim( (string) $it[1][4] ) : '';
+		$out[] = array(
 			'name'    => $name,
 			'address' => $addr,
-			'url'     => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $name . ' ' . ( '' !== $addr ? $addr : 'Bratislava' ) ),
+			'url'     => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $name . ' ' . ( '' !== $addr ? $addr : ( '' !== $city_name ? $city_name : 'Slovensko' ) ) ),
 		);
 	}
 	return $out;
+}
+
+/**
+ * Z textu (adresa alebo stránka z Máp) vytiahne ID zdieľaného zoznamu, alebo ''.
+ */
+function relife_places_gmaps_list_id( string $text ): string {
+	if ( '' === $text ) {
+		return '';
+	}
+	$variants = array( html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) );
+	$dec      = rawurldecode( $variants[0] );
+	$variants[] = $dec;
+	$variants[] = rawurldecode( $dec );
+	foreach ( array_unique( $variants ) as $v ) {
+		foreach ( array(
+			'#placelists/list/([A-Za-z0-9_-]{10,})#',
+			'#entitylist/getlist[^\s"\']*?!1s([A-Za-z0-9_-]{10,})#',
+			'#!11m1!2s([A-Za-z0-9_-]{10,})#',
+		) as $re ) {
+			if ( preg_match( $re, $v, $m ) ) {
+				return $m[1];
+			}
+		}
+	}
+	return '';
 }
 
 /**
@@ -592,7 +634,7 @@ function relife_places_fetch_gmaps_list( string $share_url ) {
  * @return array{added:int,updated:int,total:int}|WP_Error
  */
 function relife_places_sync( WP_Term $city, bool $remove_missing = false ) {
-	$items = relife_places_fetch_gmaps_list( (string) get_term_meta( $city->term_id, 'rl_maps_url', true ) );
+	$items = relife_places_fetch_gmaps_list( (string) get_term_meta( $city->term_id, 'rl_maps_url', true ), $city->name );
 	if ( is_wp_error( $items ) ) {
 		return $items;
 	}
