@@ -161,6 +161,7 @@ function relife_ord_metabox(): void {
 			<table class="form-table" role="presentation"><tbody>
 				<tr><th><?php esc_html_e( 'Balík', 'relife' ); ?></th><td><?php echo esc_html( ( relife_ord_packages()[ $p ] ?? '—' ) . ( '1' === $m( 'redakcia' ) ? ' + ' . __( 'článok píše redakcia (2 kolá revízií)', 'relife' ) : '' ) ); ?></td></tr>
 				<tr><th><?php esc_html_e( 'Cena', 'relife' ); ?></th><td><strong><?php echo esc_html( relife_ord_money( (float) $m( 'total' ) ) ); ?></strong></td></tr>
+				<tr><th><?php esc_html_e( 'E-mail redakcii', 'relife' ); ?></th><td><?php echo 'ok' === $m( 'mail' ) ? esc_html__( 'Oznámenie sa odoslalo.', 'relife' ) : ( 'fail' === $m( 'mail' ) ? '<strong style="color:#b32d2e">' . esc_html__( 'Oznámenie sa NEODOSLALO. Skontrolujte Nastavenia → RELIFE e-mail (SMTP).', 'relife' ) . '</strong>' : '—' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></td></tr>
 				<tr><th><?php esc_html_e( 'Zákazník', 'relife' ); ?></th><td><?php echo esc_html( $m( 'name' ) ); ?><?php echo '' !== $m( 'company' ) ? ' · ' . esc_html( $m( 'company' ) ) : ''; ?><br><a href="mailto:<?php echo esc_attr( $m( 'email' ) ); ?>"><?php echo esc_html( $m( 'email' ) ); ?></a></td></tr>
 				<tr><th><?php esc_html_e( 'Zadanie / poznámka', 'relife' ); ?></th><td><?php echo '' !== $m( 'note' ) ? nl2br( esc_html( $m( 'note' ) ) ) : '—'; // phpcs:ignore WordPress.Security.EscapeOutput ?></td></tr>
 				<?php if ( '' !== $m( 'text' ) ) : ?>
@@ -471,12 +472,13 @@ function relife_ord_rest_create( WP_REST_Request $req ) {
 	$s    = relife_ord_settings();
 	$to   = is_email( (string) $s['notify'] ) ? (string) $s['notify'] : (string) get_option( 'admin_email' );
 	$edit = admin_url( 'post.php?post=' . $id . '&action=edit' );
-	wp_mail(
+	$sent = wp_mail(
 		$to,
 		sprintf( '[RELIFE objednávka] #%d %s – %s', $id, relife_ord_packages()[ $pkg ] . ( $redakcia ? ' + redakcia' : '' ), relife_ord_money( $total ) ),
 		sprintf( "Nová objednávka #%d (čaká na platbu cez Stripe)\n\nBalík: %s%s\nCena: %s\nMeno: %s\nFirma: %s\nE-mail: %s\nObrázky: %s\n\nZadanie / poznámka:\n%s\n\nDetail a prílohy: %s\n", $id, relife_ord_packages()[ $pkg ], $redakcia ? ' + článok píše redakcia' : '', relife_ord_money( $total ), $name, $company, $email, 'send' === $images ? 'zákazník pošle' : 'výber nechal na nás', $note, $edit ),
 		array( 'Reply-To: ' . $name . ' <' . $email . '>' )
 	);
+	update_post_meta( $id, '_rl_ord_mail', $sent ? 'ok' : 'fail' );
 	wp_mail(
 		$email,
 		sprintf( 'Objednávka #%d na RELIFE: %s', $id, relife_ord_packages()[ $pkg ] ),

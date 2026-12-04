@@ -32,6 +32,7 @@ require_once RELIFE_DIR . '/inc/next-article.php';
 require_once RELIFE_DIR . '/inc/ads.php';
 require_once RELIFE_DIR . '/inc/tables.php';
 require_once RELIFE_DIR . '/inc/redirects.php';
+require_once RELIFE_DIR . '/inc/smtp.php';
 require_once RELIFE_DIR . '/inc/advertise.php';
 require_once RELIFE_DIR . '/inc/orders.php';
 require_once RELIFE_DIR . '/inc/flights.php';
