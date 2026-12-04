@@ -1,4 +1,4 @@
-# Vila Svetlina — prechádzka nehnuteľnosťou riadená skrolovaním
+# Vila IDEART — prechádzka nehnuteľnosťou riadená skrolovaním
 
 Ukážkový web pre luxusnú nehnuteľnosť. Bez build kroku, čisté HTML, CSS a JavaScript.
 

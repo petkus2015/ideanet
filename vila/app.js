@@ -1,4 +1,4 @@
-/* Vila Svetlina — prechádzka riadená skrolovaním
+/* Vila IDEART — prechádzka riadená skrolovaním
    ------------------------------------------------------------
    Prechádzka je sekvencia snímok (WebP) vykresľovaná do <canvas>.
    Skrolovanie nastavuje CIEĽOVÚ pozíciu, zobrazená pozícia ju dobieha
