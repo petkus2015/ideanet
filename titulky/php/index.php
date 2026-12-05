@@ -439,4 +439,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
 header('Pragma: no-cache'); header('Expires: 0');
 header('CDN-Cache-Control: no-store'); header('X-LiteSpeed-Cache-Control: no-cache');
 header('ETag: "' . md5_file($file) . '"');
+// Prvé načítanie po aktualizácii (?v=verzia): prehliadač vymaže svoju vyrovnávaciu pamäť pre túto stránku
+// (staré CSS, skripty, obrázky). Stiahnuté jazykové modely, písma a projekty sú v inom úložisku a ostávajú.
+if (isset($_GET['v']) && $https) header('Clear-Site-Data: "cache"');
 echo file_get_contents($file);

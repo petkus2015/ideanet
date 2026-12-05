@@ -3116,6 +3116,7 @@ setup();
 (function checkVersion() {
   const BUILD = "__BUILD__";
   if (MOCK || location.protocol === "file:" || !/^https?:/.test(location.protocol)) return;
+  try { const u = new URL(location.href); if (u.searchParams.has("v")) { u.searchParams.delete("v"); history.replaceState(history.state, "", u.pathname + (u.search || "") + u.hash); } } catch {} // čistá adresa po obnovení
   fetch("?ver=" + Date.now(), { cache: "no-store", headers: { "X-Requested-With": "titulky" } }).then((r) => r.ok ? r.json() : null).then((j) => {
     if (!j || !j.v || j.v === BUILD) return;
     let tried = ""; try { tried = sessionStorage.getItem("subgen-reload") || ""; } catch {}
