@@ -10,7 +10,7 @@ return [
     ],
     // true = nástroj je dostupný, false = sivá karta „Pripravujeme“ bez odkazu
     'available' => [
-        'titulky'   => false,
+        'titulky'   => true,
         'konvertor' => true,
         'stahovac'  => true,
     ],

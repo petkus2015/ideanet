@@ -12,5 +12,4 @@ Nahratie na hosting (PHP 8.0 alebo novšie):
 Písma Barlow, Inter a JetBrains Mono sú na serveri (assets/fonts, licencia OFL),
 stránka nenačítava nič z cudzích serverov.
 
-Titulky sú zatiaľ sivé („Pripravujeme“, bez odkazu). Keď ich spustíte,
-v index.php v časti 'available' prepnite titulky na true.
+Nástroj dočasne vypnete v index.php v časti 'available' (false = sivá karta „Pripravujeme“).
