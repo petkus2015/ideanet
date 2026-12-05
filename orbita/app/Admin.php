@@ -52,6 +52,7 @@ final class Admin {
 			'/admin/media' === $path => self::media( $u ),
 			'/admin/media/upload' === $path => self::media_upload( $u ),
 			'/admin/plugins' === $path => self::plugins( $u ),
+			'/admin/themes' === $path => self::themes( $u ),
 			'/admin/users' === $path => self::users( $u ),
 			(bool) preg_match( '#^/admin/users/(\d+)$#', $path, $x ) => self::user_edit( $u, (int) $x[1] ),
 			'/admin/profile' === $path => self::user_edit( $u, (int) $u['id'], true ),
@@ -146,7 +147,9 @@ final class Admin {
 		);
 		$recent = Posts::admin_list( 'post', '', '', Auth::can( 'others' ) ? null : (int) $u['id'], 6, 0 );
 		$dbsize = 'sqlite' === Db::$driver && is_file( Db::sqlite_path( (array) ( config()['db'] ?? array() ) ) ) ? (int) filesize( Db::sqlite_path( (array) config()['db'] ) ) : 0;
-		return self::show( 'Prehľad', 'overview', $u, 'dashboard', array( 'stats' => $stats, 'recent' => $recent, 'dbsize' => $dbsize ) );
+		register_shutdown_function( static fn() => Stats::ping() );
+		$world = Stats::is_viewer( $u ) ? Stats::worldwide() : null;
+		return self::show( 'Prehľad', 'overview', $u, 'dashboard', array( 'stats' => $stats, 'recent' => $recent, 'dbsize' => $dbsize, 'world' => $world ) );
 	}
 
 	/* ---------- Články a stránky ---------- */
@@ -331,11 +334,61 @@ final class Admin {
 	private static function plugins( array $u ): bool {
 		Auth::require( 'plugins' );
 		if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+			if ( 'upload' === ( $_POST['do'] ?? '' ) ) {
+				self::package_upload( 'plugins', 'admin/plugins' );
+			}
 			Plugins::toggle( (string) ( $_POST['slug'] ?? '' ), ! empty( $_POST['enable'] ) );
 			Session::flash( 'ok', 'Plugin bol ' . ( ! empty( $_POST['enable'] ) ? 'zapnutý.' : 'vypnutý.' ) );
 			redirect( 'admin/plugins' );
 		}
 		return self::show( 'Pluginy', 'plugins', $u, 'plugins', array( 'plugins' => Plugins::all() ) );
+	}
+
+	/** Spoločné spracovanie nahratého ZIPu témy/pluginu. */
+	private static function package_upload( string $kind, string $back ): never {
+		$f = $_FILES['pkg'] ?? null;
+		if ( ! $f || ( $f['error'] ?? UPLOAD_ERR_NO_FILE ) !== UPLOAD_ERR_OK ) {
+			$big = in_array( (int) ( $f['error'] ?? 0 ), array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true );
+			Session::flash( 'err', $big ? 'Súbor je väčší ako limit servera (' . ini_get( 'upload_max_filesize' ) . ').' : 'Vyberte súbor ZIP.' );
+			redirect( $back );
+		}
+		if ( ! is_uploaded_file( $f['tmp_name'] ) && empty( $_SERVER['ORBITA_TEST'] ) ) {
+			Session::flash( 'err', 'Neplatné nahrávanie.' );
+			redirect( $back );
+		}
+		try {
+			[ $slug, $how ] = Packages::install( (string) $f['tmp_name'], $kind, ! empty( $_POST['replace'] ), (string) $f['name'] );
+			Session::flash( 'ok', ( 'themes' === $kind ? 'Téma' : 'Plugin' ) . ' „' . $slug . '“ bola ' . $how . '.' );
+		} catch ( Throwable $t ) {
+			Session::flash( 'err', $t->getMessage() );
+		}
+		redirect( $back );
+	}
+
+	/* ---------- Témy ---------- */
+
+	private static function themes( array $u ): bool {
+		Auth::require( 'settings' );
+		if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+			$do   = (string) ( $_POST['do'] ?? '' );
+			$slug = (string) ( $_POST['slug'] ?? '' );
+			if ( 'upload' === $do ) {
+				self::package_upload( 'themes', 'admin/themes' );
+			}
+			if ( 'activate' === $do && Theme::exists( $slug ) ) {
+				Settings::set( 'theme', $slug );
+				Cache::flush();
+				Session::flash( 'ok', 'Téma bola aktivovaná.' );
+			} elseif ( 'delete' === $do && Theme::exists( $slug ) && 'orbita' !== $slug && Theme::slug() !== $slug ) {
+				Packages::remove( 'themes', $slug );
+				Cache::flush();
+				Session::flash( 'ok', 'Téma bola odstránená.' );
+			} else {
+				Session::flash( 'err', 'Túto tému nemožno odstrániť (aktívna alebo základná).' );
+			}
+			redirect( 'admin/themes' );
+		}
+		return self::show( 'Témy', 'themes', $u, 'themes', array( 'themes' => Theme::all(), 'active' => Theme::slug() ) );
 	}
 
 	/* ---------- Používatelia ---------- */
@@ -466,6 +519,13 @@ final class Admin {
 				$th = (string) ( $_POST['theme'] ?? '' );
 				Settings::set( 'theme', Theme::exists( $th ) ? $th : 'orbita' );
 				Settings::set( 'per_page', (string) max( 1, min( 50, (int) ( $_POST['per_page'] ?? 10 ) ) ) );
+				Settings::set( 'telemetry', ! empty( $_POST['telemetry'] ) ? '1' : '0' );
+				Settings::set( 'stats_url', trim( (string) ( $_POST['stats_url'] ?? '' ) ) );
+				Settings::set( 'stats_viewer', mb_substr( trim( (string) ( $_POST['stats_viewer'] ?? '' ) ), 0, 190 ) );
+				if ( '' !== trim( (string) ( $_POST['stats_key'] ?? '' ) ) ) {
+					Settings::set( 'stats_key', trim( (string) $_POST['stats_key'] ) );
+				}
+				Settings::set( 'stats_cache', '' );
 				Settings::set( 'head_code', (string) ( $_POST['head_code'] ?? '' ) );
 				Settings::set( 'footer_code', (string) ( $_POST['footer_code'] ?? '' ) );
 				Cache::set_enabled( ! empty( $_POST['cache_on'] ) );

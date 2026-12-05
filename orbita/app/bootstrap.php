@@ -5,12 +5,14 @@
 
 declare(strict_types=1);
 
-const ORBITA_VERSION = '1.2.1';
+const ORBITA_VERSION = '1.4.0';
 const ORBITA_MIN_PHP = '8.2.0';
+/** Adresa servera štatistík inštalácií (prázdne = vypnuté; dá sa nastaviť aj v Nastaveniach). */
+const ORBITA_STATS_URL = '';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', ORBITA_ROOT . '/storage');
 
-foreach ( array( 'Db', 'Security', 'Markdown', 'Models', 'Plugins', 'Installer', 'Front', 'Admin' ) as $orbita_class_file ) {
+foreach ( array( 'Db', 'Security', 'Markdown', 'Models', 'Plugins', 'Stats', 'Installer', 'Front', 'Admin' ) as $orbita_class_file ) {
 	require_once __DIR__ . '/' . $orbita_class_file . '.php';
 }
 

@@ -88,6 +88,12 @@ Vlastná stránka v administrácii (menu ROZŠÍRENIA, adresa /admin/p/<slug>):
 Nahrajte cez FTP a zapnite v administrácii (Pluginy). Pluginy sú PHP kód – inštalujte
 len tie, ktorým dôverujete.
 
+ŠTATISTIKA INŠTALÁCIÍ
+---------------------
+Orbita môže raz denne anonymne ohlásiť inštaláciu (náhodné ID, verzia Orbity a PHP, typ DB) na server štatistík
+(priložený balík orbita-stats-server). Vypnúť sa dá pri inštalácii aj v Nastaveniach. Počet inštalácií na svete vidí
+na prehľade len používateľ, ktorého e-mail je zadaný v Nastavenia -> Štatistika inštalácií.
+
 TÉMY
 ----
 Téma je priečinok themes/<nazov>/ s layout.php (+ home.php, post.php, page.php, 404.php, theme.css,

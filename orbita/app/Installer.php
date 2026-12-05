@@ -206,10 +206,11 @@ final class Installer {
 		}
 
 		$uid = Db::insert( 'users', array( 'email' => $email, 'name' => $name, 'pass_hash' => Auth::hash( $pass ), 'role' => 'admin', 'created_at' => now() ) );
-		foreach ( array( 'site_name' => $site, 'tagline' => 'Rýchly a bezpečný obsah', 'timezone' => 'Europe/Bratislava', 'per_page' => '10', 'head_code' => '', 'footer_code' => '' ) as $k => $v ) {
+		foreach ( array( 'site_name' => $site, 'tagline' => 'Rýchly a bezpečný obsah', 'timezone' => 'Europe/Bratislava', 'per_page' => '10', 'head_code' => '', 'footer_code' => '', 'telemetry' => empty( $_POST['no_stats'] ) ? '1' : '0' ) as $k => $v ) {
 			Settings::set( $k, $v );
 		}
 		self::sample_content( $uid );
+		Stats::ping( true );
 		Db::insert( 'plugins', array( 'slug' => 'reading-time', 'enabled' => 1 ) );
 
 		foreach ( array( 'sessions', 'cache', 'logs', 'db' ) as $d ) {

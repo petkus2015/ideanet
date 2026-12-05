@@ -9,6 +9,7 @@ $nav = array(
 		array( 'categories', 'Kategórie', 'admin/categories', 'M4 4 H11 V11 H4 Z M13 4 H20 V11 H13 Z M4 13 H11 V20 H4 Z M13 13 H20 V20 H13 Z', 'categories' ),
 	) ),
 	array( 'SYSTÉM', array(
+		array( 'themes', 'Témy', 'admin/themes', 'M12 3 A9 9 0 1 0 12 21 C13.5 21 14 20 13.5 19 C13 18 13.5 17 15 17 H17 A4 4 0 0 0 21 13 C21 7.5 17 3 12 3 Z M7.5 12 H7.6 M10 8 H10.1 M14 8 H14.1', 'settings' ),
 		array( 'plugins', 'Pluginy', 'admin/plugins', 'M9 3 V7 M15 3 V7 M6 7 H18 V12 A6 6 0 0 1 6 12 Z M12 18 V21', 'plugins' ),
 		array( 'users', 'Používatelia', 'admin/users', 'M9 11 A4 4 0 1 0 9 3 A4 4 0 0 0 9 11 Z M2 21 C2 16.5 5 14 9 14 C13 14 16 16.5 16 21', 'users' ),
 		array( 'settings', 'Nastavenia', 'admin/settings', 'M12 15 A3 3 0 1 0 12 9 A3 3 0 0 0 12 15 Z M19 12 L21 11 L19 7 L17 8 L15 7 L14.5 5 H9.5 L9 7 L7 8 L5 7 L3 11 L5 12 L3 14 L5 18 L7 17 L9 18 L9.5 20 H14.5 L15 18 L17 17 L19 18 L21 14 Z', 'settings' ),

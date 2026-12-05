@@ -175,3 +175,6 @@ i.tag{background:var(--acc);color:#05070A;border:0;font:700 10px/1 ui-monospace,
 .pw__btn{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin-top:3px;width:40px;height:40px;border:0;background:transparent;color:var(--muted,#8794A3);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pw__btn:hover{color:var(--ink,#F2F5F7)}
 .pw__btn:focus-visible{outline:2px solid #3CFFD0;outline-offset:1px}
+
+fieldset.panel__sub{border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin:0 0 16px;min-width:0}
+fieldset.panel__sub legend{padding:0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8794A3)}

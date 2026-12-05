@@ -80,6 +80,7 @@ $drv   = $p['driver'] ?? ( extension_loaded( 'pdo_sqlite' ) ? 'sqlite' : 'mysql'
 			<label>Názov webu<input name="site_name" value="<?= e( $p['site_name'] ?? '' ) ?>" required placeholder="napr. RELIFE"></label>
 			<div class="row"><label>Vaše meno<input name="admin_name" value="<?= e( $p['admin_name'] ?? '' ) ?>" required></label><label>E-mail (prihlasovacie meno)<input type="email" name="admin_email" value="<?= e( $p['admin_email'] ?? '' ) ?>" required></label></div>
 			<div class="row"><label>Heslo (min. 10 znakov)<input type="password" name="admin_pass" minlength="10" required autocomplete="new-password"></label><label>Heslo znova<input type="password" name="admin_pass2" minlength="10" required autocomplete="new-password"></label></div>
+			<label class="check"><input type="checkbox" name="no_stats" value="1"> Neodosielať anonymnú štatistiku inštalácie <small class="muted">(inak sa raz denne odošle len náhodné ID, verzia Orbity a PHP; žiadna doména ani e-mail)</small></label>
 			<p class="muted small">Orbita vytvorí tabuľky, ukážkový článok a stránku, zapíše konfiguráciu mimo verejných súborov a inštalátor zamkne.</p>
 			<div class="actions"><a class="btn" href="<?= e( url( 'index.php/install?krok=2' ) ) ?>">← Späť</a><button class="btn btn--solid" type="submit">Nainštalovať Orbitu</button></div>
 		</form>

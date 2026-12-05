@@ -9,6 +9,12 @@
 		<label>Článkov na stranu<input type="number" name="per_page" min="1" max="50" value="<?= e( $s['per_page'] ?? '10' ) ?>"></label></div>
 		<label>Vzhľad (téma)<select name="theme"><?php foreach ( $themes as $t ) : ?><option value="<?= e( $t['slug'] ) ?>" <?= $t['slug'] === $theme ? 'selected' : '' ?>><?= e( $t['name'] ) ?><?= $t['description'] ? ' – ' . e( $t['description'] ) : '' ?></option><?php endforeach; ?></select></label>
 		<label class="check"><input type="checkbox" name="cache_on" value="1" <?= $cache_on ? 'checked' : '' ?>> Statická cache stránok (výrazne zrýchli web pre návštevníkov)</label>
+		<fieldset class="panel__sub"><legend>Štatistika inštalácií</legend>
+			<label class="check"><input type="checkbox" name="telemetry" value="1" <?= '0' !== ( $s['telemetry'] ?? '1' ) ? 'checked' : '' ?>> Odosielať anonymnú štatistiku (náhodné ID, verzia Orbity a PHP, typ databázy; raz denne)</label>
+			<label>Adresa servera štatistík<input name="stats_url" value="<?= e( $s['stats_url'] ?? '' ) ?>" placeholder="https://stats.example.com/orbita-stats" maxlength="200"></label>
+			<div class="row"><label>E-mail, ktorý vidí celkový počet inštalácií<input type="email" name="stats_viewer" value="<?= e( $s['stats_viewer'] ?? '' ) ?>" maxlength="190"></label>
+			<label>Kľúč servera <small class="muted">(len pre zobrazenie počtu)</small><input type="password" name="stats_key" autocomplete="new-password" placeholder="<?= ! empty( $s['stats_key'] ) ? '•••••• uložený' : '' ?>"></label></div>
+		</fieldset>
 		<label>Kód do hlavičky <small class="muted">(napr. meranie návštevnosti; vkladá sa bez úprav)</small><textarea name="head_code" rows="4" class="mono"><?= e( $s['head_code'] ?? '' ) ?></textarea></label>
 		<label>Kód pred koniec stránky<textarea name="footer_code" rows="3" class="mono"><?= e( $s['footer_code'] ?? '' ) ?></textarea></label>
 		<button class="btn btn--solid" type="submit">Uložiť nastavenia</button>

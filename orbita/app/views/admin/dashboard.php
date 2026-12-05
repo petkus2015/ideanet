@@ -1,4 +1,4 @@
-<?php /** @var array $u @var array $stats @var array $recent @var int $dbsize */
+<?php /** @var array $u @var array $stats @var array $recent @var int $dbsize @var ?array $world */
 $h    = (int) fmt_date( now(), 'G' );
 $greet = $h < 5 || $h >= 22 ? 'Dobrú noc' : ( $h < 11 ? 'Dobré ráno' : ( $h < 18 ? 'Dobrý deň' : 'Dobrý večer' ) );
 $first = explode( ' ', (string) $u['name'] )[0];
@@ -16,6 +16,16 @@ $first = explode( ' ', (string) $u['name'] )[0];
 	<div class="card"><div class="kicker">NA SCHVÁLENIE</div><div class="num <?= $stats['review'] ? 'warn' : '' ?>"><?= (int) $stats['review'] ?></div></div>
 	<div class="card"><div class="kicker">MÉDIÁ · POUŽÍVATELIA</div><div class="num"><?= (int) $stats['media'] ?> <small>/ <?= (int) $stats['users'] ?></small></div></div>
 </section>
+
+<?php if ( null !== ( $world ?? null ) ) : ?>
+<section class="cards">
+	<div class="card" style="grid-column:1/-1"><div class="kicker">INŠTALÁCIE ORBITY NA SVETE</div>
+	<?php if ( isset( $world['error'] ) ) : ?><p class="muted"><?= e( $world['error'] ) ?></p>
+	<?php else : ?><div class="num"><?= (int) $world['total'] ?> <small>spolu · <?= (int) ( $world['active_30d'] ?? 0 ) ?> aktívnych za 30 dní · <?= (int) ( $world['new_7d'] ?? 0 ) ?> nových za 7 dní</small></div>
+	<?php if ( ! empty( $world['versions'] ) ) : ?><p class="muted small">Verzie: <?php foreach ( $world['versions'] as $v => $n ) : ?><span class="tag"><?= e( (string) $v ) ?> × <?= (int) $n ?></span> <?php endforeach; ?></p><?php endif; ?>
+	<?php endif; ?></div>
+</section>
+<?php endif; ?>
 
 <section class="two">
 	<div class="panel">
