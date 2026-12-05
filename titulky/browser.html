@@ -1141,8 +1141,7 @@ input[type=range]{accent-color:rgb(var(--ac))!important}
   .brand-svc{font-size:17px;letter-spacing:.14em;color:var(--o-txt)}
   .top-right{padding-right:56px}
   .top-right .btn{display:inline-flex!important;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0!important;font-size:0!important;letter-spacing:0!important}
-  .top-right .btn::before{content:"+";font-size:22px;font-weight:400;line-height:1}
-  .topbar .brand{min-width:0;overflow:hidden}
+  .topbar .brand{min-width:0}
   .acct-dock{position:absolute;top:max(12px,env(safe-area-inset-top));right:16px;left:auto;bottom:auto;width:auto}
   .acct-dock .acct{width:44px!important;height:44px;min-height:44px;padding:0!important;border-radius:999px!important;justify-content:center}
   .acct-dock .acct-txt,.acct-dock .acct-chev{display:none}
@@ -1169,7 +1168,10 @@ input[type=range]{accent-color:rgb(var(--ac))!important}
 @media(max-width:820px){
   .topbar{padding-left:max(20px,env(safe-area-inset-left))!important;padding-right:max(20px,env(safe-area-inset-right))!important}
   .acct-dock{right:20px}
-  #newproject svg{display:none}
+  #newproject svg{display:block!important;width:20px;height:20px;margin:0}
+  #newproject span{display:none}
+  #newproject{gap:0!important}
+  .acct-dock .acct .avatar{border:0!important;box-shadow:none!important;background:transparent!important}
 }
 /* oprava: staré pravidlá bočného panela nesmú rozbiť značku v hlavičke */
 .topbar .logo{margin:0!important;flex:none}
