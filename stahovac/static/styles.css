@@ -118,9 +118,10 @@ a:hover { color: #fff; }
   border: 1px solid var(--line); border-radius: 999px;
 }
 .services a {
-  display: flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 999px;
+  display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: 999px;
   text-decoration: none; color: var(--ink-3); font-size: 13px; font-weight: 500;
 }
+.services a svg { width: 18px; height: 18px; }
 .services a:hover { color: var(--ink); }
 .services a.on {
   background: rgba(var(--a), .14); color: rgb(var(--a));
