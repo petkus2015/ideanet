@@ -29,7 +29,7 @@ $config = [
     // Dostupnosť nástrojov: false = sivá karta „Pripravujeme“ bez odkazu.
     'available' => [
         'titulky'   => false,
-        'konvertor' => false,
+        'konvertor' => true,
         'stahovac'  => true,
     ],
 ];
