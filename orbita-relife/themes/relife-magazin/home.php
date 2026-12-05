@@ -25,7 +25,6 @@ if ( ! $all ) : ?>
 <section class="rl-wrap rl-hero"><div class="rl-kicker">VITAJ</div><h1 class="rl-pagetitle"><?= e( $site ) ?></h1><p class="rl-muted">Zatiaľ tu nie sú žiadne články.</p></section>
 <?php return; endif;
 $hero  = array_shift( $all );
-$side  = array_splice( $all, 0, 3 );
 $quick = array_splice( $all, 0, 4 );
 $today = array_splice( $all, 0, 8 );
 $hcol  = RelifeTheme::color( $hero['cat_slug'] ?? null );
@@ -48,11 +47,11 @@ $guides = Db::all( "SELECT p.*, c.slug AS cat_slug, c.name AS cat_name FROM post
 			</span>
 			<span class="rl-herocard__body">
 				<h1 class="rl-herocard__title"><?= e( $hero['title'] ) ?></h1>
-				<span class="rl-herocard__meta"><?= $hero['cat_name'] ? e( $hero['cat_name'] ) . ' · ' : '' ?><?= e( fmt_date( $hero['published_at'] ) ) ?></span>
+				<span class="rl-herocard__meta"><?php if ( $hero['cat_name'] ) : ?><b style="color:<?= e( $hcol ) ?>"><?= e( $hero['cat_name'] ) ?></b><?php endif; ?><span><?= (int) Posts::reading_minutes( (string) $hero["body"] ) ?> min čítania</span></span>
 				<span class="rl-herocard__dek"><?= e( '' !== (string) $hero['answer'] ? (string) $hero['answer'] : Markdown::plain( (string) $hero['body'], 170 ) ) ?></span>
 			</span>
 		</a>
-		<?php if ( $side ) : ?><div class="rl-hero__side"><?php foreach ( $side as $s ) { echo RelifeTheme::item( $s ); } ?></div><?php endif; ?>
+		<?= RelifeTheme::sidecard() // phpcs:ignore ?>
 	</div>
 </section>
 
@@ -65,8 +64,9 @@ $guides = Db::all( "SELECT p.*, c.slug AS cat_slug, c.name AS cat_name FROM post
 
 <?php if ( $today ) : ?>
 <section class="rl-wrap rl-block" id="dnes">
-	<div class="rl-sechead"><h2 class="rl-sechead__title"><?= e( RelifeTheme::t( 'today_title' ) ) ?></h2><a class="rl-link" href="<?= e( url( 'hladat?q=' ) ) ?>"><?= e( RelifeTheme::t( 'today_link' ) ) ?></a></div>
-	<div class="rl-grid rl-grid--4"><?php foreach ( $today as $p ) { echo RelifeTheme::card( $p ); } ?></div>
+	<div class="rl-sechead"><h2 class="rl-sechead__title js-today-title" data-default="<?= e( RelifeTheme::t( 'today_title' ) ) ?>" data-mood="Pre tvoju náladu"><?= e( RelifeTheme::t( 'today_title' ) ) ?></h2><a class="rl-link" href="<?= e( url( 'hladat?q=' ) ) ?>"><?= e( RelifeTheme::t( 'today_link' ) ) ?></a></div>
+	<div class="rl-moodstatus js-mood-status" hidden><span class="js-mood-text"></span><button type="button" class="rl-pill rl-pill--outline js-mood-clear">Zrušiť výber</button></div>
+	<div class="rl-grid rl-grid--4 js-today"><?php foreach ( $today as $p ) { echo RelifeTheme::card( $p ); } ?></div>
 </section>
 <?php endif; ?>
 
@@ -88,7 +88,7 @@ $guides = Db::all( "SELECT p.*, c.slug AS cat_slug, c.name AS cat_name FROM post
 <?php endif; ?>
 
 <section class="rl-wrap rl-block">
-	<div class="rl-versus">
+	<div class="rl-versus rl-versus--solo">
 		<div class="rl-versus__cards">
 			<?php foreach ( array( 'a', 'b' ) as $w ) : $v = RelifeTheme::versus( $w ); $tg = '' !== $v['url'] ? 'a' : 'div'; ?>
 				<<?= $tg // phpcs:ignore ?> class="rl-vs rl-vs--<?= e( $w ) ?>"<?= '' !== $v['url'] ? ' href="' . e( $v['url'] ) . '"' : '' // phpcs:ignore ?>>
@@ -131,6 +131,21 @@ $guides = Db::all( "SELECT p.*, c.slug AS cat_slug, c.name AS cat_name FROM post
 	</div>
 </section>
 <?php endif; ?>
+
+<section class="rl-band rl-band--black">
+	<div class="rl-wrap">
+		<h2 class="rl-sechead__title"><?= e( RelifeTheme::t( 'formats_title' ) ) ?></h2>
+		<div class="rl-grid rl-grid--3 rl-formats">
+			<?php $n = 0; foreach ( RelifeTheme::FORMATS as $f ) : ++$n; ?>
+				<div class="rl-format">
+					<span class="rl-format__top"><span class="rl-badge rl-badge--accent"><?= e( $f[0] ) ?></span><span class="rl-format__no"><?= e( sprintf( '%02d', $n ) ) ?></span></span>
+					<h3><?= e( $f[1] ) ?></h3>
+					<p><?= e( $f[2] ) ?></p>
+				</div>
+			<?php endforeach; ?>
+		</div>
+	</div>
+</section>
 
 <?php if ( $guides ) : ?>
 <section class="rl-wrap rl-block">

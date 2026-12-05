@@ -70,4 +70,26 @@
 	} );
 
 	paint(); renderSaved();
+
+	// Karta Anketa / Nálada a filter článkov podľa nálady.
+	( function () {
+		var card = document.querySelector( '.js-sidecard' ); if ( ! card ) { return; }
+		var tp = card.querySelector( '.js-tab-poll' ), tm = card.querySelector( '.js-tab-mood' ), pp = card.querySelector( '.js-panel-poll' ), pm = card.querySelector( '.js-panel-mood' );
+		function tab( mood ) { pp.hidden = mood; pm.hidden = ! mood; tp.classList.toggle( 'is-active', ! mood ); tm.classList.toggle( 'is-active', mood ); tp.setAttribute( 'aria-selected', mood ? 'false' : 'true' ); tm.setAttribute( 'aria-selected', mood ? 'true' : 'false' ); }
+		tp.addEventListener( 'click', function () { tab( false ); } ); tm.addEventListener( 'click', function () { tab( true ); } );
+		var grid = document.querySelector( '.js-today' ), btns = [].slice.call( document.querySelectorAll( '.js-mood' ) ), title = document.querySelector( '.js-today-title' );
+		if ( ! grid ) { return; }
+		var cards = [].slice.call( grid.children ), status = document.querySelector( '.js-mood-status' );
+		function apply( id ) {
+			var b = btns.filter( function ( x ) { return x.getAttribute( 'data-mood' ) === id; } )[ 0 ], cats = b ? b.getAttribute( 'data-cats' ).split( ',' ) : null, shown = 0;
+			cards.forEach( function ( c, i ) { if ( cats ) { var ok = cats.indexOf( c.getAttribute( 'data-cat' ) ) > -1 && shown < 4; shown += ok ? 1 : 0; c.hidden = ! ok; } else { c.hidden = i >= 4; } } );
+			btns.forEach( function ( x ) { x.setAttribute( 'aria-pressed', x === b ? 'true' : 'false' ); } );
+			if ( title ) { title.textContent = b ? title.getAttribute( 'data-mood' ) : title.getAttribute( 'data-default' ); }
+			if ( status ) { status.hidden = ! b; status.querySelector( '.js-mood-text' ).textContent = b ? 'Nálada: ' + b.getAttribute( 'data-label' ) + ( shown ? '' : ' – zatiaľ tu nič nemáme' ) : ''; }
+		}
+		var cur = ''; try { cur = localStorage.getItem( 'relife.mood' ) || ''; } catch ( e ) {}
+		btns.forEach( function ( b ) { b.addEventListener( 'click', function () { cur = cur === b.getAttribute( 'data-mood' ) ? '' : b.getAttribute( 'data-mood' ); try { localStorage.setItem( 'relife.mood', cur ); } catch ( e ) {} apply( cur ); } ); } );
+		var clr = document.querySelector( '.js-mood-clear' ); if ( clr ) { clr.addEventListener( 'click', function () { cur = ''; try { localStorage.setItem( 'relife.mood', '' ); } catch ( e ) {} apply( '' ); } ); }
+		apply( cur );
+	}() );
 }() );

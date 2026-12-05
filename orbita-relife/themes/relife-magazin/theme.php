@@ -25,6 +25,7 @@ final class RelifeTheme {
 		'versus_button' => array( 'Porovnanie: text tlačidla', 'Prečítať porovnanie →' ),
 		'tiles_title'   => array( 'Dlaždice rubrík: nadpis', 'Objav svoj ďalší krok' ),
 		'around_title'  => array( 'Štyri rubriky: nadpis', 'Okolo sveta a okolo teba' ),
+		'formats_title' => array( 'Formáty: nadpis', 'Šesť formátov. Vždy vieš, čo dostaneš.' ),
 		'guides_title'  => array( 'Najčítanejšie: nadpis', 'Najčítanejšie' ),
 		'footer_text'   => array( 'Pätička: text', 'Digitálny magazín pre generáciu, ktorá chce vedieť viac, žiť lepšie a byť o krok vpred.' ),
 		'news_title'    => array( 'Newsletter: nadpis', 'RELIFE Weekly' ),
@@ -35,6 +36,35 @@ final class RelifeTheme {
 		'a' => array( 'title' => 'Lacné letenky', 'rows' => "Čo nájdeš | Aktuálne ponuky\nKedy sa oplatí | Sledovanie cien\nKam | Po celej Európe", 'url' => '', 'icon' => 'plane' ),
 		'b' => array( 'title' => 'Kam na jedlo', 'rows' => "Čo nájdeš | Overené podniky\nKde | Bratislava, Žilina, Brno\nHodnotenie | Redakčná metodika", 'url' => '', 'icon' => 'fork' ),
 	);
+
+	public const FORMATS = array(
+		array( 'QUICK TAKE', 'Hlavné za minútu', 'Krátke a rýchle vysvetlenie aktuálnej témy. Ideálne na mobil a sociálne siete.' ),
+		array( 'EXPLAINED', 'Zložité jednoducho', 'ETF, AI agenti, kortizol či digitálne súkromie, vysvetlené pre ľudí, nie pre expertov.' ),
+		array( 'VERSUS', 'Pomôže rozhodnúť', 'Porovnania aplikácií, produktov, služieb, destinácií či finančných možností.' ),
+		array( 'HOW TO', 'Krok za krokom', 'Konkrétne návody s praktickým výsledkom.' ),
+		array( 'TREND REPORT', 'Hype alebo zmysel?', 'Čo rastie, prečo sa o tom hovorí a či to má reálny význam.' ),
+		array( 'ULTIMATE GUIDE', 'Všetko na jednom mieste', 'Komplexné tematické stránky, ktoré pravidelne aktualizujeme.' ),
+	);
+
+	public const MOODS = array(
+		array( 'curious', 'Zvedavý', array( 'tech', 'trendy' ) ),
+		array( 'tired', 'Unavený', array( 'health', 'life' ) ),
+		array( 'driven', 'Ambiciózny', array( 'money', 'tech' ) ),
+		array( 'escape', 'Túžim po úniku', array( 'travel', 'style' ) ),
+		array( 'calm', 'Chcem pokoj', array( 'life', 'health' ) ),
+	);
+
+	/** Karta vedľa hlavného článku: Anketa (cez hook rl_poll) a Nálada. */
+	public static function sidecard(): string {
+		$poll = trim( Hooks::output( 'rl_poll' ) );
+		$h    = '<aside class="rl-sidecard js-sidecard" aria-label="Anketa a nálada"><div class="rl-tabs" role="tablist"><button type="button" role="tab" class="rl-tabs__btn is-active js-tab-poll" aria-selected="true">Anketa</button><button type="button" role="tab" class="rl-tabs__btn js-tab-mood" aria-selected="false">Nálada</button></div>';
+		$h   .= '<div class="rl-panel js-panel-poll">' . ( '' !== $poll ? $poll : '<p class="rl-muted">Zatiaľ nie je aktívna žiadna anketa.</p>' ) . '</div>';
+		$h   .= '<div class="rl-panel js-panel-mood" hidden><div class="rl-poll__kicker">TVOJA NÁLADA</div><h2 class="rl-poll__q">Akú máš dnes náladu?</h2><p class="rl-muted">Vyber si a upravíme ti výber článkov.</p><div class="rl-moods">';
+		foreach ( self::MOODS as $m ) {
+			$h .= '<button type="button" class="rl-mood js-mood" data-mood="' . e( $m[0] ) . '" data-label="' . e( $m[1] ) . '" data-cats="' . e( implode( ',', $m[2] ) ) . '" aria-pressed="false"><span>' . e( $m[1] ) . '</span><span class="rl-mood__hint">' . e( strtoupper( implode( ' · ', $m[2] ) ) ) . '</span></button>';
+		}
+		return $h . '</div><p class="rl-poll__note">Výber si pamätá len tvoj prehliadač.</p></div></aside>';
+	}
 
 	public static function t( string $k ): string {
 		return Settings::get( 'rl_t_' . $k, self::TEXTS[ $k ][1] ?? '' );
@@ -93,7 +123,7 @@ final class RelifeTheme {
 	public static function card( array $p ): string {
 		$col = self::color( $p['cat_slug'] ?? null );
 		$w   = ! empty( $p['img'] ) ? Media::webp( $p['img'] ) : '';
-		$h   = '<div class="rl-card" data-slug="' . e( $p['slug'] ) . '"><a class="rl-card__link" href="' . e( url( $p['slug'] ) ) . '"><span class="rl-card__media" style="background:' . e( $col ) . '">';
+		$h   = '<div class="rl-card" data-slug="' . e( $p['slug'] ) . '" data-cat="' . e( (string) ( $p['cat_slug'] ?? '' ) ) . '"><a class="rl-card__link" href="' . e( url( $p['slug'] ) ) . '"><span class="rl-card__media" style="background:' . e( $col ) . '">';
 		if ( ! empty( $p['img'] ) ) {
 			$h .= '<picture>' . ( $w ? '<source srcset="' . e( url( $w ) ) . '" type="image/webp">' : '' ) . '<img src="' . e( url( $p['img'] ) ) . '" alt="" loading="lazy" decoding="async"></picture>';
 		} else {
