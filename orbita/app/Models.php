@@ -181,6 +181,52 @@ final class Categories {
 	}
 }
 
+/** Témy: priečinok themes/<slug>/ s layout.php (+ home, post, page, 404, theme.css, theme.json). */
+final class Theme {
+	public static function exists( string $slug ): bool {
+		return (bool) preg_match( '/^[a-z0-9-]+$/', $slug ) && is_file( ORBITA_ROOT . '/themes/' . $slug . '/layout.php' );
+	}
+
+	/** Aktívna téma; chýbajúca alebo neplatná sa nahradí základnou „orbita“. */
+	public static function slug(): string {
+		static $s = null;
+		if ( null === $s ) {
+			$def = trim( (string) @file_get_contents( ORBITA_ROOT . '/themes/default.txt' ) );
+			$cur = Settings::get( 'theme', '' !== $def ? $def : 'orbita' );
+			$s   = self::exists( $cur ) ? $cur : 'orbita';
+		}
+		return $s;
+	}
+
+	/** Šablóna aktívnej témy, inak základnej. */
+	public static function tpl( string $name ): string {
+		$p = 'themes/' . self::slug() . '/' . $name;
+		return is_file( ORBITA_ROOT . '/' . $p . '.php' ) ? $p : 'themes/orbita/' . $name;
+	}
+
+	public static function asset( string $file ): string {
+		return url( 'themes/' . self::slug() . '/' . $file ) . '?v=' . ORBITA_VERSION;
+	}
+
+	public static function all(): array {
+		$out = array();
+		foreach ( glob( ORBITA_ROOT . '/themes/*', GLOB_ONLYDIR ) ?: array() as $d ) {
+			$slug = basename( $d );
+			if ( ! self::exists( $slug ) ) {
+				continue;
+			}
+			$m     = json_decode( (string) @file_get_contents( $d . '/theme.json' ), true );
+			$out[] = array(
+				'slug'        => $slug,
+				'name'        => (string) ( $m['name'] ?? $slug ),
+				'description' => (string) ( $m['description'] ?? '' ),
+				'version'     => (string) ( $m['version'] ?? '' ),
+			);
+		}
+		return $out;
+	}
+}
+
 final class Media {
 	public const ALLOWED = array( 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif' );
 	public const MAX_BYTES = 8 * 1024 * 1024;

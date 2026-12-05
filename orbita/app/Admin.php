@@ -463,6 +463,8 @@ final class Admin {
 				Settings::set( 'site_name', mb_substr( trim( (string) ( $_POST['site_name'] ?? '' ) ) ?: 'Orbita', 0, 120 ) );
 				Settings::set( 'tagline', mb_substr( trim( (string) ( $_POST['tagline'] ?? '' ) ), 0, 200 ) );
 				Settings::set( 'timezone', $tz );
+				$th = (string) ( $_POST['theme'] ?? '' );
+				Settings::set( 'theme', Theme::exists( $th ) ? $th : 'orbita' );
 				Settings::set( 'per_page', (string) max( 1, min( 50, (int) ( $_POST['per_page'] ?? 10 ) ) ) );
 				Settings::set( 'head_code', (string) ( $_POST['head_code'] ?? '' ) );
 				Settings::set( 'footer_code', (string) ( $_POST['footer_code'] ?? '' ) );
@@ -473,7 +475,7 @@ final class Admin {
 			redirect( 'admin/settings' );
 		}
 		$free = @disk_free_space( ORBITA_ROOT );
-		return self::show( 'Nastavenia', 'settings', $u, 'settings', array( 's' => Settings::all(), 'cache_on' => Cache::enabled(), 'sqlite' => 'sqlite' === Db::$driver, 'free' => $free ? (int) $free : 0 ) );
+		return self::show( 'Nastavenia', 'settings', $u, 'settings', array( 's' => Settings::all(), 'cache_on' => Cache::enabled(), 'themes' => Theme::all(), 'theme' => Theme::slug(), 'sqlite' => 'sqlite' === Db::$driver, 'free' => $free ? (int) $free : 0 ) );
 	}
 
 	private static function backup( array $u ): bool {

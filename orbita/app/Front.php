@@ -80,9 +80,9 @@ final class Front {
 			),
 			$meta
 		);
-		$content = view( 'themes/orbita/' . $tpl, $vars + array( 'site' => $site ) );
+		$content = view( Theme::tpl( $tpl ), $vars + array( 'site' => $site ) );
 		echo view(
-			'themes/orbita/layout',
+			Theme::tpl( 'layout' ),
 			array(
 				'content' => $content,
 				'meta'    => $meta,

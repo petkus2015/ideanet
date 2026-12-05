@@ -13,7 +13,7 @@
 <meta property="og:url" content="<?= e( $meta['canonical'] ) ?>">
 <meta property="og:site_name" content="<?= e( $site ) ?>">
 <?php if ( $meta['image'] ) : ?><meta property="og:image" content="<?= e( $meta['image'] ) ?>"><meta name="twitter:card" content="summary_large_image"><?php endif; ?>
-<link rel="stylesheet" href="<?= e( url( 'themes/orbita/theme.css' ) ) ?>?v=<?= e( ORBITA_VERSION ) ?>">
+<link rel="stylesheet" href="<?= e( Theme::asset( 'theme.css' ) ) ?>">
 <?php if ( $meta['jsonld'] ) : ?><script type="application/ld+json"><?= str_replace( '</', '<\/', $meta['jsonld'] ) ?></script><?php endif; ?>
 <?= $head // phpcs:ignore ?>
 </head>

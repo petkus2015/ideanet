@@ -88,6 +88,12 @@ Vlastná stránka v administrácii (menu ROZŠÍRENIA, adresa /admin/p/<slug>):
 Nahrajte cez FTP a zapnite v administrácii (Pluginy). Pluginy sú PHP kód – inštalujte
 len tie, ktorým dôverujete.
 
+TÉMY
+----
+Téma je priečinok themes/<nazov>/ s layout.php (+ home.php, post.php, page.php, 404.php, theme.css,
+theme.json). Chýbajúcu šablónu doplní základná téma „orbita“. Prepnutie: Nastavenia -> Vzhľad (téma).
+Téma RELIFE je v balíku orbita-tema-relife-*.zip (rozbaliť do themes/) alebo predvolená v orbita-relife-*.zip.
+
 IMPORT Z WORDPRESSU
 -------------------
 1. Vo WordPresse nainštalujte plugin „Orbita Export“ (orbita-wp-export-1.0.0.zip) a v

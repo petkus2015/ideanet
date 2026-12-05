@@ -1,4 +1,4 @@
-<?php /** @var array $s @var bool $cache_on @var bool $sqlite @var int $free */ ?>
+<?php /** @var array $s @var bool $cache_on @var array $themes @var string $theme @var bool $sqlite @var int $free */ ?>
 <div class="head"><div><div class="kicker">SYSTÉM</div><h1>Nastavenia</h1></div></div>
 <div class="two">
 	<form method="post" class="panel" autocomplete="off"><?= Csrf::field() ?>
@@ -7,6 +7,7 @@
 		<label>Slogan<input name="tagline" value="<?= e( $s['tagline'] ?? '' ) ?>" maxlength="200"></label>
 		<div class="row"><label>Časová zóna<input name="timezone" list="tzs" value="<?= e( $s['timezone'] ?? 'Europe/Bratislava' ) ?>"><datalist id="tzs"><?php foreach ( array( 'Europe/Bratislava', 'Europe/Prague', 'Europe/Vienna', 'Europe/Budapest', 'Europe/Warsaw', 'Europe/London', 'UTC' ) as $tz ) : ?><option value="<?= e( $tz ) ?>"><?php endforeach; ?></datalist></label>
 		<label>Článkov na stranu<input type="number" name="per_page" min="1" max="50" value="<?= e( $s['per_page'] ?? '10' ) ?>"></label></div>
+		<label>Vzhľad (téma)<select name="theme"><?php foreach ( $themes as $t ) : ?><option value="<?= e( $t['slug'] ) ?>" <?= $t['slug'] === $theme ? 'selected' : '' ?>><?= e( $t['name'] ) ?><?= $t['description'] ? ' – ' . e( $t['description'] ) : '' ?></option><?php endforeach; ?></select></label>
 		<label class="check"><input type="checkbox" name="cache_on" value="1" <?= $cache_on ? 'checked' : '' ?>> Statická cache stránok (výrazne zrýchli web pre návštevníkov)</label>
 		<label>Kód do hlavičky <small class="muted">(napr. meranie návštevnosti; vkladá sa bez úprav)</small><textarea name="head_code" rows="4" class="mono"><?= e( $s['head_code'] ?? '' ) ?></textarea></label>
 		<label>Kód pred koniec stránky<textarea name="footer_code" rows="3" class="mono"><?= e( $s['footer_code'] ?? '' ) ?></textarea></label>

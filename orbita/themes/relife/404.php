@@ -1,0 +1,1 @@
+<section class="rl-hero"><div class="rl-kicker">CHYBA 404</div><h1 class="rl-pagetitle">Stránka sa nenašla</h1><p class="rl-muted">Adresa neexistuje alebo bola presunutá.</p><p><a class="rl-pill rl-pill--solid" href="<?= e( url( '' ) ) ?>">Späť na úvod</a></p></section>
