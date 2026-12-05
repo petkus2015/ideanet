@@ -123,8 +123,12 @@ function save_json(string $file, array $data): void
 function friendly_error(string $text): string
 {
     $low = strtolower($text);
-    if (preg_match('/not a bot|confirm you|sign in to confirm/', $low)) {
-        return 'Platforma žiada overenie (potvrďte, že nie ste robot). Pridajte svoje prihlásenie (cookies) cez tlačidlo „Prihlásenie“ a skúste znova.';
+    if (preg_match('/unable to connect to proxy|proxyerror|tunnel connection failed/', $low)) {
+        error_log('stahovac: proxy nefunguje – skontrolujte ju v setup.php');
+        return 'Sťahovanie z YouTube je dočasne nedostupné. Skúste to neskôr.';
+    }
+    if (preg_match('/not a bot|sign in to confirm/', $low)) {
+        return 'YouTube teraz odmieta požiadavky z tohto servera (kontrola proti robotom). Skúste to o chvíľu znova.';
     }
     if (preg_match('/private|login|log in|cookies|sign in/', $low)) {
         return 'Video je súkromné alebo vyžaduje prihlásenie. Pridajte svoje prihlásenie (cookies) cez tlačidlo „Prihlásenie“ a skúste znova.';
@@ -225,7 +229,7 @@ function api_info(array $in): array
     $ytdlp = ytdlp_cmd();
 
     if ($ytdlp) {
-        [$code, $out, $err] = run(array_merge($ytdlp, ytdlp_js_args(), ytdlp_cookie_args(), ['-J', '--no-playlist', '--no-warnings', '--no-cache-dir',
+        [$code, $out, $err] = run(array_merge($ytdlp, ytdlp_js_args(), ytdlp_cookie_args(), ytdlp_proxy_args($platform), ['-J', '--no-playlist', '--no-warnings', '--no-cache-dir',
             '--socket-timeout', '20', '--', $url]), 90);
         $info = $code === 0 ? json_decode($out, true) : null;
         if (is_array($info)) {
@@ -803,7 +807,7 @@ function h264_args(): array
 function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bool $audio, string $aformat = 'best', bool $h264 = false): void
 {
     $dir = job_dir($id);
-    $args = array_merge($ytdlp, ytdlp_js_args(), ytdlp_cookie_args(), [
+    $args = array_merge($ytdlp, ytdlp_js_args(), ytdlp_cookie_args(), ytdlp_proxy_args(platform_of($url)), [
         '--no-playlist', '--playlist-items', '1', '--no-warnings', '--no-cache-dir', '--newline', '--no-colors', '--no-part',
         '--progress-template', 'download:[P] %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.speed)s %(progress.eta)s',
         '-f', $spec, '-o', 'out.%(ext)s', '--max-filesize', MAX_FILESIZE_MB . 'M',

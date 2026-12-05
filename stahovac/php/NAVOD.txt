@@ -61,3 +61,17 @@ Prihlásenie (cookies) – súkromné a obmedzené videá:
 - Prihlásenie sa uloží do data/cookies.txt (chránené, prístup cez web zakázaný).
   Používajte vlastný účet; súbor nikomu neposielajte. Tlačidlom „Odstrániť“
   ho kedykoľvek zmažete. Cookies po čase vypršia – vtedy ich vložte znova.
+
+Proxy pre YouTube – sťahovanie bez prihlásenia:
+- YouTube blokuje servery v dátových centrách („potvrďte, že nie ste robot“).
+  Cez proxy, ideálne rezidenčnú (nie z dátového centra), funguje YouTube bez
+  prihlásenia. Proxy sa používa len pre YouTube, ostatné platformy idú priamo.
+- Nastavenie: setup.php → „Proxy pre YouTube“ → adresa v tvare
+  http://meno:heslo@server:port (alebo socks5h://…) → „Uložiť a otestovať“.
+  Test skutočne načíta YouTube video cez proxy a povie, či funguje.
+- Ak je setup.php zamknutý: zmažte cez FTP data/setup.lock, alebo nahrajte
+  súbor data/proxy.php s dvoma riadkami:
+    <?php exit; ?>
+    http://meno:heslo@server:port
+  (prvý riadok zabezpečí, že sa heslo nedá prečítať cez web).
+- Rezidenčné proxy sa zvyčajne platia za prenesené dáta – celé video ide cez ňu.

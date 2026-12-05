@@ -275,6 +275,93 @@ function clear_cookies(): void
     @unlink(COOKIE_FILE);
 }
 
+/**
+ * Proxy pre YouTube: YouTube blokuje IP adresy dátových centier hláškou „potvrďte, že nie ste robot“.
+ * Cez proxy (napr. rezidenčnú) funguje sťahovanie bez prihlásenia. Nastavuje ho len správca
+ * v setup.php. Ukladá sa do data/proxy.php, ktorý sa cez web nedá prečítať ani bez .htaccess
+ * (prvý riadok <?php exit; ?>). Cez FTP: súbor data/proxy.php s riadkami <?php exit; ?> a http://meno:heslo@host:port.
+ */
+const PROXY_FILE = DATA_DIR . '/proxy.php';
+
+/** Overí adresu proxy; vráti ju upravenú alebo vyhodí UserError. */
+function validate_proxy(string $url): string
+{
+    $url = trim($url);
+    if ($url === '' || strlen($url) > 500 || preg_match('/\s/', $url)) {
+        throw new UserError('Neplatná adresa proxy.');
+    }
+    $p = parse_url($url);
+    $scheme = strtolower((string) ($p['scheme'] ?? ''));
+    if (!in_array($scheme, ['http', 'https', 'socks5', 'socks5h', 'socks4', 'socks4a'], true)) {
+        throw new UserError('Proxy musí začínať http://, https://, socks5:// alebo socks5h://');
+    }
+    if (empty($p['host']) || empty($p['port']) || $p['port'] < 1 || $p['port'] > 65535) {
+        throw new UserError('V adrese proxy chýba server alebo port (napr. http://meno:heslo@host:8080).');
+    }
+    return $url;
+}
+
+/** Prečíta proxy zo súboru (bez cache); neplatný záznam = null. */
+function read_proxy_file(): ?string
+{
+    if (!is_file(PROXY_FILE)) {
+        return null;
+    }
+    foreach (file(PROXY_FILE, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#' || str_starts_with($line, '<?')) {
+            continue;
+        }
+        try {
+            return validate_proxy($line);
+        } catch (UserError $e) {
+            error_log('stahovac: neplatná proxy v data/proxy.php');
+            return null;
+        }
+    }
+    return null;
+}
+
+/** Nastavená proxy alebo null. */
+function proxy_url(): ?string
+{
+    static $cached = false;
+    if ($cached === false) {
+        $cached = read_proxy_file();
+    }
+    return $cached;
+}
+
+/** Proxy bez mena a hesla – na zobrazenie správcovi. */
+function proxy_display(?string $url): string
+{
+    if (!$url) {
+        return '';
+    }
+    $p = parse_url($url);
+    return strtolower($p['scheme']) . '://' . (isset($p['user']) ? '***@' : '') . $p['host'] . ':' . $p['port'];
+}
+
+/** Voľby pre yt-dlp: proxy len pre YouTube (rezidenčné proxy sa platia za prenesené dáta). */
+function ytdlp_proxy_args(string $platform): array
+{
+    $proxy = $platform === 'youtube' ? proxy_url() : null;
+    return $proxy ? ['--proxy', $proxy] : [];
+}
+
+function save_proxy(string $url): void
+{
+    $url = validate_proxy($url);
+    ensure_dirs();
+    file_put_contents(PROXY_FILE, "<?php exit; ?>\n" . $url . "\n");   // cez web sa spustí a nevráti nič
+    @chmod(PROXY_FILE, 0600);
+}
+
+function clear_proxy(): void
+{
+    @unlink(PROXY_FILE);
+}
+
 function ffmpeg_path(): ?string
 {
     static $cached = false;

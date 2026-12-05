@@ -144,15 +144,48 @@ function install_ffmpeg(array &$messages): void
     $messages[] = $c === 0 ? ['ok', 'ffmpeg nainštalovaný: ' . strtok($o, "\n")] : ['err', 'ffmpeg sa nepodarilo spustiť na tomto hostingu.'];
 }
 
+/** Skúsi cez proxy načítať YouTube video a zapíše výsledok do správ. */
+function test_proxy(?string $proxy, array &$messages): void
+{
+    if (!$proxy) {
+        $messages[] = ['err', 'Proxy nie je nastavená.'];
+        return;
+    }
+    $ytdlp = ytdlp_cmd();
+    if (!$ytdlp || !can_run()) {
+        $messages[] = ['err', 'Na test treba nainštalovaný yt-dlp.'];
+        return;
+    }
+    [$code, $out, $err] = run(array_merge($ytdlp, ytdlp_js_args(), ['--proxy', $proxy, '-J', '--no-playlist',
+        '--no-warnings', '--no-cache-dir', '--socket-timeout', '20', '--', 'https://www.youtube.com/watch?v=jNQXAC9IVRw']), 90);
+    if ($code === 0 && is_array(json_decode($out, true))) {
+        $messages[] = ['ok', 'Proxy funguje: YouTube odpovedá bez prihlásenia.'];
+        return;
+    }
+    $text = str_replace($proxy, proxy_display($proxy), $err ?: $out);   // heslo nikdy nezobrazíme
+    $low = strtolower($text);
+    if (preg_match('/407|proxy authentication/', $low)) {
+        $messages[] = ['err', 'Proxy odmietla meno alebo heslo (HTTP 407).'];
+    } elseif (preg_match('/unable to connect to proxy|proxyerror|tunnel connection failed/', $low)) {
+        $messages[] = ['err', 'Na proxy sa nedá pripojiť. Skontrolujte adresu a port.'];
+    } elseif (preg_match('/not a bot|sign in to confirm/', $low)) {
+        $messages[] = ['err', 'Proxy funguje, ale YouTube blokuje aj jej IP adresu. Použite rezidenčnú proxy (nie z dátového centra).'];
+    } else {
+        $line = '';
+        foreach (explode("\n", $text) as $l) {
+            if (stripos($l, 'error') !== false) { $line = trim($l); break; }
+        }
+        $messages[] = ['err', 'Test zlyhal: ' . mb_substr($line ?: trim($text), 0, 200)];
+    }
+}
+
 security_headers();
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 // po úspešnej inštalácii sa setup zamkne – odomknete ho zmazaním súboru data/setup.lock cez FTP
 $lockFile = DATA_DIR . '/setup.lock';
 $locked = is_file($lockFile) && ytdlp_cmd() !== null;   // zámok bez funkčného yt-dlp neplatí
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $locked) {
-    $messages[] = ['err', 'Nastavenie je zamknuté. Na odomknutie zmažte cez FTP súbor data/setup.lock.'];
-} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         require_same_origin();
         rate_limit('setup', 10, 3600);
@@ -161,21 +194,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $locked) {
         exit(htmlspecialchars($e->getMessage()));
     }
     $action = $_POST['action'] ?? '';
-    if ($action === 'ytdlp' || $action === 'all') {
-        install_ytdlp($messages);
-    }
-    if ($action === 'ffmpeg' || $action === 'all') {
-        install_ffmpeg($messages);
-    }
-    if ($action === 'deno' || $action === 'all') {
-        install_deno($messages);
-    }
-    if (ytdlp_cmd()) {   // zamkne sa len vtedy, keď sa yt-dlp naozaj nainštaloval
-        @file_put_contents($lockFile, date('c'));
-        $locked = true;
-        $messages[] = ['ok', 'Nastavenie je teraz zamknuté (bezpečnosť). Na opätovnú inštaláciu zmažte cez FTP súbor data/setup.lock.'];
+    if ($action === 'proxy_test') {            // test nič nemení, smie aj pri zamknutom nastavení
+        test_proxy(proxy_url(), $messages);
+    } elseif ($locked) {
+        $messages[] = ['err', 'Nastavenie je zamknuté. Na odomknutie zmažte cez FTP súbor data/setup.lock.'];
+    } else {
+        if ($action === 'ytdlp' || $action === 'all') {
+            install_ytdlp($messages);
+        }
+        if ($action === 'ffmpeg' || $action === 'all') {
+            install_ffmpeg($messages);
+        }
+        if ($action === 'deno' || $action === 'all') {
+            install_deno($messages);
+        }
+        if ($action === 'proxy_save') {
+            try {
+                $p = validate_proxy((string) ($_POST['proxy'] ?? ''));
+                save_proxy($p);
+                $messages[] = ['ok', 'Proxy uložená: ' . proxy_display($p)];
+                test_proxy($p, $messages);
+            } catch (UserError $e) {
+                $messages[] = ['err', $e->getMessage()];
+            }
+        }
+        if ($action === 'proxy_clear') {
+            clear_proxy();
+            $messages[] = ['ok', 'Proxy zmazaná. YouTube sa sťahuje priamo zo servera.'];
+        }
+        if (ytdlp_cmd()) {   // zamkne sa len vtedy, keď sa yt-dlp naozaj nainštaloval
+            @file_put_contents($lockFile, date('c'));
+            $locked = true;
+            $messages[] = ['ok', 'Nastavenie je teraz zamknuté (bezpečnosť). Na opätovnú inštaláciu zmažte cez FTP súbor data/setup.lock.'];
+        }
     }
 }
+$proxyNow = read_proxy_file();
 
 // ------------------------------------------------------------------ kontroly
 $checks = [];
@@ -218,6 +272,7 @@ $ready = $checks[0][1] && $checks[1][1] && $checks[2][1];
   button, a.btn { font:inherit; font-weight:700; border:0; border-radius:12px; padding:12px 16px; cursor:pointer; text-decoration:none; color:#fff; background:linear-gradient(135deg,var(--acc),var(--acc2)); }
   button.ghost { background:#0f1224; border:1px solid var(--line); }
   code { background:#0f1224; padding:1px 6px; border-radius:6px; }
+  input[type=text] { flex:1 1 260px; font:inherit; color:var(--text); background:#0f1224; border:1px solid var(--line); border-radius:12px; padding:11px 14px; min-width:0; }
 </style>
 </head>
 <body>
@@ -256,6 +311,29 @@ $ready = $checks[0][1] && $checks[1][1] && $checks[2][1];
     </form>
   </section>
   <?php endif; ?>
+
+  <section class="card">
+    <b>Proxy pre YouTube</b>
+    <p>YouTube blokuje servery v dátových centrách hláškou „potvrďte, že nie ste robot“. Cez proxy, ideálne rezidenčnú,
+      funguje YouTube bez prihlásenia. Proxy sa používa len pre YouTube, ostatné platformy idú priamo.</p>
+    <div class="row <?= $proxyNow ? 'ok' : 'opt' ?>">
+      <span class="dot"><?= $proxyNow ? '✓' : '!' ?></span>
+      <div><b><?= $proxyNow ? 'Nastavená' : 'Nenastavená' ?></b><span><?= $proxyNow ? htmlspecialchars(proxy_display($proxyNow)) : 'YouTube sa sťahuje priamo zo servera' ?></span></div>
+    </div>
+    <?php if (!$locked): ?>
+    <form method="post">
+      <input type="text" name="proxy" placeholder="http://meno:heslo@server:port" autocomplete="off" spellcheck="false" aria-label="Adresa proxy">
+      <button name="action" value="proxy_save">Uložiť a otestovať</button>
+      <?php if ($proxyNow): ?><button class="ghost" name="action" value="proxy_clear">Zmazať</button><?php endif; ?>
+    </form>
+    <?php else: ?>
+    <p>Na zmenu zmažte cez FTP súbor <code>data/setup.lock</code>, alebo nahrajte súbor <code>data/proxy.php</code>
+      s dvoma riadkami: <code>&lt;?php exit; ?&gt;</code> a <code>http://meno:heslo@server:port</code>.</p>
+    <?php endif; ?>
+    <?php if ($proxyNow): ?>
+    <form method="post"><button class="ghost" name="action" value="proxy_test">Otestovať proxy</button></form>
+    <?php endif; ?>
+  </section>
 
   <section class="card">
     <b>Čo bude fungovať</b>

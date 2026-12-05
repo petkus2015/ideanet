@@ -59,6 +59,19 @@ COOKIE_FILE = os.path.join(DATA_DIR, "cookies.txt")
 MAX_COOKIE_BYTES = 512 * 1024
 
 
+PROXY_FILE = os.path.join(DATA_DIR, "proxy.php")   # rovnaký súbor ako PHP verzia
+PROXY_RE = re.compile(r"^(https?|socks5h?|socks4a?)://([^\s/@]+@)?[^\s/:@]+:\d{1,5}/?$", re.I)
+
+
+def proxy_url() -> str | None:
+    """Proxy pre YouTube (blokuje IP dátových centier). Prostredie STAHOVAC_PROXY alebo data/proxy.php."""
+    val = os.environ.get("STAHOVAC_PROXY", "").strip()
+    if not val and os.path.isfile(PROXY_FILE):
+        with open(PROXY_FILE, encoding="utf-8") as fh:
+            val = next((l.strip() for l in fh if l.strip() and not l.strip().startswith(("#", "<?"))), "")
+    return val if val and PROXY_RE.match(val) else None
+
+
 def cookies_file() -> str | None:
     return COOKIE_FILE if os.path.isfile(COOKIE_FILE) and os.path.getsize(COOKIE_FILE) > 0 else None
 
@@ -150,8 +163,10 @@ def detect_platform(url: str) -> str:
     raise UserError("Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku a X.")
 
 
-def base_opts() -> dict:
+def base_opts(url: str = "") -> dict:
+    proxy = proxy_url() if url and detect_platform(url) == "youtube" else None
     return {
+        **({"proxy": proxy} if proxy else {}),
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
@@ -172,9 +187,11 @@ def friendly_error(exc: Exception) -> str:
     if "private" in low or "login" in low or "log in" in low or "cookies" in low:
         return ("Video je súkromné alebo vyžaduje prihlásenie. Pridajte svoje prihlásenie "
                 "(cookies) cez tlačidlo „Prihlásenie“ a skúste znova.")
-    if "not a bot" in low or "confirm you" in low or "sign in to confirm" in low:
-        return ("Platforma žiada overenie (potvrďte, že nie ste robot). Pridajte svoje "
-                "prihlásenie (cookies) cez tlačidlo „Prihlásenie“ a skúste znova.")
+    if "unable to connect to proxy" in low or "proxyerror" in low or "tunnel connection failed" in low:
+        return "Sťahovanie z YouTube je dočasne nedostupné. Skúste to neskôr."
+    if "not a bot" in low or "sign in to confirm" in low:
+        return ("YouTube teraz odmieta požiadavky z tohto servera (kontrola proti robotom). "
+                "Skúste to o chvíľu znova.")
     if "unsupported url" in low:
         return "Na tomto odkaze sa nenašlo video."
     if "not available" in low or "unavailable" in low or "removed" in low or "404" in low:
@@ -487,7 +504,7 @@ def run_job(job_id: str, url: str, spec: str, audio_only: bool, aformat: str = "
         if d["status"] == "started":
             job.update(status="processing")
 
-    opts = base_opts()
+    opts = base_opts(url)
     opts.update(
         format=spec,
         outtmpl={"default": os.path.join(out_dir, "%(title).80B [%(id)s].%(ext)s")},
@@ -612,7 +629,7 @@ def api_info():
     if not url:
         raise UserError("Vložte odkaz na video.")
     platform = detect_platform(url)
-    opts = base_opts()
+    opts = base_opts(url)
     opts["skip_download"] = True
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
