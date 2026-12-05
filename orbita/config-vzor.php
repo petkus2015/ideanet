@@ -4,8 +4,14 @@
 return [
     'site_url' => 'https://orbita.sk/',
     'urls' => [
-        'titulky'   => 'https://subgen.ideanet.sk/', // dočasne, neskôr https://orbita.sk/subgen/
+        'titulky'   => 'https://orbita.sk/subgen/',
         'konvertor' => 'https://orbita.sk/convertor/',
         'stahovac'  => 'https://orbita.sk/download/',
+    ],
+    // true = nástroj je dostupný, false = sivá karta „Pripravujeme“ bez odkazu
+    'available' => [
+        'titulky'   => false,
+        'konvertor' => false,
+        'stahovac'  => true,
     ],
 ];

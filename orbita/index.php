@@ -22,9 +22,15 @@ $config = [
     'description' => 'Orbita prepíše reč na titulky, prevedie súbory medzi formátmi a stiahne video. Tri nástroje s rovnakým ovládaním, priamo v prehliadači. Video na titulky sa nikam neposiela.',
     // Adresy jednotlivých nástrojov (relatívne alebo celé URL).
     'urls' => [
-        'titulky'   => 'https://subgen.ideanet.sk/', // dočasne, neskôr '/subgen/'
+        'titulky'   => '/subgen/',
         'konvertor' => '/convertor/',
         'stahovac'  => '/download/',
+    ],
+    // Dostupnosť nástrojov: false = sivá karta „Pripravujeme“ bez odkazu.
+    'available' => [
+        'titulky'   => false,
+        'konvertor' => false,
+        'stahovac'  => true,
     ],
 ];
 
@@ -72,6 +78,7 @@ function service_icon(array $s): string
         . '<circle cx="19.07" cy="4.93" r="1.8" fill="rgb(' . $s['rgb'] . ')" stroke="#11141C" stroke-width="2"/></svg>';
 }
 
+$isOn = static fn(string $key): bool => (bool) ($config['available'][$key] ?? true);
 $url = static fn(string $key): string => (string) ($config['urls'][$key] ?? '#nastroje');
 $siteUrl = trim((string) $config['site_url']);
 $asset = static function (string $path): string {
@@ -164,10 +171,11 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
       </div>
       <div class="grid grid-svc">
 <?php foreach ($services as $key => $s): ?>
-        <article class="card svc t-<?= e($key) ?>" aria-labelledby="svc-<?= e($key) ?>">
+<?php $on = $isOn($key); ?>
+        <article class="card svc t-<?= e($key) ?><?= $on ? '' : ' is-off' ?>" aria-labelledby="svc-<?= e($key) ?>">
           <div class="svc-head">
             <div class="tile"><?= service_icon($s) ?></div>
-            <h3 id="svc-<?= e($key) ?>" class="disp"><?= e($s['name']) ?></h3>
+            <h3 id="svc-<?= e($key) ?>" class="disp"><?= e($s['name']) ?><?php if (!$on): ?> <span class="soon">Pripravujeme</span><?php endif; ?></h3>
           </div>
           <div class="svc-body"><p><?= e($s['text']) ?></p></div>
           <ul class="chips" aria-label="Možnosti">
@@ -175,7 +183,11 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
             <li><?= e($chip) ?></li>
 <?php endforeach; ?>
           </ul>
+<?php if ($on): ?>
           <a class="btn btn-g" href="<?= e($url($key)) ?>">Otvoriť <?= e($s['name']) ?></a>
+<?php else: ?>
+          <span class="btn btn-g is-disabled" aria-disabled="true">Zatiaľ nedostupné</span>
+<?php endif; ?>
         </article>
 <?php endforeach; ?>
       </div>
@@ -212,7 +224,11 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
         <p>Video na prepis, súbor na prevod alebo odkaz na stiahnutie.</p>
         <div class="actions">
 <?php foreach ($services as $key => $s): ?>
+<?php if ($isOn($key)): ?>
           <a class="btn btn-p t-<?= e($key) ?>" href="<?= e($url($key)) ?>"><?= e($s['name']) ?></a>
+<?php else: ?>
+          <span class="btn btn-g is-disabled" aria-disabled="true"><?= e($s['name']) ?> · čoskoro</span>
+<?php endif; ?>
 <?php endforeach; ?>
         </div>
       </div>
