@@ -3111,3 +3111,16 @@ const toVtt = (segs) => "WEBVTT\n\n" + segs.map((s) => `${srtTime(s.start, ".")}
 
 if (MOCK) window.__test = { drawCaption, drawChunk, buildChunks, PRESETS, ANIMS, stallGuardFetch, captureAudio, decodeBuffer, state, dynChunks, bumpDyn, idbCache, ensureModel, showModelState, hasLocal, preferLocal, bestModels, segmentFeatures, detectSpeakers, uploadFont, customFonts };
 setup();
+// Po aktualizácii: ak prehliadač ukazuje staršiu verziu (vyrovnávacia pamäť hostingu alebo prehliadača),
+// raz sa obnoví s novou adresou (?v=verzia), ktorú žiadna pamäť nepozná. Modely ani projekty sa nemažú.
+(function checkVersion() {
+  const BUILD = "__BUILD__";
+  if (MOCK || location.protocol === "file:" || !/^https?:/.test(location.protocol)) return;
+  fetch("?ver=" + Date.now(), { cache: "no-store", headers: { "X-Requested-With": "titulky" } }).then((r) => r.ok ? r.json() : null).then((j) => {
+    if (!j || !j.v || j.v === BUILD) return;
+    let tried = ""; try { tried = sessionStorage.getItem("subgen-reload") || ""; } catch {}
+    if (tried === j.v) return; // na túto verziu sa už raz obnovovalo, druhýkrát nie (žiadna slučka)
+    try { sessionStorage.setItem("subgen-reload", j.v); } catch {}
+    const u = new URL(location.href); u.searchParams.set("v", j.v); location.replace(u.toString());
+  }).catch(() => {});
+})();

@@ -232,6 +232,13 @@ function tooMany($d, $what, $max, $sec) { // jednoduchá ochrana proti skúšani
 
 // Nastavenie hesla bez e-mailu: https://…/?setup=KLUC (setup_key v config.php), len pre e-maily z free_emails
 // a admin_emails. Užitočné, keď hosting neposiela e-maily. Po nastavení kľúč z config.php vymaž.
+// Aktuálna verzia stránky: prehliadač so staršou (z vyrovnávacej pamäte) sa podľa nej sám raz obnoví.
+if (isset($_GET['ver'])) {
+    header('Content-Type: application/json'); header('Cache-Control: no-store, max-age=0'); header('CDN-Cache-Control: no-store');
+    $v = ''; $h = @file_get_contents($file, false, null, 0, 4096);
+    if ($h && preg_match('/<meta name="?app-version"? content="([^"]+)"/', $h, $m)) $v = $m[1];
+    echo json_encode(['v' => $v]); exit;
+}
 if (isset($_GET['setup'])) {
     header('Content-Type: text/html; charset=utf-8'); header('X-Robots-Tag: noindex'); header('Cache-Control: no-store');
     $key = (string)$_GET['setup'];

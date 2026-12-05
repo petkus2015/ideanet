@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#05060A">
-<meta name="app-version" content="2026-12-05 20:11">
+<meta name="app-version" content="2026-12-05 20:15">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <link rel="canonical" href="https://orbit.sk/subgen/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +49,7 @@
     <button class="login-btn clear-btn" id="clearData" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg><span class="sl-txt"><b>Vymazať dočasné súbory</b><small id="clearSize">Video, exporty a preklad projektu</small></span></button>
     <button class="login-btn" id="loginBtn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span id="loginLbl">Prihlásiť sa</span><small id="loginSoon">Pripravujeme</small></button>
     <div class="plan"><small>Plán</small><strong>Subgen</strong><small>4,90 € ročne</small><div class="bar"><i style="width:100%"></i></div><small>Bez limitu exportov</small></div>
-    <p class="app-ver" data-noi18n>Subgen · verzia 2026-12-05 20:11</p>
+    <p class="app-ver" data-noi18n>Subgen · verzia 2026-12-05 20:15</p>
     </div>
       <button class="acct" id="setBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Účet a nastavenia" aria-label="Účet a nastavenia">
         <span class="avatar" id="acctAv" aria-hidden="true">?</span>
@@ -888,6 +888,8 @@ if(glow){ctx.shadowColor=hl;ctx.shadowBlur=px*0.7;}
 else if(st.shadow){ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=px*0.28;ctx.shadowOffsetY=px*0.05;}
 outline(txt,P.x,cy);ctx.fillStyle=color;ctx.fillText(txt,P.x,cy);if(anim==="karaoke"&&n===active&&since<dur){const fw=P.ww*clamp(since/dur,0,1);ctx.save();ctx.beginPath();ctx.rect(rtl?P.x+P.ww-fw:P.x,cy-px,fw,px*2);ctx.clip();ctx.fillStyle=hl;ctx.fillText(txt,P.x,cy);ctx.restore();}
 ctx.restore();});ctx.restore();ctx.direction="ltr";}
-const srtTime=(s,sep)=>{const ms=Math.round(s*1000),p=(n,l=2)=>String(n).padStart(l,"0");return`${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)}${sep}${p(ms % 1000, 3)}`;};const cueText=(t)=>t.split("\n").map((x)=>x.trim()).filter(Boolean).join("\n");const toSrt=(segs)=>segs.map((s,i)=>`${i + 1}\n${srtTime(s.start, ",")} --> ${srtTime(s.end, ",")}\n${cueText(s.text)}\n`).join("\n");const toVtt=(segs)=>"WEBVTT\n\n"+segs.map((s)=>`${srtTime(s.start, ".")} --> ${srtTime(s.end, ".")}\n${cueText(s.text)}\n`).join("\n");if(MOCK)window.__test={drawCaption,drawChunk,buildChunks,PRESETS,ANIMS,stallGuardFetch,captureAudio,decodeBuffer,state,dynChunks,bumpDyn,idbCache,ensureModel,showModelState,hasLocal,preferLocal,bestModels,segmentFeatures,detectSpeakers,uploadFont,customFonts};setup();</script>
+const srtTime=(s,sep)=>{const ms=Math.round(s*1000),p=(n,l=2)=>String(n).padStart(l,"0");return`${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)}${sep}${p(ms % 1000, 3)}`;};const cueText=(t)=>t.split("\n").map((x)=>x.trim()).filter(Boolean).join("\n");const toSrt=(segs)=>segs.map((s,i)=>`${i + 1}\n${srtTime(s.start, ",")} --> ${srtTime(s.end, ",")}\n${cueText(s.text)}\n`).join("\n");const toVtt=(segs)=>"WEBVTT\n\n"+segs.map((s)=>`${srtTime(s.start, ".")} --> ${srtTime(s.end, ".")}\n${cueText(s.text)}\n`).join("\n");if(MOCK)window.__test={drawCaption,drawChunk,buildChunks,PRESETS,ANIMS,stallGuardFetch,captureAudio,decodeBuffer,state,dynChunks,bumpDyn,idbCache,ensureModel,showModelState,hasLocal,preferLocal,bestModels,segmentFeatures,detectSpeakers,uploadFont,customFonts};setup();(function checkVersion(){const BUILD="2026-12-05 20:15";if(MOCK||location.protocol==="file:"||!/^https?:/.test(location.protocol))return;fetch("?ver="+Date.now(),{cache:"no-store",headers:{"X-Requested-With":"titulky"}}).then((r)=>r.ok?r.json():null).then((j)=>{if(!j||!j.v||j.v===BUILD)return;let tried="";try{tried=sessionStorage.getItem("subgen-reload")||"";}catch{}
+if(tried===j.v)return;try{sessionStorage.setItem("subgen-reload",j.v);}catch{}
+const u=new URL(location.href);u.searchParams.set("v",j.v);location.replace(u.toString());}).catch(()=>{});})();</script>
 </body>
 </html>
