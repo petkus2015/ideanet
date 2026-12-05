@@ -1185,6 +1185,10 @@ input[type=range]{accent-color:rgb(var(--ac))!important}
   .acct-dock{left:var(--gut)!important;width:300px!important}
   .app:has(.content:not(.ws)) .content{max-width:none!important;margin:0!important;padding-left:var(--gut)!important;padding-right:var(--gut)!important}
 }
+/* hlavička presne ako Konvertor: cez celú šírku s okrajmi 24 px, priehľadná s rozmazaním */
+@media(min-width:821px){
+  .topbar{padding-left:max(24px,env(safe-area-inset-left))!important;padding-right:max(24px,env(safe-area-inset-right))!important;background:rgba(5,6,10,.78)!important;-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
+}
 </style>
 </head>
 <body>
