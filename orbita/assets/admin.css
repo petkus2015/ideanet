@@ -168,3 +168,10 @@ i.tag{background:var(--acc);color:#05070A;border:0;font:700 10px/1 ui-monospace,
 @media (max-width:1000px){.two,.editor__grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.inst{flex-direction:column}.inst__side{width:auto;padding:32px}.inst__side h1{font-size:36px;margin-top:28px}.inst__main{padding:32px 24px}}
 @media (max-width:760px){.shell{flex-direction:column}.side{position:static;height:auto;width:auto;flex-direction:row;flex-wrap:wrap;padding:12px}.side__label,.side__foot{display:none}.brand{padding:0 8px}.top{padding:0 16px}.page{padding:20px 16px 40px}.row{grid-template-columns:1fr}.cards{grid-template-columns:1fr}h1{font-size:32px}.hero h1{font-size:36px}.hero__orbit{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Zobraziť heslo */
+.pw{position:relative;display:block}
+.pw input{padding-right:48px}
+.pw__btn{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin-top:3px;width:40px;height:40px;border:0;background:transparent;color:var(--muted,#8794A3);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pw__btn:hover{color:var(--ink,#F2F5F7)}
+.pw__btn:focus-visible{outline:2px solid #3CFFD0;outline-offset:1px}

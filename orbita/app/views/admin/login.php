@@ -26,5 +26,6 @@
 	</form>
 	<p class="muted small"><a href="<?= e( url( '' ) ) ?>">← Späť na web</a></p>
 </main>
+<script src="<?= e( url( 'assets/pw.js' ) ) ?>?v=<?= e( ORBITA_VERSION ) ?>" defer></script>
 </body>
 </html>

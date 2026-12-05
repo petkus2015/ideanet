@@ -60,6 +60,7 @@ $ini = mb_strtoupper( mb_substr( (string) $u['name'], 0, 1 ) . ( mb_substr( (str
 		</div>
 	</div>
 </div>
+<script src="<?= e( url( 'assets/pw.js' ) ) ?>?v=<?= e( ORBITA_VERSION ) ?>" defer></script>
 <script src="<?= e( url( 'assets/admin.js' ) ) ?>?v=<?= e( ORBITA_VERSION ) ?>" defer></script>
 </body>
 </html>

@@ -97,5 +97,6 @@ $drv   = $p['driver'] ?? ( extension_loaded( 'pdo_sqlite' ) ? 'sqlite' : 'mysql'
 <?php endif; ?>
 	</main>
 </div>
+<script src="<?= e( url( 'assets/pw.js' ) ) ?>?v=<?= e( ORBITA_VERSION ) ?>" defer></script>
 </body>
 </html>
