@@ -139,7 +139,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
   <main id="obsah">
     <section class="wrap hero" aria-labelledby="hero-h">
       <div class="hero-text">
-        <span class="lbl">Webové nástroje · <?= count($services) ?> služby</span>
+        <span class="lbl">Webové nástroje</span>
         <h1 id="hero-h" class="disp">Video, zvuk, obrázky, titulky</h1>
         <p>Orbita prepíše reč na titulky, prevedie súbory medzi formátmi a stiahne video. Tri nástroje s rovnakým ovládaním, priamo v prehliadači.</p>
         <div class="actions">
