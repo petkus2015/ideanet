@@ -7,7 +7,7 @@
 
   const L = {
     sk: {
-      title: 'Sťahovač videí · ORBITA', svcT: 'Titulky', svcK: 'Konvertor', svcS: 'Sťahovač', services: 'Služby',
+      title: 'Sťahovač videí · ORBITA', svcT: 'Titulky', svcK: 'Konvertor', svcS: 'Sťahovač', services: 'Služby', soon: 'čoskoro',
       eyebrow: 'Služba 03 · videá', h1Mob: 'Videá v pôvodnej kvalite',
       leadDesk: 'Videá v pôvodnej kvalite. Vložte odkaz a nájdeme dostupné verzie.', leadMob: 'Vložte odkaz zo sociálnej siete.',
       urlLabel: 'Odkaz na video', clearUrl: 'Vymazať odkaz', supported: 'Podporované:', paste: 'Vložiť', find: 'Nájsť video',
@@ -37,7 +37,7 @@
       signinRemove: 'Odstrániť', signinSave: 'Uložiť', signinEmpty: 'Vložte obsah súboru cookies.txt.', signinSaved: 'Prihlásenie uložené', signinRemoved: 'Prihlásenie odstránené', close: 'Zavrieť',
     },
     cs: {
-      title: 'Stahovač videí · ORBITA', svcT: 'Titulky', svcK: 'Konvertor', svcS: 'Stahovač', services: 'Služby',
+      title: 'Stahovač videí · ORBITA', svcT: 'Titulky', svcK: 'Konvertor', svcS: 'Stahovač', services: 'Služby', soon: 'brzy',
       eyebrow: 'Služba 03 · videa', h1Mob: 'Videa v původní kvalitě',
       leadDesk: 'Videa v původní kvalitě. Vložte odkaz a najdeme dostupné verze.', leadMob: 'Vložte odkaz ze sociální sítě.',
       urlLabel: 'Odkaz na video', clearUrl: 'Smazat odkaz', supported: 'Podporováno:', paste: 'Vložit', find: 'Najít video',
@@ -67,7 +67,7 @@
       signinRemove: 'Odstranit', signinSave: 'Uložit', signinEmpty: 'Vložte obsah souboru cookies.txt.', signinSaved: 'Přihlášení uloženo', signinRemoved: 'Přihlášení odstraněno', close: 'Zavřít',
     },
     en: {
-      title: 'Video Downloader · ORBITA', svcT: 'Subtitles', svcK: 'Converter', svcS: 'Downloader', services: 'Services',
+      title: 'Video Downloader · ORBITA', svcT: 'Subtitles', svcK: 'Converter', svcS: 'Downloader', services: 'Services', soon: 'Soon',
       eyebrow: 'Service 03 · videos', h1Mob: 'Videos in original quality',
       leadDesk: 'Videos in original quality. Paste a link and we’ll find the available versions.', leadMob: 'Paste a link from a social network.',
       urlLabel: 'Video link', clearUrl: 'Clear link', supported: 'Supported:', paste: 'Paste', find: 'Find video',
@@ -97,7 +97,7 @@
       signinRemove: 'Remove', signinSave: 'Save', signinEmpty: 'Paste the contents of cookies.txt.', signinSaved: 'Sign-in saved', signinRemoved: 'Sign-in removed', close: 'Close',
     },
     de: {
-      title: 'Video-Downloader · ORBITA', svcT: 'Untertitel', svcK: 'Konverter', svcS: 'Downloader', services: 'Dienste',
+      title: 'Video-Downloader · ORBITA', svcT: 'Untertitel', svcK: 'Konverter', svcS: 'Downloader', services: 'Dienste', soon: 'Bald',
       eyebrow: 'Dienst 03 · Videos', h1Mob: 'Videos in Originalqualität',
       leadDesk: 'Videos in Originalqualität. Link einfügen und wir finden die verfügbaren Versionen.', leadMob: 'Fügen Sie einen Link aus einem sozialen Netzwerk ein.',
       urlLabel: 'Videolink', clearUrl: 'Link löschen', supported: 'Unterstützt:', paste: 'Einfügen', find: 'Video suchen',
@@ -127,7 +127,7 @@
       signinRemove: 'Entfernen', signinSave: 'Speichern', signinEmpty: 'Fügen Sie den Inhalt von cookies.txt ein.', signinSaved: 'Anmeldung gespeichert', signinRemoved: 'Anmeldung entfernt', close: 'Schließen',
     },
     pl: {
-      title: 'Pobieranie wideo · ORBITA', svcT: 'Napisy', svcK: 'Konwerter', svcS: 'Pobieranie', services: 'Usługi',
+      title: 'Pobieranie wideo · ORBITA', svcT: 'Napisy', svcK: 'Konwerter', svcS: 'Pobieranie', services: 'Usługi', soon: 'Wkrótce',
       eyebrow: 'Usługa 03 · wideo', h1Mob: 'Wideo w oryginalnej jakości',
       leadDesk: 'Wideo w oryginalnej jakości. Wklej link, a znajdziemy dostępne wersje.', leadMob: 'Wklej link z serwisu społecznościowego.',
       urlLabel: 'Link do wideo', clearUrl: 'Wyczyść link', supported: 'Obsługiwane:', paste: 'Wklej', find: 'Znajdź wideo',
@@ -157,7 +157,7 @@
       signinRemove: 'Usuń', signinSave: 'Zapisz', signinEmpty: 'Wklej zawartość pliku cookies.txt.', signinSaved: 'Logowanie zapisane', signinRemoved: 'Logowanie usunięte', close: 'Zamknij',
     },
     hu: {
-      title: 'Videóletöltő · ORBITA', svcT: 'Feliratok', svcK: 'Konverter', svcS: 'Letöltő', services: 'Szolgáltatások',
+      title: 'Videóletöltő · ORBITA', svcT: 'Feliratok', svcK: 'Konverter', svcS: 'Letöltő', services: 'Szolgáltatások', soon: 'Hamarosan',
       eyebrow: '03-as szolgáltatás · videók', h1Mob: 'Videók eredeti minőségben',
       leadDesk: 'Videók eredeti minőségben. Illessze be a linket, és megkeressük az elérhető változatokat.', leadMob: 'Illesszen be egy linket egy közösségi oldalról.',
       urlLabel: 'Videó linkje', clearUrl: 'Link törlése', supported: 'Támogatott:', paste: 'Beillesztés', find: 'Videó keresése',
