@@ -83,8 +83,17 @@ Háky:
   Hooks::on('footer', fn() => '<script …></script>');                 // pred </body>
   Hooks::on('post_meta', fn(array $post) => ' · text');               // pod nadpisom článku
   Hooks::on('post_saved', fn(int $id) => …);                          // po uložení
+Vlastná stránka v administrácii (menu ROZŠÍRENIA, adresa /admin/p/<slug>):
+  Admin::register_page('moj-plugin', 'Názov', fn(array $user): string => '<h1>HTML</h1>');
 Nahrajte cez FTP a zapnite v administrácii (Pluginy). Pluginy sú PHP kód – inštalujte
 len tie, ktorým dôverujete.
+
+IMPORT Z WORDPRESSU
+-------------------
+1. Vo WordPresse nainštalujte plugin „Orbita Export“ (orbita-wp-export-1.0.0.zip) a v
+   Nástroje → Export do Orbity stiahnite ZIP (články, stránky, kategórie, náhľadové obrázky).
+2. V Orbite zapnite Pluginy → „Import z WordPressu“ a v menu ROZŠÍRENIA → Import z WP nahrajte ZIP.
+Limit nahrávania určuje server (upload_max_filesize); veľké weby exportujte po častiach.
 
 PRESŤAHOVANIE / ODINŠTALOVANIE
 ------------------------------

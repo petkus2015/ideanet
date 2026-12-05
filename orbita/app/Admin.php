@@ -6,6 +6,20 @@
 declare(strict_types=1);
 
 final class Admin {
+	/** Stránky pridané pluginmi: slug => array( title, callable ). */
+	private static array $pages = array();
+
+	/** Plugin zaregistruje vlastnú stránku v administrácii (/admin/p/<slug>, menu ROZŠÍRENIA). Callback vráti HTML. */
+	public static function register_page( string $slug, string $title, callable $cb ): void {
+		if ( preg_match( '/^[a-z0-9-]+$/', $slug ) ) {
+			self::$pages[ $slug ] = array( $title, $cb );
+		}
+	}
+
+	public static function pages(): array {
+		return self::$pages;
+	}
+
 	public static function dispatch( string $path ): void {
 		Session::start();
 		Db::init();
@@ -43,6 +57,7 @@ final class Admin {
 			'/admin/profile' === $path => self::user_edit( $u, (int) $u['id'], true ),
 			'/admin/settings' === $path => self::settings( $u ),
 			'/admin/backup' === $path => self::backup( $u ),
+			(bool) preg_match( '#^/admin/p/([a-z0-9-]+)$#', $path, $x ) => self::plugin_page( $u, $x[1] ),
 			default => null,
 		};
 		if ( null === $r || false === $r ) {
@@ -302,6 +317,16 @@ final class Admin {
 	}
 
 	/* ---------- Pluginy ---------- */
+
+	private static function plugin_page( array $u, string $slug ): bool {
+		Auth::require( 'plugins' );
+		if ( ! isset( self::$pages[ $slug ] ) ) {
+			return false;
+		}
+		$html = (string) ( self::$pages[ $slug ][1] )( $u );
+		echo self::layout( self::$pages[ $slug ][0], 'p-' . $slug, $u, $html );
+		return true;
+	}
 
 	private static function plugins( array $u ): bool {
 		Auth::require( 'plugins' );

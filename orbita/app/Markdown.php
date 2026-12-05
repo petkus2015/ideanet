@@ -119,6 +119,8 @@ final class Markdown {
 			},
 			$s
 		) ?? $s;
+		// Spätné lomky: \* \_ atď. sa vypíšu ako znak.
+		$s = preg_replace_callback( '/\\\\([\\\\`*_\[\]()!#>|+.-])/', static fn( array $m ): string => "\x03" . ord( $m[1] ) . "\x04", $s ) ?? $s;
 		// Obrázok.
 		$s = preg_replace_callback(
 			'/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/',
@@ -143,6 +145,7 @@ final class Markdown {
 		) ?? $s;
 		$s = preg_replace( '/\*\*(.+?)\*\*|__(.+?)__/s', '<strong>$1$2</strong>', $s ) ?? $s;
 		$s = preg_replace( '/(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?!\*)|(?<![_\w])_(?!\s)(.+?)(?<!\s)_(?![_\w])/s', '<em>$1$2</em>', $s ) ?? $s;
+		$s = preg_replace_callback( '/\x03(\d+)\x04/', static fn( array $m ): string => chr( (int) $m[1] ), $s ) ?? $s;
 		$s = preg_replace_callback( '/\x01(\d+)\x02/', static fn( array $m ): string => $codes[ (int) $m[1] ] ?? '', $s ) ?? $s;
 		return $s;
 	}

@@ -14,6 +14,12 @@ $nav = array(
 		array( 'settings', 'Nastavenia', 'admin/settings', 'M12 15 A3 3 0 1 0 12 9 A3 3 0 0 0 12 15 Z M19 12 L21 11 L19 7 L17 8 L15 7 L14.5 5 H9.5 L9 7 L7 8 L5 7 L3 11 L5 12 L3 14 L5 18 L7 17 L9 18 L9.5 20 H14.5 L15 18 L17 17 L19 18 L21 14 Z', 'settings' ),
 	) ),
 );
+foreach ( Admin::pages() as $pslug => $pg ) {
+	if ( empty( $nav[2] ) ) {
+		$nav[2] = array( 'ROZŠÍRENIA', array() );
+	}
+	$nav[2][1][] = array( 'p-' . $pslug, $pg[0], 'admin/p/' . $pslug, 'M12 3 V15 M7 10 L12 15 L17 10 M5 20 H19', 'plugins' );
+}
 $ini = mb_strtoupper( mb_substr( (string) $u['name'], 0, 1 ) . ( mb_substr( (string) strstr( (string) $u['name'], ' ' ), 1, 1 ) ?: '' ) );
 ?><!doctype html>
 <html lang="sk">

@@ -196,6 +196,12 @@ final class Media {
 		if ( ! is_uploaded_file( $file['tmp_name'] ) && empty( $_SERVER['ORBITA_TEST'] ) ) {
 			throw new RuntimeException( 'Neplatné nahrávanie.' );
 		}
+		return self::store_path( (string) $file['tmp_name'], (string) $file['name'], $user_id );
+	}
+
+	/** Uloží obrázok z lokálneho súboru (dôveryhodný zdroj, napr. import). Typ sa stále overuje. */
+	public static function store_path( string $tmp, string $orig_name, int $user_id ): array {
+		$file = array( 'tmp_name' => $tmp, 'name' => $orig_name );
 		$info = @getimagesize( $file['tmp_name'] );
 		$mime = $info['mime'] ?? '';
 		if ( ! $info || ! isset( self::ALLOWED[ $mime ] ) ) {

@@ -1,0 +1,7 @@
+{
+	"name": "Import z WordPressu",
+	"version": "1.0.0",
+	"author": "Orbita",
+	"description": "Importuje články, stránky, kategórie a náhľadové obrázky zo ZIP exportu, ktorý vytvorí WordPress plugin „Orbita Export“. Pridá položku Import z WP v menu ROZŠÍRENIA.",
+	"permissions": ["zápis článkov", "zápis do uploads/", "stránka v administrácii"]
+}

@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-const ORBITA_VERSION = '1.0.2';
+const ORBITA_VERSION = '1.1.0';
 const ORBITA_MIN_PHP = '8.2.0';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', ORBITA_ROOT . '/storage');
