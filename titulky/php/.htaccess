@@ -1,0 +1,13 @@
+# Subgen: stránka sa nikdy neukladá do vyrovnávacej pamäte, takže po aktualizácii hneď vidno nový vzhľad.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+</IfModule>
+# priečinok s účtami nie je prístupný zvonka
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^data/ - [F,L]
+</IfModule>

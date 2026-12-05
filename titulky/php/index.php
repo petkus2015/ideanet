@@ -427,5 +427,9 @@ header('Content-Type: text/html; charset=utf-8');
 header('Cross-Origin-Opener-Policy: same-origin');
 header('Cross-Origin-Embedder-Policy: credentialless');
 header('X-Content-Type-Options: nosniff');
-header('Cache-Control: no-cache');
+// Vždy čerstvá stránka po aktualizácii (aj cez vyrovnávaciu pamäť hostingu, LiteSpeed alebo CDN).
+header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
+header('Pragma: no-cache'); header('Expires: 0');
+header('CDN-Cache-Control: no-store'); header('X-LiteSpeed-Cache-Control: no-cache');
+header('ETag: "' . md5_file($file) . '"');
 echo file_get_contents($file);

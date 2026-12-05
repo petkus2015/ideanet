@@ -21,6 +21,10 @@ except ImportError:
 here = Path(__file__).parent
 template = (here / "browser.html").read_text(encoding="utf-8")
 js = (here / "browser.js").read_text(encoding="utf-8").replace("/*I18N*/", (here / "i18n.js").read_text(encoding="utf-8"))
+import datetime
+BUILD = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")  # verzia v menu účtu: hneď vidno, či prehliadač načítal novú
+js = js.replace("__BUILD__", BUILD)
+template = template.replace("__BUILD__", BUILD)
 
 
 def minify(html):
