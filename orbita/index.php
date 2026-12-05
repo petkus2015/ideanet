@@ -95,6 +95,10 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 <?php if ($siteUrl !== ''): ?>
 <link rel="canonical" href="<?= e($siteUrl) ?>">
 <meta property="og:url" content="<?= e($siteUrl) ?>">
+<meta property="og:image" content="<?= e(rtrim($siteUrl, '/') . '/assets/og.png') ?>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <?php endif; ?>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sk_SK">
