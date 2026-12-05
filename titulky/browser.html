@@ -1213,6 +1213,12 @@ html,body{overflow-x:clip}
 body{position:relative}
 body::before{content:"";position:absolute;left:-15%;right:-15%;top:-1660px;height:1800px;border-radius:50%;border-bottom:1px solid rgba(var(--ac),.26);box-shadow:0 30px 100px -20px rgba(var(--ac),.15);pointer-events:none;z-index:0}
 @media(max-width:820px){body::before{left:-60%;right:-60%;top:-880px;height:1000px}}
+/* Značka: informácia o ukladaní */
+.store-note{display:flex;gap:14px;align-items:flex-start;margin:0 0 24px;padding:16px 18px;border:1px solid rgba(var(--ac),.28);border-radius:16px;background:rgba(var(--ac),.05)}
+.store-note svg{width:20px;height:20px;flex:none;margin-top:1px;color:rgb(var(--ac))}
+.store-note b{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.store-note p{margin:0;font-size:13px;line-height:1.55;color:var(--o-sub)}
+.store-note p+p{margin-top:6px}
 </style>
 </head>
 <body>
@@ -1528,6 +1534,12 @@ body::before{content:"";position:absolute;left:-15%;right:-15%;top:-1660px;heigh
       <div class="brand-head"><div><h1><span class="grad">Značka</span></h1>
         <p class="sub" id="brandSub">Farby a písma tvojej značky. Ostanú len v tomto prehliadači a ponúknu sa v nastaveniach titulkov.</p></div>
         <button class="btn" id="brandBack" type="button">← Späť na video</button></div>
+      <div class="store-note" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
+        <div><b>Kde sa to ukladá</b>
+          <p>Písma, farby značky, obľúbené štýly, animácie a poradie písiem sa ukladajú len v tomto prehliadači na tomto zariadení. Nikam sa neodosielajú a nikto iný ich nevidí.</p>
+          <p>Na inom zariadení, v inom prehliadači alebo v anonymnom okne ich neuvidíš. Zmažú sa, ak v prehliadači vymažeš údaje stránky. Tlačidlo „Vymazať dočasné súbory“ ich nemaže.</p></div>
+      </div>
       <h2 class="lsec">Farby značky</h2>
       <p class="hint" style="margin:-4px 0 10px">Ponúknu sa pri farbe textu, zvýraznenia a podkladu v nastaveniach titulkov (stále ich tam môžeš zmeniť).</p>
       <div class="bcolors" id="brandColors"><label class="bc-add" title="Pridať farbu"><input type="color" id="brandColorPick" value="#7c6cff" aria-label="Pridať farbu značky"><span>+ Pridať farbu</span></label></div>
