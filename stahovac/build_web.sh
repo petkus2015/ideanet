@@ -13,6 +13,12 @@ cp php/NAVOD.txt "$OUT/NAVOD.txt"
 sed 's#<meta name="theme-color" content="\#05060A">#<meta name="theme-color" content="\#05060A">\n  <meta name="stahovac-api" content="api.php">#' \
   static/index.html > "$OUT/app.html"
 grep -q 'name="stahovac-api" content="api.php"' "$OUT/app.html"
+# cache-busting: ?v=<hash obsahu>, aby prehliadač po nasadení nebral starý CSS/JS z cache
+for f in styles.css i18n.js app.js; do
+  h=$(sha1sum "$OUT/$f" | cut -c1-10)
+  sed -i "s#\(href\|src\)=\"$f\"#\1=\"$f?v=$h\"#" "$OUT/app.html"
+  grep -q "$f?v=$h" "$OUT/app.html"
+done
 ! grep -q '<script>' "$OUT/app.html"   # žiadny inline skript (CSP)
 cat > "$OUT/.htaccess" <<'HT'
 # úvodná stránka: index.php (funguje aj tam, kde hosting hľadá len index.php)
