@@ -26,7 +26,7 @@ $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
     || (($_SERVER['SERVER_PORT'] ?? '') == 443);
 $host = $_SERVER['HTTP_HOST'] ?? '';
-// Aplikácia môže bežať v koreni domény aj v podpriečinku (napr. https://orbit.sk/subgen/).
+// Aplikácia môže bežať v koreni domény aj v podpriečinku (napr. https://orbita.sk/subgen/).
 $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/') . '/';
 $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 if ($base !== '/' && $reqPath === rtrim($base, '/')) { // /subgen → /subgen/ (inak by relatívne cesty k models/ smerovali vedľa)

@@ -1,5 +1,5 @@
-# Subgen sa presťahoval na https://orbit.sk/subgen/ – všetky adresy sa trvalo presmerujú (aj modely a parametre)
+# Subgen sa presťahoval na https://orbita.sk/subgen/ – všetky adresy sa trvalo presmerujú (aj modely a parametre)
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^(.*)$ https://orbit.sk/subgen/$1 [R=301,L]
+RewriteRule ^(.*)$ https://orbita.sk/subgen/$1 [R=301,L]
 </IfModule>
