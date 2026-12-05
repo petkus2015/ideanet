@@ -198,6 +198,18 @@ final class Theme {
 		return $s;
 	}
 
+	/** Načíta themes/<aktívna>/theme.php (háky, vlastné adresy, stránky v administrácii). */
+	public static function boot(): void {
+		$f = ORBITA_ROOT . '/themes/' . self::slug() . '/theme.php';
+		if ( is_file( $f ) ) {
+			try {
+				require_once $f;
+			} catch ( Throwable $t ) {
+				orbita_log( 'Téma: ' . $t->getMessage() );
+			}
+		}
+	}
+
 	/** Šablóna aktívnej témy, inak základnej. */
 	public static function tpl( string $name ): string {
 		$p = 'themes/' . self::slug() . '/' . $name;

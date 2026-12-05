@@ -8,6 +8,20 @@ declare(strict_types=1);
 final class Front {
 	private const CACHE_TTL = 1800;
 
+	/** Vlastné adresy pridané pluginmi/témou: array( regex, callable ). Callback vráti stavový kód (int) alebo null. */
+	private static array $routes = array();
+
+	/** Zaregistruje adresu, napr. add_route( '#^/inzercia$#', fn( array $m ): int => Front::custom( 'Inzercia', $html ) ). */
+	public static function add_route( string $regex, callable $cb ): void {
+		self::$routes[] = array( $regex, $cb );
+	}
+
+	/** Vykreslí vlastný HTML obsah v rozložení aktívnej témy (stránky pluginov). */
+	public static function custom( string $title, string $html, array $meta = array() ): int {
+		self::page( 'raw', array( 'html' => $html ), array_merge( array( 'title' => $title . ' – ' . Settings::get( 'site_name', 'Orbita' ) ), $meta ) );
+		return 200;
+	}
+
 	public static function dispatch( string $path ): void {
 		$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 		$cache  = 'GET' === $method && empty( $_COOKIE['orbita_s'] ) && Cache::enabled();
@@ -23,6 +37,7 @@ final class Front {
 
 		Db::init();
 		Plugins::load_enabled();
+		Theme::boot();
 		send_security_headers();
 		ob_start();
 		$code = self::route( $path );
@@ -54,6 +69,14 @@ final class Front {
 		}
 		if ( '/hladat' === $path ) {
 			return self::search();
+		}
+		foreach ( self::$routes as [ $re, $cb ] ) {
+			if ( preg_match( $re, $path, $rm ) ) {
+				$code = $cb( $rm );
+				if ( is_int( $code ) ) {
+					return $code;
+				}
+			}
 		}
 		if ( preg_match( '#^/kategoria/([a-z0-9-]+)$#', $path, $m ) ) {
 			return self::category( $m[1] );

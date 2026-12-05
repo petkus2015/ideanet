@@ -24,6 +24,7 @@ final class Admin {
 		Session::start();
 		Db::init();
 		Plugins::load_enabled();
+		Theme::boot();
 		send_security_headers( true );
 		header( 'Content-Type: text/html; charset=utf-8' );
 		$m = $_SERVER['REQUEST_METHOD'] ?? 'GET';
