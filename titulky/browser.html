@@ -1176,6 +1176,15 @@ input[type=range]{accent-color:rgb(var(--ac))!important}
 .topbar .side-name{flex:none!important}
 .topbar .brand{justify-self:start;width:max-content}
 @media(max-width:820px){.acct-dock{left:auto!important;right:20px!important}.topbar .brand{width:auto}}
+/* celé rozloženie (hlavička aj obsah) vo vycentrovanom pásme 1240 px */
+:root{--gut:max(36px, calc((100vw - 1240px) / 2))}
+@media(min-width:1001px){
+  .app{grid-template-columns:calc(var(--gut) + 300px) minmax(0,1fr)!important}
+  .side{padding-left:var(--gut)!important;padding-right:0!important}
+  .content.ws{padding-right:var(--gut)!important}
+  .acct-dock{left:var(--gut)!important;width:300px!important}
+  .app:has(.content:not(.ws)) .content{max-width:none!important;margin:0!important;padding-left:var(--gut)!important;padding-right:var(--gut)!important}
+}
 </style>
 </head>
 <body>
