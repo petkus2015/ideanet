@@ -161,6 +161,22 @@ final class RelifeTheme {
 	}
 }
 
+// Zabudované pluginy témy: Starcache a Code Injection sa pri prvom spustení zapnú samy
+// (neskôr ich možno vypnúť v Pluginoch; vypnutie sa rešpektuje).
+if ( '1' !== Settings::get( 'rl_seed_plugins', '' ) ) {
+	foreach ( array( 'starcache', 'code-injection' ) as $rl_p ) {
+		if ( is_file( Plugins::dir() . '/' . $rl_p . '/plugin.php' ) ) {
+			Plugins::toggle( $rl_p, true );
+			try {
+				require_once Plugins::dir() . '/' . $rl_p . '/plugin.php';
+			} catch ( Throwable $t ) {
+				orbita_log( 'RELIFE: plugin ' . $rl_p . ': ' . $t->getMessage() );
+			}
+		}
+	}
+	Settings::set( 'rl_seed_plugins', '1' );
+}
+
 Admin::register_page( 'relife-vzhlad', 'RELIFE vzhľad', array( 'RelifeTheme', 'admin' ) );
 
 // Stránka „Uložené“ (obsah sa skladá v prehliadači zo zoznamu uloženého v localStorage).

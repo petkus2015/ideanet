@@ -18,6 +18,7 @@
 <?= $head // phpcs:ignore ?>
 </head>
 <body>
+<?= $body_open ?? '' // phpcs:ignore ?>
 <header class="site-head">
 	<div class="wrap bar">
 		<a class="logo" href="<?= e( url( '' ) ) ?>"><?= e( $site ) ?></a>

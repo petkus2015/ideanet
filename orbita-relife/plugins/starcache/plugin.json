@@ -1,0 +1,7 @@
+{
+	"name": "Starcache pre Orbitu",
+	"version": "1.0.0",
+	"author": "Orbita",
+	"description": "Statická cache stránok: zapnutie/vypnutie, platnosť, výnimky, hlavičky pre prehliadač, zmenšenie HTML, vyčistenie a zahriatie cache. Tlačidlo Vyčistiť cache je v hornej lište administrácie.",
+	"permissions": ["zápis do storage/cache", "stránka v administrácii", "tlačidlo v hornej lište"]
+}

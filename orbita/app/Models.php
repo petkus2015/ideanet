@@ -52,6 +52,40 @@ final class Cache {
 		}
 	}
 
+	/** Pravidlá cache zapísané pluginom Starcache (storage/cache/rules.json): ttl, exclude[], browser, minify. */
+	public static function rules(): array {
+		static $r = null;
+		if ( null === $r ) {
+			$j = json_decode( (string) @file_get_contents( self::dir() . '/rules.json' ), true );
+			$r = array_merge( array( 'ttl' => 1800, 'exclude' => array(), 'browser' => 0, 'minify' => false ), is_array( $j ) ? $j : array() );
+		}
+		return $r;
+	}
+
+	/** Je táto adresa vylúčená z cache? (predpona alebo presná zhoda) */
+	public static function excluded( string $path ): bool {
+		foreach ( (array) self::rules()['exclude'] as $x ) {
+			$x = (string) $x;
+			if ( '' !== $x && ( $path === $x || str_starts_with( $path, rtrim( $x, '/' ) . '/' ) || ( str_ends_with( $x, '*' ) && str_starts_with( $path, rtrim( $x, '*' ) ) ) ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Opatrné zmenšenie HTML: odstráni komentáre a medzery medzi značkami mimo pre/textarea/script/style. */
+	public static function minify( string $html ): string {
+		$keep = array();
+		$html = (string) preg_replace_callback( '#<(pre|textarea|script|style)\b.*?</\1>#is', static function ( array $m ) use ( &$keep ): string {
+			$keep[] = $m[0];
+			return "\x01" . ( count( $keep ) - 1 ) . "\x02";
+		}, $html );
+		$html = (string) preg_replace( '/<!--(?!\[if|<!).*?-->/s', '', $html );
+		$html = (string) preg_replace( '/>\s+</', '> <', $html );
+		$html = (string) preg_replace( '/[ \t]*\n[ \t\n]*/', "\n", $html );
+		return (string) preg_replace_callback( '/\x01(\d+)\x02/', static fn( array $m ): string => $keep[ (int) $m[1] ] ?? '', $html );
+	}
+
 	public static function file( string $key ): string {
 		return self::dir() . '/' . md5( $key ) . '.html';
 	}
@@ -126,9 +160,9 @@ final class Posts {
 	}
 
 	/** Zoznam v administrácii. */
-	public static function admin_list( string $type, string $status, string $q, ?int $author, int $limit, int $offset ): array {
+	public static function admin_list( string $type, string $status, string $q, ?int $author, int $limit, int $offset, bool $oldest = false ): array {
 		[ $where, $p ] = self::admin_where( $type, $status, $q, $author );
-		return Db::all( "SELECT p.*, c.name AS cat_name, u.name AS author_name FROM posts p LEFT JOIN categories c ON c.id = p.category_id LEFT JOIN users u ON u.id = p.author_id WHERE $where ORDER BY p.updated_at DESC, p.id DESC LIMIT " . (int) $limit . ' OFFSET ' . (int) $offset, $p );
+		return Db::all( "SELECT p.*, c.name AS cat_name, u.name AS author_name FROM posts p LEFT JOIN categories c ON c.id = p.category_id LEFT JOIN users u ON u.id = p.author_id WHERE $where ORDER BY p.updated_at " . ( $oldest ? 'ASC, p.id ASC' : 'DESC, p.id DESC' ) . " LIMIT " . (int) $limit . ' OFFSET ' . (int) $offset, $p );
 	}
 
 	public static function admin_count( string $type, string $status, string $q, ?int $author ): int {
@@ -144,8 +178,9 @@ final class Posts {
 			$p[]    = $status;
 		}
 		if ( '' !== $q ) {
-			$where .= ' AND p.title LIKE ?';
-			$p[]    = '%' . str_replace( array( '%', '_' ), array( '\\%', '\\_' ), $q ) . '%';
+			$where .= " AND (p.title LIKE ? ESCAPE '\\' OR p.slug LIKE ? ESCAPE '\\' OR p.body LIKE ? ESCAPE '\\')";
+			$like   = '%' . str_replace( array( '\\', '%', '_' ), array( '\\\\', '\\%', '\\_' ), $q ) . '%';
+			array_push( $p, $like, $like, $like );
 		}
 		if ( $author ) {
 			$where .= ' AND p.author_id = ?';

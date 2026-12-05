@@ -1,0 +1,7 @@
+{
+	"name": "Code Injection",
+	"version": "1.0.0",
+	"author": "Orbita",
+	"description": "Vloženie vlastného kódu (analytika, píxely, štýly, skripty) do hlavičky, za otvárací <body> alebo do päty. Každý úryvok sa dá zapnúť/vypnúť a obmedziť na úvod, články, stránky, rubriku alebo adresu.",
+	"permissions": ["stránka v administrácii", "výstup do head/body/footer"]
+}

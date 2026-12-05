@@ -22,6 +22,7 @@ $tag = strtoupper( Settings::get( 'tagline' ) ?: 'Culture. Future. Better Living
 <?= $head // phpcs:ignore ?>
 </head>
 <body>
+<?= $body_open ?? "" // phpcs:ignore ?>
 <a class="skip" href="#content">Preskočiť na obsah</a>
 <header class="rl-header">
 	<div class="rl-wrap rl-header__row">

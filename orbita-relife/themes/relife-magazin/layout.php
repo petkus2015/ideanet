@@ -26,6 +26,7 @@ $nav     = array_slice( $cats, 0, 6 );
 <?= $head // phpcs:ignore ?>
 </head>
 <body>
+<?= $body_open ?? '' // phpcs:ignore ?>
 <a class="screen-reader-text rl-skip" href="#content">Preskočiť na obsah</a>
 <header class="rl-header">
 	<div class="rl-wrap rl-header__row">

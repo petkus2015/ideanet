@@ -51,6 +51,7 @@ $ini = mb_strtoupper( mb_substr( (string) $u['name'], 0, 1 ) . ( mb_substr( (str
 		<header class="top">
 			<a class="top__site" href="<?= e( url( '' ) ) ?>" target="_blank" rel="noopener">Zobraziť web ↗</a>
 			<span class="spacer"></span>
+			<?= Hooks::output( 'admin_top' ) // phpcs:ignore ?>
 			<?php if ( Auth::can( 'content' ) ) : ?><a class="btn btn--solid btn--sm" href="<?= e( url( 'admin/posts/new' ) ) ?>">Nový článok +</a><?php endif; ?>
 			<a class="avatar" href="<?= e( url( 'admin/profile' ) ) ?>" title="Profil: <?= e( $u['name'] ) ?>"><?= e( $ini ) ?></a>
 			<form method="post" action="<?= e( url( 'admin/logout' ) ) ?>"><?= Csrf::field() ?><button class="btn btn--sm" type="submit">Odhlásiť</button></form>

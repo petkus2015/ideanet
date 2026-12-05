@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-const ORBITA_VERSION = '1.5.0';
+const ORBITA_VERSION = '1.5.1';
 const ORBITA_MIN_PHP = '8.2.0';
 /** Adresa servera štatistík inštalácií (prázdne = vypnuté; dá sa nastaviť aj v Nastaveniach). */
 const ORBITA_STATS_URL = '';

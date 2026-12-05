@@ -1,5 +1,5 @@
 """Balíky RELIFE pre Orbitu (samostatný projekt, oddelený od jadra):
- 1) orbita-relife-magazin-<ver>.zip : téma + moduly na rozbalenie do koreňa existujúcej Orbity (1.5.0+),
+ 1) orbita-relife-magazin-<ver>.zip : téma + moduly na rozbalenie do koreňa existujúcej Orbity (1.5.1+),
  2) orbita-relife-plny-<ver>.zip    : čerstvá Orbita (jadro) + RELIFE Magazín ako predvolená téma (nová inštalácia).
 """
 import os, re, zipfile, subprocess, sys

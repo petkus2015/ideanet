@@ -162,10 +162,11 @@ final class Admin {
 		$q      = trim( (string) ( $_GET['q'] ?? '' ) );
 		$pg     = max( 1, (int) ( $_GET['strana'] ?? 1 ) );
 		$per    = 20;
+		$sort   = 'stare' === ( $_GET['zorad'] ?? '' ) ? 'stare' : 'nove';
 		$own    = Auth::can( 'others' ) ? null : (int) $u['id'];
 		$total  = Posts::admin_count( $type, $status, $q, $own );
-		$rows   = Posts::admin_list( $type, $status, $q, $own, $per, ( $pg - 1 ) * $per );
-		return self::show( 'page' === $type ? 'Stránky' : 'Články', 'page' === $type ? 'pages' : 'posts', $u, 'posts', compact( 'type', 'status', 'q', 'pg', 'per', 'total', 'rows' ) );
+		$rows   = Posts::admin_list( $type, $status, $q, $own, $per, ( $pg - 1 ) * $per, 'stare' === $sort );
+		return self::show( 'page' === $type ? 'Stránky' : 'Články', 'page' === $type ? 'pages' : 'posts', $u, 'posts', compact( 'type', 'status', 'q', 'sort', 'pg', 'per', 'total', 'rows' ) );
 	}
 
 	private static function post_edit( array $u, int $id ): bool {

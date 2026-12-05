@@ -24,12 +24,15 @@ final class Front {
 
 	public static function dispatch( string $path ): void {
 		$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-		$cache  = 'GET' === $method && empty( $_COOKIE['orbita_s'] ) && Cache::enabled();
+		$cache  = 'GET' === $method && empty( $_COOKIE['orbita_s'] ) && Cache::enabled() && ! Cache::excluded( $path );
 		$key    = (string) ( $_SERVER['REQUEST_URI'] ?? '/' );
 		$file   = Cache::file( $key );
-		if ( $cache && is_file( $file ) && ( time() - filemtime( $file ) ) < self::CACHE_TTL ) {
+		if ( $cache && is_file( $file ) && ( time() - filemtime( $file ) ) < (int) Cache::rules()['ttl'] ) {
 			header( 'Content-Type: ' . ( file_get_contents( $file, false, null, 0, 5 ) === '<?xml' ? 'application/xml' : 'text/html' ) . '; charset=utf-8' );
 			header( 'X-Orbita-Cache: HIT' );
+			if ( (int) Cache::rules()['browser'] > 0 ) {
+				header( 'Cache-Control: public, max-age=' . (int) Cache::rules()['browser'] );
+			}
 			send_security_headers();
 			readfile( $file );
 			return;
@@ -47,7 +50,7 @@ final class Front {
 		echo $out;
 		if ( $cache && 200 === $code && 'GET' === $method && ! str_starts_with( $path, '/hladat' ) ) {
 			@mkdir( Cache::dir(), 0755, true );
-			@file_put_contents( $file, $out, LOCK_EX );
+			@file_put_contents( $file, Cache::rules()['minify'] ? Cache::minify( $out ) : $out, LOCK_EX );
 		}
 	}
 
@@ -112,6 +115,7 @@ final class Front {
 				'site'    => $site,
 				'pages'   => Posts::pages(),
 				'cats'    => array_values( array_filter( Categories::all(), static fn( $c ) => (int) $c['n'] > 0 ) ),
+				'body_open' => Hooks::output( 'body_open' ),
 				'head'    => Hooks::output( 'head' ) . Settings::get( 'head_code' ),
 				'footer'  => Hooks::output( 'footer' ) . Settings::get( 'footer_code' ),
 			)
