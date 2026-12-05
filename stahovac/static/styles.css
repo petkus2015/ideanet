@@ -129,6 +129,8 @@ a:hover { color: #fff; }
 /* nedostupné služby (čoskoro) – sivé a neklikateľné */
 .services a.disabled, .tabbar a.disabled { color: #596070; cursor: not-allowed; }
 .services a.disabled:hover, .tabbar a.disabled:hover { color: #596070; }
+.services a.muted, .tabbar a.muted { color: #596070; }
+.services a.muted:hover, .tabbar a.muted:hover { color: var(--ink-2); }
 .services a.disabled .soon {
   margin-left: 8px; padding: 2px 7px; border-radius: 999px;
   font: 500 9px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
