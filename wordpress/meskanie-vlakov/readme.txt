@@ -3,7 +3,7 @@ Tags: vlaky, meškanie, odchody, ŽSR, cestovný poriadok
 Requires at least: 6.0
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later
 
 Tabuľa odchodov a príchodov s aktuálnym meškaním vlakov na Slovensku.
@@ -53,6 +53,9 @@ Vymažte cache optimalizačného pluginu a Cloudflare. Ak to nepomôže, v nasta
 Písma z Google Fonts sa dajú vypnúť v nastaveniach. Plugin nič neukladá o návštevníkoch; v prehliadači si pamätá len vybranú stanicu a veľkosť písma.
 
 == Changelog ==
+
+= 1.4.3 =
+* Stanice „Cez“, ktoré sa striedajú (1/2, 2/2), majú pevnú výšku dvoch riadkov, takže riadky tabule a zoznamu pri prepnutí neposkakujú.
 
 = 1.4.2 =
 * Vždy sa použije najnovšia verzia cestovného poriadku (feed_version), ktorá platí na dnešok. Starší uložený, stiahnutý alebo nahratý súbor GTFS už neprebije novší, takže časy odchodov zodpovedajú aktuálnemu grafikonu.

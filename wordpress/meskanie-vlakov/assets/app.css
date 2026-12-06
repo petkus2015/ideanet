@@ -843,5 +843,21 @@ input[type="search"], select { font-size: 16px; min-height: 48px; }
   .dir__lbl { display: block; font-size: 13px !important; font-weight: 600; color: var(--dim) !important; text-transform: uppercase; letter-spacing: .08em; }
 }
 
+/* striedajúce sa stanice „Cez“: pevná výška dvoch riadkov, aby riadok pri prepnutí 1/2 ↔ 2/2 neposkakoval */
+.via--tick, .col-via .via--tick {
+  display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 6px;
+  line-height: 1.35; height: 2.7em; overflow: hidden; white-space: normal;
+}
+.via--tick .via__txt, .col-via .via--tick .via__txt {
+  flex: 1 1 auto; min-width: 0; min-height: 0; white-space: normal;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.via--tick .via__lbl, .via--tick .via__pg { flex: none; }
+.via--tick .via__pg { line-height: 1.2; margin-top: .1em; margin-left: 0; }
+@container mv (max-width: 860px) {
+  .col-via .via--tick { display: flex; }
+  .col-via .via--tick .via__txt { display: -webkit-box; }
+}
+
 /* v rámci stránky WordPressu hlavička nepláva nad obsahom témy */
 .top { position: static; }
