@@ -48,6 +48,10 @@ button{font:inherit;color:inherit}
 .rl-nav__list{display:flex;gap:2px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
 .rl-nav__list a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;font-weight:600;font-size:16px}
 .rl-nav__list a:hover,.rl-nav__list .current-menu-item>a{background:#2E2E2E}
+.rl-iconlink{position:relative;color:#fff;border-radius:50%;transition:background .15s ease,color .15s ease}
+.rl-iconlink:hover,.rl-iconlink:focus-visible{background:rgba(255,255,255,.1);color:var(--rl-accent)}
+.rl-iconlink::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#000;color:#fff;border:1px solid var(--rl-line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s ease;z-index:30}
+.rl-iconlink:hover::after,.rl-iconlink:focus-visible::after{opacity:1;visibility:visible}
 .rl-header__tools{display:flex;align-items:center;gap:10px}
 .rl-iconbtn{width:44px;height:44px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .rl-search{border-top:1px solid var(--rl-line);padding:14px 0;background:var(--rl-surface)}

@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.53.7
+- **Hlavička:** vedľa „Uložené“ pribudli dve ikonky: **vlak** (Meškanie vlakov online) a **lietadlo** (Lacné letenky). Názov sa ukáže ako tooltip pri nabehnutí myšou alebo fokuse z klávesnice (aj `title` a `aria-label`). Ikonka sa zobrazí len ak cieľová stránka existuje; na mobile ostáva dolné menu. Adresa vlakov: stránka so shortcodom `[meskanie_vlakov]` alebo Vzhľad → Prispôsobiť → RELIFE.
+
 ## 1.53.6
 - **Inzercia, graf:** za veľkým číslom posledného mesiaca pribudlo **„10 % z návštev“**. Percento sa mení pri úprave stránky Inzerujte u nás v poli „Podiel z návštev (%) pri veľkom čísle“ (prázdne = 10, 0 = nezobrazovať). Posledný mesiac (napr. november) určuje posledný riadok v poli „Údaje grafu“, napr. `nov 2026|2100`.
 
