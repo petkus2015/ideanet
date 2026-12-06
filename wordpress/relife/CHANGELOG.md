@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.53.8
+- **Lacné letenky:** odlety Viedeň, Bratislava a Budapešť majú **jednu farbu** (mätová): vysvetlivka pod nadpisom aj trasa na kartách. Predtým mal každý odlet svoju (ružová, limetková, fialová).
+
 ## 1.53.7
 - **Hlavička:** vedľa „Uložené“ pribudli dve ikonky: **vlak** (Meškanie vlakov online) a **lietadlo** (Lacné letenky). Názov sa ukáže ako tooltip pri nabehnutí myšou alebo fokuse z klávesnice (aj `title` a `aria-label`). Ikonka sa zobrazí len ak cieľová stránka existuje; na mobile ostáva dolné menu. Adresa vlakov: stránka so shortcodom `[meskanie_vlakov]` alebo Vzhľad → Prispôsobiť → RELIFE.
 

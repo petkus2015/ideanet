@@ -437,7 +437,7 @@ a.ll-row:hover .ll-row-go { border-color: var(--ll-accent); }
 /* ===== RELIFE: farby témy a doplnkové farby (sekcie, letiská) ===== */
 .ll {
   --ll-pink: #FF3D8B; --ll-lime: #A6FF4D; --ll-yellow: #FFE14D; --ll-orange: #FF7A2B; --ll-purple: #8F5CFF; --ll-mint: #3CFFD0; --ll-uv: #5200FF;
-  --ll-o-VIE: var(--ll-pink); --ll-o-BTS: var(--ll-lime); --ll-o-BUD: var(--ll-purple);
+  --ll-o-VIE: var(--ll-mint); --ll-o-BTS: var(--ll-mint); --ll-o-BUD: var(--ll-mint); /* všetky odlety jednou farbou */
 }
 /* každá sekcia má vlastnú farbu: víkend = tyrkysová, dlhší pobyt = žltá, Ázia a Emiráty = ružová */
 .ll-sect    { --ll-sect: var(--ll-mint); }
