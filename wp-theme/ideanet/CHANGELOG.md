@@ -8,6 +8,17 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.25.0
+
+- Nová **žiara po okrajoch webu** — farebný rám pri okraji okna, ako
+  keď na telefóne počúva Siri. Dve vrstvy sa točia proti sebe rôznou
+  rýchlosťou, takže farby neprebiehajú rovnomerne dokola, ale dýchajú.
+  Je na celom webe vrátane podstránok a stránky 404.
+- Hrúbka a sila sa ladia dvoma hodnotami v štýloch (--pas a --sila
+  pri .aura), prípadne cez Prispôsobiť → Doplnkové CSS. Vypnúť sa dá
+  jediným riadkom: .aura{display:none}.
+- Kto má v systéme vypnutý pohyb, dostane žiaru bez točenia.
+
 ## 1.24.2
 
 - Menšia medzera medzi sekciami s posúvacím pásom (Portfólio, Fotky,

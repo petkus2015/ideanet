@@ -51,6 +51,8 @@ printf(
 <a class="skip" href="#portfolio"><?php echo esc_html( ideanet_opt( 'skip_label' ) ); ?></a>
 <span class="progress" id="scrollProgress" aria-hidden="true"></span>
 
+<div class="aura" aria-hidden="true"><span></span><span></span></div>
+
 <div class="bg" aria-hidden="true">
 	<span class="orb orb--1"></span>
 	<span class="orb orb--2"></span>

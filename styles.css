@@ -166,6 +166,70 @@ p{margin:0 0 1rem}
 /* nápis IDEANET je jednofarebný — bez zvýraznenej časti */
 .brand__co b{color:inherit;font-weight:700}
 
+/* ── žiara po okrajoch ─────────────────────
+   Farebný rám pri okraji okna, ako keď na telefóne počúva Siri.
+   Pod maskou je jeden veľký kužeľový prechod; maska ho ukáže len pri
+   okrajoch a do stredu ho nechá vyhasnúť.
+
+   Točí sa transformom, nie prekresľovaním prechodu — prechod aj
+   rozostrenie sa spočítajú raz a ďalej sa už len otáča hotová vrstva.
+   Prekresľovať zakaždým prechod cez celé okno by na mobile stálo
+   plynulosť aj batériu. */
+.aura{
+  position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;
+  --pas:clamp(52px, 7.5vmin, 104px);
+  --sila:.42;
+  -webkit-mask-image:
+    linear-gradient(to right, #000 0, rgba(0,0,0,.42) calc(var(--pas) * .4), transparent var(--pas), transparent calc(100% - var(--pas)), rgba(0,0,0,.42) calc(100% - var(--pas) * .4), #000 100%),
+    linear-gradient(to bottom, #000 0, rgba(0,0,0,.42) calc(var(--pas) * .4), transparent var(--pas), transparent calc(100% - var(--pas)), rgba(0,0,0,.42) calc(100% - var(--pas) * .4), #000 100%);
+  mask-image:
+    linear-gradient(to right, #000 0, rgba(0,0,0,.42) calc(var(--pas) * .4), transparent var(--pas), transparent calc(100% - var(--pas)), rgba(0,0,0,.42) calc(100% - var(--pas) * .4), #000 100%),
+    linear-gradient(to bottom, #000 0, rgba(0,0,0,.42) calc(var(--pas) * .4), transparent var(--pas), transparent calc(100% - var(--pas)), rgba(0,0,0,.42) calc(100% - var(--pas) * .4), #000 100%);
+  -webkit-mask-composite:source-over;
+  mask-composite:add;
+}
+.aura span{
+  position:absolute;top:50%;left:50%;
+  width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;
+  border-radius:50%;
+  background:conic-gradient(from 0deg,
+    rgba(255,45,148,.95) 0deg,
+    rgba(139,43,255,.85) 72deg,
+    rgba(77,134,255,.80) 150deg,
+    rgba(42,212,230,.70) 216deg,
+    rgba(139,43,255,.85) 290deg,
+    rgba(255,45,148,.95) 360deg);
+  filter:blur(46px);
+  opacity:var(--sila);
+  will-change:transform;
+  animation:auraTocenie 22s linear infinite;
+}
+/* Druhá vrstva ide opačne a pomalšie — farby sa tak neprelievajú
+   rovnomerne dokola, ale dýchajú. Je to súrodenec, nie potomok: vnútri
+   rozostrenej vrstvy by prehliadač musel rozostrenie prepočítavať pri
+   každom snímku. Takto sa spočíta raz pre každú vrstvu zvlášť. */
+.aura span + span{
+  background:conic-gradient(from 180deg,
+    transparent 0deg,
+    rgba(255,45,148,.6) 90deg,
+    transparent 180deg,
+    rgba(42,212,230,.5) 270deg,
+    transparent 360deg);
+  opacity:calc(var(--sila) * .7);
+  animation-duration:34s;
+  animation-direction:reverse;
+}
+@keyframes auraTocenie{to{transform:rotate(360deg)}}
+
+@media (max-width:860px){
+  .aura{--pas:clamp(40px, 9vmin, 72px);--sila:.40}
+  .aura span{filter:blur(34px)}
+}
+/* Kto má vypnutý pohyb, dostane žiaru bez točenia. */
+@media (prefers-reduced-motion:reduce){
+  .aura span,.aura span::after{animation:none}
+}
+
 /* ── odkazy s plávajúcou značkou ───────────
    Značka sa presúva pod kurzor a po odídení myši sa vráti
    na práve čítanú sekciu. */
