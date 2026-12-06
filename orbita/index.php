@@ -23,7 +23,7 @@ $config = [
     // Adresy jednotlivých nástrojov (relatívne alebo celé URL).
     'urls' => [
         'titulky'   => '/subgen/',
-        'konvertor' => '/convertor/',
+        'konvertor' => '/converter/',
         'stahovac'  => '/download/',
     ],
     // Dostupnosť nástrojov: false = sivá karta „Pripravujeme“ bez odkazu.

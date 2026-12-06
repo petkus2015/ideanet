@@ -5,7 +5,7 @@ return [
     'site_url' => 'https://orbita.sk/',
     'urls' => [
         'titulky'   => 'https://orbita.sk/subgen/',
-        'konvertor' => 'https://orbita.sk/convertor/',
+        'konvertor' => 'https://orbita.sk/converter/',
         'stahovac'  => 'https://orbita.sk/download/',
     ],
     // true = nástroj je dostupný, false = sivá karta „Pripravujeme“ bez odkazu
