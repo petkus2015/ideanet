@@ -53,12 +53,29 @@ li::before{content:"";flex:none;width:34px;height:34px;border-radius:10px;backgr
 .fine{margin-top:auto;padding-top:28px;font-size:17px;color:#9a9a9a}
 
 .gchart{display:none}
-body.r916 .chat,body.r916 ul,body.r916 .sub,body.r916 .fine{display:none}
-body.r916 .gchart{display:block;margin-top:34px;background:var(--s);border:1px solid #3d3d3d;border-radius:28px;padding:30px 28px 22px}
+body.r916 .chat,body.r916 ul,body.r916 .sub,body.r916 .fine,body.r45g .chat,body.r45g ul{display:none}
+body.r916 .gchart,body.r45g .gchart{display:block;margin-top:34px;background:var(--s);border:1px solid #3d3d3d;border-radius:28px;padding:30px 28px 22px}
 .gchart h2{font-family:'Bricolage Grotesque';font-weight:800;font-size:44px;line-height:1.05;letter-spacing:-.025em;margin:0 0 20px}
 .gchart h2 em{font-style:normal;color:var(--m)}
 .gchart svg{display:block;width:100%;height:auto;overflow:visible}
 .g-grid{stroke:#3d3d3d;stroke-width:1.5}.g-ax{fill:#a6a6a6;font:500 22px Inter}.g-line{fill:none;stroke:var(--m);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.g-area{fill:rgba(60,255,208,.12)}.g-dot{fill:#131313;stroke:var(--m);stroke-width:6}.g-dot.last{fill:var(--m)}.g-val{fill:#fff;font:800 28px Inter}
+body.r45g .ad{height:1350px;padding:100px 96px 100px}
+body.r45g .kick{margin-top:40px}
+body.r45g .chat{margin-top:30px}
+body.r45g ul{margin-top:40px;gap:14px}
+body.r45g .sub{font-size:31px}
+body.r45g h1{font-size:88px}
+body.r45g .chat{gap:14px;margin-top:44px}
+body.r45g .q{font-size:29px;padding:20px 28px}
+body.r45g .a{font-size:28px;padding:24px 30px}
+body.r45g li{font-size:30px}
+body.r45g .foot{padding-top:30px}
+body.r45g .logo{width:380px}
+body.r45g .fine{margin-top:14px}
+body.r45g h1{font-size:80px}
+body.r45g .sub{font-size:28px;margin-top:0}
+body.r45g .gchart{margin-top:30px;padding:24px 28px 14px}
+body.r45g .gchart h2{font-size:40px;margin-bottom:12px}
 </style></head><body>
 <div class="ad">
  <img class="logo" src="relife-logo.png" alt="RELIFE – Culture. Future. Better living.">
@@ -72,9 +89,10 @@ body.r916 .gchart{display:block;margin-top:34px;background:var(--s);border:1px s
  <div class="gchart"><h2>Naša viditeľnosť v generatívnej AI <em>rastie.</em></h2><div id="g"></div></div>
  <p class="fine">Optimalizujeme obsah pre AI odpovede; konkrétne zobrazenie v odpovediach AI nemožno zaručiť.</p>
 </div><script>
-(function(){
+window.drawChart=function(){
+ document.getElementById('g').innerHTML='';
  var pts=[{l:'aug 2026',v:640},{l:'sep 2026',v:990},{l:'okt 2026',v:1500}];
- var W=832,H=360,m={t:44,r:34,b:52,l:84},iw=W-m.l-m.r,ih=H-m.t-m.b,NS='http://www.w3.org/2000/svg';
+ var W=832,H=(document.body.className==='r45g'?330:360),m={t:44,r:34,b:52,l:84},iw=W-m.l-m.r,ih=H-m.t-m.b,NS='http://www.w3.org/2000/svg';
  var mx=Math.max.apply(null,pts.map(function(p){return p.v}))*1.05,p10=Math.pow(10,Math.floor(Math.log10(mx))),n=mx/p10;mx=(n<=1?1:n<=2?2:n<=5?5:10)*p10;
  var x=function(i){return m.l+iw*i/(pts.length-1)},y=function(v){return m.t+ih-v/mx*ih};
  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);var o='';
@@ -85,6 +103,6 @@ body.r916 .gchart{display:block;margin-top:34px;background:var(--s);border:1px s
  pts.forEach(function(p,i){o+='<circle class="g-dot'+(i==pts.length-1?' last':'')+'" cx="'+x(i)+'" cy="'+y(p.v)+'" r="11"/>';});
  var L=pts[pts.length-1];o+='<text class="g-val" x="'+x(pts.length-1)+'" y="'+(y(L.v)-26)+'" text-anchor="end">'+L.v.toLocaleString('sk-SK')+'</text>';
  svg.innerHTML=o;document.getElementById('g').appendChild(svg);
-})();
+};drawChart();
 </script>
 </body></html>
