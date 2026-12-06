@@ -48,7 +48,7 @@
   const $q = sel => ROOT.querySelector(sel);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmtMin = m => (m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`);
-  const fmtTime = d => d.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+  const fmtTime = d => d.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Bratislava' });
   const fmtNum = (n, dp = 0) => n.toLocaleString('sk-SK', { minimumFractionDigits: dp, maximumFractionDigits: dp });
   // krátke názvy dopravcov: skratka ZSSK a bez právnej formy (a.s., s.r.o.)
   const CARRIER_SHORT = [[/železničná\s+spoločnosť\s+slovensko/i, 'ZSSK'], [/^regiojet/i, 'RegioJet'], [/^leo\s*express/i, 'Leo Express']];
@@ -185,8 +185,7 @@
       if (!Array.isArray(data.trains)) throw new Error('neplatný formát');
       state.trains = data.trains.map(t => ({ ...t, delay: Math.max(0, Number(t.delay) || 0), carrier: shortCarrier(t.carrier) }));
       state.stats24 = data.stats24 && data.stats24.all ? data.stats24 : null;
-      const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bratislava' }).format(new Date());
-      if (!state.tt || state.tt.date !== today) {
+      if (!state.tt || state.tt.date !== todayStr()) {
         try {
           const tt = await getJSON(TIMETABLE_URL);
           if (Array.isArray(tt.trips)) {
@@ -230,7 +229,10 @@
   const hm = m => { const v = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; };
   const digits = s => String(s || '').replace(/\D/g, '');
 
-  const boardActive = () => !!(state.station && state.tt && state.tt.stations.some(x => norm(x[0]) === norm(state.station)));
+  const todayStr = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bratislava' }).format(new Date());
+  // cestovný poriadok z iného dňa (napr. piatkový v sobotu ráno, kým server nezostaví nový) by dal zlé časy odchodov
+  const ttFresh = () => !!state.tt && (!state.tt.date || state.tt.date === 'demo' || state.tt.date === todayStr());
+  const boardActive = () => !!(state.station && ttFresh() && state.tt.stations.some(x => norm(x[0]) === norm(state.station)));
 
   // spoje vybranej stanice z cestovného poriadku + aktuálne meškanie podľa čísla vlaku
   function boardEntries(mode) {
@@ -305,11 +307,21 @@
   // dátum „11.11.2026“ alebo „11. 11.“ sa nesmie prečítať ako čas 11:11
   const DATE_RE = /\b\d{1,2}\.\s?\d{1,2}\.(?:\s?\d{2,4})?/g;
   const TIME_RE = /\b([01]?\d|2[0-3])[:.]([0-5]\d)\b(?!\.\d)/;
+  const TZ_FULL = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bratislava', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  function tzOffsetMs(at) {
+    const p = Object.fromEntries(TZ_FULL.formatToParts(new Date(at)).map(x => [x.type, Number(x.value)]));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(at / 1000) * 1000;
+  }
   function reportTime(t) {
     for (const v of [t.time, t.info]) {
       const raw = String(v || '');
       const ms = raw.match(/Date\((\d{10,})/) || (/^\d{4}-\d\d-\d\dT/.test(raw) ? [0, Date.parse(raw)] : null);
-      if (ms && Number(ms[1])) return TZ_FMT.format(new Date(Number(ms[1])));
+      if (ms && Number(ms[1])) {
+        // niektoré servery pošlú miestny čas ako keby bol UTC: hlásenie by bolo o 1–2 h „v budúcnosti“
+        let at = Number(ms[1]);
+        if (at > Date.now() + 10 * 60 * 1000) at -= tzOffsetMs(at);
+        return TZ_FMT.format(new Date(at));
+      }
       const str = raw.replace(DATE_RE, ' ');
       const m = str.match(TIME_RE);
       if (m) return `${m[1].padStart(2, '0')}:${m[2]}`;
@@ -943,10 +955,10 @@
       // bez vlastného času hlásenia ukážeme, kedy sme polohu stiahli (údaje sa obnovujú každé 2 minúty)
       const dataTime = state.updated && !isNaN(state.updated) ? TZ_FMT.format(state.updated) : '--:--';
       const where = String(t.info || '').replace(DATE_RE, ' ').replace(new RegExp(TIME_RE.source, 'g'), '').replace(/\s+/g, ' ').trim();
-      // udalosť hlásenia („Odchod Trenčín“) a pri meškaní pôvodný čas: CasPlan zo ŽSR, inak skutočný čas mínus meškanie
+      // udalosť hlásenia („Odchod Trenčín“) a pri meškaní pôvodný čas = skutočný čas mínus meškanie;
+      // CasPlan zo ŽSR sa nepoužíva, nie vždy patrí k tej istej stanici ako hlásenie a čas potom nesedel
       const event = time && where ? where.charAt(0).toLowerCase() + where.slice(1) : '';
-      const planned = time && t.delay > 5
-        ? (reportTime({ time: t.timePlan }) || hm(Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) - t.delay)) : '';
+      const planned = time && t.delay > 5 ? hm(Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) - t.delay) : '';
       return `<li class="row ${sel ? 'sel' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-expanded="${sel}"
           aria-label="${esc(trainLabel(t))}${to ? ' do ' + esc(to) : ''}, meškanie ${fmtMin(t.delay)}">
         <div class="row__air">
