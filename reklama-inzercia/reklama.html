@@ -1,0 +1,61 @@
+<!doctype html><html lang="sk"><head><meta charset="utf-8"><title>RELIFE inzercia GEO/AEO</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';font-weight:500 800;src:url(bricolage-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+20AC,U+2190-2193}
+@font-face{font-family:'Bricolage Grotesque';font-weight:500 800;src:url(bricolage-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:'Inter';font-weight:400 700;src:url(inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+20AC,U+2190-2193}
+@font-face{font-family:'Inter';font-weight:400 700;src:url(inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
+:root{--m:#3CFFD0;--v:#5200FF;--k:#131313;--s:#1f1f1f;--y:#FFE14D}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--k)}
+body{width:1080px;font-family:Inter,sans-serif;color:#fff;overflow:hidden}
+.ad{position:relative;width:1080px;padding:84px 80px;display:flex;flex-direction:column;background:radial-gradient(900px 600px at 100% 0,rgba(82,0,255,.55),transparent 70%),var(--k)}
+body.r45 .ad{height:1350px;padding:64px 80px 56px}
+body.r45 .kick{margin-top:30px}
+body.r45 .chat{margin-top:30px}
+body.r45 ul{margin-top:28px;gap:10px}
+body.r45 .sub{font-size:28px}
+body.r45 li{font-size:27px}
+body.r45 .foot{padding-top:20px}
+body.r916 .ad{height:1920px;padding:170px 80px 190px}   /* bezpečné okraje pre Reels/Stories */
+.logo{font-family:'Bricolage Grotesque';font-weight:800;font-size:64px;letter-spacing:-.03em}
+.logo small{display:block;font:700 15px Inter;letter-spacing:.16em;color:var(--m);margin-top:2px}
+.kick{align-self:flex-start;background:var(--m);color:var(--k);font:800 22px Inter;letter-spacing:.08em;padding:12px 22px;border-radius:14px;margin-top:44px}
+h1{font-family:'Bricolage Grotesque';font-weight:800;line-height:.98;letter-spacing:-.035em;font-size:86px;margin:26px 0 22px;word-spacing:.08em}
+h1 em{font-style:normal;color:var(--m)}
+body.r916 h1{font-size:110px;margin-top:44px}
+body.r916 .sub{font-size:36px}
+body.r916 .q{font-size:33px;padding:24px 32px}
+body.r916 .a{font-size:32px;padding:30px 34px}
+body.r916 li{font-size:34px}
+body.r916 .price b{font-size:100px}
+body.r916 .cta{font-size:36px}
+body.r916 .fine{font-size:19px}
+.sub{font-size:31px;line-height:1.35;color:#d6d6d6;max-width:900px}
+.chat{margin:44px 0 0;display:grid;gap:16px}
+body.r916 .chat{margin-top:60px;gap:20px}
+.q{justify-self:end;background:#2b2b2b;border-radius:28px 28px 6px 28px;padding:20px 28px;font-size:28px;font-weight:600;max-width:640px}
+.a{background:var(--v);border-radius:28px 28px 28px 6px;padding:26px 30px;font-size:27px;line-height:1.35;max-width:880px}
+.a b{color:var(--m)}
+.src{display:inline-flex;gap:10px;align-items:center;margin-top:16px;background:rgba(255,255,255,.14);border-radius:12px;padding:9px 16px;font:700 21px Inter}
+.src i{width:12px;height:12px;border-radius:50%;background:var(--m)}
+ul{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:14px}
+body.r916 ul{margin-top:56px;gap:18px}
+li{font-size:29px;font-weight:600;display:flex;gap:16px;align-items:center}
+li::before{content:"";flex:none;width:34px;height:34px;border-radius:10px;background:var(--m) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23131313' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/22px no-repeat}
+.foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
+.price{font-family:'Bricolage Grotesque';font-weight:800;font-size:30px;line-height:1.15}
+.price b{display:block;font-size:84px;letter-spacing:-.03em;color:var(--y);line-height:1}
+.cta{background:var(--m);color:var(--k);font:800 32px Inter;padding:26px 38px;border-radius:999px;white-space:nowrap}
+.fine{margin-top:24px;font-size:17px;color:#9a9a9a}
+</style></head><body>
+<div class="ad">
+ <div class="logo">RELIFE<small>CULTURE. FUTURE. BETTER LIVING.</small></div>
+ <div class="kick">INZERCIA · GEO &amp; AEO</div>
+ <h1>Keď sa ľudia pýtajú AI, nech odpoveď vedie <em>k&nbsp;vám.</em></h1>
+ <p class="sub">Publikujte u nás odborný článok pripravený pre vyhľadávače aj AI asistentov.</p>
+ <div class="chat"><div class="q">Ktorú službu si mám vybrať?</div>
+  <div class="a">Podľa porovnania v odbornom článku je <b>vhodná voľba…</b><br><span class="src"><i></i>relife.sk</span></div></div>
+ <ul><li>Priama odpoveď hneď na začiatku (AEO)</li><li>Štruktúra, FAQ a dáta zrozumiteľné pre AI (GEO)</li><li>Trvalý článok, ktorý pravidelne aktualizujeme</li></ul>
+ <div class="foot"><div class="price">Článok od<b>149 €</b></div><div class="cta">relife.sk/inzercia →</div></div>
+ <p class="fine">Optimalizujeme obsah pre AI odpovede; konkrétne zobrazenie v odpovediach AI nemožno zaručiť.</p>
+</div></body></html>
