@@ -38,6 +38,17 @@ function relife_adv_meta( string $key, string $default = '' ): string {
 	return $default;
 }
 
+/**
+ * Podiel zobrazení z návštev (percentá, upraviteľné pri stránke): predvolene 10; 0 = nezobrazovať.
+ */
+function relife_adv_share(): string {
+	$raw = str_replace( ',', '.', trim( relife_adv_meta( 'share', '10' ) ) );
+	if ( ! is_numeric( $raw ) || (float) $raw <= 0 || (float) $raw > 100 ) {
+		return '';
+	}
+	return number_format_i18n( (float) $raw, (float) $raw === floor( (float) $raw ) ? 0 : 1 );
+}
+
 function relife_adv_data(): array {
 	$out = array();
 	foreach ( preg_split( '/\R/', relife_adv_meta( 'data', relife_adv_default_data() ) ) ?: array() as $line ) {
@@ -95,7 +106,7 @@ add_action( 'admin_post_nopriv_relife_adv', 'relife_adv_submit' );
 add_action( 'admin_post_relife_adv', 'relife_adv_submit' );
 
 /**
- * Pole pri úprave stránky (Stránky → Inzerujte u nás): úvod, údaje grafu, e-mail.
+ * Pole pri úprave stránky (Stránky → Inzerujte u nás): úvod, údaje grafu, podiel z návštev, e-mail.
  */
 function relife_adv_metabox(): void {
 	add_meta_box(
@@ -105,6 +116,7 @@ function relife_adv_metabox(): void {
 			wp_nonce_field( 'relife_adv_meta', 'relife_adv_meta_nonce' );
 			$intro = (string) get_post_meta( $post->ID, '_rl_adv_intro', true );
 			$data  = (string) get_post_meta( $post->ID, '_rl_adv_data', true );
+			$share = (string) get_post_meta( $post->ID, '_rl_adv_share', true );
 			$email = (string) get_post_meta( $post->ID, '_rl_adv_email', true );
 			?>
 			<p><em><?php esc_html_e( 'Platí pre stránku so šablónou „Inzerujte u nás“. Texty sekcií „Prečo publikovať u nás“ a „Ako sa môžeme spojiť“ upravujete priamo v editore stránky vyššie.', 'relife' ); ?></em></p>
@@ -113,6 +125,9 @@ function relife_adv_metabox(): void {
 			<p><label for="rl_adv_data"><strong><?php esc_html_e( 'Údaje grafu (jeden mesiac na riadok: mesiac|hodnota)', 'relife' ); ?></strong></label>
 			<textarea id="rl_adv_data" name="rl_adv_data" rows="6" class="widefat" placeholder="<?php echo esc_attr( relife_adv_default_data() ); ?>"><?php echo esc_textarea( $data ); ?></textarea>
 			<span class="description"><?php esc_html_e( 'Zobrazenia vo funkciách generatívnej AI (Google Search Console), napr. nov 2026|2100. Prázdne = predvolené údaje.', 'relife' ); ?></span></p>
+			<p><label for="rl_adv_share"><strong><?php esc_html_e( 'Podiel z návštev (%) pri veľkom čísle', 'relife' ); ?></strong></label>
+			<input type="text" inputmode="decimal" id="rl_adv_share" name="rl_adv_share" value="<?php echo esc_attr( $share ); ?>" class="small-text" placeholder="10">
+			<span class="description"><?php esc_html_e( 'Zobrazí sa za veľkým číslom posledného mesiaca ako „10 % z návštev“. Prázdne = 10, 0 = nezobrazovať.', 'relife' ); ?></span></p>
 			<p><label for="rl_adv_email"><strong><?php esc_html_e( 'E-mail pre dopyty', 'relife' ); ?></strong></label>
 			<input type="email" id="rl_adv_email" name="rl_adv_email" value="<?php echo esc_attr( $email ); ?>" class="widefat" placeholder="<?php echo esc_attr( (string) get_option( 'admin_email' ) ); ?>">
 			<span class="description"><?php esc_html_e( 'Kam sa pošle formulár. Prázdne = e-mail správcu webu. Na stránke sa nezobrazuje.', 'relife' ); ?></span></p>
@@ -135,6 +150,7 @@ function relife_adv_meta_save( int $post_id ): void {
 	$fields = array(
 		'intro' => 'sanitize_textarea_field',
 		'data'  => 'sanitize_textarea_field',
+		'share' => 'sanitize_text_field',
 		'email' => 'sanitize_email',
 	);
 	foreach ( $fields as $k => $cb ) {

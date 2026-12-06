@@ -580,6 +580,9 @@ html.rl-has-saved .js-saved-empty{display:none}
 .rl-chart__tip{position:absolute;z-index:2;pointer-events:none;background:#000;color:#fff;border:1px solid var(--rl-accent);border-radius:12px;padding:8px 12px;font-size:13px;display:flex;flex-direction:column;gap:2px;white-space:nowrap}
 .rl-chart__tip[hidden]{display:none}
 .rl-chart__tip b{color:var(--rl-accent)}
+.rl-chartcard__total{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
+.rl-chartcard__share{font-family:var(--rl-body);font-weight:600;font-size:clamp(16px,2.4vw,22px);letter-spacing:0;color:var(--rl-soft)}
+.rl-chartcard__share b{color:#fff;font-family:var(--rl-display);font-weight:800;font-size:1.35em}
 .rl-chartcard__src{margin:10px 0 0;font-size:12px;color:var(--rl-muted)}
 .rl-adv-offer{min-width:0;overflow-wrap:anywhere;background:var(--rl-surface);border:1px solid var(--rl-line);border-radius:18px;padding:22px}
 .rl-adv-offer h3{margin:0 0 8px;hyphens:auto;font-family:var(--rl-display);font-size:22px}
