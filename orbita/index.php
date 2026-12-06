@@ -89,6 +89,12 @@ $asset = static function (string $path): string {
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
+// Stránka sa neukladá do vyrovnávacej pamäte (prehliadač, proxy, LiteSpeed/hosting cache),
+// aby sa zmeny odkazov prejavili hneď po nahratí.
+header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Expires: 0');
+header('X-LiteSpeed-Cache-Control: no-cache');
 ?>
 <!doctype html>
 <html lang="sk">
