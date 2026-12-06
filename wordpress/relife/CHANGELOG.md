@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.53.1
+- **Inzercia:** v sekcii Kontakt (pred formulárom „Pošlite nám dopyt“) pribudla e-mailová adresa **media@relife.sk** (odkaz `mailto:`) s tlačidlom **Kopírovať**; po kliknutí sa adresa skopíruje do schránky a tlačidlo na chvíľu ukáže „Skopírované“.
+
 ## 1.53.0
 - **E-maily cez SMTP:** nová stránka **Nastavenia → RELIFE e-mail (SMTP)**: server, port, šifrovanie (STARTTLS, SSL/TLS), používateľ, heslo (v databáze šifrované, alebo `RELIFE_SMTP_PASS` vo `wp-config.php`), odosielateľ a jeho meno. Tlačidlo **Poslať test** ukáže presnú chybu servera (zlé heslo, zablokovaný port…). Cez SMTP idú oznámenia o objednávkach, potvrdenia zákazníkom, formulár Inzercie aj návrhy podnikov.
 - Pri objednávke sa v detaile ukáže, či sa oznámenie redakcii **odoslalo** (alebo upozornenie, že nie).

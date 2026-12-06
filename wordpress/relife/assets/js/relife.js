@@ -503,8 +503,38 @@
 		}
 	}
 
+	/** Tlačidlo „Kopírovať“ pri e-maile (Inzercia). */
+	function initCopyMail() {
+		qsa( '.js-copy-mail' ).forEach( function ( btn ) {
+			btn.addEventListener( 'click', function () {
+				var txt = btn.getAttribute( 'data-copy' ) || '';
+				var t = btn.querySelector( '.js-copy-mail-t' );
+				var old = t ? t.textContent : '';
+				function done() {
+					if ( ! t ) { return; }
+					t.textContent = btn.getAttribute( 'data-done' ) || 'OK';
+					btn.classList.add( 'is-done' );
+					setTimeout( function () { t.textContent = old; btn.classList.remove( 'is-done' ); }, 1800 );
+				}
+				function legacy() {
+					var ta = document.createElement( 'textarea' );
+					ta.value = txt; ta.setAttribute( 'readonly', '' ); ta.style.position = 'fixed'; ta.style.opacity = '0';
+					document.body.appendChild( ta ); ta.select();
+					try { if ( document.execCommand( 'copy' ) ) { done(); } } catch ( e ) {}
+					document.body.removeChild( ta );
+				}
+				if ( navigator.clipboard && navigator.clipboard.writeText ) {
+					navigator.clipboard.writeText( txt ).then( done, legacy );
+				} else {
+					legacy();
+				}
+			} );
+		} );
+	}
+
 	function init() {
 		updateSavedUI();
+		initCopyMail();
 		initPoll();
 		initSidecard();
 		initMood();

@@ -118,6 +118,13 @@ if ( '' !== $ord_url ) :
 	<?php elseif ( 'err' === $status ) : ?>
 		<p class="rl-adv-note rl-adv-note--err" role="alert"><?php esc_html_e( 'Správu sa nepodarilo odoslať. Skontrolujte údaje a skúste to o chvíľu znova.', 'relife' ); ?></p>
 	<?php endif; ?>
+	<div class="rl-adv-mail">
+		<p class="rl-adv-mail__lead"><?php esc_html_e( 'Napíšte nám priamo na e-mail alebo použite formulár nižšie:', 'relife' ); ?></p>
+		<div class="rl-adv-mail__row">
+			<a class="rl-adv-mail__addr" href="mailto:media@relife.sk">media@relife.sk</a>
+			<button type="button" class="rl-pill rl-pill--outline js-copy-mail" data-copy="media@relife.sk" data-done="<?php esc_attr_e( 'Skopírované', 'relife' ); ?>"><span class="js-copy-mail-t"><?php esc_html_e( 'Kopírovať', 'relife' ); ?></span></button>
+		</div>
+	</div>
 	<form class="rl-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="relife_adv">
 		<input type="hidden" name="page_id" value="<?php echo (int) get_queried_object_id(); ?>">
