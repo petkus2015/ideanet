@@ -54,8 +54,8 @@ body.r916 .cta2{font-size:60px;margin-top:30px}
 .fine{margin-top:auto;padding-top:28px;font-size:17px;color:#9a9a9a}
 
 .gchart{display:none}
-body.r916 .chat,body.r916 ul,body.r916 .sub,body.r916 .fine,body.r45g .chat,body.r45g ul{display:none}
-body.r916 .gchart,body.r45g .gchart{display:block;margin-top:34px;background:var(--s);border:1px solid #3d3d3d;border-radius:28px;padding:30px 28px 22px}
+body.r916 .chat,body.r916 ul,body.r916 .sub,body.r916 .fine,body.r45g .chat,body.r45g ul,body.r11 .chat,body.r11 ul,body.r11 .sub,body.r11 .fine{display:none}
+body.r916 .gchart,body.r45g .gchart,body.r11 .gchart{display:block;margin-top:34px;background:var(--s);border:1px solid #3d3d3d;border-radius:28px;padding:30px 28px 22px}
 .gbig{font-family:'Bricolage Grotesque';font-weight:800;font-size:72px;line-height:1;letter-spacing:-.03em;color:var(--m);margin:0 0 12px}
 body.r916 .gbig{font-size:58px;margin-bottom:8px}
 .gchart h2{font-family:'Bricolage Grotesque';font-weight:800;font-size:44px;line-height:1.05;letter-spacing:-.025em;margin:0 0 20px}
@@ -78,6 +78,14 @@ body.r45g h1{font-size:80px}
 body.r45g .sub{font-size:28px;margin-top:0}
 body.r45g .gchart{margin-top:30px;padding:24px 28px 14px}
 body.r45g .gchart h2{font-size:40px;margin-bottom:12px}
+body.r11 .ad{height:1080px;padding:100px 96px 100px}
+body.r11 h1{font-size:74px;margin:0}
+body.r11 .gchart{margin-top:34px;padding:20px 26px 10px}
+body.r11 .gbig{font-size:54px;margin-bottom:6px}
+body.r11 .gchart h2{font-size:34px;margin-bottom:6px}
+body.r11 .cta2{font-size:56px;margin-top:30px}
+body.r11 .foot{padding-top:22px}
+body.r11 .logo{width:300px;margin-left:-9px}
 </style></head><body>
 <div class="ad">
  <h1>Keď sa ľudia pýtajú AI, nech odpoveď vedie <em>k&nbsp;vám.</em></h1>
@@ -94,7 +102,7 @@ body.r45g .gchart h2{font-size:40px;margin-bottom:12px}
 window.drawChart=function(){
  document.getElementById('g').innerHTML='';
  var pts=[{l:'aug 2026',v:640},{l:'sep 2026',v:990},{l:'okt 2026',v:1500}];
- var W=832,H=(document.body.className==='r45g'?330:240),m={t:44,r:34,b:52,l:34},iw=W-m.l-m.r,ih=H-m.t-m.b,NS='http://www.w3.org/2000/svg';
+ var W=832,H=(document.body.className==='r45g'?330:document.body.className==='r11'?260:240),m={t:44,r:34,b:52,l:34},iw=W-m.l-m.r,ih=H-m.t-m.b,NS='http://www.w3.org/2000/svg';
  var mx=Math.max.apply(null,pts.map(function(p){return p.v}))*1.05,p10=Math.pow(10,Math.floor(Math.log10(mx))),n=mx/p10;mx=(n<=1?1:n<=2?2:n<=5?5:10)*p10;
  var x=function(i){return m.l+iw*i/(pts.length-1)},y=function(v){return m.t+ih-v/mx*ih};
  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);var o='';
