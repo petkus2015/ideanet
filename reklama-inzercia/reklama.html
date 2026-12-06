@@ -10,7 +10,6 @@ html,body{background:var(--k)}
 body{width:1080px;font-family:Inter,sans-serif;color:#fff;overflow:hidden}
 .ad{position:relative;width:1080px;padding:96px 96px;display:flex;flex-direction:column;background:radial-gradient(900px 600px at 100% 0,rgba(82,0,255,.55),transparent 70%),var(--k)}
 body.r45 .ad{height:1350px;padding:100px 96px 100px}
-body.r45 .kick{margin-top:40px}
 body.r45 .chat{margin-top:30px}
 body.r45 ul{margin-top:40px;gap:14px}
 body.r45 .sub{font-size:31px}
@@ -23,13 +22,13 @@ body.r45 .foot{padding-top:30px}
 body.r45 .logo{width:380px}
 body.r45 .fine{margin-top:14px}
 body.r916 .ad{height:1920px;padding:270px 96px 672px}   /* bezpečné okraje pre Reels/Stories */
-.logo{display:block;width:380px;height:auto;align-self:flex-start;margin-left:-11.6px}
-.kick{align-self:flex-start;background:var(--m);color:var(--k);font:800 22px Inter;letter-spacing:.08em;padding:12px 22px;border-radius:14px;margin-top:44px}
-h1{font-family:'Bricolage Grotesque';font-weight:800;line-height:.98;letter-spacing:-.035em;font-size:86px;margin:26px 0 22px;word-spacing:.08em}
+.logo{display:block;width:380px;height:auto;margin-left:-11.6px}
+.kick{align-self:flex-start;background:var(--m);color:var(--k);font:800 22px Inter;letter-spacing:.08em;padding:12px 22px;border-radius:14px;margin:0}
+h1{font-family:'Bricolage Grotesque';font-weight:800;line-height:.98;letter-spacing:-.035em;font-size:86px;margin:0 0 22px;word-spacing:.08em}
 h1 em{font-style:normal;color:var(--m)}
 body.r916 .logo{width:330px;margin-left:-10px}
-body.r916 .kick{margin-top:24px;font-size:20px;padding:10px 20px}
-body.r916 h1{font-size:82px;margin:22px 0 14px}
+body.r916 .kick{font-size:20px;padding:10px 20px}
+body.r916 h1{font-size:82px;margin:0 0 14px}
 body.r916 .sub{font-size:29px}
 body.r916 .q{font-size:26px;padding:16px 26px}
 body.r916 .a{font-size:26px;padding:20px 28px}
@@ -48,7 +47,9 @@ ul{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:14px}
 body.r916 ul{margin-top:28px;gap:10px}
 li{font-size:29px;font-weight:600;display:flex;gap:16px;align-items:center}
 li::before{content:"";flex:none;width:34px;height:34px;border-radius:10px;background:var(--m) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23131313' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/22px no-repeat}
-.foot{margin-top:auto;padding-top:44px;display:flex;justify-content:flex-start}
+.foot{margin-top:auto;padding-top:36px;display:flex;justify-content:space-between;align-items:flex-end}
+.cta2{margin-top:34px;font-family:'Bricolage Grotesque';font-weight:800;font-size:56px;letter-spacing:-.03em;color:var(--m)}
+body.r916 .cta2{font-size:60px;margin-top:30px}
 .cta{background:var(--m);color:var(--k);font:800 32px Inter;padding:26px 38px;border-radius:999px;white-space:nowrap}
 .fine{margin-top:auto;padding-top:28px;font-size:17px;color:#9a9a9a}
 
@@ -60,7 +61,6 @@ body.r916 .gchart,body.r45g .gchart{display:block;margin-top:34px;background:var
 .gchart svg{display:block;width:100%;height:auto;overflow:visible}
 .g-grid{stroke:#3d3d3d;stroke-width:1.5}.g-ax{fill:#a6a6a6;font:500 22px Inter}.g-line{fill:none;stroke:var(--m);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.g-area{fill:rgba(60,255,208,.12)}.g-dot{fill:#131313;stroke:var(--m);stroke-width:6}.g-dot.last{fill:var(--m)}.g-val{fill:#fff;font:800 28px Inter}
 body.r45g .ad{height:1350px;padding:100px 96px 100px}
-body.r45g .kick{margin-top:40px}
 body.r45g .chat{margin-top:30px}
 body.r45g ul{margin-top:40px;gap:14px}
 body.r45g .sub{font-size:31px}
@@ -78,21 +78,21 @@ body.r45g .gchart{margin-top:30px;padding:24px 28px 14px}
 body.r45g .gchart h2{font-size:40px;margin-bottom:12px}
 </style></head><body>
 <div class="ad">
- <img class="logo" src="relife-logo.png" alt="RELIFE – Culture. Future. Better living.">
- <div class="kick">INZERCIA · GEO &amp; AEO</div>
  <h1>Keď sa ľudia pýtajú AI, nech odpoveď vedie <em>k&nbsp;vám.</em></h1>
- <p class="sub">Publikujte u nás odborný článok pripravený pre vyhľadávače aj AI asistentov.</p>
+ <p class="sub">Odborný článok pripravený pre vyhľadávače aj AI asistentov.</p>
  <div class="chat"><div class="q">Ktorú službu si mám vybrať?</div>
   <div class="a">Podľa porovnania v odbornom článku je <b>vhodná voľba…</b><br><span class="src"><i></i>relife.sk</span></div></div>
  <ul><li>Priama odpoveď hneď na začiatku (AEO)</li><li>Štruktúra, FAQ a dáta zrozumiteľné pre AI (GEO)</li><li>Trvalý článok, ktorý pravidelne aktualizujeme</li></ul>
 
  <div class="gchart"><h2>Naša viditeľnosť v generatívnej AI <em>rastie.</em></h2><div id="g"></div></div>
+ <div class="cta2">Publikujte u nás.</div>
  <p class="fine">Optimalizujeme obsah pre AI odpovede; konkrétne zobrazenie v odpovediach AI nemožno zaručiť.</p>
+ <div class="foot"><img class="logo" src="relife-logo.png" alt="RELIFE – Culture. Future. Better living."><div class="kick">INZERCIA · GEO &amp; AEO</div></div>
 </div><script>
 window.drawChart=function(){
  document.getElementById('g').innerHTML='';
  var pts=[{l:'aug 2026',v:640},{l:'sep 2026',v:990},{l:'okt 2026',v:1500}];
- var W=832,H=(document.body.className==='r45g'?330:360),m={t:44,r:34,b:52,l:34},iw=W-m.l-m.r,ih=H-m.t-m.b,NS='http://www.w3.org/2000/svg';
+ var W=832,H=(document.body.className==='r45g'?330:310),m={t:44,r:34,b:52,l:34},iw=W-m.l-m.r,ih=H-m.t-m.b,NS='http://www.w3.org/2000/svg';
  var mx=Math.max.apply(null,pts.map(function(p){return p.v}))*1.05,p10=Math.pow(10,Math.floor(Math.log10(mx))),n=mx/p10;mx=(n<=1?1:n<=2?2:n<=5?5:10)*p10;
  var x=function(i){return m.l+iw*i/(pts.length-1)},y=function(v){return m.t+ih-v/mx*ih};
  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);var o='';
