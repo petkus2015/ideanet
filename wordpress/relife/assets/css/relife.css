@@ -959,3 +959,5 @@ a.rl-chip{text-decoration:none}
 .rl-adv-pkg .rl-pill{margin-top:auto;align-self:flex-start}
 .rl-adv-pkgs__note{margin:14px 0 0;font-size:13px}
 @media (max-width:900px){.rl-adv-pkgs__grid{grid-template-columns:1fr}}
+
+@media (max-width:760px){.rl-iconlink::after{left:auto;right:-6px;transform:none}.rl-header__tools{gap:2px}}

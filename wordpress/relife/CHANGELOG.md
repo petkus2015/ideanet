@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.53.9
+- **Hlavička:** ikonky **vlak** (Meškanie vlakov online) a **lietadlo** (Lacné letenky) sa zobrazujú aj na mobiloch. Tooltip sa na úzkom displeji zarovná k pravému okraju, aby sa nezrezal.
+
 ## 1.53.8
 - **Lacné letenky:** odlety Viedeň, Bratislava a Budapešť majú **jednu farbu** (mätová): vysvetlivka pod nadpisom aj trasa na kartách. Predtým mal každý odlet svoju (ružová, limetková, fialová).
 
