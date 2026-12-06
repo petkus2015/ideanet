@@ -8,6 +8,11 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.25.1
+
+- Žiara po okrajoch webu je preč. Vráti sa tým vzhľad spred verzie
+  1.25.0.
+
 ## 1.25.0
 
 - Nová **žiara po okrajoch webu** — farebný rám pri okraji okna, ako

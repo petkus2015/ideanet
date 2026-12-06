@@ -57,18 +57,6 @@ hľadajú najčastejšie, sú hneď pod ňou: **Kontakt a siete** a **Formulár*
 | E-mail, telefón, prezývku, fakty pod kontaktom | IDEANET → **Kontakt a siete** |
 | Kam chodia dopyty, popisy polí, hlášky formulára | IDEANET → **Formulár** |
 
-### Žiara po okrajoch
-
-Farebný rám pri okraji okna. Nie je k nemu pole v Prispôsobiť — ladí
-sa v štýloch, prípadne v Prispôsobiť → **Doplnkové CSS**:
-
-- hrúbka pásu: ``.aura{--pas:70px}``
-- sila: ``.aura{--sila:.3}``  (0 až 1)
-- vypnúť: ``.aura{display:none}``
-
-Farby vychádzajú z palety značky. Komu beží v systéme vypnutý pohyb,
-tomu sa žiara netočí.
-
 ### Údaje v pätičke
 
 Pod odkazmi v pätičke stojí blok **Kontaktné a fakturačné údaje**.
