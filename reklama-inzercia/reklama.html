@@ -101,7 +101,7 @@ window.drawChart=function(){
  var d=pts.map(function(p,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(p.v).toFixed(1)}).join(' '),base=(H-m.b).toFixed(1);
  o+='<path class="g-area" d="'+d+' L'+x(pts.length-1)+' '+base+' L'+x(0)+' '+base+' Z"/><path class="g-line" d="'+d+'"/>';
  pts.forEach(function(p,i){o+='<circle class="g-dot'+(i==pts.length-1?' last':'')+'" cx="'+x(i)+'" cy="'+y(p.v)+'" r="11"/>';});
- var L=pts[pts.length-1];o+='<text class="g-val" x="'+x(pts.length-1)+'" y="'+(y(L.v)-26)+'" text-anchor="end">'+L.v.toLocaleString('sk-SK')+'</text>';
+ 
  svg.innerHTML=o;document.getElementById('g').appendChild(svg);
 };drawChart();
 </script>
