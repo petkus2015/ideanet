@@ -36,5 +36,6 @@ require_once RELIFE_DIR . '/inc/smtp.php';
 require_once RELIFE_DIR . '/inc/advertise.php';
 require_once RELIFE_DIR . '/inc/orders.php';
 require_once RELIFE_DIR . '/inc/flights.php';
+require_once RELIFE_DIR . '/inc/trains.php';
 require_once RELIFE_DIR . '/inc/customizer.php';
 require_once RELIFE_DIR . '/inc/demo-content.php';

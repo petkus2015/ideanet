@@ -114,6 +114,8 @@ function relife_customize_register( WP_Customize_Manager $wp_customize ): void {
 	$wp_customize->add_control( 'relife_host_text', array( 'label' => __( 'Pätička: text o hostingu (napr. na akom serveri/železe web beží)', 'relife' ), 'section' => 'relife_options', 'type' => 'text' ) );
 	$wp_customize->add_setting( 'relife_host_url', array( 'default' => 'https://www.websupport.sk/?ref=NDgpGFI_', 'sanitize_callback' => 'esc_url_raw' ) );
 	$wp_customize->add_control( 'relife_host_url', array( 'label' => __( 'Pätička: affiliate odkaz (prázdne = bez odkazu)', 'relife' ), 'section' => 'relife_options', 'type' => 'url' ) );
+	$wp_customize->add_setting( 'relife_trains_url', array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
+	$wp_customize->add_control( 'relife_trains_url', array( 'label' => __( 'Travel: adresa stránky Meškanie vlakov (prázdne = nájde sa stránka so shortcodom [meskanie_vlakov])', 'relife' ), 'section' => 'relife_options', 'type' => 'url' ) );
 
 	$wp_customize->add_setting(
 		'relife_accent',

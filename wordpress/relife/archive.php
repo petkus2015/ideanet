@@ -36,9 +36,18 @@ $color = $term instanceof WP_Term && 'category' === $term->taxonomy ? relife_sec
 			if ( $show_flights ) {
 				relife_flights_tile( $color );
 			}
+			$rl_i = 0;
 			while ( have_posts() ) {
 				the_post();
+				// Druhý riadok (4 stĺpce): na prvom mieste dlaždica Meškanie vlakov; plný riadok = 3 články po dlaždici Letenky.
+				if ( $show_flights && 3 === $rl_i && function_exists( 'relife_trains_tile' ) ) {
+					relife_trains_tile( $color );
+				}
+				++$rl_i;
 				relife_card( (int) get_the_ID() );
+			}
+			if ( $show_flights && $rl_i <= 3 && function_exists( 'relife_trains_tile' ) ) {
+				relife_trains_tile( $color ); // málo článkov: dlaždica ide na koniec výpisu.
 			}
 			?>
 		</div>

@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.53.2
+- **Travel:** vo výpise kategórie Travel (`/travel/`) je v **druhom riadku** (na prvom mieste) samostatná dlaždica **Aktuálne meškania vlakov** namiesto článku, podobne ako je v prvom riadku dlaždica Lacné letenky. Adresa sa nájde sama (prvá stránka so shortcodom `[meskanie_vlakov]`); ručne ju možno zadať v Vzhľad → Prispôsobiť → RELIFE → „Travel: adresa stránky Meškanie vlakov“. Ak má kategória málo článkov, dlaždica sa zobrazí na konci výpisu. Dlaždica sa ukazuje len na prvej strane výpisu a len ak stránka s meškaniami existuje.
+
 ## 1.53.1
 - **Inzercia:** v sekcii Kontakt (pred formulárom „Pošlite nám dopyt“) pribudla e-mailová adresa **media@relife.sk** (odkaz `mailto:`) s tlačidlom **Kopírovať**; po kliknutí sa adresa skopíruje do schránky a tlačidlo na chvíľu ukáže „Skopírované“.
 
