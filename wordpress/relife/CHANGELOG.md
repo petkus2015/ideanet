@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.53.4
+- **Pätička:** odkazy **Lacné letenky** a **Inzerujte u nás** sa už nezobrazujú dvakrát. Téma ich pridávala automaticky pod menu pätičky; teraz ich pridá len vtedy, keď pätičke nie je priradené žiadne menu. Ak je v Vzhľad → Menu → Umiestnenia priradené menu k „Pätička“ (napr. second-menu), pätička je presne podľa neho.
+
 ## 1.53.3
 - **Travel:** dlaždica **Aktuálne meškania vlakov** je v druhom riadku výpisu až **tretia v poradí** (nie na prvom mieste). Ak má kategória 5 článkov alebo menej, ide na koniec výpisu.
 

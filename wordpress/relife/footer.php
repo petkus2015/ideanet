@@ -56,7 +56,8 @@ $action = (string) get_theme_mod( 'relife_newsletter_action', '' );
 				?>
 				<?php $adv_url = relife_adv_url(); ?>
 				<?php $fl_url = function_exists( 'relife_flights_url' ) ? relife_flights_url() : ''; ?>
-				<?php if ( '' !== $adv_url || '' !== $fl_url ) : ?>
+				<?php // Odkazy Letenky a Inzercia sa dopĺňajú len vtedy, keď pätičke nie je priradené menu; inak je pätička presne podľa menu (bez duplicít). ?>
+				<?php if ( ! has_nav_menu( 'footer' ) && ( '' !== $adv_url || '' !== $fl_url ) ) : ?>
 					<ul class="rl-footer__list rl-footer__list--extra">
 						<?php if ( '' !== $fl_url ) : ?><li><a href="<?php echo esc_url( $fl_url ); ?>"><?php esc_html_e( 'Lacné letenky', 'relife' ); ?></a></li><?php endif; ?>
 						<?php if ( '' !== $adv_url ) : ?><li><a href="<?php echo esc_url( $adv_url ); ?>"><?php esc_html_e( 'Inzerujte u nás', 'relife' ); ?></a></li><?php endif; ?>
