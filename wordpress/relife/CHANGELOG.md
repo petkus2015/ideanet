@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.53.5
+- **Inzercia, graf viditeľnosti:** zobrazenia sú už len **mesačné**. Odstránilo sa prepínanie Mesačne / Spolu a súčet za všetky mesiace; veľké číslo nad grafom ukazuje hodnotu posledného mesiaca (s jeho názvom) a graf zostáva s mesačnými hodnotami.
+
 ## 1.53.4
 - **Pätička:** odkazy **Lacné letenky** a **Inzerujte u nás** sa už nezobrazujú dvakrát. Téma ich pridávala automaticky pod menu pätičky; teraz ich pridá len vtedy, keď pätičke nie je priradené žiadne menu. Ak je v Vzhľad → Menu → Umiestnenia priradené menu k „Pätička“ (napr. second-menu), pätička je presne podľa neho.
 

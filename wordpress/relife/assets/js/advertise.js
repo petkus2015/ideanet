@@ -119,7 +119,7 @@
 		});
 	});
 
-	if (totalEl) { totalEl.textContent = fmt(pts.reduce(function (s, p) { return s + p.value; }, 0)); }
+	if (totalEl) { totalEl.textContent = fmt(pts[pts.length - 1].value); }
 	var timer;
 	window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(function () { draw(false); }, 150); });
 	draw(true);

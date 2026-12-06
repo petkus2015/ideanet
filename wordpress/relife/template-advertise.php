@@ -38,12 +38,9 @@ get_header();
 	<div class="rl-chartcard js-chart" data-points="<?php echo esc_attr( (string) wp_json_encode( $data ) ); ?>" data-unit="<?php esc_attr_e( 'zobrazení', 'relife' ); ?>">
 		<div class="rl-chartcard__head">
 			<div>
-				<p class="rl-chartcard__label"><?php esc_html_e( 'Zobrazenia vo funkciách generatívnej AI', 'relife' ); ?></p>
-				<p class="rl-chartcard__total"><span class="js-chart-total"><?php echo esc_html( number_format_i18n( array_sum( array_column( $data, 'value' ) ) ) ); ?></span></p>
-			</div>
-			<div class="rl-seg" role="group" aria-label="<?php esc_attr_e( 'Zobrazenie grafu', 'relife' ); ?>">
-				<button type="button" class="rl-seg__btn is-on" data-mode="month" aria-pressed="true"><?php esc_html_e( 'Mesačne', 'relife' ); ?></button>
-				<button type="button" class="rl-seg__btn" data-mode="cumulative" aria-pressed="false"><?php esc_html_e( 'Spolu', 'relife' ); ?></button>
+				<?php $last = end( $data ); ?>
+				<p class="rl-chartcard__label"><?php echo esc_html( sprintf( /* translators: %s month label */ __( 'Zobrazenia vo funkciách generatívnej AI · %s', 'relife' ), (string) $last['label'] ) ); ?></p>
+				<p class="rl-chartcard__total"><span class="js-chart-total"><?php echo esc_html( number_format_i18n( (int) $last['value'] ) ); ?></span></p>
 			</div>
 		</div>
 		<div class="rl-chart js-chart-area" aria-hidden="true"></div>
