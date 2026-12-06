@@ -1,6 +1,6 @@
 """Sťahovač videí — backend.
 
-Z odkazu na TikTok, Instagram, YouTube alebo Facebook zistí, či sa za ním
+Z odkazu na TikTok, Instagram, YouTube, Facebook, X alebo Reddit zistí, či sa za ním
 nachádza video, ponúkne dostupné kvality (vrátane originálu bez prekódovania)
 a stiahne zvolený súbor. Video sa nikdy neprekóduje – obraz a zvuk sa len
 spoja do kontajnera (mp4, prípadne mkv/webm, ak to kodeky vyžadujú).
@@ -119,6 +119,7 @@ PLATFORMS = {
     "instagram": ("instagram.com", "instagr.am"),
     "facebook": ("facebook.com", "fb.watch", "fb.com"),
     "x": ("x.com", "twitter.com", "t.co"),
+    "reddit": ("reddit.com", "redd.it"),
 }
 # Ďalšie povolené domény (napr. na testy): STAHOVAC_EXTRA_HOSTS="example.com,localhost"
 EXTRA_HOSTS = tuple(h.strip().lower() for h in os.environ.get("STAHOVAC_EXTRA_HOSTS", "").split(",") if h.strip())
@@ -160,7 +161,7 @@ def detect_platform(url: str) -> str:
             return name
     if any(matches(d) for d in EXTRA_HOSTS):
         return "other"
-    raise UserError("Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku a X.")
+    raise UserError("Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku, X a Redditu.")
 
 
 def base_opts(url: str = "") -> dict:

@@ -17,6 +17,7 @@ const PLATFORMS = [
     'instagram' => ['instagram.com', 'instagr.am'],
     'facebook' => ['facebook.com', 'fb.watch', 'fb.com'],
     'x' => ['x.com', 'twitter.com', 't.co'],
+    'reddit' => ['reddit.com', 'redd.it'],   // redd.it pokrýva aj v.redd.it, i.redd.it
 ];
 
 if (is_file(__DIR__ . '/config.php')) {
@@ -57,7 +58,7 @@ function platform_of(string $url): string
             }
         }
     }
-    throw new UserError('Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku a X.');
+    throw new UserError('Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku, X a Redditu.');
 }
 
 /** Facebook/Instagram dávajú do názvu „Reakcie: 11 | popis | autor“ – necháme len popis. */
@@ -391,7 +392,8 @@ const FETCH_HOSTS = ['tiktok.com', 'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokc
     'byteoversea.com', 'ibytedtos.com', 'ibyteimg.com', 'muscdn.com',
     'facebook.com', 'fbcdn.net', 'fb.watch', 'fb.com', 'fbsbx.com', 'instagram.com', 'cdninstagram.com', 'instagr.am',
     'youtube.com', 'youtu.be', 'ytimg.com', 'googlevideo.com', 'ggpht.com',
-    'x.com', 'twitter.com', 'twimg.com', 't.co'];
+    'x.com', 'twitter.com', 'twimg.com', 't.co',
+    'reddit.com', 'redd.it', 'redditmedia.com', 'redditstatic.com'];
 /** Len pre setup.php: odkiaľ sa sťahujú nástroje (yt-dlp, Deno z GitHubu, ffmpeg z PyPI). */
 const SETUP_HOSTS = ['github.com', 'githubusercontent.com', 'pypi.org', 'pythonhosted.org'];
 /** Presmerovače na ľubovoľné weby – nikdy ich nenasledujeme. */

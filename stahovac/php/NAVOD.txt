@@ -16,10 +16,10 @@ Wedos, Active24, Forpsi). Databáza netreba.
    „Pridať na plochu“ máte ako aplikáciu (vyžaduje HTTPS).
 
 Čo funguje na akom hostingu (setup.php to ukáže):
-- Hosting povoľuje spúšťať programy → TikTok, Instagram, YouTube, Facebook
-  a X (Twitter) v pôvodnej kvalite.
+- Hosting povoľuje spúšťať programy → TikTok, Instagram, YouTube, Facebook,
+  X (Twitter) a Reddit v pôvodnej kvalite.
 - Hosting spúšťanie programov zakazuje → funguje TikTok, Facebook a X (čisté PHP).
-  Pre Instagram a YouTube treba VPS alebo hosting s Pythonom
+  Pre Instagram, YouTube a Reddit treba VPS alebo hosting s Pythonom
   (Python verzia aplikácie je v repozitári, priečinok stahovac/).
 
 Zvuk MP3 (320 kbps) a WAV:

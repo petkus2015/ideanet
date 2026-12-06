@@ -25,13 +25,14 @@
   const API_BASE = window.STAHOVAC_API || document.querySelector('meta[name="stahovac-api"]')?.content || null;
   const apiUrl = (path) => (API_BASE ? `${API_BASE}?r=${encodeURIComponent(path)}` : `/api/${path}`);
 
-  const PLATFORM_NAMES = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', x: 'X', other: 'Web' };
+  const PLATFORM_NAMES = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', x: 'X', reddit: 'Reddit', other: 'Web' };
   const PATTERNS = {
     tiktok: /(^|\.)tiktok\.com$/i,
     instagram: /(^|\.)(instagram\.com|instagr\.am)$/i,
     youtube: /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/i,
     facebook: /(^|\.)(facebook\.com|fb\.watch|fb\.com)$/i,
     x: /(^|\.)(x\.com|twitter\.com|t\.co)$/i,
+    reddit: /(^|\.)(reddit\.com|redd\.it)$/i,
   };
 
   let current = null;     // údaje o nájdenom videu
@@ -56,7 +57,7 @@
   const extractUrl = (text) => {
     const t = text || '';
     const m = t.match(/https?:\/\/[^\s<>"']+/i)
-      || t.match(/(?:^|\s)((?:[\w-]+\.)*(?:tiktok\.com|instagram\.com|instagr\.am|youtube\.com|youtu\.be|facebook\.com|fb\.watch|fb\.com|x\.com|twitter\.com|t\.co)\/[^\s<>"']*)/i);
+      || t.match(/(?:^|\s)((?:[\w-]+\.)*(?:tiktok\.com|instagram\.com|instagr\.am|youtube\.com|youtu\.be|facebook\.com|fb\.watch|fb\.com|x\.com|twitter\.com|t\.co|reddit\.com|redd\.it)\/[^\s<>"']*)/i);
     if (!m) return t.trim();
     const u = m[1] || m[0];
     return /^https?:\/\//i.test(u) ? u : `https://${u}`;

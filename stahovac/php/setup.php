@@ -240,7 +240,7 @@ $checks[] = ['Zápis do priečinkov data/ a bin/', $writable, $writable ? 'Áno'
 $checks[] = ['Spúšťanie programov (proc_open)', can_run(), can_run() ? 'Povolené' : 'Zakázané – pôjde TikTok a Facebook', false];
 $ytdlp = ytdlp_cmd();
 $ytv = $ytdlp ? (json_decode((string) file_get_contents(BIN_DIR . '/engine.json'), true)['version'] ?? '?') : null;
-$checks[] = ['yt-dlp (YouTube, Instagram, Facebook, X)', (bool) $ytdlp, $ytdlp ? "Verzia $ytv" : 'Nenainštalovaný', false];
+$checks[] = ['yt-dlp (YouTube, Instagram, Facebook, X, Reddit)', (bool) $ytdlp, $ytdlp ? "Verzia $ytv" : 'Nenainštalovaný', false];
 $ff = ffmpeg_path();
 $checks[] = ['ffmpeg (spájanie obrazu a zvuku)', (bool) $ff, $ff ? 'Nájdený' : 'Nenainštalovaný – YouTube len v nižšej kvalite', false];
 $deno = deno_path();
@@ -338,10 +338,10 @@ $ready = $checks[0][1] && $checks[1][1] && $checks[2][1];
   <section class="card">
     <b>Čo bude fungovať</b>
     <p><?php
-      if ($ytdlp && $ff && $deno) echo 'Všetko: TikTok, Instagram, YouTube, Facebook a X v pôvodnej kvalite.';
-      elseif ($ytdlp && $ff) echo 'TikTok, Instagram, Facebook a X. YouTube potrebuje aj Deno – kliknite na Nainštalovať všetko.';
-      elseif ($ytdlp) echo 'TikTok, Instagram, Facebook, X. YouTube potrebuje aj ffmpeg a Deno.';
-      elseif ($ready) echo 'TikTok, Facebook a X (čisté PHP). Pre Instagram a YouTube nainštalujte yt-dlp – ak to hosting nedovolí, treba VPS.';
+      if ($ytdlp && $ff && $deno) echo 'Všetko: TikTok, Instagram, YouTube, Facebook, X a Reddit v pôvodnej kvalite.';
+      elseif ($ytdlp && $ff) echo 'TikTok, Instagram, Facebook, X a Reddit. YouTube potrebuje aj Deno – kliknite na Nainštalovať všetko.';
+      elseif ($ytdlp) echo 'TikTok, Instagram, Facebook, X, Reddit (bez zvuku – treba ffmpeg). YouTube potrebuje aj ffmpeg a Deno.';
+      elseif ($ready) echo 'TikTok, Facebook a X (čisté PHP). Pre Instagram, YouTube a Reddit nainštalujte yt-dlp – ak to hosting nedovolí, treba VPS.';
       else echo 'Najprv opravte červené položky.';
     ?></p>
     <a class="btn" href="./">Otvoriť aplikáciu</a>

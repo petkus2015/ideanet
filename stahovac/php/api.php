@@ -3,7 +3,7 @@
  * Sťahovač videí – API pre PHP hosting.
  *
  * Dva spôsoby získania videa:
- *  1. yt-dlp (nainštaluje setup.php) – TikTok, Instagram, YouTube, Facebook.
+ *  1. yt-dlp (nainštaluje setup.php) – TikTok, Instagram, YouTube, Facebook, X, Reddit.
  *     Vyžaduje, aby hosting povolil spúšťanie programov (proc_open).
  *  2. Čisté PHP – len TikTok; funguje aj na hostingu, ktorý programy zakazuje.
  *
@@ -249,7 +249,7 @@ function api_info(array $in): array
     if ($platform === 'x') {
         return info_from_x($url);
     }
-    $name = ['youtube' => 'YouTube', 'instagram' => 'Instagram', 'facebook' => 'Facebook'][$platform] ?? $platform;
+    $name = ['youtube' => 'YouTube', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'reddit' => 'Reddit'][$platform] ?? $platform;
     if (!can_run()) {
         throw new UserError("Tento webhosting nedovoľuje sťahovanie z platformy $name (zakazuje spúšťanie programov). Funguje TikTok, Facebook a X.", 503);
     }
