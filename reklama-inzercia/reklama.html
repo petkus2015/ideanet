@@ -56,6 +56,8 @@ body.r916 .cta2{font-size:60px;margin-top:30px}
 .gchart{display:none}
 body.r916 .chat,body.r916 ul,body.r916 .sub,body.r916 .fine,body.r45g .chat,body.r45g ul{display:none}
 body.r916 .gchart,body.r45g .gchart{display:block;margin-top:34px;background:var(--s);border:1px solid #3d3d3d;border-radius:28px;padding:30px 28px 22px}
+.gbig{font-family:'Bricolage Grotesque';font-weight:800;font-size:72px;line-height:1;letter-spacing:-.03em;color:var(--m);margin:0 0 12px}
+body.r916 .gbig{font-size:58px;margin-bottom:8px}
 .gchart h2{font-family:'Bricolage Grotesque';font-weight:800;font-size:44px;line-height:1.05;letter-spacing:-.025em;margin:0 0 20px}
 .gchart h2 em{font-style:normal;color:var(--m)}
 .gchart svg{display:block;width:100%;height:auto;overflow:visible}
@@ -84,7 +86,7 @@ body.r45g .gchart h2{font-size:40px;margin-bottom:12px}
   <div class="a">Podľa porovnania v odbornom článku je <b>vhodná voľba…</b><br><span class="src"><i></i>relife.sk</span></div></div>
  <ul><li>Priama odpoveď hneď na začiatku (AEO)</li><li>Štruktúra, FAQ a dáta zrozumiteľné pre AI (GEO)</li><li>Trvalý článok, ktorý pravidelne aktualizujeme</li></ul>
 
- <div class="gchart"><h2>Naša viditeľnosť v generatívnej AI <em>rastie.</em></h2><div id="g"></div></div>
+ <div class="gchart"><div class="gbig">11&nbsp;% návštev</div><h2>Naša viditeľnosť v generatívnej AI <em>rastie.</em></h2><div id="g"></div></div>
  <div class="cta2">Publikujte u nás.</div>
  <p class="fine">Optimalizujeme obsah pre AI odpovede; konkrétne zobrazenie v odpovediach AI nemožno zaručiť.</p>
  <div class="foot"><img class="logo" src="relife-logo.png" alt="RELIFE – Culture. Future. Better living."><div class="kick">INZERCIA · GEO &amp; AEO</div></div>
@@ -92,7 +94,7 @@ body.r45g .gchart h2{font-size:40px;margin-bottom:12px}
 window.drawChart=function(){
  document.getElementById('g').innerHTML='';
  var pts=[{l:'aug 2026',v:640},{l:'sep 2026',v:990},{l:'okt 2026',v:1500}];
- var W=832,H=(document.body.className==='r45g'?330:310),m={t:44,r:34,b:52,l:34},iw=W-m.l-m.r,ih=H-m.t-m.b,NS='http://www.w3.org/2000/svg';
+ var W=832,H=(document.body.className==='r45g'?330:240),m={t:44,r:34,b:52,l:34},iw=W-m.l-m.r,ih=H-m.t-m.b,NS='http://www.w3.org/2000/svg';
  var mx=Math.max.apply(null,pts.map(function(p){return p.v}))*1.05,p10=Math.pow(10,Math.floor(Math.log10(mx))),n=mx/p10;mx=(n<=1?1:n<=2?2:n<=5?5:10)*p10;
  var x=function(i){return m.l+iw*i/(pts.length-1)},y=function(v){return m.t+ih-v/mx*ih};
  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);var o='';
