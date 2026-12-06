@@ -161,6 +161,9 @@ class MV_Admin {
 							<?php if ( ! empty( $st['tt_note'] ) ) : ?>
 								<br><span style="color:#996800"><?php echo esc_html( $st['tt_note'] ); ?></span>
 							<?php endif; ?>
+							<?php if ( ! empty( $st['tt_source'] ) ) : ?>
+								<br>Použitý súbor: <strong><?php echo esc_html( $st['tt_source'] ); ?></strong>
+							<?php endif; ?>
 							<?php if ( ! empty( $st['tt_valid_to'] ) ) : ?>
 								<br>Cestovný poriadok platí do: <strong><?php echo esc_html( MV_Fetcher::ymd_human( $st['tt_valid_to'] ) ); ?></strong>
 								<?php if ( ! empty( $st['tt_next_from'] ) ) : ?>

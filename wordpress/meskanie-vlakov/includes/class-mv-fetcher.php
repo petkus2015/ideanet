@@ -631,14 +631,24 @@ class MV_Fetcher {
 		if ( ! $candidates ) {
 			throw $err ? $err : new RuntimeException( 'Nahratý súbor GTFS chýba.' );
 		}
+		// najnovšia verzia (feed_version) má prednosť: staršia uložená alebo nahratá kópia nesmie prebiť
+		// novší pribalený súbor (inak by tabuľa ukazovala časy podľa starého cestovného poriadku)
+		foreach ( $candidates as $k => $c ) {
+			$candidates[ $k ][3] = self::gtfs_version( $c[0] );
+		}
+		usort( $candidates, fn( $a, $b ) => strcmp( $b[3], $a[3] ) ); // usort je od PHP 8 stabilný, pri zhode ostáva poradie
 
 		$used   = null;
 		$parsed = null;
 		$fresh_ok    = false;
 		$fresh_end   = '';
 		$fresh_start = '';
+		$fresh_today = false;
 		try {
 			foreach ( $candidates as $c ) {
+				if ( $used && ( ! $fresh || 'fresh' !== $c[2] ) ) {
+					continue; // už máme; čerstvý súbor ešte prečítame kvôli rozhodnutiu, kam ho uložiť
+				}
 				try {
 					$p = self::parse_gtfs( $c[0] );
 				} catch ( RuntimeException $e ) {
@@ -651,16 +661,20 @@ class MV_Fetcher {
 					$fresh_ok    = true;
 					$fresh_end   = $p['end'];
 					$fresh_start = self::gtfs_start( $c[0] );
+					$fresh_today = (bool) $p['trips'];
 				}
-				if ( $p['trips'] ) {
+				if ( $p['trips'] && ! $used ) {
 					$used   = $c;
 					$parsed = $p;
-					break;
 				}
 			}
-			// čerstvý platný súbor si necháme: platí dnes -> gtfs.zip, platí až od budúceho grafikonu -> gtfs-next.zip
+			// čerstvý platný súbor si necháme: platí dnes a je najnovší -> gtfs.zip, platí až od budúceho grafikonu -> gtfs-next.zip
 			if ( $fresh && $fresh_ok ) {
-				$target = ( $used && 'fresh' === $used[2] ) ? self::gtfs_copy() : self::gtfs_next();
+				if ( $fresh_today ) {
+					$target = ( $used && 'fresh' === $used[2] ) ? self::gtfs_copy() : null; // starší ako uložený: neprepisovať
+				} else {
+					$target = self::gtfs_next();
+				}
 				if ( $fresh_end && $fresh_end < self::today()->format( 'Ymd' ) ) {
 					$target = null; // starý súbor, nič neukladáme
 				}
@@ -686,29 +700,46 @@ class MV_Fetcher {
 		}
 		if ( 'fresh' !== $used[2] && $err ) {
 			$note = trim( 'Sťahovanie zlyhalo, použil sa ' . $used[1] . '. ' . $err->getMessage() . ' ' . $note );
+		} elseif ( 'fresh' !== $used[2] && $fresh_today ) {
+			$note = trim( ( $uploaded ? 'Nahratý' : 'Stiahnutý' ) . ' súbor GTFS je starší ako ' . $used[1] . ', preto sa použil ten novší. ' . $note );
 		} elseif ( 'fresh' !== $used[2] && $fresh_ok ) {
 			$note = trim( 'Nový cestovný poriadok platí od ' . self::ymd_human( $fresh_start ) . ', odložil sa a použije sa od toho dňa. ' . $note );
 		}
 		$stations = $parsed['stations'];
 		$out      = $parsed['trips'];
 
+		$source = $used[1] . ( $used[3] ? ' · verzia ' . ( preg_match( '/^\d{8}$/', $used[3] ) ? self::ymd_human( $used[3] ) : $used[3] ) : '' );
 		self::write_json(
 			'timetable.json',
 			array(
 				'date'     => self::today()->format( 'Y-m-d' ),
 				'v'        => self::TT_FORMAT,
-				'source'   => $used[1],
+				'source'   => $source,
 				'stations' => $stations,
 				'trips'    => $out,
 			)
 		);
-		self::set_status( array( 'tt_valid_to' => $parsed['end'], 'tt_next_from' => self::is_zip( self::gtfs_next() ) ? self::gtfs_start( self::gtfs_next() ) : '' ) );
+		self::set_status( array( 'tt_source' => $source, 'tt_valid_to' => $parsed['end'], 'tt_next_from' => self::is_zip( self::gtfs_next() ) ? self::gtfs_start( self::gtfs_next() ) : '' ) );
 		return array( count( $out ), $note );
 	}
 
 	/** „20261213“ -> „13. 12. 2026“ */
 	public static function ymd_human( $ymd ) {
 		return preg_match( '/^(\d{4})(\d\d)(\d\d)$/', (string) $ymd, $m ) ? (int) $m[3] . '. ' . (int) $m[2] . '. ' . $m[1] : '?';
+	}
+
+	/** Verzia GTFS (feed_version z feed_info.txt, ŽSR v tvare RRRRMMDD); prázdna, keď chýba. */
+	public static function gtfs_version( $path ) {
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $path ) ) {
+			return '';
+		}
+		$v = '';
+		foreach ( self::gtfs_rows( $zip, 'feed_info.txt' ) as $r ) {
+			$v = trim( (string) ( $r['feed_version'] ?? '' ) );
+		}
+		$zip->close();
+		return $v;
 	}
 
 	/** Prvý deň platnosti GTFS (feed_info, inak najskorší začiatok v calendar.txt). */
