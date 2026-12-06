@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.53.10
+- **Inzercia:** graf bez čísel pri osi Y; nad grafom už nie je veľké číslo zobrazení, iba zelené „X % návštev“ (hodnota sa mení v administrácii stránky).
+
 ## 1.53.9
 - **Hlavička:** ikonky **vlak** (Meškanie vlakov online) a **lietadlo** (Lacné letenky) sa zobrazujú aj na mobiloch. Tooltip sa na úzkom displeji zarovná k pravému okraju, aby sa nezrezal.
 

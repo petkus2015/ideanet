@@ -40,7 +40,7 @@ get_header();
 			<div>
 				<?php $last = end( $data ); ?>
 				<p class="rl-chartcard__label"><?php echo esc_html( sprintf( /* translators: %s month label */ __( 'Zobrazenia vo funkciách generatívnej AI · %s', 'relife' ), (string) $last['label'] ) ); ?></p>
-				<p class="rl-chartcard__total"><span class="js-chart-total"><?php echo esc_html( number_format_i18n( (int) $last['value'] ) ); ?></span><?php $share = relife_adv_share(); if ( '' !== $share ) : ?><span class="rl-chartcard__share"><b><?php echo esc_html( $share ); ?> %</b> <?php esc_html_e( 'z návštev', 'relife' ); ?></span><?php endif; ?></p>
+				<?php $share = relife_adv_share(); if ( '' !== $share ) : ?><p class="rl-chartcard__total"><?php echo esc_html( $share ); ?> % <?php esc_html_e( 'návštev', 'relife' ); ?></p><?php endif; ?>
 			</div>
 		</div>
 		<div class="rl-chart js-chart-area" aria-hidden="true"></div>

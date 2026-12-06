@@ -39,7 +39,7 @@
 		if (old) { area.removeChild(old); }
 		var w = Math.max(area.clientWidth, 280);
 		var h = w < 520 ? 260 : 340;
-		var m = { t: 16, r: 18, b: 34, l: 46 };
+		var m = { t: 16, r: 18, b: 34, l: 18 };
 		var data = series();
 		var max = niceMax(Math.max.apply(null, data) * 1.05);
 		var iw = w - m.l - m.r, ih = h - m.t - m.b;
@@ -50,9 +50,6 @@
 		for (var g = 0; g <= 4; g++) {
 			var gv = (max / 4) * g, gy = y(gv);
 			svg.appendChild(el('line', { x1: m.l, x2: w - m.r, y1: gy, y2: gy, class: 'rl-chart__grid' }));
-			var t = el('text', { x: m.l - 8, y: gy + 4, 'text-anchor': 'end', class: 'rl-chart__ax' });
-			t.textContent = gv >= 1000 ? (gv / 1000).toLocaleString('sk-SK') + ' tis.' : String(Math.round(gv));
-			svg.appendChild(t);
 		}
 		pts.forEach(function (p, i) {
 			var lx = el('text', { x: x(i), y: h - 10, 'text-anchor': i === 0 && data.length > 1 ? 'start' : i === data.length - 1 && data.length > 1 ? 'end' : 'middle', class: 'rl-chart__ax' });
