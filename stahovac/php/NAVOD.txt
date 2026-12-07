@@ -64,8 +64,9 @@ Prihlásenie (cookies) – súkromné a obmedzené videá:
 
 Proxy pre YouTube – sťahovanie bez prihlásenia:
 - YouTube blokuje servery v dátových centrách („potvrďte, že nie ste robot“).
-  Cez proxy, ideálne rezidenčnú (nie z dátového centra), funguje YouTube bez
-  prihlásenia. Proxy sa používa len pre YouTube, ostatné platformy idú priamo.
+  YouTube ide vždy najprv priamo zo servera (s prihlásením, ak je uložené).
+  Proxy je len záloha – použije sa, keď YouTube server odmietne. Pokazená
+  proxy nič nezablokuje. Ostatné platformy idú vždy priamo.
 - Nastavenie: setup.php → „Proxy pre YouTube“ → adresa v tvare
   http://meno:heslo@server:port (alebo socks5h://…) → „Uložiť a otestovať“.
   Test skutočne načíta YouTube video cez proxy a povie, či funguje.

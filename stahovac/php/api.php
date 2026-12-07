@@ -229,9 +229,27 @@ function api_info(array $in): array
     $ytdlp = ytdlp_cmd();
 
     if ($ytdlp) {
-        [$code, $out, $err] = run(array_merge($ytdlp, ytdlp_js_args(), ytdlp_cookie_args(), ytdlp_proxy_args($platform), ['-J', '--no-playlist', '--no-warnings', '--no-cache-dir',
-            '--socket-timeout', '20', '--', $url]), 90);
+        $base = array_merge($ytdlp, ytdlp_js_args(), ytdlp_cookie_args());
+        $tail = ['-J', '--no-playlist', '--no-warnings', '--no-cache-dir', '--socket-timeout', '20', '--', $url];
+        // najprv normálne, priamo zo servera (s prihlásením, ak je uložené)
+        [$code, $out, $err] = run(array_merge($base, $tail), 90);
+        $viaProxy = false;
+        // YouTube odmietol server → skúsime ešte proxy, ak je nastavená (len záloha)
+        if ($code !== 0 && $platform === 'youtube' && proxy_url() && is_bot_error($err . $out)) {
+            [$c2, $o2, $e2] = run(array_merge($base, ['--proxy', proxy_url()], $tail), 90);
+            if ($c2 === 0) {
+                [$code, $out, $err, $viaProxy] = [$c2, $o2, $e2, true];
+            } elseif (is_proxy_error($e2 . $o2)) {
+                error_log('stahovac: proxy pre YouTube nefunguje – skontrolujte ju v setup.php');
+            }
+        }
         $info = $code === 0 ? json_decode($out, true) : null;
+        if (is_array($info) && $platform === 'youtube') {
+            // klient pri sťahovaní pošle webpage_url (napr. youtu.be → youtube.com/watch) – zapamätáme obe
+            foreach (array_unique([$url, (string) (pick_video_entry($info)['webpage_url'] ?? $url)]) as $u) {
+                remember_route($u, $viaProxy);
+            }
+        }
         if (is_array($info)) {
             return info_from_ytdlp($info, $platform, $url);
         }
@@ -807,7 +825,7 @@ function h264_args(): array
 function start_ytdlp_job(string $id, array $ytdlp, string $url, string $spec, bool $audio, string $aformat = 'best', bool $h264 = false): void
 {
     $dir = job_dir($id);
-    $args = array_merge($ytdlp, ytdlp_js_args(), ytdlp_cookie_args(), ytdlp_proxy_args(platform_of($url)), [
+    $args = array_merge($ytdlp, ytdlp_js_args(), ytdlp_cookie_args(), ytdlp_route_args($url), [
         '--no-playlist', '--playlist-items', '1', '--no-warnings', '--no-cache-dir', '--newline', '--no-colors', '--no-part',
         '--progress-template', 'download:[P] %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.speed)s %(progress.eta)s',
         '-f', $spec, '-o', 'out.%(ext)s', '--max-filesize', MAX_FILESIZE_MB . 'M',

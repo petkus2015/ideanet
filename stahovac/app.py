@@ -164,8 +164,14 @@ def detect_platform(url: str) -> str:
     raise UserError("Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku, X a Redditu.")
 
 
-def base_opts(url: str = "") -> dict:
-    proxy = proxy_url() if url and detect_platform(url) == "youtube" else None
+# YouTube ide najprv priamo; proxy je len záloha. Tu si pamätáme odkazy, ktoré išli cez proxy.
+PROXY_ROUTES: dict[str, float] = {}
+
+
+def base_opts(url: str = "", via_proxy: bool | None = None) -> dict:
+    if via_proxy is None:   # sťahovanie: rovnaká cesta ako pri načítaní (platí 3 h)
+        via_proxy = bool(url) and PROXY_ROUTES.get(url, 0) > time.time() - 3 * 3600
+    proxy = proxy_url() if via_proxy else None
     return {
         **({"proxy": proxy} if proxy else {}),
         "quiet": True,
@@ -630,15 +636,34 @@ def api_info():
     if not url:
         raise UserError("Vložte odkaz na video.")
     platform = detect_platform(url)
-    opts = base_opts(url)
-    opts["skip_download"] = True
-    try:
+
+    def extract(via_proxy: bool) -> dict:
+        opts = base_opts(url, via_proxy=via_proxy)
+        opts["skip_download"] = True
         with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=False)
+            return ydl.extract_info(url, download=False)
+
+    via_proxy = False
+    try:
+        info = extract(False)                         # najprv normálne, priamo
     except Exception as exc:  # noqa: BLE001
-        app.logger.info("info failed: %s", exc)
-        raise UserError(friendly_error(exc), 422)
+        low = str(exc).lower()
+        if platform == "youtube" and proxy_url() and ("not a bot" in low or "sign in to confirm" in low):
+            try:
+                info, via_proxy = extract(True), True   # záloha: proxy
+            except Exception as exc2:  # noqa: BLE001
+                app.logger.info("info via proxy failed: %s", exc2)
+                raise UserError(friendly_error(exc), 422)
+        else:
+            app.logger.info("info failed: %s", exc)
+            raise UserError(friendly_error(exc), 422)
     info = pick_video_entry(info)
+    if platform == "youtube":
+        for u in {url, info.get("webpage_url") or url}:
+            if via_proxy:
+                PROXY_ROUTES[u] = time.time()
+            else:
+                PROXY_ROUTES.pop(u, None)
     options = build_options(info)
     if info.get("is_live"):
         raise UserError("Živé vysielanie sa nedá stiahnuť.")

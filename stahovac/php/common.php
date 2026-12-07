@@ -343,11 +343,49 @@ function proxy_display(?string $url): string
     return strtolower($p['scheme']) . '://' . (isset($p['user']) ? '***@' : '') . $p['host'] . ':' . $p['port'];
 }
 
-/** Voľby pre yt-dlp: proxy len pre YouTube (rezidenčné proxy sa platia za prenesené dáta). */
-function ytdlp_proxy_args(string $platform): array
+/** YouTube odmietol server kontrolou proti robotom. */
+function is_bot_error(string $text): bool
 {
-    $proxy = $platform === 'youtube' ? proxy_url() : null;
-    return $proxy ? ['--proxy', $proxy] : [];
+    return (bool) preg_match('/not a bot|sign in to confirm/i', $text);
+}
+
+/** Na proxy sa nedalo pripojiť (zlá adresa, heslo, port, vypršaný plán). */
+function is_proxy_error(string $text): bool
+{
+    return (bool) preg_match('/unable to connect to proxy|proxyerror|tunnel connection failed|proxy authentication|\b407\b/i', $text);
+}
+
+/**
+ * Cesta, ktorou video išlo pri načítaní („proxy“ alebo priamo), aby ňou išlo aj sťahovanie
+ * (odkazy na video z YouTube platia len pre IP adresu, ktorá ich získala).
+ */
+function route_file(string $url): string
+{
+    return DATA_DIR . '/tmp/route_' . sha1($url) . '.txt';
+}
+
+function remember_route(string $url, bool $viaProxy): void
+{
+    $f = route_file($url);
+    if ($viaProxy) {
+        @file_put_contents($f, 'proxy');
+    } else {
+        @unlink($f);
+    }
+}
+
+/**
+ * Voľby pre yt-dlp pri sťahovaní: proxy len vtedy, keď cez ňu išlo aj načítanie
+ * (YouTube najprv skúšame priamo; proxy je len záloha). Záznam platí 3 hodiny.
+ */
+function ytdlp_route_args(string $url): array
+{
+    $f = route_file($url);
+    $proxy = proxy_url();
+    if ($proxy && is_file($f) && filemtime($f) > time() - 3 * 3600) {
+        return ['--proxy', $proxy];
+    }
+    return [];
 }
 
 function save_proxy(string $url): void

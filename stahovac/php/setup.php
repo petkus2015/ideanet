@@ -314,8 +314,8 @@ $ready = $checks[0][1] && $checks[1][1] && $checks[2][1];
 
   <section class="card">
     <b>Proxy pre YouTube</b>
-    <p>YouTube blokuje servery v dátových centrách hláškou „potvrďte, že nie ste robot“. Cez proxy, ideálne rezidenčnú,
-      funguje YouTube bez prihlásenia. Proxy sa používa len pre YouTube, ostatné platformy idú priamo.</p>
+    <p>YouTube ide vždy najprv priamo zo servera. Proxy je len záloha: použije sa, keď YouTube server odmietne
+      („potvrďte, že nie ste robot“). Ideálne rezidenčná. Ostatné platformy idú vždy priamo.</p>
     <div class="row <?= $proxyNow ? 'ok' : 'opt' ?>">
       <span class="dot"><?= $proxyNow ? '✓' : '!' ?></span>
       <div><b><?= $proxyNow ? 'Nastavená' : 'Nenastavená' ?></b><span><?= $proxyNow ? htmlspecialchars(proxy_display($proxyNow)) : 'YouTube sa sťahuje priamo zo servera' ?></span></div>
