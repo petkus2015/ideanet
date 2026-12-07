@@ -20,8 +20,7 @@ Pri zapnutom „obmedziť pohyb“ v systéme sa vypne paralaxa aj zotrvačnosť
 
 ## Výmena zástupných vizuálov
 
-Fotky a video prechádzky sú vygenerované cez Higgsfield (GPT Image 2.6 a Seedance 2.5).
-Pôvodné zástupné snímky z 3D modelu sa dajú znova vyrenderovať cez `tools/scene.html`.
+Snímky v `media/` sú vyrenderované z jednoduchého 3D modelu (`tools/scene.html`).
 
 **Vlastné video prechádzky** (dron, gimbal, AI video):
 
