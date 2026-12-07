@@ -42,6 +42,9 @@ try {
         guard_post($isPost);
         require_human();
         rate_limit('info', 40, 600);
+        if (!ip_lock('info')) {   // jedno hľadanie naraz – yt-dlp je náročný na server
+            throw new UserError('Ešte hľadáme vaše predchádzajúce video. Počkajte, kým sa dokončí.', 429);
+        }
         $info = api_info(read_json());
         $info['h264'] = can_run() && ffmpeg_path() !== null;   // server vie prekódovať do H.264
         respond($info);
@@ -748,12 +751,31 @@ function info_from_x(string $url): array
 
 // =================================================================== sťahovanie
 
-function active_jobs(): int
+/** Úloha ešte beží: nemá výsledok a niečo do nej zapísala za posledné 3 minúty (spadnutá úloha neblokuje). */
+function job_active(string $dir): bool
+{
+    if (is_file("$dir/exit") || is_file("$dir/cancel")) {
+        return false;
+    }
+    $last = 0;
+    foreach (glob("$dir/*") ?: [] as $f) {
+        $last = max($last, (int) @filemtime($f));
+    }
+    return time() - $last < 180;
+}
+
+/** Počet bežiacich úloh – všetkých, alebo len jedného návštevníka. */
+function active_jobs(?string $ipKey = null): int
 {
     $n = 0;
     foreach (glob(DATA_DIR . '/jobs/*/meta.json') ?: [] as $m) {
-        $dir = dirname($m);
-        if (!is_file("$dir/exit") && time() - filemtime($m) < 900) {
+        if ($ipKey !== null) {
+            $meta = json_decode((string) @file_get_contents($m), true);
+            if (($meta['ip'] ?? '') !== $ipKey) {
+                continue;
+            }
+        }
+        if (job_active(dirname($m))) {
             $n++;
         }
     }
@@ -774,13 +796,27 @@ function api_download(array $in): void
     if (strlen($spec) > 200 || !preg_match('#^[\w\-+/*\[\]^=<>.,: ]+$#', $spec)) {
         throw new UserError('Neplatná kvalita.');
     }
-    if (active_jobs() >= MAX_ACTIVE) {
-        throw new UserError('Server práve sťahuje iné videá. Skúste to o chvíľu.', 429);
+    $ipKey = ip_key();
+    $meta = ['url' => $url, 'spec' => $spec, 'audio' => $audio, 'aformat' => $aformat, 'h264' => $h264, 'platform' => $platform,
+        'created' => time(), 'ip' => $ipKey];
+    // kontrola limitov a založenie úlohy pod jedným zámkom – dve súbežné požiadavky ich nemôžu obísť
+    $lock = fopen(DATA_DIR . '/jobs.lock', 'c');
+    flock($lock, LOCK_EX);
+    try {
+        if (active_jobs($ipKey) >= MAX_ACTIVE_PER_IP) {
+            throw new UserError('Už sťahujete jedno video. Počkajte, kým sa dokončí, alebo ho zrušte.', 429);
+        }
+        if (active_jobs() >= MAX_ACTIVE) {
+            throw new UserError('Server práve sťahuje iné videá. Skúste to o chvíľu.', 429);
+        }
+        $id = bin2hex(random_bytes(16));
+        $dir = job_dir($id);
+        mkdir($dir, 0755, true);
+        save_json("$dir/meta.json", $meta);
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
     }
-    $id = bin2hex(random_bytes(16));
-    $dir = job_dir($id);
-    mkdir($dir, 0755, true);
-    $meta = ['url' => $url, 'spec' => $spec, 'audio' => $audio, 'aformat' => $aformat, 'h264' => $h264, 'platform' => $platform, 'created' => time()];
 
     if (str_starts_with($spec, 'tt:') || str_starts_with($spec, 'fb:') || str_starts_with($spec, 'xx:')) {
         $meta['engine'] = 'php';

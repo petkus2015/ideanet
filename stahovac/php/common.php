@@ -7,7 +7,8 @@ declare(strict_types=1);
 const DATA_DIR = __DIR__ . '/data';
 const BIN_DIR = __DIR__ . '/bin';
 const JOB_TTL = 1800;           // s – po tomto čase sa stiahnuté súbory zmažú
-const MAX_ACTIVE = 3;           // súbežné sťahovania
+const MAX_ACTIVE = 3;           // súbežné sťahovania na celom serveri
+const MAX_ACTIVE_PER_IP = 1;    // súbežné sťahovania jedného návštevníka (IP adresy)
 const MAX_FILESIZE_MB = 1024;   // max. veľkosť videa
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 
@@ -620,6 +621,42 @@ function client_ip(): string
     return (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
 }
 
+/**
+ * Anonymný kľúč návštevníka pre limity: HMAC z IP adresy (IP sa nikde neukladá).
+ * Pri IPv6 berieme celú sieť /64 – jedna domácnosť ich má tisíce a ľahko by limit obišla.
+ */
+function ip_key(): string
+{
+    $ip = client_ip();
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+        $ip = inet_ntop(substr((string) inet_pton($ip), 0, 8) . str_repeat("\0", 8)) . '/64';
+    }
+    return substr(hash_hmac('sha256', $ip, app_secret()), 0, 32);
+}
+
+/**
+ * Zámok „jedna vec naraz“ pre návštevníka (napr. hľadanie videa). Drží sa do konca požiadavky.
+ * Vráti false, keď ten istý návštevník už niečo také práve spracúva.
+ */
+function ip_lock(string $name): bool
+{
+    static $held = [];
+    $dir = DATA_DIR . '/rl';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $fh = @fopen($dir . '/' . ip_key() . '-' . $name . '.lock', 'c');
+    if (!$fh) {
+        return true;   // bez zámku radšej pustíme, než by aplikácia prestala fungovať
+    }
+    if (!flock($fh, LOCK_EX | LOCK_NB)) {
+        fclose($fh);
+        return false;
+    }
+    $held[$name] = $fh;   // zámok sa uvoľní sám na konci požiadavky
+    return true;
+}
+
 /** Bezpečnostné hlavičky pre všetky odpovede. */
 function security_headers(): void
 {
@@ -672,7 +709,7 @@ function rate_limit(string $bucket, int $max, int $window): void
     if (!is_dir($dir)) {
         @mkdir($dir, 0755, true);
     }
-    $file = $dir . '/' . substr(hash_hmac('sha256', client_ip(), app_secret()), 0, 32) . '-' . $bucket . '.json';
+    $file = $dir . '/' . ip_key() . '-' . $bucket . '.json';
     $fh = @fopen($file, 'c+');
     if (!$fh) {
         return;
