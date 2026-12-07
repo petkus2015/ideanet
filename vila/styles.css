@@ -110,7 +110,10 @@ h1, h2, h3 { margin: 0; font-variation-settings: var(--wide); line-height: .95; 
 /* ---------- hero ---------- */
 .hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: #081022; }
 .stage, .mirror { position: absolute; left: 0; right: 0; }
-.stage { top: 0; height: 74%; overflow: hidden; }
+.stage { top: 0; height: 100%; overflow: hidden; }
+.mirror { display: none; }
+.hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 42%; pointer-events: none;
+  background: linear-gradient(to top, rgba(5,10,22,.88), rgba(5,10,22,.45) 55%, transparent); }
 .mirror {
   top: 74%; height: 26%; overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.55), transparent 92%);
@@ -126,9 +129,9 @@ h1, h2, h3 { margin: 0; font-variation-settings: var(--wide); line-height: .95; 
   background: repeating-linear-gradient(to bottom, rgba(8,16,34,.0) 0 3px, rgba(8,16,34,.35) 3px 5px);
 }
 .layer { position: absolute; inset: 0; will-change: transform; }
-.layer img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.layer img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 .word {
-  display: flex; align-items: flex-start; justify-content: center; padding-top: clamp(84px, 13vh, 150px);
+  display: flex; align-items: flex-start; justify-content: center; padding-top: calc(var(--bar-h) + 2vh);
   font-size: clamp(72px, 19.5vw, 400px); font-weight: 900; letter-spacing: -.03em; line-height: .8;
   color: #fff; text-shadow: 0 0 60px rgba(140, 190, 255, .25);
 }
@@ -152,8 +155,8 @@ h1, h2, h3 { margin: 0; font-variation-settings: var(--wide); line-height: .95; 
 .js .scroll-cue svg { animation: bob 2.4s var(--ease) infinite; }
 @keyframes bob { 50% { transform: translateY(6px); } }
 @media (max-width: 640px) {
-  .layer img { object-position: 52% 100%; }
-  .word { padding-top: calc(var(--bar-h) + 6vh); font-size: 21.5vw; }
+  .layer img { object-position: 54% 50%; }
+  .word { padding-top: calc(var(--bar-h) + 5vh); font-size: 21.5vw; }
   .hero-meta { right: 88px; }
   .lead { font-size: 14px; }
   .scroll-cue span { display: none; }

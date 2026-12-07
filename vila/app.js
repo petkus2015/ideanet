@@ -6,15 +6,15 @@
    Vlastné video: pozri README.md (skript tools/video-na-snimky.sh). */
 
 const WALK = {
-  count: 180,                                       // počet snímok v media/walk/
+  count: 200,                                       // počet snímok v media/walk/
   src: i => `media/walk/${String(i + 1).padStart(4, '0')}.webp`,
   glide: 3.2,     // ako rýchlo obraz dobieha skrolovanie (menej = dlhší dobeh)
   chapters: [
-    { at: 0.00, kicker: '01 · Exteriér', title: 'Terasa a bazén', text: 'Dubová terasa nad hladinou. Bazén svieti do tmy ako kus plesa pri dome.' },
-    { at: 0.27, kicker: '02 · Vstup', title: 'Prah siene', text: 'Ťažké dubové dvere a za nimi sieň presklená až po hrebeň strechy.' },
-    { at: 0.43, kicker: '03 · Obývačka', title: 'Pri krbe', text: 'Kamenný krb, nízke sedenie a svetlo, ktoré večer ostáva pri zemi.' },
-    { at: 0.64, kicker: '04 · Kuchyňa', title: 'Kamenná veža', text: 'Mramorový ostrov, jedáleň a schodisko z dubových stupňov na poschodie.' },
-    { at: 0.80, kicker: '05 · Knižnica', title: 'Okno do hôr', text: 'Pracovňa medzi knihami. Okno zarámuje štíty a les nad plesom.' },
+    { at: 0.00, kicker: '01 · Exteriér', title: 'Terasa a bazén', text: 'Dubová terasa nad hladinou plesa. Bazén s prepadovou hranou svieti do súmraku.' },
+    { at: 0.36, kicker: '02 · Vstup', title: 'Prah siene', text: 'Ťažké dubové dvere a za nimi sieň presklená až po hrebeň strechy, s levitujúcim schodiskom.' },
+    { at: 0.52, kicker: '03 · Obývačka', title: 'Pri krbe', text: 'Kamenný krb, nízke sedenie a výhľad na štíty cez celú presklenú stenu.' },
+    { at: 0.72, kicker: '04 · Kuchyňa', title: 'Kamenná veža', text: 'Mramorový ostrov, orechové skrinky a jedálenský stôl pri okne do lesa.' },
+    { at: 0.82, kicker: '05 · Knižnica', title: 'Okno do hôr', text: 'Pracovňa medzi knihami. Okno zarámuje štíty a les nad plesom.' },
   ],
 };
 
