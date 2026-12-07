@@ -32,6 +32,7 @@ function ideanet_post_types() {
 				'webm'  => array( 'Video (WebM) — nepovinné', 'media', 'Druhý formát pre staršie prehliadače.', 'video' ),
 				'r_napad' => array( 'Nápad a scenár', 'checkbox', 'Zaškrtnite, ak ste to na tomto videu robili vy.' ),
 				'r_kamera' => array( 'Kamera', 'checkbox', '' ),
+				'r_dron' => array( 'Dron', 'checkbox', '' ),
 				'r_strih' => array( 'Strih', 'checkbox', '' ),
 				'r_post' => array( 'Postprodukcia', 'checkbox', '' ),
 				'r_fx' => array( 'FX efekty', 'checkbox', '' ),

@@ -114,7 +114,7 @@ add_filter( 'wp_resource_hints', 'ideanet_preconnect', 10, 2 );
 function ideanet_reel_roly( $post_id ) {
 	$out = array();
 
-	foreach ( array( 'napad', 'kamera', 'strih', 'post', 'fx', 'ai' ) as $kluc ) {
+	foreach ( array( 'napad', 'kamera', 'dron', 'strih', 'post', 'fx', 'ai' ) as $kluc ) {
 		$out[ $kluc ] = (bool) ideanet_meta( $post_id, 'r_' . $kluc );
 	}
 

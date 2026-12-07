@@ -573,10 +573,11 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
    Nie je to len farba — vypnutá ikona má aj nižšiu krytie a tenšiu
    čiaru, nech je rozdiel vidieť aj tomu, kto farby nerozlišuje, a text
    pre čítačky hovorí áno/nie slovom. */
-.roly{display:flex;flex-wrap:wrap;gap:.3rem;margin:.1rem 0 0}
+.roly{display:flex;flex-wrap:wrap;gap:.25rem;margin:.1rem 0 0}
+/* Sedem ikon sa musí zmestiť do šírky karty aj na úzkom displeji. */
 .rola{
-  width:26px;height:26px;flex:none;display:grid;place-items:center;
-  border-radius:8px;border:1px solid transparent;
+  width:24px;height:24px;flex:none;display:grid;place-items:center;
+  border-radius:7px;border:1px solid transparent;
 }
 .rola svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rola.is-on{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}

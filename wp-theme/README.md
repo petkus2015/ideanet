@@ -59,8 +59,8 @@ hľadajú najčastejšie, sú hneď pod ňou: **Kontakt a siete** a **Formulár*
 
 ### Čo ste na videu robili vy
 
-Pod popisom každého reelu je rad šiestich ikon: **nápad a scenár,
-kamera, strih, postprodukcia, FX efekty, AI**. Biela znamená, že ste
+Pod nadpisom každého reelu je rad siedmich ikon: **nápad a scenár,
+kamera, dron, strih, postprodukcia, FX efekty, AI**. Biela znamená, že ste
 to robili vy, sivá že nie. Tie isté ikony sú aj vo veľkom prehrávači.
 Pod pásom je legenda s názvami, čo ktorá ikona znamená.
 

@@ -8,6 +8,13 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.30.0
+
+- Siedma ikona — **Dron**. Je hneď za kamerou, je to tiež natáčanie.
+  Zaškrtáva sa rovnako ako ostatné, pri každom videu zvlášť.
+- Ikony sú o kúsok menšie (24 namiesto 26 px), aby sa všetkých sedem
+  zmestilo do šírky karty aj na úzkom displeji.
+
 ## 1.29.1
 
 - Na karte reelu zostal len **nadpis a ikony** — popis pod nadpisom je
