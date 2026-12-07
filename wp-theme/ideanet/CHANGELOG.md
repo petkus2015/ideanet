@@ -8,6 +8,16 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.28.0
+
+- **Referencie sú posúvací pás**, nie mriežka — ako vizuály, fotosady
+  a weby. Šípky, guličky, ťahanie myšou aj prstom.
+- Karty v páse majú rovnakú výšku. Citáty sú rôzne dlhé a bez toho by
+  pás pri listovaní poskakoval nahor a nadol; meno a rola preto sedia
+  pri spodnom okraji karty.
+- Pás má vlastnú farbu, tmavoružovú — každý pás na webe sa odlišuje
+  farbou ovládania.
+
 ## 1.27.0
 
 - Pri každom reelse je rad šiestich ikon — **nápad a scenár, kamera,

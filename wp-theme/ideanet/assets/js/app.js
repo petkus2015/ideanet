@@ -589,6 +589,18 @@
     });
   }
 
+  /* ── pás s referenciami ────────────────── */
+  const citatRail = $('#citatRail');
+  if (citatRail) {
+    const citatDots = $('#citatDots');
+    createRail({
+      rail: citatRail,
+      cards: $$('.quote', citatRail),
+      dots: citatDots ? $$('button', citatDots) : [],
+      prev: $('#prevCitat'), next: $('#nextCitat'),   // bez ukazovateľa priebehu — stačia guličky
+    });
+  }
+
   /* ── pás s fotosadami ───────────────────── */
   const setRail = $('#setRail');
   if (setRail) {

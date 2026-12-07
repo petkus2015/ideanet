@@ -564,27 +564,42 @@
           <h2>Čo hovoria klienti</h2>
         </div>
       </div>
-      <div class="quotes">
-        <figure class="quote reveal">
+    </div>
+
+    <div class="reels reels--citaty" id="citaty">
+      <button class="reels__arrow reels__arrow--prev" id="prevCitat" aria-label="Predchádzajúca referencia" aria-controls="citatRail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+      <div class="rail rail--citaty" id="citatRail" tabindex="0" role="listbox" aria-label="Referencie klientov">
+        <figure class="quote reveal" data-i="0" role="option" aria-selected="false">
           <blockquote>Prvá séria reels nám za dva týždne zdvihla dosah o 340 %. Konečne nemusíme riešiť, kto to natočí.</blockquote>
           <figcaption><b>Marek H.</b><span>majiteľ kaviarne</span></figcaption>
         </figure>
-        <figure class="quote reveal">
+        <figure class="quote reveal" data-i="1" role="option" aria-selected="false">
           <blockquote>Prišiel, natočil, o tri dni poslal osem hotových videí. Nulová réžia z našej strany.</blockquote>
           <figcaption><b>Lucia K.</b><span>marketing manager</span></figcaption>
         </figure>
-        <figure class="quote reveal">
+        <figure class="quote reveal" data-i="2" role="option" aria-selected="false">
           <blockquote>Náš profil konečne vyzerá ako jedna značka. Grading je presne to, čo nám chýbalo.</blockquote>
           <figcaption><b>Tomáš B.</b><span>zakladateľ e-shopu</span></figcaption>
         </figure>
-        <figure class="quote reveal">
+        <figure class="quote reveal" data-i="3" role="option" aria-selected="false">
           <blockquote>Vibe coding som dovtedy bral ako buzzword. Web mi postavil za týždeň a to, čo som chcel inak, menil rovno predo mnou na hovore.</blockquote>
           <figcaption><b>Jana P.</b><span>majiteľka štúdia</span></figcaption>
         </figure>
-        <figure class="quote reveal">
+        <figure class="quote reveal" data-i="4" role="option" aria-selected="false">
           <blockquote>Potrebovali sme kalkulačku napojenú na náš cenník, nie ďalší plugin. Napísal nám ju na mieru a odvtedy beží bez toho, aby sa jej musel niekto venovať.</blockquote>
           <figcaption><b>Martin S.</b><span>konateľ</span></figcaption>
         </figure>
+      </div>
+
+      <button class="reels__arrow reels__arrow--next" id="nextCitat" aria-label="Ďalšia referencia" aria-controls="citatRail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+      <div class="rail__dots" id="citatDots" role="tablist" aria-label="Prejsť na referenciu">
+        <button role="tab" data-i="0" aria-label="Referencia 1: Marek H."></button>
+        <button role="tab" data-i="1" aria-label="Referencia 2: Lucia K."></button>
+        <button role="tab" data-i="2" aria-label="Referencia 3: Tomáš B."></button>
+        <button role="tab" data-i="3" aria-label="Referencia 4: Jana P."></button>
+        <button role="tab" data-i="4" aria-label="Referencia 5: Martin S."></button>
       </div>
     </div>
   </section>

@@ -669,14 +669,28 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 .step p{color:var(--muted);font-size:.92rem;margin:0}
 
 /* ── citáty ──────────────────────────────── */
-/* Širšie stĺpce ako pri kartách — citát sa číta horšie, keď je lámaný
-   do úzkeho pásu. Na obrazovku sa tak zmestia tri, nie štyri, a piata
-   referencia nezostane sama v riadku. */
-.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(.9rem,1.8vw,1.4rem)}
-.quote{margin:0;padding:1.6rem 1.4rem;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(165deg,rgba(255,255,255,.055),transparent)}
+/* Referencie sú posúvací pás ako vizuály a weby. Karty majú rovnakú
+   výšku, aby sa pás pri listovaní nehýbal nahor a nadol — citáty sú
+   rôzne dlhé a bez toho by to poskakovalo. */
+.rail--citaty{--card-w:clamp(272px, 27vw, 368px);align-items:stretch}
+.quote{
+  margin:0;flex:0 0 auto;width:var(--card-w);
+  display:flex;flex-direction:column;
+  padding:1.6rem 1.4rem;border-radius:var(--radius);
+  border:1px solid var(--line);background:linear-gradient(165deg,rgba(255,255,255,.055),transparent);
+  scroll-snap-align:center;
+  transition:transform .45s cubic-bezier(.2,.8,.3,1), box-shadow .45s, opacity .45s;
+  transform:scale(.94);opacity:.55;
+}
+.quote.is-active{transform:scale(1);opacity:1;box-shadow:var(--shadow), 0 0 70px -22px rgba(200,30,122,.85)}
+.quote figcaption{margin-top:auto}
+
+/* tmavoružové ovládanie pre tento pás */
+.reels--citaty .reels__arrow:hover{background:var(--magenta-2);border-color:transparent}
+.reels--citaty .rail__dots button.is-active{background:var(--magenta-2);box-shadow:0 0 14px rgba(200,30,122,.85)}
 .quote blockquote{margin:0 0 1.1rem;font-size:1.02rem;line-height:1.55}
 .quote blockquote::before{content:"“";color:var(--magenta);font-family:var(--display);font-size:2.4rem;line-height:0;vertical-align:-.35em;margin-right:.15em}
-.quote figcaption{display:flex;flex-direction:column;font-size:.86rem}
+.quote figcaption{display:flex;flex-direction:column;font-size:.86rem;margin-top:auto;padding-top:.4rem}
 .quote figcaption span{color:var(--muted-2);font-size:.8rem}
 
 /* ── cenník ──────────────────────────────── */
