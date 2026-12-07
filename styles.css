@@ -514,7 +514,6 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 
 .reel__body{position:absolute;left:0;right:0;bottom:0;padding:1rem 1.05rem 1.1rem;z-index:2;display:grid;gap:.45rem}
 .reel__body h3{margin:0;font-size:1.02rem}
-.reel__body p{margin:0;font-size:.82rem;color:var(--muted);line-height:1.45}
 
 .reel__tools{display:flex;gap:.4rem;margin-top:.55rem}
 .tool{

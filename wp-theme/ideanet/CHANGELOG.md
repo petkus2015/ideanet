@@ -8,6 +8,13 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.29.1
+
+- Na karte reelu zostal len **nadpis a ikony** — popis pod nadpisom je
+  preč. Z videa je tým pádom vidieť viac.
+- Popis zostáva vo veľkom prehrávači, keď sa video rozbalí, a vypĺňa
+  sa ďalej cez *Výpis* pri videu.
+
 ## 1.29.0
 
 - **Štítky pri reelsoch (Brand film, Grading, Zvuk…) sú preč** — ich

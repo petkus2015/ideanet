@@ -82,7 +82,6 @@
 
       <div class="reel__body">
         <h3>${r.title}</h3>
-        <p>${r.desc}</p>
         ${rolyHTML(r)}
         <div class="reel__tools">
           <button class="tool" data-act="sound" aria-label="Zapnúť zvuk">${icon.mute}<span>Zvuk</span></button>

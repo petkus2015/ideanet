@@ -107,7 +107,6 @@
 
       <div class="reel__body">
         <h3>${esc(r.title)}</h3>
-        <p>${esc(r.desc)}</p>
         ${rolyHTML(r)}
         <div class="reel__tools">
           <button class="tool" data-act="sound" aria-label="${esc(T.soundOn)}">${icon.mute}<span>${esc(T.sound)}</span></button>
