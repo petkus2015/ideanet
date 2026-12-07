@@ -364,26 +364,37 @@ function route_file(string $url): string
     return DATA_DIR . '/tmp/route_' . sha1($url) . '.txt';
 }
 
-function remember_route(string $url, bool $viaProxy): void
+/** Náhradné spôsoby prístupu k YouTube bez proxy, keď bežný prístup odmietne server (kontrola proti robotom). */
+const YT_ALT_CLIENTS = ['android_vr', 'tv_simply', 'web_embedded'];
+
+/** Zapamätá cestu: '' = bežne, 'client:<meno>' = náhradný klient, 'proxy' = cez proxy. */
+function remember_route(string $url, string $route): void
 {
     $f = route_file($url);
-    if ($viaProxy) {
-        @file_put_contents($f, 'proxy');
-    } else {
+    if ($route === '') {
         @unlink($f);
+    } else {
+        @file_put_contents($f, $route);
     }
 }
 
-/**
- * Voľby pre yt-dlp pri sťahovaní: proxy len vtedy, keď cez ňu išlo aj načítanie
- * (YouTube najprv skúšame priamo; proxy je len záloha). Záznam platí 3 hodiny.
- */
+/** Voľby pre yt-dlp pri sťahovaní: rovnaká cesta ako pri načítaní (záznam platí 3 hodiny). */
+function route_args(string $route): array
+{
+    if (str_starts_with($route, 'client:') && in_array(substr($route, 7), YT_ALT_CLIENTS, true)) {
+        return ['--extractor-args', 'youtube:player_client=' . substr($route, 7)];
+    }
+    if ($route === 'proxy' && proxy_url()) {
+        return ['--proxy', proxy_url()];
+    }
+    return [];
+}
+
 function ytdlp_route_args(string $url): array
 {
     $f = route_file($url);
-    $proxy = proxy_url();
-    if ($proxy && is_file($f) && filemtime($f) > time() - 3 * 3600) {
-        return ['--proxy', $proxy];
+    if (is_file($f) && filemtime($f) > time() - 3 * 3600) {
+        return route_args(trim((string) file_get_contents($f)));
     }
     return [];
 }
