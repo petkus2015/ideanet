@@ -4,7 +4,7 @@ Theme URI: https://github.com/petkus2015/ideanet
 Author: Peter Miškus
 Author URI: https://ideanet.sk
 Description: Téma pre videotvorcu — vertikálne Reels, vizuály a identita, cenník s tromi pohľadmi, interaktívna kalkulačka a formulár na dopyt. Celý obsah, menu, videá, obrázky, texty aj ceny sa upravujú vo WordPresse, bez zásahu do kódu a bez ďalších pluginov.
-Version: 1.25.1
+Version: 1.26.0
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -660,7 +660,10 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 .step p{color:var(--muted);font-size:.92rem;margin:0}
 
 /* ── citáty ──────────────────────────────── */
-.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(.9rem,1.8vw,1.4rem)}
+/* Širšie stĺpce ako pri kartách — citát sa číta horšie, keď je lámaný
+   do úzkeho pásu. Na obrazovku sa tak zmestia tri, nie štyri, a piata
+   referencia nezostane sama v riadku. */
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(.9rem,1.8vw,1.4rem)}
 .quote{margin:0;padding:1.6rem 1.4rem;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(165deg,rgba(255,255,255,.055),transparent)}
 .quote blockquote{margin:0 0 1.1rem;font-size:1.02rem;line-height:1.55}
 .quote blockquote::before{content:"“";color:var(--magenta);font-family:var(--display);font-size:2.4rem;line-height:0;vertical-align:-.35em;margin-right:.15em}

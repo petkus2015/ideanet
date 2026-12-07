@@ -8,6 +8,19 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.26.0
+
+- Dve referencie navyše — na **web stavaný vibe codingom** a na
+  **riešenie na mieru**. Doterajšie tri hovorili len o videu, hoci na
+  webe sú aj weby a vlastné riešenia. Sú to ukážkové texty ako tie
+  ostatné, nahraďte ich tým, čo vám klienti naozaj napísali.
+- Pridajú sa aj na už bežiacom webe, ale len ak tam pod svojím názvom
+  ešte nie sú. Kto si ich medzitým založil alebo zmazal, o svoje
+  nepríde.
+- Citáty majú širšie stĺpce — na obrazovku sa zmestia tri, nie štyri.
+  V úzkom páse sa citát láme a číta horšie, a piata referencia by
+  zostala sama v riadku.
+
 ## 1.25.1
 
 - Žiara po okrajoch webu je preč. Vráti sa tým vzhľad spred verzie

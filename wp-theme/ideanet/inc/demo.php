@@ -84,6 +84,8 @@ function ideanet_seed() {
 		array( 'Kaviareň', 'Prvá séria reels nám za dva týždne zdvihla dosah o 340 %. Konečne nemusíme riešiť, kto to natočí.', 'Marek H.', 'majiteľ kaviarne' ),
 		array( 'Agentúra', 'Prišiel, natočil, o tri dni poslal osem hotových videí. Nulová réžia z našej strany.', 'Lucia K.', 'marketing manager' ),
 		array( 'E-shop', 'Náš profil konečne vyzerá ako jedna značka. Grading je presne to, čo nám chýbalo.', 'Tomáš B.', 'zakladateľ e-shopu' ),
+		array( 'Web — vibe coding', 'Vibe coding som dovtedy bral ako buzzword. Web mi postavil za týždeň a to, čo som chcel inak, menil rovno predo mnou na hovore.', 'Jana P.', 'majiteľka štúdia' ),
+		array( 'Riešenie na mieru', 'Potrebovali sme kalkulačku napojenú na náš cenník, nie ďalší plugin. Napísal nám ju na mieru a odvtedy beží bez toho, aby sa jej musel niekto venovať.', 'Martin S.', 'konateľ' ),
 	);
 
 	foreach ( $ref as $i => $r ) {
@@ -471,6 +473,79 @@ function ideanet_weby_setup() {
 	update_option( 'ideanet_weby_setup', 1 );
 }
 add_action( 'admin_init', 'ideanet_weby_setup' );
+
+/**
+ * Referencie na weby a riešenia na mieru.
+ *
+ * Referencie vznikli pri aktivácii, takže na už bežiacom webe sa nové
+ * samy neobjavia. Pridávame len tie, ktoré tam pod svojím názvom ešte
+ * nie sú — kto si ich medzitým založil alebo zmazal, o svoje nepríde.
+ */
+function ideanet_referencie_setup() {
+	if ( get_option( 'ideanet_referencie_setup' ) ) {
+		return;
+	}
+
+	ideanet_register_post_types();
+
+	$maju_byt = array(
+		array(
+			'Web — vibe coding',
+			'Vibe coding som dovtedy bral ako buzzword. Web mi postavil za týždeň a to, čo som chcel inak, menil rovno predo mnou na hovore.',
+			'Jana P.',
+			'majiteľka štúdia',
+		),
+		array(
+			'Riešenie na mieru',
+			'Potrebovali sme kalkulačku napojenú na náš cenník, nie ďalší plugin. Napísal nám ju na mieru a odvtedy beží bez toho, aby sa jej musel niekto venovať.',
+			'Martin S.',
+			'konateľ',
+		),
+	);
+
+	$existujuce = get_posts(
+		array(
+			'post_type'      => 'ideanet_referencia',
+			'post_status'    => 'any',
+			'posts_per_page' => 50,
+			'orderby'        => 'menu_order',
+			'order'          => 'ASC',
+		)
+	);
+
+	/* Bez jedinej referencie sekcia ani nevznikla — nedopĺňame nič. */
+	if ( ! $existujuce ) {
+		update_option( 'ideanet_referencie_setup', 1 );
+		return;
+	}
+
+	$nazvy    = wp_list_pluck( $existujuce, 'post_title' );
+	$posledny = 0;
+	foreach ( $existujuce as $jedna ) {
+		$posledny = max( $posledny, (int) $jedna->menu_order );
+	}
+
+	foreach ( $maju_byt as $r ) {
+		if ( in_array( $r[0], $nazvy, true ) ) {
+			continue;
+		}
+
+		++$posledny;
+		ideanet_seed_post(
+			'ideanet_referencia',
+			$r[0],
+			$r[1],
+			array(
+				'autor' => $r[2],
+				'rola'  => $r[3],
+			),
+			$posledny
+		);
+	}
+
+	update_option( 'ideanet_referencie_setup', 1 );
+}
+add_action( 'admin_init', 'ideanet_referencie_setup' );
 
 /**
  * Titulok pod telefónom v úvode sa ruší.
