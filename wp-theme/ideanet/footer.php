@@ -46,7 +46,7 @@ defined( 'ABSPATH' ) || exit;
 		<figcaption class="lightbox__meta">
 			<h3 id="lbTitle"></h3>
 			<p id="lbDesc"></p>
-			<span class="tags" id="lbTags"></span>
+			<span id="lbRoly"></span>
 		</figcaption>
 	</figure>
 	<button class="lightbox__nav lightbox__nav--next" id="lbNext" aria-label="<?php esc_attr_e( 'Ďalšie video', 'ideanet' ); ?>">

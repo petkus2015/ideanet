@@ -30,7 +30,6 @@ function ideanet_post_types() {
 				'dur'   => array( 'Dĺžka', 'text', 'Nechajte prázdne — dĺžka sa prečíta z videa. Vyplňte len vtedy, keď chcete ukázať niečo iné, alebo keď video ešte nemáte.' ),
 				'video' => array( 'Video (MP4)', 'media', 'Nahrajte alebo vyberte súbor z knižnice médií. Vertikál 9:16.', 'video' ),
 				'webm'  => array( 'Video (WebM) — nepovinné', 'media', 'Druhý formát pre staršie prehliadače.', 'video' ),
-				'tags'  => array( 'Štítky', 'textarea', 'Jeden na riadok. Zobrazia sa pod popisom.' ),
 				'r_napad' => array( 'Nápad a scenár', 'checkbox', 'Zaškrtnite, ak ste to na tomto videu robili vy.' ),
 				'r_kamera' => array( 'Kamera', 'checkbox', '' ),
 				'r_strih' => array( 'Strih', 'checkbox', '' ),

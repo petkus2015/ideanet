@@ -136,7 +136,6 @@ function ideanet_js_data() {
 			'poster' => $poster ? $poster : '',
 			'video'  => ideanet_media_url( ideanet_meta( $post->ID, 'video' ) ),
 			'webm'   => ideanet_media_url( ideanet_meta( $post->ID, 'webm' ) ),
-			'tags'   => array_values( array_filter( array_map( 'trim', preg_split( '/\R/', ideanet_meta( $post->ID, 'tags' ) ) ) ) ),
 			'roles'  => ideanet_reel_roly( $post->ID ),
 		);
 	}

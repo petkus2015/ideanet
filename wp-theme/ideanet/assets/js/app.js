@@ -109,7 +109,6 @@
         <h3>${esc(r.title)}</h3>
         <p>${esc(r.desc)}</p>
         ${rolyHTML(r)}
-        <span class="tags">${(r.tags || []).map(x => `<span>${esc(x)}</span>`).join('')}</span>
         <div class="reel__tools">
           <button class="tool" data-act="sound" aria-label="${esc(T.soundOn)}">${icon.mute}<span>${esc(T.sound)}</span></button>
           <button class="tool tool--expand" data-act="expand" title="${esc(T.expand)}" aria-label="${esc(T.expand + ' ' + r.title)}">${icon.exp}</button>
@@ -126,8 +125,7 @@
       const l = document.createElement('p');
       l.className = 'legenda';
       l.innerHTML =
-        '<span class="legenda__klic"><b>Biela</b> ikona = robil som to ja, sivá = nie.</span>' +
-        ROLY.map(([, nazov, svg]) =>
+          ROLY.map(([, nazov, svg]) =>
           '<span class="legenda__polozka">' + svg + esc(nazov) + '</span>').join('');
       kam.insertAdjacentElement('afterend', l);
     })();
@@ -645,7 +643,7 @@
        </video>`;
     $('#lbTitle').textContent = r.title;
     $('#lbDesc').textContent  = r.desc;
-    $('#lbTags').innerHTML    = r.tags.map(t => `<span>${t}</span>`).join('');
+    $('#lbRoly').innerHTML    = rolyHTML(r);
     lb.hidden = false;
     document.body.classList.add('is-locked');
     $('#lbClose').focus();

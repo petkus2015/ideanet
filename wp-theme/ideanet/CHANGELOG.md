@@ -8,6 +8,17 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.29.0
+
+- **Štítky pri reelsoch (Brand film, Grading, Zvuk…) sú preč** — ich
+  prácu prevzali ikony rolí. Zmizlo aj pole *Štítky* pri videu
+  v administrácii, nebolo už kam ho vypisovať. Čo ste do neho
+  napísali, zostáva v databáze, len sa nezobrazuje.
+- Vo veľkom prehrávači sú teraz namiesto štítkov tie isté ikony ako
+  na karte.
+- V legende pod pásom zostali len ikony s názvami. Veta „Biela ikona
+  = robil som to ja, sivá = nie" je preč.
+
 ## 1.28.0
 
 - **Referencie sú posúvací pás**, nie mriežka — ako vizuály, fotosady

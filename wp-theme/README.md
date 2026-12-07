@@ -61,13 +61,13 @@ hľadajú najčastejšie, sú hneď pod ňou: **Kontakt a siete** a **Formulár*
 
 Pod popisom každého reelu je rad šiestich ikon: **nápad a scenár,
 kamera, strih, postprodukcia, FX efekty, AI**. Biela znamená, že ste
-to robili vy, sivá že nie. Pod pásom je vysvetlivka, čo ktorá ikona
-znamená.
+to robili vy, sivá že nie. Tie isté ikony sú aj vo veľkom prehrávači.
+Pod pásom je legenda s názvami, čo ktorá ikona znamená.
 
 Zaškrtáva sa to pri každom videu zvlášť v IDEANET → **Reels**, v boxe
 pod popisom. **Keď pri videu nezaškrtnete nič, riadok ikon sa pri ňom
 vôbec nezobrazí** — šesť sivých by vyzeralo, akoby ste na ňom nerobili
-nič. Takisto sa nezobrazí vysvetlivka, kým to nemá aspoň jedno video.
+nič. Takisto sa nezobrazí legenda, kým to nemá aspoň jedno video.
 
 Rozdiel nie je len vo farbe: vypnutá ikona má aj tenšiu čiaru a nižšiu
 krytie, a čítačky obrazovky prečítajú pri každej áno alebo nie.

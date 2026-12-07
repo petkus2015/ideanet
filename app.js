@@ -11,14 +11,14 @@
      Ak súbor neexistuje, karta zostane na plagáte.
   ─────────────────────────────────────────── */
   const REELS = [
-    { id:'r1', cat:'Gastro',   title:'Ranná káva',        desc:'Brand film pre mestskú kaviareň — jeden natáčací deň, šesť reels.',      dur:'0:18', poster:'assets/posters/reel-01.svg', video:'assets/videos/reel-01.mp4', demo:'assets/videos/reel-01.webm', tags:['Brand film','Grading','Zvuk'], roles:{ napad:true, kamera:true, strih:true, post:true, fx:false, ai:false } },
-    { id:'r2', cat:'Fitness',  title:'Séria pre klub',     desc:'Dvanásť tréningových reels natočených počas jedného popoludnia.',        dur:'0:22', poster:'assets/posters/reel-02.svg', video:'assets/videos/reel-02.mp4', demo:'assets/videos/reel-02.webm', tags:['Séria','Titulky','Slow-mo'], roles:{ napad:false, kamera:true, strih:true, post:false, fx:false, ai:false } },
-    { id:'r3', cat:'Produkt',  title:'Detail chuti',       desc:'Makro produktové zábery pre e-shop s pralinkami.',                        dur:'0:15', poster:'assets/posters/reel-03.svg', video:'assets/videos/reel-03.mp4', demo:'assets/videos/reel-03.webm', tags:['Makro','Produkt','Svetlo'], roles:{ napad:true, kamera:true, strih:true, post:true, fx:true, ai:false } },
-    { id:'r4', cat:'Reality',  title:'Prehliadka bytu',    desc:'Plynulá gimbal prehliadka novostavby pre realitnú kanceláriu.',          dur:'0:29', poster:'assets/posters/reel-04.svg', video:'assets/videos/reel-04.mp4', demo:'assets/videos/reel-04.webm', tags:['Gimbal','Tour','Hudba'], roles:{ napad:false, kamera:true, strih:true, post:true, fx:false, ai:false } },
-    { id:'r5', cat:'Event',    title:'Aftermovie',         desc:'Zostrih z firemnej konferencie dodaný do 24 hodín.',                      dur:'0:34', poster:'assets/posters/reel-05.svg', video:'assets/videos/reel-05.mp4', demo:'assets/videos/reel-05.webm', tags:['Event','Rýchle dodanie'], roles:{ napad:false, kamera:true, strih:true, post:true, fx:false, ai:true } },
-    { id:'r6', cat:'Fashion',  title:'Lookbook jeseň',     desc:'Vertikálny lookbook pre lokálnu módnu značku.',                           dur:'0:20', poster:'assets/posters/reel-06.svg', video:'assets/videos/reel-06.mp4', demo:'assets/videos/reel-06.webm', tags:['Fashion','Grading','Motion'], roles:{ napad:true, kamera:false, strih:true, post:true, fx:true, ai:true } },
-    { id:'r7', cat:'Beauty',   title:'Pred a po',          desc:'Premenový formát pre kadernícky salón, kompletne na kľúč.',              dur:'0:24', poster:'assets/posters/reel-07.svg', video:'assets/videos/reel-07.mp4', demo:'assets/videos/reel-07.webm', tags:['Transformácia','Titulky'] },
-    { id:'r8', cat:'Startup',  title:'Ako to funguje',     desc:'Vysvetľovacie video k aplikácii — scenár, natáčanie, motion.',            dur:'0:31', poster:'assets/posters/reel-08.svg', video:'assets/videos/reel-08.mp4', demo:'assets/videos/reel-08.webm', tags:['Explainer','Motion','Scenár'] },
+    { id:'r1', cat:'Gastro',   title:'Ranná káva',        desc:'Brand film pre mestskú kaviareň — jeden natáčací deň, šesť reels.',      dur:'0:18', poster:'assets/posters/reel-01.svg', video:'assets/videos/reel-01.mp4', demo:'assets/videos/reel-01.webm', roles:{ napad:true, kamera:true, strih:true, post:true, fx:false, ai:false } },
+    { id:'r2', cat:'Fitness',  title:'Séria pre klub',     desc:'Dvanásť tréningových reels natočených počas jedného popoludnia.',        dur:'0:22', poster:'assets/posters/reel-02.svg', video:'assets/videos/reel-02.mp4', demo:'assets/videos/reel-02.webm', roles:{ napad:false, kamera:true, strih:true, post:false, fx:false, ai:false } },
+    { id:'r3', cat:'Produkt',  title:'Detail chuti',       desc:'Makro produktové zábery pre e-shop s pralinkami.',                        dur:'0:15', poster:'assets/posters/reel-03.svg', video:'assets/videos/reel-03.mp4', demo:'assets/videos/reel-03.webm', roles:{ napad:true, kamera:true, strih:true, post:true, fx:true, ai:false } },
+    { id:'r4', cat:'Reality',  title:'Prehliadka bytu',    desc:'Plynulá gimbal prehliadka novostavby pre realitnú kanceláriu.',          dur:'0:29', poster:'assets/posters/reel-04.svg', video:'assets/videos/reel-04.mp4', demo:'assets/videos/reel-04.webm', roles:{ napad:false, kamera:true, strih:true, post:true, fx:false, ai:false } },
+    { id:'r5', cat:'Event',    title:'Aftermovie',         desc:'Zostrih z firemnej konferencie dodaný do 24 hodín.',                      dur:'0:34', poster:'assets/posters/reel-05.svg', video:'assets/videos/reel-05.mp4', demo:'assets/videos/reel-05.webm', roles:{ napad:false, kamera:true, strih:true, post:true, fx:false, ai:true } },
+    { id:'r6', cat:'Fashion',  title:'Lookbook jeseň',     desc:'Vertikálny lookbook pre lokálnu módnu značku.',                           dur:'0:20', poster:'assets/posters/reel-06.svg', video:'assets/videos/reel-06.mp4', demo:'assets/videos/reel-06.webm', roles:{ napad:true, kamera:false, strih:true, post:true, fx:true, ai:true } },
+    { id:'r7', cat:'Beauty',   title:'Pred a po',          desc:'Premenový formát pre kadernícky salón, kompletne na kľúč.',              dur:'0:24', poster:'assets/posters/reel-07.svg', video:'assets/videos/reel-07.mp4', demo:'assets/videos/reel-07.webm' },
+    { id:'r8', cat:'Startup',  title:'Ako to funguje',     desc:'Vysvetľovacie video k aplikácii — scenár, natáčanie, motion.',            dur:'0:31', poster:'assets/posters/reel-08.svg', video:'assets/videos/reel-08.mp4', demo:'assets/videos/reel-08.webm' },
   ];
 
   const $  = (s, r = document) => r.querySelector(s);
@@ -84,7 +84,6 @@
         <h3>${r.title}</h3>
         <p>${r.desc}</p>
         ${rolyHTML(r)}
-        <span class="tags">${r.tags.map(t => `<span>${t}</span>`).join('')}</span>
         <div class="reel__tools">
           <button class="tool" data-act="sound" aria-label="Zapnúť zvuk">${icon.mute}<span>Zvuk</span></button>
           <button class="tool tool--expand" data-act="expand" title="Rozbaliť" aria-label="Rozbaliť ${r.title}">${icon.exp}</button>
@@ -100,7 +99,6 @@
     const l = document.createElement('p');
     l.className = 'legenda';
     l.innerHTML =
-      '<span class="legenda__klic"><b>Biela</b> ikona = robil som to ja, sivá = nie.</span>' +
       ROLY.map(([, nazov, svg]) =>
         '<span class="legenda__polozka">' + svg + nazov + '</span>').join('');
     kam.insertAdjacentElement('afterend', l);
@@ -547,7 +545,7 @@
        </video>`;
     $('#lbTitle').textContent = r.title;
     $('#lbDesc').textContent  = r.desc;
-    $('#lbTags').innerHTML    = r.tags.map(t => `<span>${t}</span>`).join('');
+    $('#lbRoly').innerHTML    = rolyHTML(r);
     lb.hidden = false;
     document.body.classList.add('is-locked');
     $('#lbClose').focus();

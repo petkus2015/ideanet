@@ -4,7 +4,7 @@ Theme URI: https://github.com/petkus2015/ideanet
 Author: Peter Miškus
 Author URI: https://ideanet.sk
 Description: Téma pre videotvorcu — vertikálne Reels, vizuály a identita, cenník s tromi pohľadmi, interaktívna kalkulačka a formulár na dopyt. Celý obsah, menu, videá, obrázky, texty aj ceny sa upravujú vo WordPresse, bez zásahu do kódu a bez ďalších pluginov.
-Version: 1.28.0
+Version: 1.29.0
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -539,8 +539,6 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 .reel__body{position:absolute;left:0;right:0;bottom:0;padding:1rem 1.05rem 1.1rem;z-index:2;display:grid;gap:.45rem}
 .reel__body h3{margin:0;font-size:1.02rem}
 .reel__body p{margin:0;font-size:.82rem;color:var(--muted);line-height:1.45}
-.tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.15rem}
-.tags span{font-size:.68rem;padding:.2rem .5rem;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);background:rgba(255,255,255,.04)}
 
 .reel__tools{display:flex;gap:.4rem;margin-top:.55rem}
 .tool{
@@ -622,11 +620,6 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 }
 .legenda__polozka{display:inline-flex;align-items:center;gap:.4rem}
 .legenda svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.legenda__klic{
-  flex-basis:100%;text-align:center;color:var(--muted-2);
-  font-size:.74rem;letter-spacing:.02em;
-}
-.legenda__klic b{color:var(--text);font-weight:600}
 
 /* ── ukážky vizuálov ───────────────────────
    Rovnaký pás ako pri videách, len pomer 4:5 a modrý odtieň, nech sa
@@ -1210,7 +1203,7 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 .lightbox__meta{text-align:center;max-width:min(420px,86vw)}
 .lightbox__meta h3{margin:0 0 .3rem}
 .lightbox__meta p{margin:0 0 .6rem;color:var(--muted);font-size:.9rem}
-.lightbox__meta .tags{justify-content:center}
+.lightbox__meta .roly{justify-content:center}
 .lightbox__close{
   position:absolute;top:clamp(.8rem,2vw,1.6rem);right:clamp(.8rem,2vw,1.6rem);
   width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
