@@ -23,7 +23,7 @@ function ideanet_post_types() {
 			'labels'   => array( 'Reel', 'Reels (portfólio)' ),
 			'menu'     => 'dashicons-video-alt3',
 			'supports' => array( 'title', 'excerpt', 'thumbnail', 'page-attributes' ),
-			'help'     => 'Náhľadový obrázok = plagát videa (9:16). Ak video nevyplníte, karta zostane na plagáte.',
+			'help'     => 'Náhľadový obrázok = plagát videa (9:16). Ak video nevyplníte, karta zostane na plagáte. Zaškrtnutím rolí dole poviete, čo ste na videu robili vy — na karte to bude bielou ikonou, nezaškrtnuté sivou. Keď nezaškrtnete nič, riadok ikon sa pri videu vôbec nezobrazí.',
 			'fields'   => array(
 				'poster' => array( 'Plagát — náhradný obrázok', 'media', 'Použije sa len vtedy, keď položka nemá náhľadový obrázok.', 'image' ),
 				'cat'   => array( 'Kategória', 'text', 'Štítok vľavo hore na karte — napríklad Gastro.' ),
@@ -31,6 +31,12 @@ function ideanet_post_types() {
 				'video' => array( 'Video (MP4)', 'media', 'Nahrajte alebo vyberte súbor z knižnice médií. Vertikál 9:16.', 'video' ),
 				'webm'  => array( 'Video (WebM) — nepovinné', 'media', 'Druhý formát pre staršie prehliadače.', 'video' ),
 				'tags'  => array( 'Štítky', 'textarea', 'Jeden na riadok. Zobrazia sa pod popisom.' ),
+				'r_napad' => array( 'Nápad a scenár', 'checkbox', 'Zaškrtnite, ak ste to na tomto videu robili vy.' ),
+				'r_kamera' => array( 'Kamera', 'checkbox', '' ),
+				'r_strih' => array( 'Strih', 'checkbox', '' ),
+				'r_post' => array( 'Postprodukcia', 'checkbox', '' ),
+				'r_fx' => array( 'FX efekty', 'checkbox', '' ),
+				'r_ai' => array( 'AI', 'checkbox', '' ),
 			),
 		),
 

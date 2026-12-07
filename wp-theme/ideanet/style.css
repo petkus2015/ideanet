@@ -4,7 +4,7 @@ Theme URI: https://github.com/petkus2015/ideanet
 Author: Peter Miškus
 Author URI: https://ideanet.sk
 Description: Téma pre videotvorcu — vertikálne Reels, vizuály a identita, cenník s tromi pohľadmi, interaktívna kalkulačka a formulár na dopyt. Celý obsah, menu, videá, obrázky, texty aj ceny sa upravujú vo WordPresse, bez zásahu do kódu a bez ďalších pluginov.
-Version: 1.26.0
+Version: 1.27.0
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -594,6 +594,39 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
   background:rgba(255,255,255,.2);transition:.25s;
 }
 .rail__dots button.is-active{background:var(--magenta);width:26px;border-radius:999px;box-shadow:0 0 14px rgba(255,45,148,.8)}
+
+/* ── čo na videu robil on ──────────────────
+   Šesť ikon na karte: biela znamená, že to robil sám, sivá že nie.
+   Nie je to len farba — vypnutá ikona má aj nižšiu krytie a tenšiu
+   čiaru, nech je rozdiel vidieť aj tomu, kto farby nerozlišuje, a text
+   pre čítačky hovorí áno/nie slovom. */
+.roly{display:flex;flex-wrap:wrap;gap:.3rem;margin:.1rem 0 0}
+.rola{
+  width:26px;height:26px;flex:none;display:grid;place-items:center;
+  border-radius:8px;border:1px solid transparent;
+}
+.rola svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rola.is-on{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+/* Vypnutá má svoj rámček tiež — bez neho by riadok skákal a bolo by
+   ťažšie spočítať, koľko ich vlastne je. */
+.rola.is-off{color:var(--muted-2);background:rgba(255,255,255,.03);border-color:var(--line);opacity:.7}
+.rola.is-off svg{stroke-width:1.3}
+
+/* Vysvetlivka pod pásom — bez nej je šesť ikon hádanka. */
+.legenda{
+  display:flex;flex-wrap:wrap;justify-content:center;
+  gap:.5rem clamp(.8rem,2vw,1.6rem);
+  margin:clamp(.4rem,1.2vw,1rem) auto 0;
+  padding-inline:var(--gutter);max-width:var(--shell);
+  font-size:.78rem;color:var(--muted);
+}
+.legenda__polozka{display:inline-flex;align-items:center;gap:.4rem}
+.legenda svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.legenda__klic{
+  flex-basis:100%;text-align:center;color:var(--muted-2);
+  font-size:.74rem;letter-spacing:.02em;
+}
+.legenda__klic b{color:var(--text);font-weight:600}
 
 /* ── ukážky vizuálov ───────────────────────
    Rovnaký pás ako pri videách, len pomer 4:5 a modrý odtieň, nech sa

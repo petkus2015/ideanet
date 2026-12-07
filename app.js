@@ -11,12 +11,12 @@
      Ak súbor neexistuje, karta zostane na plagáte.
   ─────────────────────────────────────────── */
   const REELS = [
-    { id:'r1', cat:'Gastro',   title:'Ranná káva',        desc:'Brand film pre mestskú kaviareň — jeden natáčací deň, šesť reels.',      dur:'0:18', poster:'assets/posters/reel-01.svg', video:'assets/videos/reel-01.mp4', demo:'assets/videos/reel-01.webm', tags:['Brand film','Grading','Zvuk'] },
-    { id:'r2', cat:'Fitness',  title:'Séria pre klub',     desc:'Dvanásť tréningových reels natočených počas jedného popoludnia.',        dur:'0:22', poster:'assets/posters/reel-02.svg', video:'assets/videos/reel-02.mp4', demo:'assets/videos/reel-02.webm', tags:['Séria','Titulky','Slow-mo'] },
-    { id:'r3', cat:'Produkt',  title:'Detail chuti',       desc:'Makro produktové zábery pre e-shop s pralinkami.',                        dur:'0:15', poster:'assets/posters/reel-03.svg', video:'assets/videos/reel-03.mp4', demo:'assets/videos/reel-03.webm', tags:['Makro','Produkt','Svetlo'] },
-    { id:'r4', cat:'Reality',  title:'Prehliadka bytu',    desc:'Plynulá gimbal prehliadka novostavby pre realitnú kanceláriu.',          dur:'0:29', poster:'assets/posters/reel-04.svg', video:'assets/videos/reel-04.mp4', demo:'assets/videos/reel-04.webm', tags:['Gimbal','Tour','Hudba'] },
-    { id:'r5', cat:'Event',    title:'Aftermovie',         desc:'Zostrih z firemnej konferencie dodaný do 24 hodín.',                      dur:'0:34', poster:'assets/posters/reel-05.svg', video:'assets/videos/reel-05.mp4', demo:'assets/videos/reel-05.webm', tags:['Event','Rýchle dodanie'] },
-    { id:'r6', cat:'Fashion',  title:'Lookbook jeseň',     desc:'Vertikálny lookbook pre lokálnu módnu značku.',                           dur:'0:20', poster:'assets/posters/reel-06.svg', video:'assets/videos/reel-06.mp4', demo:'assets/videos/reel-06.webm', tags:['Fashion','Grading','Motion'] },
+    { id:'r1', cat:'Gastro',   title:'Ranná káva',        desc:'Brand film pre mestskú kaviareň — jeden natáčací deň, šesť reels.',      dur:'0:18', poster:'assets/posters/reel-01.svg', video:'assets/videos/reel-01.mp4', demo:'assets/videos/reel-01.webm', tags:['Brand film','Grading','Zvuk'], roles:{ napad:true, kamera:true, strih:true, post:true, fx:false, ai:false } },
+    { id:'r2', cat:'Fitness',  title:'Séria pre klub',     desc:'Dvanásť tréningových reels natočených počas jedného popoludnia.',        dur:'0:22', poster:'assets/posters/reel-02.svg', video:'assets/videos/reel-02.mp4', demo:'assets/videos/reel-02.webm', tags:['Séria','Titulky','Slow-mo'], roles:{ napad:false, kamera:true, strih:true, post:false, fx:false, ai:false } },
+    { id:'r3', cat:'Produkt',  title:'Detail chuti',       desc:'Makro produktové zábery pre e-shop s pralinkami.',                        dur:'0:15', poster:'assets/posters/reel-03.svg', video:'assets/videos/reel-03.mp4', demo:'assets/videos/reel-03.webm', tags:['Makro','Produkt','Svetlo'], roles:{ napad:true, kamera:true, strih:true, post:true, fx:true, ai:false } },
+    { id:'r4', cat:'Reality',  title:'Prehliadka bytu',    desc:'Plynulá gimbal prehliadka novostavby pre realitnú kanceláriu.',          dur:'0:29', poster:'assets/posters/reel-04.svg', video:'assets/videos/reel-04.mp4', demo:'assets/videos/reel-04.webm', tags:['Gimbal','Tour','Hudba'], roles:{ napad:false, kamera:true, strih:true, post:true, fx:false, ai:false } },
+    { id:'r5', cat:'Event',    title:'Aftermovie',         desc:'Zostrih z firemnej konferencie dodaný do 24 hodín.',                      dur:'0:34', poster:'assets/posters/reel-05.svg', video:'assets/videos/reel-05.mp4', demo:'assets/videos/reel-05.webm', tags:['Event','Rýchle dodanie'], roles:{ napad:false, kamera:true, strih:true, post:true, fx:false, ai:true } },
+    { id:'r6', cat:'Fashion',  title:'Lookbook jeseň',     desc:'Vertikálny lookbook pre lokálnu módnu značku.',                           dur:'0:20', poster:'assets/posters/reel-06.svg', video:'assets/videos/reel-06.mp4', demo:'assets/videos/reel-06.webm', tags:['Fashion','Grading','Motion'], roles:{ napad:true, kamera:false, strih:true, post:true, fx:true, ai:true } },
     { id:'r7', cat:'Beauty',   title:'Pred a po',          desc:'Premenový formát pre kadernícky salón, kompletne na kľúč.',              dur:'0:24', poster:'assets/posters/reel-07.svg', video:'assets/videos/reel-07.mp4', demo:'assets/videos/reel-07.webm', tags:['Transformácia','Titulky'] },
     { id:'r8', cat:'Startup',  title:'Ako to funguje',     desc:'Vysvetľovacie video k aplikácii — scenár, natáčanie, motion.',            dur:'0:31', poster:'assets/posters/reel-08.svg', video:'assets/videos/reel-08.mp4', demo:'assets/videos/reel-08.webm', tags:['Explainer','Motion','Scenár'] },
   ];
@@ -35,6 +35,30 @@
     sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>',
     mute :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-5 6M17 9l5 6"/></svg>',
     exp  :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'
+  };
+
+  /* Čo na videu robil on. Poradie je poradie na karte aj v legende. */
+  const ROLY = [
+    ['napad',  'Nápad a scenár',  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 18h5.4M10.2 21h3.6"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6v.6h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/></svg>'],
+    ['kamera', 'Kamera',          '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="3"/><path d="M15.5 10.4l5-2.6v8.4l-5-2.6z"/></svg>'],
+    ['strih',  'Strih',           '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6.2" r="2.4"/><circle cx="6" cy="17.8" r="2.4"/><path d="M8.1 7.6 20 18M8.1 16.4 20 6"/></svg>'],
+    ['post',   'Postprodukcia',   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-6M5 11V3M12 21v-9M12 8V3M19 21v-5M19 12V3"/><path d="M2.6 13h4.8M9.6 10h4.8M16.6 14h4.8"/></svg>'],
+    ['fx',     'FX efekty',       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.4l1.7 4.4 4.4 1.7-4.4 1.7L11 15.6 9.3 11.2 4.9 9.5l4.4-1.7z"/><path d="M18.3 15.1l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>'],
+    ['ai',     'AI',              '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3.4"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.8V6M12 18v3.2M2.8 12H6M18 12h3.2"/></svg>'],
+  ];
+
+  /* Keď na videu nie je označené nič, riadok ikon nevypisujeme —
+     šesť sivých by vyzeralo, že na ňom nerobil vôbec nič. */
+  const rolyHTML = (r) => {
+    const m = (r && r.roles) || {};
+    if (!ROLY.some(([k]) => m[k])) return '';
+    return '<span class="roly">' + ROLY.map(([k, nazov, svg]) => {
+      const robil = !!m[k];
+      return '<span class="rola ' + (robil ? 'is-on' : 'is-off') + '" title="' +
+        nazov + (robil ? '' : ' — nerobil som') + '">' + svg +
+        '<span class="screen-reader-text">' + nazov + ': ' + (robil ? 'áno' : 'nie') +
+        '</span></span>';
+    }).join('') + '</span>';
   };
 
   rail.innerHTML = REELS.map((r, i) => `
@@ -59,6 +83,7 @@
       <div class="reel__body">
         <h3>${r.title}</h3>
         <p>${r.desc}</p>
+        ${rolyHTML(r)}
         <span class="tags">${r.tags.map(t => `<span>${t}</span>`).join('')}</span>
         <div class="reel__tools">
           <button class="tool" data-act="sound" aria-label="Zapnúť zvuk">${icon.mute}<span>Zvuk</span></button>
@@ -67,6 +92,19 @@
       </div>
       <span class="reel__line"></span>
     </article>`).join('');
+
+  /* Vysvetlivka pod pásom. Má zmysel len vtedy, keď je čo vysvetľovať. */
+  (() => {
+    const kam = document.querySelector('#reels');
+    if (!kam || !REELS.some(r => r && r.roles && ROLY.some(([k]) => r.roles[k]))) return;
+    const l = document.createElement('p');
+    l.className = 'legenda';
+    l.innerHTML =
+      '<span class="legenda__klic"><b>Biela</b> ikona = robil som to ja, sivá = nie.</span>' +
+      ROLY.map(([, nazov, svg]) =>
+        '<span class="legenda__polozka">' + svg + nazov + '</span>').join('');
+    kam.insertAdjacentElement('afterend', l);
+  })();
 
   const cards  = $$('.reel', rail);
   const videos = $$('.reel video', rail);

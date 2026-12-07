@@ -8,6 +8,19 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.27.0
+
+- Pri každom reelse je rad šiestich ikon — **nápad a scenár, kamera,
+  strih, postprodukcia, FX efekty, AI**. Biela znamená, že ste to
+  robili vy, sivá že nie. Pod pásom pribudla vysvetlivka.
+- Zaškrtáva sa to pri každom videu zvlášť v IDEANET → Reels, v boxe
+  pod popisom. Keď nezaškrtnete nič, riadok ikon sa pri tom videu
+  nezobrazí — existujúcim videám sa teda nič nezmení, kým ich
+  neoznačíte.
+- Rozdiel nie je len vo farbe: vypnutá ikona má aj tenšiu čiaru
+  a nižšiu krytie, a čítačky obrazovky pri každej prečítajú áno alebo
+  nie.
+
 ## 1.26.0
 
 - Dve referencie navyše — na **web stavaný vibe codingom** a na

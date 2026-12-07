@@ -27,14 +27,14 @@ function ideanet_seed() {
 	/* ── portfólio ───────────────────────────
 	   Dĺžka sa tu nevypĺňa zámerne: prehliadač si ju prečíta z videa. */
 	$reels = array(
-		array( 'Ranná káva', 'Gastro', 'Brand film pre mestskú kaviareň — jeden natáčací deň, šesť reels.', "Brand film\nGrading\nZvuk" ),
-		array( 'Séria pre klub', 'Fitness', 'Dvanásť tréningových reels natočených počas jedného popoludnia.', "Séria\nTitulky\nSlow-mo" ),
-		array( 'Detail chuti', 'Produkt', 'Makro produktové zábery pre e-shop s pralinkami.', "Makro\nProdukt\nSvetlo" ),
-		array( 'Prehliadka bytu', 'Reality', 'Plynulá gimbal prehliadka novostavby pre realitnú kanceláriu.', "Gimbal\nTour\nHudba" ),
-		array( 'Aftermovie', 'Event', 'Zostrih z firemnej konferencie dodaný do 24 hodín.', "Event\nRýchle dodanie" ),
-		array( 'Lookbook jeseň', 'Fashion', 'Vertikálny lookbook pre lokálnu módnu značku.', "Fashion\nGrading\nMotion" ),
-		array( 'Pred a po', 'Beauty', 'Premenový formát pre kadernícky salón, kompletne na kľúč.', "Transformácia\nTitulky" ),
-		array( 'Ako to funguje', 'Startup', 'Vysvetľovacie video k aplikácii — scenár, natáčanie, motion.', "Explainer\nMotion\nScenár" ),
+		array( 'Ranná káva', 'Gastro', 'Brand film pre mestskú kaviareň — jeden natáčací deň, šesť reels.', "Brand film\nGrading\nZvuk", 'napad,kamera,strih,post' ),
+		array( 'Séria pre klub', 'Fitness', 'Dvanásť tréningových reels natočených počas jedného popoludnia.', "Séria\nTitulky\nSlow-mo", 'kamera,strih' ),
+		array( 'Detail chuti', 'Produkt', 'Makro produktové zábery pre e-shop s pralinkami.', "Makro\nProdukt\nSvetlo", 'napad,kamera,strih,post,fx' ),
+		array( 'Prehliadka bytu', 'Reality', 'Plynulá gimbal prehliadka novostavby pre realitnú kanceláriu.', "Gimbal\nTour\nHudba", 'kamera,strih,post' ),
+		array( 'Aftermovie', 'Event', 'Zostrih z firemnej konferencie dodaný do 24 hodín.', "Event\nRýchle dodanie", 'kamera,strih,post,ai' ),
+		array( 'Lookbook jeseň', 'Fashion', 'Vertikálny lookbook pre lokálnu módnu značku.', "Fashion\nGrading\nMotion", 'napad,strih,post,fx,ai' ),
+		array( 'Pred a po', 'Beauty', 'Premenový formát pre kadernícky salón, kompletne na kľúč.', "Transformácia\nTitulky", 'napad,kamera,strih,post' ),
+		array( 'Ako to funguje', 'Startup', 'Vysvetľovacie video k aplikácii — scenár, natáčanie, motion.', "Explainer\nMotion\nScenár", 'napad,strih,post,fx,ai' ),
 	);
 
 	foreach ( $reels as $i => $r ) {
@@ -43,11 +43,14 @@ function ideanet_seed() {
 			'ideanet_reel',
 			$r[0],
 			'',
-			array(
-				'poster' => $assets . '/posters/reel-' . $n . '.svg',
-				'cat'    => $r[1],
-				'webm'   => $assets . '/videos/reel-' . $n . '.webm',
-				'tags'   => $r[3],
+			array_merge(
+				array(
+					'poster' => $assets . '/posters/reel-' . $n . '.svg',
+					'cat'    => $r[1],
+					'webm'   => $assets . '/videos/reel-' . $n . '.webm',
+					'tags'   => $r[3],
+				),
+				ideanet_roly_meta( $r[4] )
 			),
 			$i,
 			$r[2]
@@ -473,6 +476,25 @@ function ideanet_weby_setup() {
 	update_option( 'ideanet_weby_setup', 1 );
 }
 add_action( 'admin_init', 'ideanet_weby_setup' );
+
+/**
+ * Zo zoznamu rolí spraví zaškrtnuté polia reelu.
+ *
+ * Nezaškrtnuté sa neukladajú vôbec — ideanet_seed_post prázdne hodnoty
+ * preskakuje a prázdne meta pole znamená to isté ako nezaškrtnuté.
+ *
+ * @param string $zoznam Roly oddelené čiarkou, napríklad "kamera,strih".
+ * @return array<string,string>
+ */
+function ideanet_roly_meta( $zoznam ) {
+	$out = array();
+
+	foreach ( array_filter( array_map( 'trim', explode( ',', (string) $zoznam ) ) ) as $rola ) {
+		$out[ 'r_' . $rola ] = '1';
+	}
+
+	return $out;
+}
 
 /**
  * Referencie na weby a riešenia na mieru.

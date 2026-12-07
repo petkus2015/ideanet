@@ -62,7 +62,31 @@
   };
 
   if (rail && REELS.length) {
-    rail.innerHTML = REELS.map((r, i) => `
+    /* Čo na videu robil on. Poradie je poradie na karte aj v legende. */
+  const ROLY = [
+    ['napad',  'Nápad a scenár',  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 18h5.4M10.2 21h3.6"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.6v.6h5.6v-.6c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/></svg>'],
+    ['kamera', 'Kamera',          '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="3"/><path d="M15.5 10.4l5-2.6v8.4l-5-2.6z"/></svg>'],
+    ['strih',  'Strih',           '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6.2" r="2.4"/><circle cx="6" cy="17.8" r="2.4"/><path d="M8.1 7.6 20 18M8.1 16.4 20 6"/></svg>'],
+    ['post',   'Postprodukcia',   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-6M5 11V3M12 21v-9M12 8V3M19 21v-5M19 12V3"/><path d="M2.6 13h4.8M9.6 10h4.8M16.6 14h4.8"/></svg>'],
+    ['fx',     'FX efekty',       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.4l1.7 4.4 4.4 1.7-4.4 1.7L11 15.6 9.3 11.2 4.9 9.5l4.4-1.7z"/><path d="M18.3 15.1l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>'],
+    ['ai',     'AI',              '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3.4"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.8V6M12 18v3.2M2.8 12H6M18 12h3.2"/></svg>'],
+  ];
+
+  /* Keď na videu nie je označené nič, riadok ikon nevypisujeme —
+     šesť sivých by vyzeralo, že na ňom nerobil vôbec nič. */
+  const rolyHTML = (r) => {
+    const m = (r && r.roles) || {};
+    if (!ROLY.some(([k]) => m[k])) return '';
+    return '<span class="roly">' + ROLY.map(([k, nazov, svg]) => {
+      const robil = !!m[k];
+      return '<span class="rola ' + (robil ? 'is-on' : 'is-off') + '" title="' +
+        esc(nazov + (robil ? '' : ' — nerobil som')) + '">' + svg +
+        '<span class="screen-reader-text">' + esc(nazov) + ': ' + (robil ? 'áno' : 'nie') +
+        '</span></span>';
+    }).join('') + '</span>';
+  };
+
+  rail.innerHTML = REELS.map((r, i) => `
     <article class="reel" id="${r.id}" data-i="${i}" role="option" aria-selected="false" aria-label="${esc(r.title)}">
       <div class="reel__media">
         ${r.poster ? `<img src="${esc(r.poster)}" alt="${esc(r.title)}" loading="lazy" decoding="async" width="1080" height="1920">` : ''}
@@ -84,6 +108,7 @@
       <div class="reel__body">
         <h3>${esc(r.title)}</h3>
         <p>${esc(r.desc)}</p>
+        ${rolyHTML(r)}
         <span class="tags">${(r.tags || []).map(x => `<span>${esc(x)}</span>`).join('')}</span>
         <div class="reel__tools">
           <button class="tool" data-act="sound" aria-label="${esc(T.soundOn)}">${icon.mute}<span>${esc(T.sound)}</span></button>
@@ -92,6 +117,20 @@
       </div>
       <span class="reel__line"></span>
     </article>`).join('');
+
+    /* Vysvetlivka pod pásom. Má zmysel len vtedy, keď je čo vysvetľovať. */
+    (() => {
+      const kam = document.querySelector('#reels');
+      if (!kam || kam.querySelector('.legenda')) return;
+      if (!REELS.some(r => r && r.roles && ROLY.some(([k]) => r.roles[k]))) return;
+      const l = document.createElement('p');
+      l.className = 'legenda';
+      l.innerHTML =
+        '<span class="legenda__klic"><b>Biela</b> ikona = robil som to ja, sivá = nie.</span>' +
+        ROLY.map(([, nazov, svg]) =>
+          '<span class="legenda__polozka">' + svg + esc(nazov) + '</span>').join('');
+      kam.insertAdjacentElement('afterend', l);
+    })();
 
     cards  = $$('.reel', rail);
     videos = $$('.reel video', rail);

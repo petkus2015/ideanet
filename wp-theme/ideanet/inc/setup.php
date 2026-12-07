@@ -102,6 +102,25 @@ add_filter( 'wp_resource_hints', 'ideanet_preconnect', 10, 2 );
  *
  * @return array
  */
+/**
+ * Čo na videu robil sám.
+ *
+ * Vracia všetkých šesť rolí, aj tie nezaškrtnuté — JavaScript z nich
+ * kreslí celý riadok ikon a potrebuje vedieť, ktoré sú sivé.
+ *
+ * @param int $post_id ID reelu.
+ * @return array<string,bool>
+ */
+function ideanet_reel_roly( $post_id ) {
+	$out = array();
+
+	foreach ( array( 'napad', 'kamera', 'strih', 'post', 'fx', 'ai' ) as $kluc ) {
+		$out[ $kluc ] = (bool) ideanet_meta( $post_id, 'r_' . $kluc );
+	}
+
+	return $out;
+}
+
 function ideanet_js_data() {
 	$reels = array();
 
@@ -118,6 +137,7 @@ function ideanet_js_data() {
 			'video'  => ideanet_media_url( ideanet_meta( $post->ID, 'video' ) ),
 			'webm'   => ideanet_media_url( ideanet_meta( $post->ID, 'webm' ) ),
 			'tags'   => array_values( array_filter( array_map( 'trim', preg_split( '/\R/', ideanet_meta( $post->ID, 'tags' ) ) ) ) ),
+			'roles'  => ideanet_reel_roly( $post->ID ),
 		);
 	}
 
