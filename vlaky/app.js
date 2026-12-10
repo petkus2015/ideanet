@@ -38,7 +38,7 @@
   ];
   // poradie „rýchliky a expresy prvé“
   const FAST_RANK = { r: 0, ex: 0, int: 1, reg: 2, other: 3 };
-  const QUICK_STATIONS = CFG.quickStations?.length ? CFG.quickStations : ['Bratislava', 'Žilina', 'Košice', 'Banská Bystrica', 'Poprad-Tatry', 'Nové Zámky'];
+  const QUICK_STATIONS = CFG.quickStations?.length ? CFG.quickStations : ['Bratislava', 'Žilina', 'Košice', 'Banská Bystrica', 'Poprad-Tatry'];
   // malé „rj“/„rjx“ sú railjety ÖBB (medzinárodné), veľké „RJ“ je RegioJet: preto sa porovnáva aj presný tvar
   const TYPE_EXACT = new Map(GROUPS.flatMap(g => g.types.filter(t => t === t.toLowerCase()).map(t => [t, g.id])));
   const TYPE_GROUP = new Map(GROUPS.flatMap(g => g.types.filter(t => t !== t.toLowerCase()).map(t => [t.toUpperCase(), g.id])));
