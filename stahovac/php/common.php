@@ -188,6 +188,27 @@ function ytdlp_cmd(): ?array
 }
 
 /** Deno – JavaScript runtime, ktorý yt-dlp potrebuje pre YouTube (od konca 2025). */
+/**
+ * Na pozadí aktualizuje yt-dlp na najnovšie nočné zostavenie (najrýchlejšie opravy pre YouTube),
+ * najviac raz za $minAge sekúnd.
+ */
+function update_ytdlp_bg(int $minAge): void
+{
+    $stamp = DATA_DIR . '/ytdlp-update.stamp';
+    $cmd = ytdlp_cmd();
+    if (!$cmd || (is_file($stamp) && time() - filemtime($stamp) < $minAge)) {
+        return;
+    }
+    @touch($stamp);
+    $arg = static fn(array $a) => implode(' ', array_map('escapeshellarg', $a));
+    $sh = '(' . $arg(array_merge($cmd, ['--update-to', 'nightly'])) . ' || ' . $arg(array_merge($cmd, ['-U'])) . ') > /dev/null 2>&1';
+    // "&" pošle aktualizáciu na pozadie, takže PHP nečaká na jej koniec
+    $proc = @proc_open('nohup sh -c ' . escapeshellarg($sh) . ' > /dev/null 2>&1 &', [], $pipes);
+    if (is_resource($proc)) {
+        proc_close($proc);
+    }
+}
+
 function deno_path(): ?string
 {
     if (!can_run()) {

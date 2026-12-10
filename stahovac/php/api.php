@@ -267,6 +267,7 @@ function api_info(array $in): array
             return info_from_ytdlp($info, $platform, $url);
         }
         if (!in_array($platform, ['tiktok', 'facebook', 'x'], true)) {
+            update_ytdlp_bg(6 * 3600);   // chyba môže znamenať zastaraný yt-dlp – skúsime novší
             throw new UserError(friendly_error($err ?: $out), 422);
         }
         // TikTok, Facebook a X: skúsime ešte čisté PHP
@@ -1261,16 +1262,6 @@ function cleanup(): void
             @unlink($f);
         }
     }
-    // yt-dlp raz týždenne aktualizujeme (platformy často menia stránky)
-    $engine = BIN_DIR . '/engine.json';
-    if (is_file($engine) && $now - filemtime($engine) > 7 * 86400 && can_run()) {
-        touch($engine);
-        $cmd = json_decode((string) file_get_contents($engine), true)['cmd'] ?? null;
-        if ($cmd) {
-            $proc = proc_open('nohup ' . implode(' ', array_map('escapeshellarg', array_merge($cmd, ['-U']))) . ' > /dev/null 2>&1 &', [], $pipes);
-            if (is_resource($proc)) {
-                proc_close($proc);
-            }
-        }
-    }
+    // yt-dlp aktualizujeme každý deň (platformy často menia stránky)
+    update_ytdlp_bg(86400);
 }

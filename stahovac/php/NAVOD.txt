@@ -42,7 +42,7 @@ Bezpečnosť (zapnutá automaticky, nič netreba nastavovať):
 
 Poznámky:
 - Stiahnuté súbory sa na serveri mažú po 30 minútach (priečinok data/).
-- yt-dlp sa raz týždenne aktualizuje sám; ručne cez setup.php → „Aktualizovať“.
+- yt-dlp sa každý deň aktualizuje sám (nočné zostavenie) a aj hneď po chybe YouTube; ručne cez setup.php → „Preinštalovať yt-dlp“ (funguje aj pri zamknutom nastavení), „Otestovať YouTube“ ukáže presnú chybu.
 - Instagram a Facebook niekedy blokujú servery hostingov. Vtedy pomôže
   aktualizácia yt-dlp alebo iný server.
 - Sťahujte len obsah, ku ktorému máte práva, alebo na osobné použitie.

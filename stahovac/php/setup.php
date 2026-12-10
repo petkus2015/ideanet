@@ -33,26 +33,38 @@ function install_ytdlp(array &$messages): void
         $messages[] = ['err', 'Automatická inštalácia je pripravená pre Linux hosting (' . PHP_OS_FAMILY . ' nie je podporovaný).'];
         return;
     }
-    $base = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/';
+    // nočné zostavenie má opravy pre YouTube najskôr; keď zlyhá, použije sa stabilná verzia
+    $bases = [
+        'https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/',
+        'https://github.com/yt-dlp/yt-dlp/releases/latest/download/',
+    ];
+    $base = $bases[1];
     // 1) samostatný program (nepotrebuje Python)
     $bin = BIN_DIR . '/yt-dlp';
     $name = arch() === 'aarch64' ? 'yt-dlp_linux_aarch64' : 'yt-dlp_linux';
-    $downloaded = http_download($base . $name, $bin . '.new') && filesize($bin . '.new') > 1000000;
-    if ($downloaded) {
-        rename($bin . '.new', $bin);
-        chmod($bin, 0755);
-        if ($v = try_ytdlp([$bin])) {
+    $downloaded = false;
+    foreach ($bases as $b) {
+        @unlink($bin . '.new');
+        if (!http_download($b . $name, $bin . '.new') || filesize($bin . '.new') < 1000000) {
+            continue;
+        }
+        $downloaded = true;
+        chmod($bin . '.new', 0755);
+        if ($v = try_ytdlp([$bin . '.new'])) {
+            rename($bin . '.new', $bin);
+            @unlink(BIN_DIR . '/yt-dlp.pyz');
             file_put_contents(BIN_DIR . '/engine.json', json_encode(['cmd' => [$bin], 'version' => $v]));
-            $messages[] = ['ok', "yt-dlp $v nainštalovaný."];
+            $messages[] = ['ok', "yt-dlp $v nainštalovaný nanovo."];
             return;
         }
     }
+    @unlink($bin . '.new');
     // 2) verzia pre Python (ak ho hosting má)
     foreach (['python3', '/usr/bin/python3', '/usr/local/bin/python3'] as $py) {
         [$c, $o] = run([$py, '-c', 'import sys;print(sys.version_info >= (3, 9))'], 20);
         if ($c === 0 && trim($o) === 'True') {
             $zip = BIN_DIR . '/yt-dlp.pyz';
-            if (http_download($base . 'yt-dlp', $zip) && ($v = try_ytdlp([$py, $zip]))) {
+            if ((http_download($bases[0] . 'yt-dlp', $zip) || http_download($base . 'yt-dlp', $zip)) && ($v = try_ytdlp([$py, $zip]))) {
                 file_put_contents(BIN_DIR . '/engine.json', json_encode(['cmd' => [$py, $zip], 'version' => $v]));
                 $messages[] = ['ok', "yt-dlp $v nainštalovaný (cez Python)."];
                 return;
@@ -179,6 +191,33 @@ function test_proxy(?string $proxy, array &$messages): void
     }
 }
 
+/** Skúšobné načítanie YouTube videa – ukáže, čo presne yt-dlp hlási. */
+function test_youtube(array &$messages): void
+{
+    $cmd = ytdlp_cmd();
+    if (!$cmd) {
+        $messages[] = ['err', 'yt-dlp nie je nainštalovaný.'];
+        return;
+    }
+    $messages[] = ['ok', 'yt-dlp verzia: ' . (try_ytdlp($cmd) ?? 'nedá sa spustiť') . (deno_path() ? ', Deno: áno' : ', Deno: CHÝBA') . (cookies_present() ? ', prihlásenie (cookies): áno' : '')];
+    $base = array_merge($cmd, ytdlp_js_args(), ytdlp_cookie_args());
+    $tail = ['--simulate', '--no-playlist', '--no-warnings', '--no-cache-dir', '--socket-timeout', '20', '--', 'https://www.youtube.com/watch?v=jNQXAC9IVRw'];
+    foreach (['' => 'priamo', 'client:android_vr' => 'záložný klient', 'proxy' => 'cez proxy'] as $route => $label) {
+        if ($route === 'proxy' && !proxy_url()) {
+            continue;
+        }
+        [$code, $out, $err] = run(array_merge($base, route_args($route), $tail), 90);
+        if ($code === 0) {
+            $messages[] = ['ok', "YouTube ($label): funguje."];
+            return;
+        }
+        $lines = array_values(array_filter(array_map('trim', explode("\n", (string) $err)), fn($l) => str_starts_with($l, 'ERROR')));
+        $msg = $lines ? end($lines) : ('kód ' . $code);
+        $msg = preg_replace('#//[^/@\s]+@#', '//***@', $msg);   // skryje heslo proxy
+        $messages[] = ['err', "YouTube ($label): " . mb_substr($msg, 0, 300)];
+    }
+}
+
 security_headers();
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 // po úspešnej inštalácii sa setup zamkne – odomknete ho zmazaním súboru data/setup.lock cez FTP
@@ -196,6 +235,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     if ($action === 'proxy_test') {            // test nič nemení, smie aj pri zamknutom nastavení
         test_proxy(proxy_url(), $messages);
+    } elseif ($action === 'yt_test') {
+        test_youtube($messages);
+    } elseif ($action === 'ytdlp_reinstall') { // len stiahne oficiálny yt-dlp a Deno z GitHubu – smie aj zamknuté
+        install_ytdlp($messages);
+        install_deno($messages);
+        @touch(DATA_DIR . '/ytdlp-update.stamp');
+        if (ytdlp_cmd()) {
+            test_youtube($messages);
+        }
     } elseif ($locked) {
         $messages[] = ['err', 'Nastavenie je zamknuté. Na odomknutie zmažte cez FTP súbor data/setup.lock.'];
     } else {
@@ -239,7 +287,7 @@ $writable = is_writable(DATA_DIR) && is_writable(BIN_DIR);
 $checks[] = ['Zápis do priečinkov data/ a bin/', $writable, $writable ? 'Áno' : 'Nastavte práva 755 (cez FTP klienta)', true];
 $checks[] = ['Spúšťanie programov (proc_open)', can_run(), can_run() ? 'Povolené' : 'Zakázané – pôjde TikTok a Facebook', false];
 $ytdlp = ytdlp_cmd();
-$ytv = $ytdlp ? (json_decode((string) file_get_contents(BIN_DIR . '/engine.json'), true)['version'] ?? '?') : null;
+$ytv = $ytdlp ? (try_ytdlp($ytdlp) ?? (json_decode((string) file_get_contents(BIN_DIR . '/engine.json'), true)['version'] ?? '?')) : null;
 $checks[] = ['yt-dlp (YouTube, Instagram, Facebook, X, Reddit)', (bool) $ytdlp, $ytdlp ? "Verzia $ytv" : 'Nenainštalovaný', false];
 $ff = ffmpeg_path();
 $checks[] = ['ffmpeg (spájanie obrazu a zvuku)', (bool) $ff, $ff ? 'Nájdený' : 'Nenainštalovaný – YouTube len v nižšej kvalite', false];
@@ -296,8 +344,13 @@ $ready = $checks[0][1] && $checks[1][1] && $checks[2][1];
   <?php if ($ready && $locked): ?>
   <section class="card">
     <b>Nastavenie je zamknuté</b>
-    <p>Kvôli bezpečnosti sa nástroje nedajú preinštalovať cez web. yt-dlp sa aktualizuje sám raz týždenne.
-      Ak chcete inštaláciu zopakovať, zmažte cez FTP súbor <code>data/setup.lock</code> a obnovte túto stránku.</p>
+    <p>yt-dlp sa aktualizuje sám každý deň a hneď po chybe YouTube. Ak YouTube nejde, preinštalujte ho tu
+      (stiahne najnovší yt-dlp a Deno z GitHubu, trvá asi minútu). ffmpeg a proxy sa menia po zmazaní
+      <code>data/setup.lock</code> cez FTP.</p>
+    <form method="post">
+      <button name="action" value="ytdlp_reinstall">Preinštalovať yt-dlp</button>
+      <button class="ghost" name="action" value="yt_test">Otestovať YouTube</button>
+    </form>
   </section>
   <?php elseif ($ready): ?>
   <section class="card">
