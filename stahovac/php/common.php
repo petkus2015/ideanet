@@ -209,6 +209,109 @@ function update_ytdlp_bg(int $minAge): void
     }
 }
 
+// ------------------------------------------------------------------ záložná služba (cobalt)
+
+/**
+ * Druhý spôsob sťahovania z YouTube: služba s rozhraním cobalt (vlastná inštancia alebo
+ * inštancia s API kľúčom). Uložená v data/cobalt.php: riadok s exit, adresa, voliteľne kľúč.
+ */
+const COBALT_FILE = DATA_DIR . '/cobalt.php';
+
+function cobalt_config(bool $fresh = false): ?array
+{
+    static $cfg = false;
+    if ($cfg !== false && !$fresh) {
+        return $cfg;
+    }
+    $cfg = null;
+    if (is_file(COBALT_FILE)) {
+        $lines = array_values(array_filter(array_map('trim', file(COBALT_FILE) ?: []),
+            fn($l) => $l !== '' && !str_starts_with($l, '<?') && !str_starts_with($l, '#')));
+        if ($lines && preg_match('#^https?://#i', $lines[0])) {
+            $cfg = ['url' => rtrim($lines[0], '/') . '/', 'key' => $lines[1] ?? ''];
+        }
+    }
+    return $cfg;
+}
+
+function validate_cobalt_url(string $url): string
+{
+    $url = trim($url);
+    $u = parse_url($url);
+    if (!$u || !in_array(strtolower($u['scheme'] ?? ''), ['https', 'http'], true) || empty($u['host'])
+        || isset($u['user']) || isset($u['query']) || isset($u['fragment'])) {
+        throw new UserError('Adresa služby musí vyzerať ako https://server.sk/');
+    }
+    return rtrim($url, '/') . '/';
+}
+
+function save_cobalt(string $url, string $key): void
+{
+    $key = trim($key);
+    if ($key !== '' && !preg_match('#^[\w.\-]{8,200}$#', $key)) {
+        throw new UserError('API kľúč obsahuje nepovolené znaky.');
+    }
+    file_put_contents(COBALT_FILE, "<?php exit; ?>\n" . validate_cobalt_url($url) . "\n" . $key . "\n", LOCK_EX);
+    @chmod(COBALT_FILE, 0600);
+}
+
+function clear_cobalt(): void
+{
+    @unlink(COBALT_FILE);
+}
+
+/**
+ * Pošle odkaz službe a vráti jej odpoveď (status tunnel/redirect/local-processing/picker/error).
+ * $opts: videoQuality, downloadMode (auto/audio)…
+ */
+function cobalt_request(string $videoUrl, array $opts = []): array
+{
+    $cfg = cobalt_config();
+    if (!$cfg) {
+        throw new UserError('Záložná služba nie je nastavená.', 503);
+    }
+    $headers = ['Accept: application/json', 'Content-Type: application/json'];
+    if ($cfg['key'] !== '') {
+        $headers[] = 'Authorization: Api-Key ' . $cfg['key'];
+    }
+    $body = json_encode(array_merge(['url' => $videoUrl, 'videoQuality' => '1080', 'youtubeVideoCodec' => 'h264',
+        'downloadMode' => 'auto', 'audioFormat' => 'best', 'filenameStyle' => 'basic', 'alwaysProxy' => true], $opts));
+    try {
+        [$code, $resp, , $err] = safe_curl($cfg['url'], [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body,
+            CURLOPT_HTTPHEADER => $headers, CURLOPT_TIMEOUT => 60, CURLOPT_MAXFILESIZE => 1024 * 1024]);
+    } catch (UserError $e) {
+        return ['status' => 'error', 'error' => ['code' => 'unreachable']];
+    }
+    $j = json_decode((string) $resp, true);
+    if (!is_array($j)) {
+        return ['status' => 'error', 'error' => ['code' => $err ? 'unreachable' : 'http.' . $code]];
+    }
+    return $j;
+}
+
+/** Z odpovede služby urobí zoznam častí na stiahnutie (1 súbor, alebo obraz + zvuk na spojenie). */
+function cobalt_parts(array $r, bool $audio): array
+{
+    $st = $r['status'] ?? '';
+    if ($st === 'tunnel' || $st === 'redirect') {
+        return [['urls' => [(string) $r['url']], 'file' => $audio ? 'out.m4a' : 'out.mp4', 'size' => null]];
+    }
+    if ($st === 'local-processing' && !empty($r['tunnel']) && is_array($r['tunnel'])) {
+        $t = array_values($r['tunnel']);
+        if (count($t) >= 2 && !$audio) {
+            return [['urls' => [(string) $t[0]], 'file' => 'v.mp4', 'size' => null],
+                ['urls' => [(string) $t[1]], 'file' => 'a.m4a', 'size' => null]];
+        }
+        return [['urls' => [(string) $t[0]], 'file' => $audio ? 'out.m4a' : 'out.mp4', 'size' => null]];
+    }
+    $code = (string) ($r['error']['code'] ?? $st);
+    error_log('stahovac: záložná služba odmietla: ' . $code);
+    if (str_contains($code, 'auth') || str_contains($code, 'api.key')) {
+        throw new UserError('Záložná služba odmietla prístup (skontrolujte API kľúč v setup.php).', 502);
+    }
+    throw new UserError('Záložná služba video nestiahla. Skúste to o chvíľu znova.', 502);
+}
+
 function deno_path(): ?string
 {
     if (!can_run()) {
@@ -492,6 +595,12 @@ function fetch_target(string $url): array
     }
     $ok = false;
     $allowed = defined('STAHOVAC_SETUP') ? array_merge(FETCH_HOSTS, SETUP_HOSTS) : FETCH_HOSTS;
+    $cb = cobalt_config();
+    $cbHost = $cb ? strtolower((string) parse_url($cb['url'], PHP_URL_HOST)) : '';
+    $cbPort = $cb ? (int) (parse_url($cb['url'], PHP_URL_PORT) ?: 0) : 0;
+    if ($cbHost !== '') {
+        $allowed[] = $cbHost;   // záložná služba, ktorú nastavil správca
+    }
     foreach ($allowed as $d) {
         if ($host === $d || str_ends_with($host, '.' . $d)) {
             $ok = true;
@@ -502,7 +611,7 @@ function fetch_target(string $url): array
         throw new UserError('Odkaz vedie mimo podporovanú platformu.', 400);
     }
     $port = (int) ($u['port'] ?? ($scheme === 'https' ? 443 : 80));
-    if (!in_array($port, [80, 443], true)) {
+    if (!in_array($port, [80, 443], true) && !($cbPort && $port === $cbPort && $host === $cbHost)) {
         throw new UserError('Neplatná adresa.', 400);
     }
     // za proxy (niektoré hostingy) rieši DNS aj odchádzajúce spojenia proxy

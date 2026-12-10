@@ -216,6 +216,34 @@ function test_youtube(array &$messages): void
         $msg = preg_replace('#//[^/@\s]+@#', '//***@', $msg);   // skryje heslo proxy
         $messages[] = ['err', "YouTube ($label): " . mb_substr($msg, 0, 300)];
     }
+    if (cobalt_config(true)) {
+        test_cobalt($messages);
+    }
+}
+
+/** Skúsi stiahnuť testovacie video cez záložnú službu. */
+function test_cobalt(array &$messages): void
+{
+    $cfg = cobalt_config(true);
+    if (!$cfg) {
+        $messages[] = ['err', 'Záložná služba nie je nastavená.'];
+        return;
+    }
+    $r = cobalt_request('https://www.youtube.com/watch?v=jNQXAC9IVRw', ['videoQuality' => '360']);
+    try {
+        $parts = cobalt_parts($r, false);
+    } catch (UserError $e) {
+        $code = (string) ($r['error']['code'] ?? 'neznáma chyba');
+        $messages[] = ['err', 'Záložná služba: ' . ($code === 'unreachable' ? 'nedá sa k nej pripojiť.' : "odmietla ($code).")];
+        return;
+    }
+    $tmp = DATA_DIR . '/tmp/cobalt-test.bin';
+    $ok = http_download($parts[0]['urls'][0], $tmp);
+    $size = $ok ? (int) filesize($tmp) : 0;
+    @unlink($tmp);
+    $messages[] = $ok && $size > 10000
+        ? ['ok', 'Záložná služba funguje – testovacie video stiahnuté (' . round($size / 1048576, 1) . ' MB).']
+        : ['err', 'Záložná služba odpovedala, ale video sa z nej nepodarilo stiahnuť.'];
 }
 
 security_headers();
@@ -235,6 +263,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     if ($action === 'proxy_test') {            // test nič nemení, smie aj pri zamknutom nastavení
         test_proxy(proxy_url(), $messages);
+    } elseif ($action === 'cobalt_test') {
+        test_cobalt($messages);
     } elseif ($action === 'yt_test') {
         test_youtube($messages);
     } elseif ($action === 'ytdlp_reinstall') { // len stiahne oficiálny yt-dlp a Deno z GitHubu – smie aj zamknuté
@@ -266,6 +296,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $messages[] = ['err', $e->getMessage()];
             }
         }
+        if ($action === 'cobalt_save') {
+            try {
+                save_cobalt((string) ($_POST['cobalt_url'] ?? ''), (string) ($_POST['cobalt_key'] ?? ''));
+                $messages[] = ['ok', 'Záložná služba uložená.'];
+                test_cobalt($messages);
+            } catch (UserError $e) {
+                $messages[] = ['err', $e->getMessage()];
+            }
+        }
+        if ($action === 'cobalt_clear') {
+            clear_cobalt();
+            $messages[] = ['ok', 'Záložná služba zmazaná.'];
+        }
         if ($action === 'proxy_clear') {
             clear_proxy();
             $messages[] = ['ok', 'Proxy zmazaná. YouTube sa sťahuje priamo zo servera.'];
@@ -278,6 +321,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $proxyNow = read_proxy_file();
+$cobaltNow = cobalt_config(true);
 
 // ------------------------------------------------------------------ kontroly
 $checks = [];
@@ -385,6 +429,32 @@ $ready = $checks[0][1] && $checks[1][1] && $checks[2][1];
     <?php endif; ?>
     <?php if ($proxyNow): ?>
     <form method="post"><button class="ghost" name="action" value="proxy_test">Otestovať proxy</button></form>
+    <?php endif; ?>
+  </section>
+
+  <section class="card">
+    <b>Záložná služba pre YouTube (druhý spôsob)</b>
+    <p>Keď YouTube odmietne server aj všetky náhradné spôsoby, video stiahne cudzia služba s rozhraním
+      <a href="https://github.com/imputnet/cobalt" rel="noopener" style="color:inherit">cobalt</a> – vlastná inštancia
+      (napr. na domácom počítači alebo VPS) alebo inštancia, ktorá vám dala API kľúč. Server od nej video prevezme
+      a pošle návštevníkovi ako doteraz.</p>
+    <div class="row <?= $cobaltNow ? 'ok' : 'opt' ?>">
+      <span class="dot"><?= $cobaltNow ? '✓' : '!' ?></span>
+      <div><b><?= $cobaltNow ? 'Nastavená' : 'Nenastavená' ?></b><span><?= $cobaltNow ? htmlspecialchars($cobaltNow['url']) . ($cobaltNow['key'] !== '' ? ' (s API kľúčom)' : '') : 'Bez nej YouTube závisí len od servera' ?></span></div>
+    </div>
+    <?php if (!$locked): ?>
+    <form method="post">
+      <input type="text" name="cobalt_url" placeholder="https://cobalt.vasa-domena.sk/" autocomplete="off" spellcheck="false" aria-label="Adresa služby">
+      <input type="text" name="cobalt_key" placeholder="API kľúč (ak ho služba vyžaduje)" autocomplete="off" spellcheck="false" aria-label="API kľúč">
+      <button name="action" value="cobalt_save">Uložiť a otestovať</button>
+      <?php if ($cobaltNow): ?><button class="ghost" name="action" value="cobalt_clear">Zmazať</button><?php endif; ?>
+    </form>
+    <?php else: ?>
+    <p>Na zmenu zmažte cez FTP súbor <code>data/setup.lock</code>, alebo nahrajte súbor <code>data/cobalt.php</code>
+      s riadkami: <code>&lt;?php exit; ?&gt;</code>, adresa služby a (ak treba) API kľúč.</p>
+    <?php endif; ?>
+    <?php if ($cobaltNow): ?>
+    <form method="post"><button class="ghost" name="action" value="cobalt_test">Otestovať službu</button></form>
     <?php endif; ?>
   </section>
 

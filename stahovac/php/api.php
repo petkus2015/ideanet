@@ -266,11 +266,18 @@ function api_info(array $in): array
         if (is_array($info)) {
             return info_from_ytdlp($info, $platform, $url);
         }
+        if ($platform === 'youtube' && cobalt_config()) {
+            update_ytdlp_bg(6 * 3600);
+            return info_from_cobalt($url);   // 4) druhý spôsob: záložná služba
+        }
         if (!in_array($platform, ['tiktok', 'facebook', 'x'], true)) {
             update_ytdlp_bg(6 * 3600);   // chyba môže znamenať zastaraný yt-dlp – skúsime novší
             throw new UserError(friendly_error($err ?: $out), 422);
         }
         // TikTok, Facebook a X: skúsime ešte čisté PHP
+    }
+    if ($platform === 'youtube' && cobalt_config()) {
+        return info_from_cobalt($url);
     }
     if ($platform === 'tiktok') {
         return info_from_tiktok($url);
@@ -750,6 +757,36 @@ function info_from_x(string $url): array
     ];
 }
 
+/** YouTube cez záložnú službu: názov a náhľad z oEmbed, kvality podľa toho, čo služba vie. */
+function info_from_cobalt(string $url): array
+{
+    if (!preg_match('#(?:v=|youtu\.be/|shorts/|embed/|live/)([\w-]{11})#', $url, $m)) {
+        throw new UserError('Odkaz na YouTube video sa nepodarilo rozpoznať.', 422);
+    }
+    $vid = $m[1];
+    $url = 'https://www.youtube.com/watch?v=' . $vid;
+    // overíme, že služba video naozaj vydá (inak by používateľ čakal zbytočne)
+    $probe = cobalt_request($url, ['videoQuality' => '360']);
+    cobalt_parts($probe, false);
+    [$c, $b] = http_get('https://www.youtube.com/oembed?format=json&url=' . rawurlencode($url), [], null, 15);
+    $o = $c === 200 ? (json_decode($b, true) ?: []) : [];
+    $title = clean_title((string) ($o['title'] ?? ($probe['filename'] ?? ''))) ?: 'YouTube video';
+    $mk = fn(string $q, string $id, string $label, string $hint) => ['id' => $id, 'label' => $label, 'hint' => $hint,
+        'width' => null, 'height' => (int) $q, 'fps' => null, 'codec' => 'H.264', 'size' => null, 'spec' => 'cb:' . $q];
+    $options = [
+        $mk('1080', 'original', 'Originál', 'Najvyššia kvalita, bez prekódovania'),
+        $mk('720', 'r720', '720p', 'Menší súbor'),
+        $mk('480', 'r480', '480p', 'Menší súbor'),
+        $mk('360', 'r360', '360p', 'Menší súbor'),
+    ];
+    $options = array_merge($options, audio_options('cb:audio', null, 'aac', null));
+    return [
+        'platform' => 'youtube', 'url' => $url, 'title' => $title, 'uploader' => $o['author_name'] ?? null,
+        'duration' => null, 'thumbnail' => register_thumb('https://i.ytimg.com/vi/' . $vid . '/hqdefault.jpg'),
+        'width' => null, 'height' => 1080, 'options' => $options,
+    ];
+}
+
 // =================================================================== sťahovanie
 
 /** Úloha ešte beží: nemá výsledok a niečo do nej zapísala za posledné 3 minúty (spadnutá úloha neblokuje). */
@@ -819,7 +856,7 @@ function api_download(array $in): void
         fclose($lock);
     }
 
-    if (str_starts_with($spec, 'tt:') || str_starts_with($spec, 'fb:') || str_starts_with($spec, 'xx:')) {
+    if (preg_match('#^(tt|fb|xx|cb):#', $spec)) {
         $meta['engine'] = 'php';
         save_json("$dir/meta.json", $meta);
         respond_and_continue(['id' => $id]);
@@ -942,6 +979,16 @@ function php_plan(array $meta, string $jar): array
         return ['title' => (string) ($item['desc'] ?? 'TikTok video'), 'id' => (string) ($item['id'] ?? ''),
             'headers' => ['Referer: https://www.tiktok.com/'],
             'parts' => [['urls' => $sel['urls'], 'file' => 'out.mp4', 'size' => $sel['size']]]];
+    }
+    if (str_starts_with($spec, 'cb:')) {
+        $q = substr($spec, 3);
+        $audio = $q === 'audio';
+        $r = cobalt_request($meta['url'], $audio ? ['downloadMode' => 'audio']
+            : ['videoQuality' => in_array($q, ['1080', '720', '480', '360'], true) ? $q : '1080']);
+        [$c, $b] = http_get('https://www.youtube.com/oembed?format=json&url=' . rawurlencode($meta['url']), [], null, 15);
+        $title = $c === 200 ? clean_title((string) (json_decode($b, true)['title'] ?? '')) : '';
+        return ['title' => $title ?: 'YouTube video', 'id' => (string) preg_replace('#.*v=#', '', $meta['url']),
+            'headers' => [], 'parts' => cobalt_parts($r, $audio)];
     }
     if (str_starts_with($spec, 'xx:')) {
         $x = x_item($meta['url']);
@@ -1111,6 +1158,32 @@ function job_status(string $id): array
         $file = out_file($dir);
         if ($exit === '0' && $file) {
             return ['status' => 'done', 'percent' => 100, 'filename' => download_name($dir, $file), 'size' => filesize($file)];
+        }
+        if (($meta['engine'] ?? '') === 'ytdlp' && ($meta['platform'] ?? '') === 'youtube' && cobalt_config()
+            && @mkdir("$dir/cbretry")) {
+            // yt-dlp zo servera nestiahol → druhý pokus cez záložnú službu (len raz, len jedna požiadavka)
+            preg_match('/height<=?(\d+)/', (string) $meta['spec'], $h);
+            $want = (int) ($h[1] ?? 1080);
+            $q = 'audio';
+            if (empty($meta['audio'])) {
+                $q = '360';
+                foreach (['1080', '720', '480'] as $c) {
+                    if ($want >= (int) $c) {
+                        $q = $c;
+                        break;
+                    }
+                }
+            }
+            foreach (glob("$dir/*") ?: [] as $f) {
+                if (is_file($f) && basename($f) !== 'meta.json') {
+                    @unlink($f);
+                }
+            }
+            $meta = array_merge($meta, ['engine' => 'php', 'spec' => "cb:$q"]);
+            save_json("$dir/meta.json", $meta);
+            respond_and_continue(['status' => 'queued', 'percent' => 0]);
+            run_php_job($id, $meta);
+            exit;
         }
         if (is_file("$dir/error.txt")) {
             return ['status' => 'error', 'error' => file_get_contents("$dir/error.txt")];

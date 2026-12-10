@@ -76,3 +76,21 @@ Proxy pre YouTube – sťahovanie bez prihlásenia:
     http://meno:heslo@server:port
   (prvý riadok zabezpečí, že sa heslo nedá prečítať cez web).
 - Rezidenčné proxy sa zvyčajne platia za prenesené dáta – celé video ide cez ňu.
+
+Záložná služba pre YouTube (druhý spôsob, cobalt):
+- Keď YouTube odmietne server, priame aj náhradné spôsoby aj proxy, aplikácia
+  pošle odkaz službe s rozhraním cobalt (github.com/imputnet/cobalt). Tá video
+  stiahne zo svojej IP adresy, server ho od nej prevezme a návštevník ho dostane
+  ako zvyčajne (MP4 1080p/720p/480p/360p, MP3, WAV). Použije sa aj vtedy, keď
+  sa načítanie podarí, ale samotné sťahovanie z YouTube zlyhá.
+- Kde ju vziať:
+  a) vlastná inštancia – cobalt beží v Dockeri; najlepšie na počítači alebo
+     mini-PC doma (domáca IP YouTube neblokuje), sprístupnená cez napr.
+     Cloudflare Tunnel na adrese https://cobalt.vasa-domena.sk/,
+  b) cudzia inštancia, ktorá vám dá API kľúč.
+- Nastavenie: setup.php → „Záložná služba pre YouTube“ → adresa a API kľúč
+  → „Uložiť a otestovať“. Pri zamknutom setupe nahrajte cez FTP data/cobalt.php:
+    <?php exit; ?>
+    https://cobalt.vasa-domena.sk/
+    API-KLUC (tento riadok vynechajte, ak služba kľúč nechce)
+- „Otestovať službu“ stiahne skúšobné video a povie, či služba funguje.
