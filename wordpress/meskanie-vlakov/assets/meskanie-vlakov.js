@@ -1169,6 +1169,28 @@
     renderDist(); renderList(); renderDots();
   }
 
+  // Niektoré témy a vložené skripty zachytia kliknutia na úrovni dokumentu a zastavia ich (stopPropagation),
+  // takže sa nedostanú do tabule v Shadow DOM: tlačidlá staníc potom „nereagovali“. Takéto zastavené kliknutie
+  // zopakujeme vo vnútri Shadow DOM (composed: false), kam už cudzie skripty nedosiahnu.
+  function guardClicks() {
+    if (!CFG.root || typeof window === 'undefined') return;
+    window.addEventListener('click', e => {
+      if (e.mvReplay || typeof e.composedPath !== 'function') return;
+      const path = e.composedPath();
+      if (!path.includes(HOST) || !(path[0] instanceof Element)) return;
+      let seen = false;
+      const mark = () => { seen = true; };
+      ROOT.addEventListener('click', mark, true);
+      setTimeout(() => {
+        ROOT.removeEventListener('click', mark, true);
+        if (seen || !path[0].isConnected) return;
+        const ev = new MouseEvent('click', { bubbles: true, cancelable: true, composed: false });
+        ev.mvReplay = true;
+        path[0].dispatchEvent(ev);
+      }, 0);
+    }, true);
+  }
+
   function bind() {
     $('quick').addEventListener('click', e => {
       const b = e.target.closest('[data-station]');
@@ -1423,6 +1445,7 @@
   }
   setBig(store.get('big') === '1');
   drawBase();
+  guardClicks();
   bind();
   load();
   setInterval(tick, 1000);
