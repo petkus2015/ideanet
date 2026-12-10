@@ -8,6 +8,16 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.31.0
+
+- Nadpis v úvodnej obrazovke je **v jednej farbe** — posledná časť už
+  nemá farebný prechod.
+- **Bodka na konci sa nedopĺňa.** Keď ju chcete, napíšte si ju rovno
+  do poľa *Nadpis — koniec druhého riadku* v Prispôsobiť. Doterajší
+  nadpis bez nej teda ostane bez nej.
+- Pole sa volalo *Nadpis — farebná časť*; farebné už nie je nič, tak
+  sa volá podľa toho, kde sedí.
+
 ## 1.30.0
 
 - Siedma ikona — **Dron**. Je hneď za kamerou, je to tiež natáčanie.

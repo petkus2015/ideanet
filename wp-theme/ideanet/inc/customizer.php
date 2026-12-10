@@ -44,7 +44,7 @@ function ideanet_customizer_map() {
 				'hero_eyebrow'  => array( __( 'Riadok nad nadpisom', 'ideanet' ), 'text' ),
 				'hero_title'    => array( __( 'Nadpis — prvý riadok', 'ideanet' ), 'text' ),
 				'hero_title_2'  => array( __( 'Nadpis — druhý riadok', 'ideanet' ), 'text' ),
-				'hero_title_hl' => array( __( 'Nadpis — farebná časť', 'ideanet' ), 'text', __( 'Doplní sa na koniec druhého riadku.', 'ideanet' ) ),
+				'hero_title_hl' => array( __( 'Nadpis — koniec druhého riadku', 'ideanet' ), 'text', __( 'Doplní sa za druhý riadok. Bodku ani inú interpunkciu nedopĺňame — napíšte si ju sem, ak ju chcete.', 'ideanet' ) ),
 				'hero_lead'     => array( __( 'Odsek pod nadpisom', 'ideanet' ), 'area' ),
 				'hero_flow'     => array( __( 'Štyri kroky v úvode', 'ideanet' ), 'area', $lines ),
 				'hero_cta1'     => array( __( 'Hlavné tlačidlo', 'ideanet' ), 'text' ),
@@ -505,6 +505,7 @@ function ideanet_customize_preview_js() {
 		"(function($){
 			wp.customize('ideanet_hero_title', function(v){ v.bind(function(t){ $('.hero h1 .l1').text(t); }); });
 			wp.customize('ideanet_hero_title_2', function(v){ v.bind(function(t){ $('.hero h1 .l2').text(t+' '); }); });
+			wp.customize('ideanet_hero_title_hl', function(v){ v.bind(function(t){ $('.hero h1 .l3').text(t); }); });
 			wp.customize('ideanet_brand_name', function(v){ v.bind(function(t){ $('.brand__name').text(t); }); });
 		})(jQuery);"
 	);

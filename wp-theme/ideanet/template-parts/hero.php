@@ -20,7 +20,7 @@ $marquee = array_filter( array_map( 'trim', explode( ',', ideanet_opt( 'hero_mar
 			<p class="eyebrow reveal"><span class="dot"></span> <?php echo esc_html( ideanet_opt( 'hero_eyebrow' ) ); ?></p>
 			<h1 class="reveal">
 				<span class="l1"><?php echo esc_html( ideanet_opt( 'hero_title' ) ); ?></span><br>
-				<span class="l2"><?php echo esc_html( ideanet_opt( 'hero_title_2' ) ); ?> </span><span class="grad"><?php echo esc_html( ideanet_opt( 'hero_title_hl' ) ); ?></span>.
+				<span class="l2"><?php echo esc_html( ideanet_opt( 'hero_title_2' ) ); ?> </span><span class="l3"><?php echo esc_html( ideanet_opt( 'hero_title_hl' ) ); ?></span>
 			</h1>
 			<p class="lead reveal"><?php ideanet_text( 'hero_lead' ); ?></p>
 
