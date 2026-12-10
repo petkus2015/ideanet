@@ -166,6 +166,10 @@
   }
 
   function load() { return loadData().catch(showFatal); }
+  // akákoľvek iná chyba tohto skriptu (napr. pri kliknutí) sa ukáže na stránke, nie len v konzole prehliadača
+  window.addEventListener('error', e => {
+    if (/meskanie-vlakov|app\.js/.test(e.filename || '')) showFatal(e.error || e.message);
+  });
 
   let lastRefreshAsk = 0;
   async function askRefresh() {
@@ -676,6 +680,10 @@
       ['štatistiky druhov', renderGroups], ['súhrn', renderKpis], ['rozdelenie', renderDist], ['graf', renderTrend],
       ['dopravcovia', renderCarriers], ['tabuľa', renderList], ['mapa', renderDots], ['detail vlaku', renderTrain]]
       .forEach(([part, fn]) => safe(part, fn));
+    reportFailed();
+  }
+
+  function reportFailed() {
     if (failed.length) {
       const n = $('notice');
       n.hidden = false;
@@ -893,7 +901,11 @@
     state.shown = PAGE;
     state.active = null;
     $('tip').hidden = true;
-    renderStation(); renderGroups(); renderKpis(); renderDist(); renderList(); renderDots();
+    // každá časť zvlášť: chyba v jednej nesmie zablokovať výber stanice (predtým sa po kliknutí nestalo nič)
+    failed.length = 0;
+    [['výber stanice', renderStation], ['štatistiky druhov', renderGroups], ['súhrn', renderKpis],
+      ['rozdelenie', renderDist], ['tabuľa', renderList], ['mapa', renderDots]].forEach(([part, fn]) => safe(part, fn));
+    reportFailed();
   }
 
   function setStation(name) {
