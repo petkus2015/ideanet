@@ -144,14 +144,14 @@ prípadne cez Nastavenia → Výpis) je popis pod ním.
 
 Keď video nevyplníte, karta zostane na plagáte a nespadne.
 
-### Fotky — sady klientov
+### Fotoreportáže
 
-Sekcia **Fotky** na úvodnej stránke, hneď pod Reels. Je to posúvací
+Sekcia **Fotoreportáže** na úvodnej stránke, hneď pod Reels. Je to posúvací
 pás ako pri vizuáloch. Jedna karta je jedna zákazka, pre ktorú ste aj
 fotili; klik ju otvorí v prehliadači fotiek so šípkami, miniatúrami
 a listovaním prstom.
 
-Pridávate ich v IDEANET → **Fotky — sady klientov**:
+Pridávate ich v IDEANET → **Fotoreportáže**:
 
 - **Nadpis** je názov klienta, **Výpis** veta pod ním, **Kategória**
   štítok na karte.

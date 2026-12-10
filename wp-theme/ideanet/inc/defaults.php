@@ -62,8 +62,8 @@ function ideanet_defaults() {
 		'vizualy_note'    => 'Logo, farby, písma a šablóny pre siete. Aby profil vyzeral ako jedna značka, nie ako zbierka príspevkov od rôznych ľudí.',
 
 		'fotky_eyebrow' => 'Fotky',
-		'fotky_title'   => 'Fotosady od klientov',
-		'fotky_note'    => 'Ku každej zákazke, kde som aj fotil, patrí celá sada. Klik na kartu ju otvorí.',
+		'fotky_title'   => 'Fotoreportáže',
+		'fotky_note'    => 'Z eventov, otvorení a natáčacích dní. Jedna karta je jedna zákazka — klik otvorí celú sadu.',
 
 		'webdizajn_eyebrow' => 'Weby',
 		'webdizajn_title'   => 'Webdizajn',

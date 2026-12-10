@@ -1,10 +1,10 @@
 <?php
 /**
- * Fotky — pás sád od klientov.
+ * Fotoreportáže — pás sád od klientov.
  *
  * Jedna karta je jedna zákazka, pre ktorú sa aj fotilo. Klik otvorí
  * celú sadu v prehliadači fotiek. Sady sa pridávajú v IDEANET →
- * Fotky — sady klientov.
+ * Fotoreportáže.
  *
  * @package IDEANET
  */
@@ -26,7 +26,7 @@ if ( ! $sady ) {
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 		</button>
 
-		<div class="rail rail--sets" id="setRail" tabindex="0" role="listbox" aria-label="<?php esc_attr_e( 'Fotosady od klientov', 'ideanet' ); ?>">
+		<div class="rail rail--sets" id="setRail" tabindex="0" role="listbox" aria-label="<?php esc_attr_e( 'Fotoreportáže', 'ideanet' ); ?>">
 			<?php
 			foreach ( $sady as $i => $sada ) :
 				$fotky = ideanet_gallery_photos( $sada->ID );

@@ -52,10 +52,10 @@ function ideanet_post_types() {
 		),
 
 		'ideanet_fotoset' => array(
-			'labels'   => array( 'Fotosada', 'Fotky — sady klientov' ),
+			'labels'   => array( 'Fotoreportáž', 'Fotoreportáže' ),
 			'menu'     => 'dashicons-format-gallery',
 			'supports' => array( 'title', 'excerpt', 'thumbnail', 'page-attributes' ),
-			'help'     => 'Jedna sada = jeden klient, pre ktorého ste fotili. Nadpis je názov klienta, výpis je veta pod ním. Náhľadový obrázok je obrázok na karte; keď ho nevyplníte, použije sa prvá fotka zo sady.',
+			'help'     => 'Jedna reportáž = jedna zákazka, na ktorej ste fotili. Nadpis je názov klienta, výpis je veta pod ním. Náhľadový obrázok je obrázok na karte; keď ho nevyplníte, použije sa prvá fotka zo sady.',
 			'fields'   => array(
 				'cat'   => array( 'Kategória', 'text', 'Štítok na karte — napríklad Gastro alebo Event.' ),
 				'fotky' => array( 'Fotky v sade', 'gallery', 'Vyberte naraz aj desať fotiek. Poradie zmeníte potiahnutím, krížikom fotku zo sady vyhodíte.' ),

@@ -8,6 +8,19 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.32.0
+
+- Sekcia *Fotosady od klientov* sa volá **Fotoreportáže**. Je to
+  zavedený výraz pre fotenie akcie od začiatku do konca a pokrýva aj
+  otvorenia, prevádzky a natáčacie dni — nie len eventy.
+- Veta pod nadpisom je podľa toho: *Z eventov, otvorení a natáčacích
+  dní. Jedna karta je jedna zákazka — klik otvorí celú sadu.*
+- Typ obsahu v administrácii sa volá **Fotoreportáže** (bol *Fotky —
+  sady klientov*).
+- Keď ste si nadpis alebo vetu už prepísali, zmena sa vás netýka,
+  ostáva vaše. Zmeniť ich viete v *Prispôsobiť → IDEANET → Nadpisy
+  sekcií → Fotky*.
+
 ## 1.31.0
 
 - Nadpis v úvodnej obrazovke je **v jednej farbe** — posledná časť už
