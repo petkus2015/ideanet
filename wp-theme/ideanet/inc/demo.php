@@ -164,7 +164,7 @@ function ideanet_seed() {
 
 	/* ── podmienky ─────────────────────────── */
 	$podmienky = array(
-		array( 'Revízie', '1 kolo v cene, pri PRO a pri grafike dve. Ďalšie úpravy 40 € / h pre firmy, 35 € / h pre agentúry.' ),
+		array( 'Revízie', '1 kolo v cene, pri grafike dve. Ďalšie úpravy 35 € / h.' ),
 		array( 'Dodanie', 'Video do 24 hodín od natáčania. Grafika a podcast majú vlastné termíny — od 3 do 10 pracovných dní podľa rozsahu.' ),
 		array( 'Same-day', 'Dodanie ešte v deň natáčania + 30 %. Z 390 € je tak 507 €.' ),
 		array( 'Doprava', 'Bratislava, Žilina a Brno sú v cene. Mimo nich 0,40 € / km tam aj späť, alebo podľa dohody.' ),
@@ -196,7 +196,7 @@ function ideanet_seed_baliky() {
 	$plany = array(
 		array( 'START', '390 €', '/ mesiac', 'Vstup do pravidelného obsahu.', "1× natáčanie do 2 hodín\n3 hotové Reels\nNámety a témy\nStrih, color, titulky, hudba\n1 kolo revízií\nDodanie do 24 hodín", '', '' ),
 		array( 'GROW', '690 €', '/ mesiac', 'Obsah na celý mesiac z jedného natáčania.', "1× natáčanie do 3 hodín\n6 hotových Reels\nNámety a témy\nStrih, color, titulky, hudba\n1 kolo revízií\nDodanie do 24 hodín", 'Najčastejšia voľba', '1' ),
-		array( 'PRO', '990 €', '/ mesiac', 'Pre značky, ktoré publikujú často.', "2× natáčanie do 3 hodín\n10 hotových Reels\nNámety a témy\nStrih, color, titulky, hudba\n2 kolá revízií\nDodanie do 24 hodín\nPrioritné termíny", '', '' ),
+		array( 'PRO', '990 €', '/ mesiac', 'Pre značky, ktoré publikujú často.', "2× natáčanie do 3 hodín\n10 hotových Reels\nNámety a témy\nStrih, color, titulky, hudba\n1 kolo revízií\nDodanie do 24 hodín\nPrioritné termíny", '', '' ),
 	);
 
 	foreach ( $plany as $p ) {
@@ -646,6 +646,67 @@ function ideanet_odbory_setup() {
 	update_option( 'ideanet_odbory_setup', 1 );
 }
 add_action( 'admin_init', 'ideanet_odbory_setup' );
+
+/**
+ * Revízie: jedno pravidlo pre všetkých.
+ *
+ * Výnimka pri PRO ide preč a hodinovka na ďalšie úpravy je jedna —
+ * 35 € / h pre firmy aj agentúry. Podmienky aj karta PRO sú príspevky,
+ * takže na už bežiacom webe ich treba prepísať; meníme len to, čo
+ * nasadila téma, vlastné znenie niekomu brať nebudeme.
+ */
+function ideanet_revizie_setup() {
+	if ( get_option( 'ideanet_revizie_setup' ) ) {
+		return;
+	}
+
+	ideanet_register_post_types();
+
+	$stara_veta = '1 kolo v cene, pri PRO a pri grafike dve. Ďalšie úpravy 40 € / h pre firmy, 35 € / h pre agentúry.';
+	$nova_veta  = '1 kolo v cene, pri grafike dve. Ďalšie úpravy 35 € / h.';
+
+	$podmienky = get_posts(
+		array(
+			'post_type'      => 'ideanet_podmienka',
+			'post_status'    => 'any',
+			'posts_per_page' => 50,
+		)
+	);
+
+	foreach ( $podmienky as $jedna ) {
+		if ( trim( $jedna->post_content ) === $stara_veta ) {
+			wp_update_post(
+				array(
+					'ID'           => $jedna->ID,
+					'post_content' => $nova_veta,
+				)
+			);
+		}
+	}
+
+	/* Karta PRO sľubovala dve kolá; teraz má jedno ako ostatné. */
+	$stare_body = "2× natáčanie do 3 hodín\n10 hotových Reels\nNámety a témy\nStrih, color, titulky, hudba\n2 kolá revízií\nDodanie do 24 hodín\nPrioritné termíny";
+	$nove_body  = str_replace( '2 kolá revízií', '1 kolo revízií', $stare_body );
+
+	$baliky = get_posts(
+		array(
+			'post_type'      => 'ideanet_balik',
+			'post_status'    => 'any',
+			'posts_per_page' => 50,
+		)
+	);
+
+	foreach ( $baliky as $balik ) {
+		$body = get_post_meta( $balik->ID, '_ideanet_features', true );
+
+		if ( is_string( $body ) && str_replace( "\r\n", "\n", $body ) === $stare_body ) {
+			update_post_meta( $balik->ID, '_ideanet_features', $nove_body );
+		}
+	}
+
+	update_option( 'ideanet_revizie_setup', 1 );
+}
+add_action( 'admin_init', 'ideanet_revizie_setup' );
 
 /**
  * Štvrtá cesta spolupráce — Kontrakt — a ceny preč z kariet služieb.

@@ -8,6 +8,17 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.34.0
+
+- **Revízie majú jedno pravidlo pre všetkých.** V cene je jedno kolo,
+  pri grafike dve. Ďalšie úpravy sú 35 € / h — rovnako pre firmy aj
+  agentúry; doterajších 40 € / h pre firmy padá.
+- Výnimka pri **PRO** ide preč. Karta PRO má jedno kolo revízií ako
+  START a GROW, nie dve.
+- Oboje sú príspevky, takže sa prepíšu aj na už bežiacom webe — ale
+  len tam, kde ostalo znenie nasadené témou. Kto si podmienku alebo
+  kartu prepísal, nechá si svoje.
+
 ## 1.33.0
 
 - Sekcia webov sa volá **Webdizajn a vibe coding** a veta pod nadpisom
