@@ -8,6 +8,19 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.33.0
+
+- Sekcia webov sa volá **Webdizajn a vibe coding** a veta pod nadpisom
+  hovorí, čo to v praxi znamená — AI priamo v kóde, hotová stránka za
+  dni.
+- Sekcia *Video, ktoré prináša zákazníkov* už nemá deväť dlaždíc
+  s odbormi. Je to **jedna až dve vety**; povedia to isté a nezaberú
+  pol obrazovky.
+- Pole *Odbory* v Prispôsobiť je podľa toho text, nie zoznam. Komu
+  v ňom ostali predvolené odbory, dostane novú vetu sám. Kto si zoznam
+  prepísal, tomu sa z jeho riadkov veta poskladá, aby o svoje odbory
+  neprišiel — a vie si ju potom doladiť.
+
 ## 1.32.0
 
 - Sekcia *Fotosady od klientov* sa volá **Fotoreportáže**. Je to

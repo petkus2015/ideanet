@@ -77,7 +77,7 @@ function ideanet_customizer_map() {
 		'prekoho' => array(
 			'title'  => __( '5 · Pre koho', 'ideanet' ),
 			'fields' => array(
-				'prekoho_items' => array( __( 'Odbory', 'ideanet' ), 'area', __( 'Riadok: emoji | text', 'ideanet' ) ),
+				'prekoho_text' => array( __( 'Odbory', 'ideanet' ), 'area', __( 'Jedna až dve vety, nie zoznam.', 'ideanet' ) ),
 			),
 		),
 
@@ -539,7 +539,7 @@ function ideanet_edit_map() {
 		'.marquee'          => array( 'hero_marquee' ),
 
 		'.incl'             => array( 'vcene_title', 'vcene_note', 'vcene_items' ),
-		'.segments'         => array( 'prekoho_items' ),
+		'.odbory'           => array( 'prekoho_text' ),
 
 		'.tabs__list'       => array( 'tab_firmy', 'tab_firmy_sub', 'tab_agentury', 'tab_agentury_sub', 'tab_eventy', 'tab_eventy_sub' ),
 		'#panel-firmy .panel__intro'    => array( 'firmy_intro' ),

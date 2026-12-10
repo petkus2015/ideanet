@@ -770,6 +770,16 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 /* Bez značky vľavo netreba ani medzeru po nej. */
 .segments li:not(:has(span)){gap:0}
 
+/* ── odbory ───────────────────────── */
+/* Vetou namiesto dlaždíc: deť boxov zabralo pôl obrazovky a povedaľo
+   to isté, čo dva riadky textu. */
+.odbory{
+  max-width:68ch;margin:0;color:var(--muted);
+  font-size:clamp(1rem,.35vw + .96rem,1.1rem);line-height:1.8;
+}
+/* Nad odsekom netreba toľko vzduchu ako nad mriežkou kariet. */
+#prekoho .section__head{margin-bottom:clamp(1.1rem,2.2vw,1.8rem)}
+
 /* ── prepínač cenníka ────────────────────── */
 .tabs__list{
   display:flex;gap:.4rem;padding:.4rem;margin-bottom:clamp(1.6rem,3vw,2.4rem);

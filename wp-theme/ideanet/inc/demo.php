@@ -586,6 +586,68 @@ function ideanet_caption_setup() {
 add_action( 'admin_init', 'ideanet_caption_setup' );
 
 /**
+ * Odbory v sekcii Pre koho: zo zoznamu dlaždíc sa stala veta.
+ *
+ * Pole sa volalo prekoho_items a bol to riadok na odbor. Teraz je to
+ * prekoho_text, jedna až dve vety. Kto si zoznam v Prispôsobiť
+ * prepísal, tomu z neho poskladáme vetu, aby o svoje odbory neprišiel;
+ * kto nechal predvolený, ten dostane nový text sám.
+ */
+function ideanet_odbory_setup() {
+	if ( get_option( 'ideanet_odbory_setup' ) ) {
+		return;
+	}
+
+	$stare = get_theme_mod( 'ideanet_prekoho_items' );
+
+	if ( is_string( $stare ) && '' !== trim( $stare ) && ! get_theme_mod( 'ideanet_prekoho_text' ) ) {
+		$polozky = array();
+
+		foreach ( preg_split( '/\R/', $stare ) as $riadok ) {
+			/* Riadok smel byť „emoji | text“; zaujíma nás posledný stĺpec. */
+			$casti = array_map( 'trim', explode( '|', $riadok ) );
+			$text  = trim( (string) end( $casti ) );
+
+			if ( '' === $text ) {
+				continue;
+			}
+
+			/* Vo vete začínajú odbory malým písmenom. */
+			if ( function_exists( 'mb_strtolower' ) ) {
+				$text = mb_strtolower( mb_substr( $text, 0, 1 ) ) . mb_substr( $text, 1 );
+			}
+
+			$polozky[] = $text;
+		}
+
+		if ( $polozky ) {
+			$posledna = array_pop( $polozky );
+			$veta     = $polozky ? implode( ', ', $polozky ) . ' a ' . $posledna : $posledna;
+
+			set_theme_mod(
+				'ideanet_prekoho_text',
+				/* translators: %s: výpočet odborov oddelený čiarkami. */
+				sprintf( __( 'Najviac točím pre %s.', 'ideanet' ), $veta )
+			);
+		}
+	}
+
+	remove_theme_mod( 'ideanet_prekoho_items' );
+
+	/* Veta vpravo od nadpisu je teraz začiatkom odseku pod ním, takže
+	   by sa inak čítala dvakrát. Mažeme len tú, ktorú nasadila téma;
+	   vlastnú niekomu brať nebudeme. */
+	$povodna = 'Najlepšie to funguje tam, kde má značka čo ukazovať a video priamo pomáha predávať. Ak sa v niektorom bode nájdete, viem vám poslať konkrétne nápady.';
+
+	if ( get_theme_mod( 'ideanet_prekoho_note' ) === $povodna ) {
+		remove_theme_mod( 'ideanet_prekoho_note' );
+	}
+
+	update_option( 'ideanet_odbory_setup', 1 );
+}
+add_action( 'admin_init', 'ideanet_odbory_setup' );
+
+/**
  * Štvrtá cesta spolupráce — Kontrakt — a ceny preč z kariet služieb.
  *
  * Karty vznikli pri aktivácii, takže na už bežiacom webe sa nová sama

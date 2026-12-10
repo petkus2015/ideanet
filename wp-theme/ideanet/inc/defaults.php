@@ -66,8 +66,8 @@ function ideanet_defaults() {
 		'fotky_note'    => 'Z eventov, otvorení a natáčacích dní. Jedna karta je jedna zákazka — klik otvorí celú sadu.',
 
 		'webdizajn_eyebrow' => 'Weby',
-		'webdizajn_title'   => 'Webdizajn',
-		'webdizajn_note'    => 'Pozrite sa, ako web funguje. Klik na kartu spustí ukážku, tlačidlo na nej otvorí web naživo.',
+		'webdizajn_title'   => 'Webdizajn a vibe coding',
+		'webdizajn_note'    => 'Weby staviam vibe codingom — s AI priamo v kóde, takže z nápadu je hotová stránka za dni, nie za mesiace. Klik na kartu spustí ukážku, tlačidlo na nej otvorí web naživo.',
 		'webdizajn_cta'     => 'Živý náhľad',
 
 		'sluzby_eyebrow' => 'Služby',
@@ -80,8 +80,8 @@ function ideanet_defaults() {
 
 		'prekoho_eyebrow' => 'Pre koho',
 		'prekoho_title'   => 'Video, ktoré prináša zákazníkov a udržuje komunitu',
-		'prekoho_note'    => 'Najlepšie to funguje tam, kde má značka čo ukazovať a video priamo pomáha predávať. Ak sa v niektorom bode nájdete, viem vám poslať konkrétne nápady.',
-		'prekoho_items'   => "Gastro, kaviarne a nové prevádzky\nFitness centrá a tréneri\nRealitní makléri\nBarber, kaderníctva a beauty\nZubné a estetické kliniky\nHotely a apartmány\nDeveloperi\nEventové agentúry\nLokálne e-shopy a značky",
+		'prekoho_note'    => '',
+		'prekoho_text'    => 'Najlepšie to funguje tam, kde má značka čo ukazovať a video priamo pomáha predávať: gastro a nové prevádzky, fitness centrá a tréneri, barber, kaderníctva a beauty, zubné a estetické kliniky, hotely a apartmány, realitní makléri a developeri, eventové agentúry aj lokálne e-shopy a značky. Ak tam svoj odbor nevidíte, ozvite sa aj tak — princíp zostáva rovnaký a nápady vám pošlem konkrétne na to, čo robíte.',
 
 		'proces_eyebrow' => 'Proces',
 		'proces_title'   => 'Štyri kroky, žiadny chaos',
