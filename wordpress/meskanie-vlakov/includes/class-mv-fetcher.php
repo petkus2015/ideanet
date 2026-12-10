@@ -380,6 +380,11 @@ class MV_Fetcher {
 		list( $lat, $lon ) = self::coords( $t['Position'] ?? null );
 		$typ               = self::clean( $t['TypVlaku'] ?? '' );
 		$num               = self::clean( $t['CisloVlaku'] ?? '' );
+		// bez čísla vlaku: z označenia v názve („Os 3309 …“), aby sa vlak dal spárovať s cestovným poriadkom
+		if ( '' === $num && preg_match( '/(?:^|[^a-z])(os|rex|zr|sp|r|rr|ex|ic|ec|en|sc|rj|rjx|le|nj)\s*(\d{1,5})\b/i', self::clean( ( $t['NazovVlaku'] ?? '' ) . ' ' . ( $t['Nazov'] ?? '' ) ), $m ) ) {
+			$num = $m[2];
+			$typ = '' !== $typ ? $typ : $m[1];
+		}
 		return array(
 			'id'         => ( $typ . $num ) ? $typ . $num : self::clean( $t['Nazov'] ?? '' ),
 			'type'       => $typ,

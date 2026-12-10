@@ -238,7 +238,6 @@
     return Number(p.hour) * 60 + Number(p.minute) + new Date().getSeconds() / 60;
   };
   const hm = m => { const v = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; };
-  const digits = s => String(s || '').replace(/\D/g, '');
 
   const todayStr = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bratislava' }).format(new Date());
   // cestovný poriadok z iného dňa (napr. piatkový v sobotu ráno, kým server nezostaví nový) by dal zlé časy odchodov
@@ -250,14 +249,15 @@
   function boardEntries(mode) {
     const tt = state.tt, now = nowMin();
     const si = tt.stations.findIndex(x => norm(x[0]) === norm(state.station));
-    const live = new Map(state.trains.map(t => [digits(t.number), t]));
+    const live = new Map();
+    state.trains.forEach(t => trainKeys(t).forEach(k => { if (!live.has(k)) live.set(k, t); }));
     const sc = tt.stations[si];
     const out = [];
     tt.trips.forEach(([type, number, name, stops, carrier]) => {
       const i = stops.findIndex(x => x[0] === si);
       if (i < 0 || (mode === 'dep' && i === stops.length - 1) || (mode === 'arr' && i === 0)) return;
       const plan = mode === 'dep' ? (stops[i][2] ?? stops[i][1]) : (stops[i][1] ?? stops[i][2]);
-      const t = live.get(digits(number)) || null;
+      const t = numKeys(number).map(k => live.get(k)).find(Boolean) || null;
       const delay = t ? t.delay : null;
       const exp = plan + (delay || 0);
       if (exp < now - 10 || plan > now + BOARD_AHEAD) return;
@@ -494,6 +494,17 @@
   // spoj z cestovného poriadku pre vlak na trati (podľa čísla, prednostne aj podľa druhu)
   // čísla v označení vlaku bez úvodných núl: „612“, „Ex 612“, „612/613“, „00612“
   const numKeys = s => (String(s || '').match(/\d+/g) || []).map(x => x.replace(/^0+/, '')).filter(Boolean);
+  // čísla vlaku zo ŽSR: pole CisloVlaku, inak z označenia („Os 3309“) v id, názve alebo trase
+  const TRAIN_NO_RE = /(?:^|[^a-z])(?:os|rex|zr|sp|r|rr|rrr|ex|ic|ec|en|sc|rj|rjx|le|nj|ice)\s*(\d{1,5})\b/gi;
+  const trainKeys = t => {
+    const own = numKeys(t.number);
+    if (own.length) return own;
+    for (const v of [t.id, t.name, t.route]) {
+      const hits = [...String(v || '').matchAll(TRAIN_NO_RE)].map(m => m[1].replace(/^0+/, '')).filter(Boolean);
+      if (hits.length) return hits;
+    }
+    return numKeys(t.id);
+  };
   let tripIdx = null, tripIdxFor = null;
   function tripOf(t) {
     const tt = state.tt;
@@ -503,7 +514,7 @@
       tripIdx = new Map();
       tt.trips.forEach(x => numKeys(x[1]).forEach(k => { if (!tripIdx.has(k)) tripIdx.set(k, []); tripIdx.get(k).push(x); }));
     }
-    const cands = [...new Set(numKeys(t.number).flatMap(k => tripIdx.get(k) || []))];
+    const cands = [...new Set(trainKeys(t).flatMap(k => tripIdx.get(k) || []))];
     if (cands.length < 2) return cands[0] || null;
     const type = String(t.type || '').toLowerCase();
     const same = cands.filter(x => String(x[0]).toLowerCase() === type);
@@ -563,8 +574,9 @@
 
   function renderTrain() {
     if (!openKey) return;
-    const num = digits(openKey.number);
-    const t = state.trains.find(x => digits(x.number) === num && x.type === openKey.type) || state.trains.find(x => digits(x.number) === num) || null;
+    const keys = numKeys(openKey.number);
+    const hit = x => trainKeys(x).some(k => keys.includes(k));
+    const t = state.trains.find(x => hit(x) && x.type === openKey.type) || state.trains.find(hit) || null;
     const tt = state.tt;
     const trip = tripOf(t || openKey);
     const type = trip?.[0] || t?.type || openKey.type, name = trip?.[2] || t?.name || '';
