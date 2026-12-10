@@ -260,7 +260,7 @@
     const live = new Map();
     state.trains.forEach(t => trainKeys(t).forEach(k => { if (!live.has(k)) live.set(k, t); }));
     const sc = tt.stations[si];
-    const out = [];
+    const out = [], used = new Set();
     tt.trips.forEach(([type, number, name, stops, carrier]) => {
       const i = stops.findIndex(x => x[0] === si);
       if (i < 0 || (mode === 'dep' && i === stops.length - 1) || (mode === 'arr' && i === 0)) return;
@@ -292,6 +292,7 @@
       const rest = mode === 'dep'
         ? names(stops.slice(i + 1, -1).map((_, k) => i + 1 + k))
         : names(stops.slice(1, i).map((_, k) => 1 + k)).reverse();
+      if (t) used.add(t);
       out.push({
         type, number, name, carrier: t?.carrier || carrier || '', plan, exp, delay, status, train: t,
         group: groupOf({ type }),
@@ -300,7 +301,40 @@
         via: rest,
       });
     });
+    out.push(...liveOnlyEntries(mode, used, sc, now));
     return out.sort((a, b) => a.plan - b.plan || a.exp - b.exp);
+  }
+
+  // živé vlaky zo ŽSR, ktoré idú do stanice alebo v nej stoja, ale v cestovnom poriadku sa im nenašiel spoj
+  // (iné číslo, mimoriadny vlak, náhrada…): čas odhadneme z polohy, aby na tabuli nechýbali
+  function liveOnlyEntries(mode, used, sc, now) {
+    const res = [];
+    state.trains.forEach(t => {
+      if (used.has(t) || t.lat == null) return;   // bez polohy sa čas nedá odhadnúť
+      const r = relation(t);
+      if (r !== 'here' && r !== 'upcoming') return;
+      const trip = tripOf(t);
+      const ends = trip ? [state.tt.stations[trip[3][0][0]][0], state.tt.stations[trip[3][trip[3].length - 1][0]][0]] : routeEnds(t.route);
+      const pathEnds = t.path?.length > 1 ? [nearestStation(t.path[0]), nearestStation(t.path[t.path.length - 1])] : ['', ''];
+      const origin = ends[0] || pathEnds[0] || '', dest = ends[1] || pathEnds[1] || '';
+      // odchody: vlak stanicou pokračuje ďalej; príchody: vlak do stanice prichádza odinakiaľ
+      if (mode === 'dep' && dest && norm(dest) === norm(sc[0])) return;
+      if (mode === 'arr' && origin && norm(origin) === norm(sc[0])) return;
+      let eta = 0;
+      if (r === 'upcoming' && t.lat != null && sc[1] != null) eta = Math.max(1, Math.round(km([t.lat, t.lon], [sc[1], sc[2]]) * 1.25 / 70 * 60));
+      if (eta > BOARD_AHEAD) return;
+      const status = r === 'here' ? (mode === 'dep' ? 'here' : 'arrived') : t.delay > 5 ? 'late' : 'ok';
+      const exp = now + eta;
+      res.push({
+        type: t.type, number: t.number || trainKeys(t)[0] || '', name: t.name || '', carrier: t.carrier || '',
+        plan: exp, exp, delay: t.delay, status, train: t, est: true,   // odhad už obsahuje meškanie
+        group: groupOf(t),
+        origin: origin || (mode === 'arr' ? '' : sc[0]),
+        dest: dest || (t.next ? `Smer ${t.next}` : ''),
+        via: upcomingStops(t).filter(n => norm(n) !== norm(sc[0])),
+      });
+    });
+    return res;
   }
 
   const STATUS = {
@@ -392,12 +426,13 @@
     $('fidsRows').innerHTML = items.length ? items.slice(0, state.boardShown).map(e => {
       const [cls, label] = STATUS[e.status];
       const c = e.delay != null ? catOf(e.delay) : 0;
-      const late = e.delay > 5 && !['gone', 'arrived'].includes(e.status);
+      const late = e.delay > 5 && !e.est && !['gone', 'arrived'].includes(e.status);
       const stText = e.status === 'late' ? `⚠ Mešká ${fmtMin(e.delay)}`
         : e.status === 'now' && mode === 'arr' ? 'Prichádza teraz' : label;
-      const big = mode === 'dep' ? e.dest : e.origin;
+      const big = (mode === 'dep' ? e.dest : e.origin) || 'Smer neznámy';
       const ends = mode === 'dep' ? e.origin : e.dest;
-      const sub = norm(ends) === norm(state.station)
+      const sub = e.est ? 'Podľa živej polohy vlaku, čas je odhad'
+        : norm(ends) === norm(state.station)
         ? (mode === 'dep' ? 'Začína v tejto stanici' : 'Končí v tejto stanici')
         : (mode === 'dep' ? '' : `Pokračuje do: ${e.dest}`);
       const via = viaTicker(mode === 'dep' ? 'Cez' : 'Zo smeru', importantVia(e.via));
