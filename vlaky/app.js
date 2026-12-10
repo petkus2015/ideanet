@@ -168,19 +168,26 @@
   function load() { return loadData().catch(showFatal); }
 
   let lastRefreshAsk = 0;
+  async function askRefresh() {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctl && setTimeout(() => ctl.abort(), 20000);
+    try {
+      const r = await fetch(CFG.refreshUrl, { method: 'POST', cache: 'no-store', signal: ctl?.signal });
+      if (r.ok && (await r.json()).refreshed) { state.tt = null; load(); }
+    } catch { /* ponecháme, čo máme */ } finally { clearTimeout(timer); }
+  }
+
   async function loadData() {
     $('refresh').classList.add('is-busy');
     const before = state.trains.length ? summarizeAll(state.trains) : null;
     try {
       if (FORCE_DEMO) throw new Error('demo');
-      let data = await getJSON(DATA_URL);
-      // staré údaje (plánovač WordPressu nebežal): požiadame server o čerstvé a načítame znova
+      const data = await getJSON(DATA_URL);
+      // staré údaje (plánovač WordPressu nebežal): požiadame server o čerstvé na pozadí; stránka sa zatiaľ
+      // zobrazí s tým, čo máme (predtým sa na odpoveď čakalo a pomalý server zablokoval celú stránku)
       if (CFG.refreshUrl && Date.now() - new Date(data.updated) > 3 * 60 * 1000 && Date.now() - lastRefreshAsk > 60 * 1000) {
         lastRefreshAsk = Date.now();
-        try {
-          const r = await fetch(CFG.refreshUrl, { method: 'POST', cache: 'no-store' });
-          if (r.ok && (await r.json()).refreshed) { data = await getJSON(DATA_URL); state.tt = null; }
-        } catch { /* ponecháme, čo máme */ }
+        askRefresh();
       }
       if (!Array.isArray(data.trains)) throw new Error('neplatný formát');
       state.trains = data.trains.map(t => ({ ...t, delay: Math.max(0, Number(t.delay) || 0), carrier: shortCarrier(t.carrier) }));
@@ -232,7 +239,8 @@
   const todayStr = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bratislava' }).format(new Date());
   // cestovný poriadok z iného dňa (napr. piatkový v sobotu ráno, kým server nezostaví nový) by dal zlé časy odchodov
   const ttFresh = () => !!state.tt && (!state.tt.date || state.tt.date === 'demo' || state.tt.date === todayStr());
-  const boardActive = () => !!(state.station && ttFresh() && state.tt.stations.some(x => norm(x[0]) === norm(state.station)));
+  // včerajší cestovný poriadok (server ešte nezostavil dnešný) radšej použijeme s upozornením, ako by tabuľa nefungovala
+  const boardActive = () => !!(state.station && state.tt && state.tt.stations.some(x => norm(x[0]) === norm(state.station)));
 
   // spoje vybranej stanice z cestovného poriadku + aktuálne meškanie podľa čísla vlaku
   function boardEntries(mode) {
@@ -367,6 +375,7 @@
     const ahead = items.filter(e => !['gone', 'arrived'].includes(e.status));
     const lateN = ahead.filter(e => e.delay > 5).length;
     $('fidsNote').textContent = `Do ${hm(now + BOARD_AHEAD)}: ${ahead.length} vlakov, ${lateN ? `${lateN} mešká` : 'všetky načas'}`;
+    if (!ttFresh()) $('fidsNote').textContent += ` · Pozor: cestovný poriadok je zo dňa ${state.tt.date.split('-').reverse().map(Number).join('. ')}, dnešný sa ešte pripravuje.`;
     $('count').textContent = 'Časy podľa cestovného poriadku, meškanie podľa skutočnej polohy vlaku.';
     $('fidsRows').innerHTML = items.length ? items.slice(0, state.boardShown).map(e => {
       const [cls, label] = STATUS[e.status];

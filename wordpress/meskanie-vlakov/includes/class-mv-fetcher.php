@@ -83,15 +83,33 @@ class MV_Fetcher {
 		} catch ( Exception $e ) {
 			self::set_status( array( 'trains_error' => $e->getMessage(), 'trains_error_at' => time() ) );
 		}
-		// cestovný poriadok je na každý deň iný: po polnoci sa zostaví nový
-		$tt = self::read_json( 'timetable.json' );
-		// po neúspechu ďalší pokus až o hodinu, aby sme server ŽSR nezahlcovali veľkým súborom každé 2 minúty
-		$st     = (array) get_option( 'mv_status', array() );
-		$failed = ! empty( $st['tt_error'] ) && time() - (int) ( $st['tt_error_at'] ?? 0 ) < HOUR_IN_SECONDS;
-		if ( ( ! $tt || ( $tt['date'] ?? '' ) !== self::today()->format( 'Y-m-d' ) || ( $tt['v'] ?? 1 ) < self::TT_FORMAT )
-			&& ! $failed && ! get_transient( 'mv_tt_running' ) && ! wp_next_scheduled( 'mv_build_timetable' ) ) {
-			wp_schedule_single_event( time(), 'mv_build_timetable' );
+		self::ensure_timetable();
+	}
+
+	/**
+	 * Cestovný poriadok na dnes. Najprv rýchlo (pod sekundu) z uložených a pribalených súborov, bez sťahovania,
+	 * aby tabuľa po polnoci hneď fungovala. Sťahovanie nového GTFS (veľký súbor, môže trvať minúty) beží osobitne
+	 * cez WP-Cron najviac raz za 12 hodín, nikdy počas návštevy stránky.
+	 */
+	public static function ensure_timetable() {
+		$tt    = self::read_json( 'timetable.json' );
+		$stale = ! $tt || ( $tt['date'] ?? '' ) !== self::today()->format( 'Y-m-d' ) || ( $tt['v'] ?? 1 ) < self::TT_FORMAT;
+		$st    = (array) get_option( 'mv_status', array() );
+		if ( $stale && time() - (int) ( $st['tt_local_at'] ?? 0 ) > 10 * MINUTE_IN_SECONDS ) {
+			self::set_status( array( 'tt_local_at' => time() ) );
+			self::build_timetable( true );
 		}
+		// pokus o stiahnutie (aj keď spadne na časovom limite PHP, ďalší príde až o 12 hodín)
+		if ( time() - (int) ( $st['tt_dl_at'] ?? 0 ) > 12 * HOUR_IN_SECONDS
+			&& ! get_transient( 'mv_tt_running' ) && ! wp_next_scheduled( 'mv_build_timetable' ) ) {
+			wp_schedule_single_event( time() + 30, 'mv_build_timetable' );
+		}
+	}
+
+	/** Úloha WP-Cron: stiahne aktuálny GTFS a zostaví cestovný poriadok. */
+	public static function cron_download() {
+		self::set_status( array( 'tt_dl_at' => time() ) );
+		self::build_timetable();
 	}
 
 	private static function fetch_raw() {
@@ -511,7 +529,7 @@ class MV_Fetcher {
 		$res = wp_safe_remote_get(
 			$url,
 			array(
-				'timeout'     => 300,
+				'timeout'     => 120,
 				'redirection' => 5,
 				'stream'      => true,
 				'filename'    => $tmp,

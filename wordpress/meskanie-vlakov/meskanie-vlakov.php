@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Meškanie vlakov
  * Description:       Tabuľa odchodov a príchodov s aktuálnym meškaním vlakov na Slovensku. Na stránku vložte shortcode [meskanie_vlakov].
- * Version:           1.4.3
+ * Version:           1.4.4
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            IDEANET
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MV_VERSION', '1.4.3' );
+define( 'MV_VERSION', '1.4.4' );
 define( 'MV_FILE', __FILE__ );
 define( 'MV_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MV_URL', plugin_dir_url( __FILE__ ) );
@@ -62,7 +62,7 @@ function mv_schedule_events() {
 	if ( get_option( 'mv_version' ) !== MV_VERSION ) {
 		update_option( 'mv_version', MV_VERSION, false );
 		$st = (array) get_option( 'mv_status', array() );
-		unset( $st['tt_error'], $st['tt_error_at'] );
+		unset( $st['tt_error'], $st['tt_error_at'], $st['tt_local_at'], $st['tt_dl_at'] );
 		update_option( 'mv_status', $st, false );
 		delete_transient( 'mv_tt_running' );
 		if ( ! wp_next_scheduled( 'mv_build_timetable' ) ) {
@@ -90,7 +90,7 @@ register_deactivation_hook(
 // ak by udalosť z nejakého dôvodu chýbala (napr. po aktualizácii pluginu), naplánuje sa znova
 add_action( 'init', 'mv_schedule_events' );
 add_action( 'mv_fetch_trains', array( 'MV_Fetcher', 'cron_trains' ) );
-add_action( 'mv_build_timetable', array( 'MV_Fetcher', 'build_timetable' ) );
+add_action( 'mv_build_timetable', array( 'MV_Fetcher', 'cron_download' ) );
 
 /* ---------- obnovenie pri návšteve: WP-Cron na málo navštevovaných weboch často mešká ---------- */
 
@@ -120,12 +120,8 @@ function mv_rest_refresh() {
 		return array( 'refreshed' => false );
 	}
 	set_transient( 'mv_refresh_lock', 1, MINUTE_IN_SECONDS );
+	// polohy vlakov + chýbajúci alebo včerajší cestovný poriadok z lokálnych súborov (rýchlo, bez sťahovania GTFS)
 	MV_Fetcher::cron_trains();
-	// chýbajúci alebo včerajší cestovný poriadok zostavíme hneď (má vlastný zámok proti súbežnému behu)
-	if ( wp_next_scheduled( 'mv_build_timetable' ) ) {
-		wp_clear_scheduled_hook( 'mv_build_timetable' );
-		MV_Fetcher::build_timetable();
-	}
 	return array( 'refreshed' => true );
 }
 
