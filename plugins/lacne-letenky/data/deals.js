@@ -15,10 +15,10 @@ window.LACNE_LETENKY_DATA = {
    "HUF": 367.63
   }
  },
- "updatedAt": "2026-12-11T11:17+01:00",
- "prevUpdatedAt": "2026-10-24T10:52+02:00",
+ "updatedAt": "2026-12-11T11:56+01:00",
+ "prevUpdatedAt": "2026-12-11T11:17+01:00",
  "slot": "obed",
- "nextUpdate": "2026-12-11T12:00+01:00",
+ "nextUpdate": "2026-12-11T18:00+01:00",
  "schedule": [
   {
    "id": "rano",
@@ -83,7 +83,7 @@ window.LACNE_LETENKY_DATA = {
     "source": "momondo",
     "priceOriginal": 504,
     "currencyOriginal": "GBP",
-    "prevPrice": null,
+    "prevPrice": 604,
     "weather": {
      "t": 30,
      "c": "cloud",
@@ -120,7 +120,7 @@ window.LACNE_LETENKY_DATA = {
     "source": "momondo",
     "priceOriginal": 542,
     "currencyOriginal": "GBP",
-    "prevPrice": null,
+    "prevPrice": 650,
     "weather": {
      "t": 31,
      "c": "rain",
@@ -155,7 +155,7 @@ window.LACNE_LETENKY_DATA = {
     "source": "momondo",
     "priceOriginal": 538,
     "currencyOriginal": "GBP",
-    "prevPrice": null,
+    "prevPrice": 645,
     "weather": {
      "t": 30,
      "c": "rain",
@@ -191,7 +191,7 @@ window.LACNE_LETENKY_DATA = {
     "source": "momondo",
     "priceOriginal": 640,
     "currencyOriginal": "GBP",
-    "prevPrice": null,
+    "prevPrice": 767,
     "weather": {
      "t": 11,
      "c": "cloud",
@@ -227,7 +227,7 @@ window.LACNE_LETENKY_DATA = {
     "source": "momondo",
     "priceOriginal": 495,
     "currencyOriginal": "GBP",
-    "prevPrice": null,
+    "prevPrice": 593,
     "weather": {
      "t": 19,
      "c": "rain",
@@ -261,7 +261,7 @@ window.LACNE_LETENKY_DATA = {
     "source": "momondo",
     "priceOriginal": 717,
     "currencyOriginal": "GBP",
-    "prevPrice": null,
+    "prevPrice": 860,
     "weather": {
      "t": 32,
      "c": "rain",
@@ -296,7 +296,7 @@ window.LACNE_LETENKY_DATA = {
     "source": "momondo",
     "priceOriginal": 550,
     "currencyOriginal": "GBP",
-    "prevPrice": null,
+    "prevPrice": 659,
     "weather": {
      "t": 25,
      "c": "cloud",
@@ -341,7 +341,7 @@ window.LACNE_LETENKY_DATA = {
     "source": "momondo",
     "priceOriginal": 547,
     "currencyOriginal": "GBP",
-    "prevPrice": null,
+    "prevPrice": 656,
     "weather": {
      "t": 30,
      "c": "rain",
@@ -376,7 +376,7 @@ window.LACNE_LETENKY_DATA = {
     "source": "momondo",
     "priceOriginal": 577,
     "currencyOriginal": "GBP",
-    "prevPrice": null,
+    "prevPrice": 692,
     "weather": {
      "t": 31,
      "c": "rain",
@@ -432,7 +432,7 @@ window.LACNE_LETENKY_DATA = {
     "stops": 0,
     "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/ALC/2027-01-11/2027-01-22/1/0/0/null",
     "source": "wizzair",
-    "prevPrice": null,
+    "prevPrice": 33,
     "weather": {
      "t": 17,
      "c": "cloud",
@@ -466,7 +466,7 @@ window.LACNE_LETENKY_DATA = {
     "source": "wizzair",
     "priceOriginal": 16702,
     "currencyOriginal": "HUF",
-    "prevPrice": null,
+    "prevPrice": 45,
     "weather": {
      "t": 16,
      "c": "rain",
@@ -498,7 +498,7 @@ window.LACNE_LETENKY_DATA = {
     "stops": 0,
     "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/PMO/2027-01-14/2027-01-21/1/0/0/null",
     "source": "wizzair",
-    "prevPrice": null,
+    "prevPrice": 38,
     "weather": {
      "t": 16,
      "c": "rain",
@@ -554,7 +554,7 @@ window.LACNE_LETENKY_DATA = {
     "source": "wizzair",
     "priceOriginal": 18142,
     "currencyOriginal": "HUF",
-    "prevPrice": null,
+    "prevPrice": 49,
     "weather": {
      "t": 17,
      "c": "rain",
@@ -701,28 +701,6 @@ window.LACNE_LETENKY_DATA = {
   },
   {
    "origin": "BUD",
-   "dest": "BRI",
-   "city": "Bari",
-   "country": "Taliansko",
-   "countryCode": "IT",
-   "region": "Európa",
-   "price": 33,
-   "currency": "EUR",
-   "depart": "2027-01-15",
-   "return": "2027-01-18",
-   "nights": 3,
-   "stops": 0,
-   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-15&dateIn=2027-01-18&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=BRI",
-   "source": "ryanair",
-   "prevPrice": null,
-   "weather": {
-    "t": 13,
-    "c": "rain",
-    "k": "c"
-   }
-  },
-  {
-   "origin": "BUD",
    "dest": "VCE",
    "city": "Benátky",
    "country": "Taliansko",
@@ -771,6 +749,51 @@ window.LACNE_LETENKY_DATA = {
   },
   {
    "origin": "BTS",
+   "dest": "TPS",
+   "city": "Trapani",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 34,
+   "currency": "EUR",
+   "depart": "2026-12-17",
+   "return": "2026-12-20",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-17&dateIn=2026-12-20&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=TPS",
+   "source": "ryanair",
+   "near": true,
+   "prevPrice": null,
+   "weather": {
+    "t": 17,
+    "c": "cloud",
+    "k": "f"
+   }
+  },
+  {
+   "origin": "BUD",
+   "dest": "BRI",
+   "city": "Bari",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 34,
+   "currency": "EUR",
+   "depart": "2027-01-15",
+   "return": "2027-01-18",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-15&dateIn=2027-01-18&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=BRI",
+   "source": "ryanair",
+   "prevPrice": null,
+   "weather": {
+    "t": 13,
+    "c": "rain",
+    "k": "c"
+   }
+  },
+  {
+   "origin": "BTS",
    "dest": "PMO",
    "city": "Palermo",
    "country": "Taliansko",
@@ -800,16 +823,16 @@ window.LACNE_LETENKY_DATA = {
    "region": "Európa",
    "price": 40,
    "currency": "EUR",
-   "depart": "2027-02-12",
-   "return": "2027-02-15",
+   "depart": "2027-01-22",
+   "return": "2027-01-25",
    "nights": 3,
    "stops": 0,
-   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-02-12&dateIn=2027-02-15&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=BRI",
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-22&dateIn=2027-01-25&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=BRI",
    "source": "ryanair",
    "prevPrice": null,
    "weather": {
     "t": 14,
-    "c": "rain",
+    "c": "cloud",
     "k": "c"
    }
   },
@@ -831,28 +854,6 @@ window.LACNE_LETENKY_DATA = {
    "prevPrice": null,
    "weather": {
     "t": 14,
-    "c": "cloud",
-    "k": "c"
-   }
-  },
-  {
-   "origin": "BUD",
-   "dest": "BLQ",
-   "city": "Bologna",
-   "country": "Taliansko",
-   "countryCode": "IT",
-   "region": "Európa",
-   "price": 40,
-   "currency": "EUR",
-   "depart": "2027-01-15",
-   "return": "2027-01-18",
-   "nights": 3,
-   "stops": 0,
-   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-15&dateIn=2027-01-18&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=BLQ",
-   "source": "ryanair",
-   "prevPrice": null,
-   "weather": {
-    "t": 7,
     "c": "cloud",
     "k": "c"
    }
@@ -902,6 +903,28 @@ window.LACNE_LETENKY_DATA = {
    }
   },
   {
+   "origin": "BUD",
+   "dest": "BLQ",
+   "city": "Bologna",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 43,
+   "currency": "EUR",
+   "depart": "2027-01-15",
+   "return": "2027-01-18",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-15&dateIn=2027-01-18&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=BLQ",
+   "source": "ryanair",
+   "prevPrice": null,
+   "weather": {
+    "t": 7,
+    "c": "cloud",
+    "k": "c"
+   }
+  },
+  {
    "origin": "BTS",
    "dest": "WAW",
    "city": "Varšava",
@@ -920,6 +943,28 @@ window.LACNE_LETENKY_DATA = {
    "weather": {
     "t": -1,
     "c": "snow",
+    "k": "c"
+   }
+  },
+  {
+   "origin": "BTS",
+   "dest": "CIA",
+   "city": "Rím",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 44,
+   "currency": "EUR",
+   "depart": "2027-01-22",
+   "return": "2027-01-25",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-22&dateIn=2027-01-25&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=CIA",
+   "source": "ryanair",
+   "prevPrice": null,
+   "weather": {
+    "t": 14,
+    "c": "rain",
     "k": "c"
    }
   },
@@ -946,24 +991,26 @@ window.LACNE_LETENKY_DATA = {
    }
   },
   {
-   "origin": "BTS",
-   "dest": "CIA",
-   "city": "Rím",
-   "country": "Taliansko",
-   "countryCode": "IT",
+   "origin": "BUD",
+   "dest": "KRK",
+   "city": "Kraków",
+   "country": "Poľsko",
+   "countryCode": "PL",
    "region": "Európa",
    "price": 45,
    "currency": "EUR",
-   "depart": "2027-01-21",
-   "return": "2027-01-25",
-   "nights": 4,
+   "depart": "2027-01-08",
+   "return": "2027-01-11",
+   "nights": 3,
    "stops": 0,
-   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-21&dateIn=2027-01-25&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=CIA",
-   "source": "ryanair",
+   "url": "https://wizzair.com/en-gb/booking/select-flight/BUD/KRK/2027-01-08/2027-01-11/1/0/0/null",
+   "source": "wizzair",
+   "priceOriginal": 16702,
+   "currencyOriginal": "HUF",
    "prevPrice": null,
    "weather": {
-    "t": 14,
-    "c": "rain",
+    "t": 1,
+    "c": "snow",
     "k": "c"
    }
   },
@@ -986,30 +1033,6 @@ window.LACNE_LETENKY_DATA = {
    "weather": {
     "t": 13,
     "c": "cloud",
-    "k": "c"
-   }
-  },
-  {
-   "origin": "BUD",
-   "dest": "KRK",
-   "city": "Kraków",
-   "country": "Poľsko",
-   "countryCode": "PL",
-   "region": "Európa",
-   "price": 45,
-   "currency": "EUR",
-   "depart": "2027-01-08",
-   "return": "2027-01-11",
-   "nights": 3,
-   "stops": 0,
-   "url": "https://wizzair.com/en-gb/booking/select-flight/BUD/KRK/2027-01-08/2027-01-11/1/0/0/null",
-   "source": "wizzair",
-   "priceOriginal": 16702,
-   "currencyOriginal": "HUF",
-   "prevPrice": null,
-   "weather": {
-    "t": 1,
-    "c": "snow",
     "k": "c"
    }
   },
@@ -1153,30 +1176,6 @@ window.LACNE_LETENKY_DATA = {
   },
   {
    "origin": "BUD",
-   "dest": "CRL",
-   "city": "Brussels Charleroi",
-   "country": "Belgicko",
-   "countryCode": "BE",
-   "region": "Európa",
-   "price": 49,
-   "currency": "EUR",
-   "depart": "2027-01-08",
-   "return": "2027-01-11",
-   "nights": 3,
-   "stops": 0,
-   "url": "https://wizzair.com/en-gb/booking/select-flight/BUD/CRL/2027-01-08/2027-01-11/1/0/0/null",
-   "source": "wizzair",
-   "priceOriginal": 18142,
-   "currencyOriginal": "HUF",
-   "prevPrice": null,
-   "weather": {
-    "t": 4,
-    "c": "snow",
-    "k": "c"
-   }
-  },
-  {
-   "origin": "BUD",
    "dest": "NAP",
    "city": "Neapol",
    "country": "Taliansko",
@@ -1225,10 +1224,10 @@ window.LACNE_LETENKY_DATA = {
   },
   {
    "origin": "BUD",
-   "dest": "WAW",
-   "city": "Varšava",
-   "country": "Poľsko",
-   "countryCode": "PL",
+   "dest": "CRL",
+   "city": "Brussels Charleroi",
+   "country": "Belgicko",
+   "countryCode": "BE",
    "region": "Európa",
    "price": 49,
    "currency": "EUR",
@@ -1236,16 +1235,238 @@ window.LACNE_LETENKY_DATA = {
    "return": "2027-01-11",
    "nights": 3,
    "stops": 0,
-   "url": "https://wizzair.com/en-gb/booking/select-flight/BUD/WAW/2027-01-08/2027-01-11/1/0/0/null",
+   "url": "https://wizzair.com/en-gb/booking/select-flight/BUD/CRL/2027-01-08/2027-01-11/1/0/0/null",
    "source": "wizzair",
    "priceOriginal": 18142,
    "currencyOriginal": "HUF",
    "prevPrice": null,
    "weather": {
-    "t": 0,
+    "t": 4,
     "c": "snow",
     "k": "c"
    }
+  }
+ ],
+ "weekendNear": [
+  {
+   "origin": "BTS",
+   "dest": "TPS",
+   "city": "Trapani",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 34,
+   "currency": "EUR",
+   "depart": "2026-12-17",
+   "return": "2026-12-20",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-17&dateIn=2026-12-20&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=TPS",
+   "source": "ryanair",
+   "near": true,
+   "prevPrice": null
+  },
+  {
+   "origin": "BUD",
+   "dest": "VCE",
+   "city": "Benátky",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 44,
+   "currency": "EUR",
+   "depart": "2026-12-18",
+   "return": "2026-12-21",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://wizzair.com/en-gb/booking/select-flight/BUD/VCE/2026-12-18/2026-12-21/1/0/0/null",
+   "source": "wizzair",
+   "near": true,
+   "priceOriginal": 16306,
+   "currencyOriginal": "HUF",
+   "prevPrice": null
+  },
+  {
+   "origin": "BTS",
+   "dest": "NAP",
+   "city": "Neapol",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 50,
+   "currency": "EUR",
+   "depart": "2026-12-18",
+   "return": "2026-12-21",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-18&dateIn=2026-12-21&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=NAP",
+   "source": "ryanair",
+   "near": true,
+   "prevPrice": null
+  },
+  {
+   "origin": "BUD",
+   "dest": "TIA",
+   "city": "Tirana",
+   "country": "Albánsko",
+   "countryCode": "AL",
+   "region": "Európa",
+   "price": 50,
+   "currency": "EUR",
+   "depart": "2026-12-18",
+   "return": "2026-12-21",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-18&dateIn=2026-12-21&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=TIA",
+   "source": "ryanair",
+   "near": true,
+   "prevPrice": null
+  },
+  {
+   "origin": "VIE",
+   "dest": "NAP",
+   "city": "Neapol",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 51,
+   "currency": "EUR",
+   "depart": "2026-12-18",
+   "return": "2026-12-21",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-18&dateIn=2026-12-21&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=NAP",
+   "source": "ryanair",
+   "near": true,
+   "prevPrice": null
+  },
+  {
+   "origin": "BTS",
+   "dest": "WMI",
+   "city": "Varšava",
+   "country": "Poľsko",
+   "countryCode": "PL",
+   "region": "Európa",
+   "price": 51,
+   "currency": "EUR",
+   "depart": "2026-12-18",
+   "return": "2026-12-21",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-18&dateIn=2026-12-21&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=WMI",
+   "source": "ryanair",
+   "near": true,
+   "prevPrice": null
+  },
+  {
+   "origin": "BUD",
+   "dest": "MXP",
+   "city": "Miláno",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 55,
+   "currency": "EUR",
+   "depart": "2026-12-18",
+   "return": "2026-12-21",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-18&dateIn=2026-12-21&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=MXP",
+   "source": "ryanair",
+   "near": true,
+   "prevPrice": null
+  },
+  {
+   "origin": "BUD",
+   "dest": "WMI",
+   "city": "Varšava",
+   "country": "Poľsko",
+   "countryCode": "PL",
+   "region": "Európa",
+   "price": 56,
+   "currency": "EUR",
+   "depart": "2026-12-18",
+   "return": "2026-12-21",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-18&dateIn=2026-12-21&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=WMI",
+   "source": "ryanair",
+   "near": true,
+   "prevPrice": null
+  },
+  {
+   "origin": "BTS",
+   "dest": "PMO",
+   "city": "Palermo",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 59,
+   "currency": "EUR",
+   "depart": "2026-12-18",
+   "return": "2026-12-21",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-18&dateIn=2026-12-21&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=PMO",
+   "source": "ryanair",
+   "near": true,
+   "prevPrice": null
+  },
+  {
+   "origin": "BUD",
+   "dest": "TSF",
+   "city": "Benátky",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 61,
+   "currency": "EUR",
+   "depart": "2026-12-18",
+   "return": "2026-12-21",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-18&dateIn=2026-12-21&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=TSF",
+   "source": "ryanair",
+   "near": true,
+   "prevPrice": null
+  },
+  {
+   "origin": "BUD",
+   "dest": "PMO",
+   "city": "Palermo",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 61,
+   "currency": "EUR",
+   "depart": "2026-12-17",
+   "return": "2026-12-20",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-17&dateIn=2026-12-20&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=PMO",
+   "source": "ryanair",
+   "near": true,
+   "prevPrice": null
+  },
+  {
+   "origin": "BUD",
+   "dest": "NAP",
+   "city": "Neapol",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 61,
+   "currency": "EUR",
+   "depart": "2026-12-18",
+   "return": "2026-12-21",
+   "nights": 3,
+   "stops": 0,
+   "url": "https://wizzair.com/en-gb/booking/select-flight/BUD/NAP/2026-12-18/2026-12-21/1/0/0/null",
+   "source": "wizzair",
+   "near": true,
+   "priceOriginal": 22371,
+   "currencyOriginal": "HUF",
+   "prevPrice": null
   }
  ],
  "deals": [
@@ -1264,7 +1485,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/SKP/2027-01-12/2027-01-19/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 29,
    "weather": {
     "t": 5,
     "c": "cloud",
@@ -1286,7 +1507,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/TIA/2027-01-02/2027-01-12/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 29,
    "weather": {
     "t": 14,
     "c": "rain",
@@ -1310,7 +1531,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 25,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 30,
    "weather": {
     "t": 4,
     "c": "cloud",
@@ -1332,7 +1553,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-22&dateIn=2027-02-01&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=BGY",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 30,
    "weather": {
     "t": 8,
     "c": "cloud",
@@ -1354,7 +1575,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-20&dateIn=2027-01-28&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=BGY",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 30,
    "weather": {
     "t": 7,
     "c": "cloud",
@@ -1376,7 +1597,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/SJJ/2027-02-04/2027-02-11/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 30,
    "weather": {
     "t": 11,
     "c": "cloud",
@@ -1400,7 +1621,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 11122,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 30,
    "weather": {
     "t": 5,
     "c": "cloud",
@@ -1424,7 +1645,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 11480,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 31,
    "weather": {
     "t": 12,
     "c": "rain",
@@ -1448,7 +1669,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 11351,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 31,
    "weather": {
     "t": 2,
     "c": "cloud",
@@ -1472,7 +1693,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 27,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 32,
    "weather": {
     "t": 9,
     "c": "cloud",
@@ -1494,7 +1715,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-16&dateIn=2027-01-23&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=BLQ",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 32,
    "weather": {
     "t": 7,
     "c": "cloud",
@@ -1516,7 +1737,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/ALC/2027-01-11/2027-01-22/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 33,
    "weather": {
     "t": 17,
     "c": "cloud",
@@ -1538,7 +1759,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/NAP/2027-01-12/2027-01-19/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 33,
    "weather": {
     "t": 13,
     "c": "rain",
@@ -1560,7 +1781,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-15&dateIn=2027-01-24&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=BRI",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 34,
    "weather": {
     "t": 13,
     "c": "rain",
@@ -1582,7 +1803,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-02-05&dateIn=2027-02-12&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=BCN",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 35,
    "weather": {
     "t": 15,
     "c": "cloud",
@@ -1604,7 +1825,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-29&dateIn=2027-02-06&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=BER",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 37,
    "weather": {
     "t": 5,
     "c": "rain",
@@ -1626,7 +1847,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/BSL/2027-01-08/2027-01-15/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 38,
    "weather": {
     "t": 5,
     "c": "snow",
@@ -1648,7 +1869,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/PMO/2027-01-14/2027-01-21/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 38,
    "weather": {
     "t": 16,
     "c": "rain",
@@ -1670,7 +1891,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-02-05&dateIn=2027-02-19&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=ARN",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 40,
    "weather": {
     "t": -2,
     "c": "cloud",
@@ -1694,7 +1915,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 14542,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 40,
    "weather": {
     "t": 14,
     "c": "sun",
@@ -1718,7 +1939,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 14542,
    "currencyOriginal": "HUF",
-   "prevPrice": 42,
+   "prevPrice": 40,
    "weather": {
     "t": 14,
     "c": "rain",
@@ -1742,7 +1963,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 35,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 42,
    "weather": {
     "t": 12,
     "c": "cloud",
@@ -1764,7 +1985,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/BER/2027-01-14/2027-01-21/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 42,
    "weather": {
     "t": 2,
     "c": "cloud",
@@ -1786,7 +2007,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/FCO/2027-01-11/2027-01-16/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 42,
    "weather": {
     "t": 14,
     "c": "rain",
@@ -1808,7 +2029,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/WAW/2027-01-01/2027-01-08/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 43,
    "weather": {
     "t": 0,
     "c": "snow",
@@ -1830,7 +2051,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-25&dateIn=2027-02-03&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=AGP",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 45,
    "weather": {
     "t": 17,
     "c": "rain",
@@ -1852,7 +2073,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/ATH/2027-01-15/2027-01-22/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 45,
    "weather": {
     "t": 13,
     "c": "cloud",
@@ -1874,7 +2095,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/OSL/2027-02-08/2027-02-22/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 45,
    "weather": {
     "t": -4,
     "c": "cloud",
@@ -1898,7 +2119,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 16702,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 45,
    "weather": {
     "t": 16,
     "c": "rain",
@@ -1922,7 +2143,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 16702,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 45,
    "weather": {
     "t": 1,
     "c": "snow",
@@ -1944,7 +2165,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/EVN/2027-01-28/2027-02-02/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 48,
    "weather": {
     "t": 5,
     "c": "cloud",
@@ -1961,10 +2182,10 @@ window.LACNE_LETENKY_DATA = {
    "price": 49,
    "currency": "EUR",
    "depart": "2027-02-23",
-   "return": "2027-03-03",
-   "nights": 8,
+   "return": "2027-03-02",
+   "nights": 7,
    "stops": 0,
-   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-02-23&dateIn=2027-03-03&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=BCN",
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-02-23&dateIn=2027-03-02&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=BCN",
    "source": "ryanair",
    "prevPrice": null,
    "weather": {
@@ -1988,7 +2209,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/LTN/2027-01-16/2027-01-22/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 49,
    "weather": {
     "t": 6,
     "c": "cloud",
@@ -1996,7 +2217,7 @@ window.LACNE_LETENKY_DATA = {
    }
   },
   {
-   "origin": "VIE",
+   "origin": "BUD",
    "dest": "ATH",
    "city": "Atény",
    "country": "Grécko",
@@ -2004,16 +2225,16 @@ window.LACNE_LETENKY_DATA = {
    "region": "Európa",
    "price": 49,
    "currency": "EUR",
-   "depart": "2027-01-16",
-   "return": "2027-01-23",
-   "nights": 7,
+   "depart": "2027-01-23",
+   "return": "2027-02-06",
+   "nights": 14,
    "stops": 0,
-   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-16&dateIn=2027-01-23&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=ATH",
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-23&dateIn=2027-02-06&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=ATH",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 50,
    "weather": {
-    "t": 13,
-    "c": "cloud",
+    "t": 14,
+    "c": "rain",
     "k": "c"
    }
   },
@@ -2034,7 +2255,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 18142,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 49,
    "weather": {
     "t": 4,
     "c": "snow",
@@ -2058,7 +2279,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 18142,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 49,
    "weather": {
     "t": 17,
     "c": "rain",
@@ -2082,7 +2303,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 18142,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 49,
    "weather": {
     "t": 15,
     "c": "rain",
@@ -2106,7 +2327,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 18142,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 49,
    "weather": {
     "t": 0,
     "c": "snow",
@@ -2130,32 +2351,10 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 18142,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 49,
    "weather": {
     "t": 5,
     "c": "cloud",
-    "k": "c"
-   }
-  },
-  {
-   "origin": "BUD",
-   "dest": "ATH",
-   "city": "Atény",
-   "country": "Grécko",
-   "countryCode": "GR",
-   "region": "Európa",
-   "price": 50,
-   "currency": "EUR",
-   "depart": "2027-01-23",
-   "return": "2027-02-06",
-   "nights": 14,
-   "stops": 0,
-   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-23&dateIn=2027-02-06&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=ATH",
-   "source": "ryanair",
-   "prevPrice": null,
-   "weather": {
-    "t": 14,
-    "c": "rain",
     "k": "c"
    }
   },
@@ -2174,7 +2373,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-02-26&dateIn=2027-03-07&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=BCN",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 50,
    "weather": {
     "t": 16,
     "c": "cloud",
@@ -2196,7 +2395,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-02-13&dateIn=2027-02-21&isConnectedFlight=false&isReturn=true&discount=0&originIata=BUD&destinationIata=ALC",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 51,
    "weather": {
     "t": 20,
     "c": "cloud",
@@ -2218,7 +2417,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/TZL/2026-12-31/2027-01-07/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 52,
    "weather": {
     "t": 7,
     "c": "cloud",
@@ -2242,7 +2441,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 19132,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 52,
    "weather": {
     "t": 15,
     "c": "fog",
@@ -2256,7 +2455,7 @@ window.LACNE_LETENKY_DATA = {
    "country": "Španielsko",
    "countryCode": "ES",
    "region": "Európa",
-   "price": 54,
+   "price": 53,
    "currency": "EUR",
    "depart": "2027-01-23",
    "return": "2027-01-30",
@@ -2264,34 +2463,10 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-23&dateIn=2027-01-30&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=ALC",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 54,
    "weather": {
     "t": 19,
     "c": "cloud",
-    "k": "c"
-   }
-  },
-  {
-   "origin": "BUD",
-   "dest": "BRI",
-   "city": "Bari",
-   "country": "Taliansko",
-   "countryCode": "IT",
-   "region": "Európa",
-   "price": 54,
-   "currency": "EUR",
-   "depart": "2027-01-14",
-   "return": "2027-01-21",
-   "nights": 7,
-   "stops": 0,
-   "url": "https://wizzair.com/en-gb/booking/select-flight/BUD/BRI/2027-01-14/2027-01-21/1/0/0/null",
-   "source": "wizzair",
-   "priceOriginal": 19852,
-   "currencyOriginal": "HUF",
-   "prevPrice": null,
-   "weather": {
-    "t": 13,
-    "c": "rain",
     "k": "c"
    }
   },
@@ -2302,7 +2477,7 @@ window.LACNE_LETENKY_DATA = {
    "country": "Maroko",
    "countryCode": "MA",
    "region": "Afrika",
-   "price": 54,
+   "price": 53,
    "currency": "EUR",
    "depart": "2027-01-11",
    "return": "2027-01-22",
@@ -2310,7 +2485,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-11&dateIn=2027-01-22&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=AGA",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 54,
    "weather": {
     "t": 23,
     "c": "cloud",
@@ -2324,7 +2499,7 @@ window.LACNE_LETENKY_DATA = {
    "country": "Švédsko",
    "countryCode": "SE",
    "region": "Európa",
-   "price": 55,
+   "price": 54,
    "currency": "EUR",
    "depart": "2027-01-15",
    "return": "2027-01-22",
@@ -2332,10 +2507,56 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-15&dateIn=2027-01-22&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=ARN",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 55,
    "weather": {
     "t": 0,
     "c": "cloud",
+    "k": "c"
+   }
+  },
+  {
+   "origin": "VIE",
+   "dest": "ATH",
+   "city": "Atény",
+   "country": "Grécko",
+   "countryCode": "GR",
+   "region": "Európa",
+   "price": 54,
+   "currency": "EUR",
+   "depart": "2027-01-16",
+   "return": "2027-01-23",
+   "nights": 7,
+   "stops": 0,
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-16&dateIn=2027-01-23&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=ATH",
+   "source": "ryanair",
+   "prevPrice": 49,
+   "weather": {
+    "t": 13,
+    "c": "cloud",
+    "k": "c"
+   }
+  },
+  {
+   "origin": "BUD",
+   "dest": "BRI",
+   "city": "Bari",
+   "country": "Taliansko",
+   "countryCode": "IT",
+   "region": "Európa",
+   "price": 54,
+   "currency": "EUR",
+   "depart": "2027-01-08",
+   "return": "2027-01-14",
+   "nights": 6,
+   "stops": 0,
+   "url": "https://wizzair.com/en-gb/booking/select-flight/BUD/BRI/2027-01-08/2027-01-14/1/0/0/null",
+   "source": "wizzair",
+   "priceOriginal": 19852,
+   "currencyOriginal": "HUF",
+   "prevPrice": null,
+   "weather": {
+    "t": 15,
+    "c": "rain",
     "k": "c"
    }
   },
@@ -2356,7 +2577,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 47,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 56,
    "weather": {
     "t": 9,
     "c": "rain",
@@ -2380,7 +2601,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 20572,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 56,
    "weather": {
     "t": 6,
     "c": "cloud",
@@ -2394,19 +2615,19 @@ window.LACNE_LETENKY_DATA = {
    "country": "Maroko",
    "countryCode": "MA",
    "region": "Afrika",
-   "price": 57,
+   "price": 56,
    "currency": "EUR",
-   "depart": "2027-01-24",
-   "return": "2027-02-03",
-   "nights": 10,
+   "depart": "2026-12-16",
+   "return": "2026-12-23",
+   "nights": 7,
    "stops": 0,
-   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-24&dateIn=2027-02-03&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=AGA",
+   "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2026-12-16&dateIn=2026-12-23&isConnectedFlight=false&isReturn=true&discount=0&originIata=BTS&destinationIata=AGA",
    "source": "ryanair",
    "prevPrice": null,
    "weather": {
-    "t": 25,
-    "c": "cloud",
-    "k": "c"
+    "t": 24,
+    "c": "sun",
+    "k": "f"
    }
   },
   {
@@ -2424,7 +2645,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-01-11&dateIn=2027-01-24&isConnectedFlight=false&isReturn=true&discount=0&originIata=VIE&destinationIata=AGP",
    "source": "ryanair",
-   "prevPrice": null,
+   "prevPrice": 58,
    "weather": {
     "t": 16,
     "c": "rain",
@@ -2448,7 +2669,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 21280,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 58,
    "weather": {
     "t": 8,
     "c": "cloud",
@@ -2472,7 +2693,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 21562,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 59,
    "weather": {
     "t": 19,
     "c": "cloud",
@@ -2496,7 +2717,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 23722,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 65,
    "weather": {
     "t": 21,
     "c": "cloud",
@@ -2518,7 +2739,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/GYD/2027-01-09/2027-01-20/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 67,
    "weather": {
     "t": 10,
     "c": "cloud",
@@ -2542,7 +2763,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 70,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 84,
    "weather": {
     "t": 8,
     "c": "cloud",
@@ -2564,7 +2785,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/KUT/2027-01-09/2027-01-14/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": 92,
+   "prevPrice": 85,
    "weather": {
     "t": 11,
     "c": "rain",
@@ -2586,7 +2807,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/HRG/2027-01-15/2027-01-29/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 92,
    "weather": {
     "t": 23,
     "c": "cloud",
@@ -2610,7 +2831,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 35580,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 97,
    "weather": {
     "t": 20,
     "c": "cloud",
@@ -2634,7 +2855,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 35602,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 97,
    "weather": {
     "t": 11,
     "c": "rain",
@@ -2658,7 +2879,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 35602,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 97,
    "weather": {
     "t": 24,
     "c": "sun",
@@ -2680,7 +2901,7 @@ window.LACNE_LETENKY_DATA = {
    "stops": 0,
    "url": "https://wizzair.com/en-gb/booking/select-flight/BTS/TLV/2027-01-06/2027-01-12/1/0/0/null",
    "source": "wizzair",
-   "prevPrice": null,
+   "prevPrice": 110,
    "weather": {
     "t": 20,
     "c": "cloud",
@@ -2704,7 +2925,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 41561,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 113,
    "weather": {
     "t": 24,
     "c": "sun",
@@ -2728,7 +2949,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 42622,
    "currencyOriginal": "HUF",
-   "prevPrice": 125,
+   "prevPrice": 116,
    "weather": {
     "t": 19,
     "c": "rain",
@@ -2752,7 +2973,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "wizzair",
    "priceOriginal": 43380,
    "currencyOriginal": "HUF",
-   "prevPrice": null,
+   "prevPrice": 118,
    "weather": {
     "t": 24,
     "c": "sun",
@@ -2776,7 +2997,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 99,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 119,
    "weather": {
     "t": 22,
     "c": "cloud",
@@ -2800,7 +3021,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 172,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 206,
    "weather": {
     "t": 23,
     "c": "cloud",
@@ -2824,7 +3045,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 174,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 209,
    "weather": {
     "t": 6,
     "c": "cloud",
@@ -2848,7 +3069,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 226,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 271,
    "weather": {
     "t": 21,
     "c": "cloud",
@@ -2872,7 +3093,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 285,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 342,
    "weather": {
     "t": -11,
     "c": "cloud",
@@ -2896,7 +3117,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 290,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 348,
    "weather": {
     "t": 21,
     "c": "cloud",
@@ -2920,7 +3141,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 298,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 357,
    "weather": {
     "t": 17,
     "c": "rain",
@@ -2944,7 +3165,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 316,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 379,
    "weather": {
     "t": 19,
     "c": "sun",
@@ -2968,7 +3189,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 316,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 379,
    "weather": {
     "t": 13,
     "c": "cloud",
@@ -2992,7 +3213,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 330,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 396,
    "weather": {
     "t": -2,
     "c": "cloud",
@@ -3016,7 +3237,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 337,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 404,
    "weather": {
     "t": 8,
     "c": "cloud",
@@ -3040,7 +3261,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 350,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 420,
    "weather": {
     "t": 20,
     "c": "sun",
@@ -3064,7 +3285,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 375,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 450,
    "weather": {
     "t": 6,
     "c": "cloud",
@@ -3088,7 +3309,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 423,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 507,
    "weather": {
     "t": 1,
     "c": "cloud",
@@ -3112,7 +3333,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 426,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 511,
    "weather": {
     "t": -4,
     "c": "cloud",
@@ -3136,7 +3357,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 430,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 515,
    "weather": {
     "t": 28,
     "c": "cloud",
@@ -3160,7 +3381,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 430,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 515,
    "weather": {
     "t": 17,
     "c": "cloud",
@@ -3184,7 +3405,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 431,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 517,
    "weather": {
     "t": 1,
     "c": "cloud",
@@ -3208,7 +3429,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 457,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 548,
    "weather": {
     "t": -4,
     "c": "snow",
@@ -3232,7 +3453,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 465,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 557,
    "weather": {
     "t": -2,
     "c": "cloud",
@@ -3256,7 +3477,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 472,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 566,
    "weather": {
     "t": -2,
     "c": "cloud",
@@ -3280,7 +3501,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 483,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 579,
    "weather": {
     "t": 6,
     "c": "rain",
@@ -3304,7 +3525,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 490,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 587,
    "weather": {
     "t": 33,
     "c": "sun",
@@ -3328,7 +3549,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 490,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 587,
    "weather": {
     "t": 8,
     "c": "cloud",
@@ -3352,7 +3573,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 495,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 593,
    "weather": {
     "t": 19,
     "c": "rain",
@@ -3376,7 +3597,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 501,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 601,
    "weather": {
     "t": 21,
     "c": "rain",
@@ -3400,7 +3621,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 504,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 604,
    "weather": {
     "t": 30,
     "c": "cloud",
@@ -3424,7 +3645,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 509,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 610,
    "weather": {
     "t": 28,
     "c": "rain",
@@ -3448,7 +3669,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 520,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 623,
    "weather": {
     "t": 1,
     "c": "cloud",
@@ -3472,7 +3693,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 538,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 645,
    "weather": {
     "t": 30,
     "c": "rain",
@@ -3496,7 +3717,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 539,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 646,
    "weather": {
     "t": 28,
     "c": "rain",
@@ -3520,7 +3741,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 542,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 650,
    "weather": {
     "t": 31,
     "c": "rain",
@@ -3544,7 +3765,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 547,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 656,
    "weather": {
     "t": 30,
     "c": "rain",
@@ -3568,7 +3789,7 @@ window.LACNE_LETENKY_DATA = {
    "source": "momondo",
    "priceOriginal": 550,
    "currencyOriginal": "GBP",
-   "prevPrice": null,
+   "prevPrice": 659,
    "weather": {
     "t": 25,
     "c": "cloud",
