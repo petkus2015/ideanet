@@ -76,6 +76,7 @@ MAX_PER_GROUP = 50
 WEEKEND_OUT_DAYS = (3, 4)
 WEEKEND_BACK_DAYS = (6, 0)
 WEEKEND_NIGHTS = (3, 4)
+MAX_WEEKEND_NEAR = 12  # koľko ponúk na najbližší víkend
 MAX_WEEKEND = 30  # koľko najlacnejších víkendových ponúk sa uloží
 
 # Dlhší pobyt: spiatočná letenka s pobytom aspoň toľko nocí (a najviac 14), odlet do 3 mesiacov.
@@ -418,7 +419,7 @@ RYANAIR_API = "https://www.ryanair.com/api/farfnd/v4/roundTripFares"
 RYANAIR_HEADERS = {**HEADERS, "Referer": "https://www.ryanair.com/", "Origin": "https://www.ryanair.com"}
 
 
-def ryanair_url(origin: str, today: dt.date, weekend: bool = False) -> str:
+def ryanair_url(origin: str, today: dt.date, weekend: bool = False, near: bool = False) -> str:
     """Najlacnejšie spiatočné lety z letiska kamkoľvek, odlet do 3 mesiacov, pobyt 5–14 nocí."""
     params = {
         "departureAirportIataCode": origin,
@@ -434,6 +435,12 @@ def ryanair_url(origin: str, today: dt.date, weekend: bool = False) -> str:
         params.update({"durationFrom": 3, "durationTo": 4,
                        "outboundDepartureDaysOfWeek": "THURSDAY,FRIDAY",
                        "inboundDepartureDaysOfWeek": "SUNDAY,MONDAY"})
+    if near:
+        # iba najbližší predĺžený víkend (aby sa nestratil medzi lacnejšími letmi o mesiace neskôr)
+        a, b = near_weekend_window(today)
+        params.update({"outboundDepartureDateFrom": a.isoformat(), "outboundDepartureDateTo": b.isoformat(),
+                       "inboundDepartureDateFrom": (a + dt.timedelta(days=3)).isoformat(),
+                       "inboundDepartureDateTo": (b + dt.timedelta(days=4)).isoformat()})
     return RYANAIR_API + "?" + urllib.parse.urlencode(params)
 
 
@@ -475,8 +482,14 @@ def parse_ryanair(payload: dict, origin: str) -> list[dict]:
     return deals
 
 
-def fetch_ryanair(origin: str, today: dt.date, weekend: bool = False) -> list[dict]:
-    found = parse_ryanair(fetch_json(ryanair_url(origin, today, weekend), headers=RYANAIR_HEADERS, label="Ryanair"), origin)
+def fetch_ryanair(origin: str, today: dt.date, weekend: bool = False, near: bool = False) -> list[dict]:
+    found = parse_ryanair(fetch_json(ryanair_url(origin, today, weekend or near, near), headers=RYANAIR_HEADERS, label="Ryanair"), origin)
+    if near:
+        a, b = near_weekend_window(today)
+        found = [d for d in found if is_long_weekend_deal(d) and a.isoformat() <= (d["depart"] or "") <= b.isoformat()]
+        for d in found:
+            d["near"] = True
+        return found
     return [d for d in found if is_long_weekend_deal(d)] if weekend else found
 
 
@@ -565,11 +578,22 @@ def is_long_weekend_deal(d: dict) -> bool:
         return False
 
 
-def cheapest_long_weekend(outs: dict, rets: dict):
-    """Najlacnejšia kombinácia tam + späť na predĺžený víkend (v rovnakej mene)."""
+def near_weekend_window(today: dt.date) -> tuple[dt.date, dt.date]:
+    """Najbližší predĺžený víkend: prvý štvrtok/piatok od zajtrajška (a piatok, ak ide o štvrtok)."""
+    d = today + dt.timedelta(days=1)
+    while d.weekday() not in WEEKEND_OUT_DAYS:
+        d += dt.timedelta(days=1)
+    return d, (d + dt.timedelta(days=1) if d.weekday() == 3 else d)
+
+
+def cheapest_long_weekend(outs: dict, rets: dict, window: tuple[dt.date, dt.date] | None = None):
+    """Najlacnejšia kombinácia tam + späť na predĺžený víkend (v rovnakej mene).
+    S window = (od, do) sa hľadá len odlet v tomto rozmedzí (najbližší víkend)."""
     best = None
     for d_out, (p_out, cur) in outs.items():
         if d_out.weekday() not in WEEKEND_OUT_DAYS:
+            continue
+        if window and not (window[0] <= d_out <= window[1]):
             continue
         for n in WEEKEND_NIGHTS:
             d_ret = d_out + dt.timedelta(days=n)
@@ -674,6 +698,11 @@ def fetch_wizz(origins, today: dt.date, pause: float = 1.5,
                 wk = cheapest_long_weekend(outs, rets)
                 if wk:
                     deals.append(wizz_deal(origin, dst, *wk))
+                nk = cheapest_long_weekend(outs, rets, near_weekend_window(today))
+                if nk:
+                    nd = wizz_deal(origin, dst, *nk)
+                    nd["near"] = True
+                    deals.append(nd)
             if not best:
                 continue
             deals.append(wizz_deal(origin, dst, *best))
@@ -780,6 +809,24 @@ def build(deals: list[dict], now: dt.datetime, errors: list[str], fx: dict | Non
         weekend.append(d)
     weekend = weekend[:MAX_WEEKEND]
 
+    # Najbližší predĺžený víkend zvlášť: najlacnejšia ponuka na trasu v prvom víkendovom okne.
+    na, nb = near_weekend_window(now.date())
+    near_best: dict[tuple[str, str], dict] = {}
+    for d in all_deals:
+        if (d.get("near") or (d["return"] and is_long_weekend_deal(d))) and d["origin"] in ORIGINS and d["depart"] \
+                and na.isoformat() <= d["depart"] <= nb.isoformat() \
+                and (d["region"] != "Európa" or d["dest"] in EU_ALLOWED):
+            key = (d["origin"], d["dest"])
+            if key not in near_best or d["price"] < near_best[key]["price"]:
+                near_best[key] = d
+    weekend_near = []
+    for d in sorted(near_best.values(), key=lambda x: x["price"])[:MAX_WEEKEND_NEAR]:
+        d = dict(d)
+        d["city"] = CITY_SK.get(d["city"], d["city"])
+        d["prevPrice"] = prev_prices.get(flight_key(d))
+        weekend_near.append(d)
+    print(f"Najbližší víkend ({na} – {nb}): {len(weekend_near)} ponúk")
+
     # Dlhší pobyt: iba spiatočné lety s pobytom aspoň LONG_STAY_MIN_NIGHTS nocí
     # (kratšie lety patria do predĺženého víkendu).
     deals = [d for d in deals if d["return"] and (d.get("nights") or 0) >= LONG_STAY_MIN_NIGHTS]
@@ -865,6 +912,7 @@ def build(deals: list[dict], now: dt.datetime, errors: list[str], fx: dict | Non
         "horizonDays": HORIZON_DAYS,
         "watch": watch,
         "weekend": weekend,
+        "weekendNear": weekend_near,
         "deals": out,
     }
 
@@ -915,6 +963,13 @@ def main() -> int:
                 except Exception as exc:
                     errors.append(f"Ryanair {origin} víkend: {exc}")
                     print(f"Ryanair {origin} predĺžený víkend: CHYBA {exc}", file=sys.stderr)
+                try:
+                    nw = fetch_ryanair(origin, now.date(), near=True)
+                    print(f"Ryanair {origin} najbližší víkend: {len(nw)} ponúk")
+                    deals += nw
+                except Exception as exc:
+                    errors.append(f"Ryanair {origin} najbližší víkend: {exc}")
+                    print(f"Ryanair {origin} najbližší víkend: CHYBA {exc}", file=sys.stderr)
         if "wizzair" in use:
             try:
                 found, errs = fetch_wizz(list(ORIGINS), now.date())
