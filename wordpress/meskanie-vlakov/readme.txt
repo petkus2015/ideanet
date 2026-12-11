@@ -3,7 +3,7 @@ Tags: vlaky, meškanie, odchody, ŽSR, cestovný poriadok
 Requires at least: 6.0
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 1.4.9
+Stable tag: 1.5.0
 License: GPLv2 or later
 
 Tabuľa odchodov a príchodov s aktuálnym meškaním vlakov na Slovensku.
@@ -53,6 +53,12 @@ Vymažte cache optimalizačného pluginu a Cloudflare. Ak to nepomôže, v nasta
 Písma z Google Fonts sa dajú vypnúť v nastaveniach. Plugin nič neukladá o návštevníkoch; v prehliadači si pamätá len vybranú stanicu a veľkosť písma.
 
 == Changelog ==
+
+= 1.5.0 =
+* Oprava: predvolená adresa na ArcGIS vracala cestovný poriadok MHD Bratislava (DPB), nie vlakov. Plugin ho uložil a použil, takže na tabuli neboli železničné stanice (klik na Trenčín, Žilinu… nič nevybral) a vlakom chýbala cieľová stanica.
+* Cestovný poriadok sa teraz sťahuje z oficiálnej dátovej sady ŽSR v Národnom katalógu otvorených dát (data.gov.sk/set/ebeeedf1-aca2-451a-bdc0-35d536714888). Uložená stará adresa ArcGIS sa automaticky nahradí.
+* Súbory GTFS bez vlakov sa odmietnu a už uložené sa automaticky odstránia.
+* Pribalený nový grafikon platný od 13. 12. 2026 (verzia ŽSR z 11. 12. 2026), prechod prebehne aj bez sťahovania.
 
 = 1.4.9 =
 * Oprava: tlačidlá staníc (a ostatné kliknutia v tabuli) nereagovali, keď iný skript na stránke (téma, vložený kód) zachytával a zastavoval kliknutia na úrovni dokumentu. Zastavené kliknutie sa teraz zopakuje priamo vo vnútri tabule.

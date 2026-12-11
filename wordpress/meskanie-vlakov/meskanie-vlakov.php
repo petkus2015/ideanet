@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Meškanie vlakov
  * Description:       Tabuľa odchodov a príchodov s aktuálnym meškaním vlakov na Slovensku. Na stránku vložte shortcode [meskanie_vlakov].
- * Version:           1.4.9
+ * Version:           1.5.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            IDEANET
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MV_VERSION', '1.4.9' );
+define( 'MV_VERSION', '1.5.0' );
 define( 'MV_FILE', __FILE__ );
 define( 'MV_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MV_URL', plugin_dir_url( __FILE__ ) );
@@ -31,7 +31,7 @@ function mv_settings() {
 		'gtfs_url'       => MV_Fetcher::GTFS_URL,
 	);
 	$settings = wp_parse_args( (array) get_option( 'mv_settings', array() ), $defaults );
-	if ( MV_Fetcher::GTFS_URL_ZSR === $settings['gtfs_url'] ) {
+	if ( in_array( $settings['gtfs_url'], array( MV_Fetcher::GTFS_URL_ZSR, MV_Fetcher::GTFS_URL_ARCGIS ), true ) ) {
 		$settings['gtfs_url'] = MV_Fetcher::GTFS_URL; // predvolená adresa uložená staršou verziou
 	}
 	if ( 'Bratislava, Žilina, Košice, Banská Bystrica, Poprad-Tatry, Nové Zámky' === trim( (string) $settings['quick_stations'] ) ) {

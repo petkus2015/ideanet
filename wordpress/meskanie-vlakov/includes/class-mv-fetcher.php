@@ -15,9 +15,15 @@ class MV_Fetcher {
 
 	const BASE         = 'https://mapa.zsr.sk';
 	const API          = 'https://mapa.zsr.sk/api/action';
-	const GTFS_BUNDLED = MV_DIR . 'data/gtfs-zsr.zip';
-	// dátová sada ŽSR „Grafikon vlakovej dopravy“ (GTFS) na ArcGIS (odkaz z data.gov.sk)
-	const GTFS_URL     = 'https://www.arcgis.com/sharing/rest/content/items/aba12fd2cbac4843bc7406151bc66106/data';
+	const GTFS_BUNDLED      = MV_DIR . 'data/gtfs-zsr.zip';
+	// nový grafikon (od 13. 12. 2026) pribalený vopred, aby prechod fungoval aj bez sťahovania
+	const GTFS_BUNDLED_NEXT = MV_DIR . 'data/gtfs-zsr-next.zip';
+	// dátová sada ŽSR „Grafikon vlakovej dopravy vo formáte GTFS“ v Národnom katalógu otvorených dát
+	// (https://data.gov.sk/set/ebeeedf1-aca2-451a-bdc0-35d536714888)
+	const GTFS_URL     = 'https://data.slovensko.sk/download?id=9f1751af-dd3d-4720-b558-12f15248ca3d';
+	// predchádzajúca predvolená adresa: vracia cestovný poriadok MHD Bratislava, nie vlakov
+	const GTFS_URL_ARCGIS = 'https://www.arcgis.com/sharing/rest/content/items/aba12fd2cbac4843bc7406151bc66106/data';
+	const NOT_RAIL        = 42; // kód chyby: súbor GTFS neobsahuje vlaky
 	// pôvodná adresa na zsr.sk (teraz vracia stránku „GTFS info“), skúša sa ako záložná
 	const GTFS_URL_ZSR = 'https://www.zsr.sk/files/pre-cestujucich/cestovny-poriadok/gtfs/gtfs.zip';
 	const HISTORY_LEN  = 720; // 24 h po 2 min
@@ -627,6 +633,9 @@ class MV_Fetcher {
 		if ( ! $local_only && ! $fresh ) {
 			// adresa z nastavení, potom ArcGIS a zsr.sk; prvý platný ZIP vyhráva
 			foreach ( array_unique( array( $url, self::GTFS_URL, self::GTFS_URL_ZSR ) ) as $try ) {
+				if ( self::GTFS_URL_ARCGIS === $try ) {
+					continue;
+				}
 				try {
 					$fresh = self::download_gtfs( $try );
 					$src   = $try;
@@ -638,6 +647,14 @@ class MV_Fetcher {
 			}
 		}
 
+		// uložené súbory bez vlakov (napr. MHD Bratislava zo starej predvolenej adresy) rovno odstránime
+		foreach ( array( self::gtfs_copy(), self::gtfs_next() ) as $old ) {
+			if ( self::is_zip( $old ) && ! self::is_rail( $old ) ) {
+				wp_delete_file( $old );
+				$note = trim( $note . ' Odstránil sa uložený súbor ' . basename( $old ) . ', ktorý neobsahoval vlaky.' );
+			}
+		}
+
 		$candidates = array();
 		if ( $fresh ) {
 			$candidates[] = array( $fresh, $src, 'fresh' );
@@ -645,6 +662,7 @@ class MV_Fetcher {
 		foreach ( array(
 			array( self::gtfs_copy(), 'gtfs.zip (uložená kópia)', 'copy' ),
 			array( self::gtfs_next(), 'gtfs-next.zip (nový grafikon)', 'next' ),
+			array( self::GTFS_BUNDLED_NEXT, 'GTFS pribalený k pluginu (nový grafikon)', 'bundled' ),
 			array( self::GTFS_BUNDLED, 'GTFS pribalený k pluginu', 'bundled' ),
 		) as $c ) {
 			if ( self::is_zip( $c[0] ) ) {
@@ -677,6 +695,9 @@ class MV_Fetcher {
 				} catch ( RuntimeException $e ) {
 					if ( 'fresh' === $c[2] ) {
 						$err = $e;
+					} elseif ( self::NOT_RAIL === $e->getCode() && in_array( $c[2], array( 'copy', 'next' ), true ) ) {
+						wp_delete_file( $c[0] ); // uložený nevlakový súbor (napr. MHD Bratislava) by sa inak skúšal stále dookola
+						$note = trim( $note . ' Odstránil sa uložený súbor ' . basename( $c[0] ) . ': ' . $e->getMessage() );
 					}
 					continue;
 				}
@@ -742,6 +763,10 @@ class MV_Fetcher {
 				'trips'    => $out,
 			)
 		);
+		// odložený nový grafikon, ktorý sa už používa (rovnaká alebo staršia verzia), netreba ďalej držať
+		if ( self::is_zip( self::gtfs_next() ) && 'next' !== $used[2] && $used[3] && strcmp( self::gtfs_version( self::gtfs_next() ), $used[3] ) <= 0 ) {
+			wp_delete_file( self::gtfs_next() );
+		}
 		self::set_status( array( 'tt_source' => $source, 'tt_valid_to' => $parsed['end'], 'tt_next_from' => self::is_zip( self::gtfs_next() ) ? self::gtfs_start( self::gtfs_next() ) : '' ) );
 		return array( count( $out ), $note );
 	}
@@ -749,6 +774,24 @@ class MV_Fetcher {
 	/** „20261213“ -> „13. 12. 2026“ */
 	public static function ymd_human( $ymd ) {
 		return preg_match( '/^(\d{4})(\d\d)(\d\d)$/', (string) $ymd, $m ) ? (int) $m[3] . '. ' . (int) $m[2] . '. ' . $m[1] : '?';
+	}
+
+	/** Obsahuje súbor GTFS vlaky (route_type 2 alebo 100–117)? */
+	public static function is_rail( $path ) {
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $path ) ) {
+			return false;
+		}
+		$rail = false;
+		foreach ( self::gtfs_rows( $zip, 'routes.txt' ) as $r ) {
+			$rt = (int) ( $r['route_type'] ?? -1 );
+			if ( 2 === $rt || ( $rt >= 100 && $rt <= 117 ) ) {
+				$rail = true;
+				break;
+			}
+		}
+		$zip->close();
+		return $rail;
 	}
 
 	/** Verzia GTFS (feed_version z feed_info.txt, ŽSR v tvare RRRRMMDD); prázdna, keď chýba. */
@@ -828,13 +871,24 @@ class MV_Fetcher {
 			foreach ( self::gtfs_rows( $zip, 'agency.txt' ) as $r ) {
 				$agencies[ $r['agency_id'] ?? '' ] = self::clean( $r['agency_name'] ?? '' );
 			}
+			// len železnica (route_type 2 a rozšírené 100–117); MHD, autobusy a pod. nepatria na tabuľu vlakov
 			$routes = array();
+			$agency = '';
 			foreach ( self::gtfs_rows( $zip, 'routes.txt' ) as $r ) {
-				$routes[ $r['route_id'] ] = $r;
+				$rt = (int) ( $r['route_type'] ?? -1 );
+				if ( 2 === $rt || ( $rt >= 100 && $rt <= 117 ) ) {
+					$routes[ $r['route_id'] ] = $r;
+				}
+			}
+			if ( ! $routes ) {
+				foreach ( self::gtfs_rows( $zip, 'agency.txt' ) as $r ) {
+					$agency = $agency ? $agency : self::clean( $r['agency_name'] ?? '' );
+				}
+				throw new RuntimeException( 'Súbor GTFS neobsahuje vlaky' . ( $agency ? ' (dopravca: ' . $agency . ')' : '' ) . ', nejde o cestovný poriadok ŽSR.', self::NOT_RAIL );
 			}
 			$trips = array();
 			foreach ( self::gtfs_rows( $zip, 'trips.txt' ) as $r ) {
-				if ( isset( $services[ $r['service_id'] ?? '' ] ) ) {
+				if ( isset( $services[ $r['service_id'] ?? '' ], $routes[ $r['route_id'] ?? '' ] ) ) {
 					$trips[ $r['trip_id'] ] = $r;
 				}
 			}

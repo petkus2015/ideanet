@@ -31,8 +31,9 @@ from zoneinfo import ZoneInfo
 
 BASE = "https://mapa.zsr.sk"
 API = BASE + "/api/action"
-# dátová sada ŽSR „Grafikon vlakovej dopravy“ (GTFS) na ArcGIS (odkaz z data.gov.sk); zsr.sk ako záloha
-GTFS_URL = "https://www.arcgis.com/sharing/rest/content/items/aba12fd2cbac4843bc7406151bc66106/data"
+# dátová sada ŽSR „Grafikon vlakovej dopravy vo formáte GTFS“ (data.gov.sk/set/ebeeedf1-aca2-451a-bdc0-35d536714888);
+# zsr.sk ako záloha. Predchádzajúca adresa na ArcGIS vracala cestovný poriadok MHD Bratislava, nie vlakov.
+GTFS_URL = "https://data.slovensko.sk/download?id=9f1751af-dd3d-4720-b558-12f15248ca3d"
 GTFS_URL_ZSR = "https://www.zsr.sk/files/pre-cestujucich/cestovny-poriadok/gtfs/gtfs.zip"
 TZ = ZoneInfo("Europe/Bratislava")
 INTERVAL = 120
@@ -320,8 +321,16 @@ def build_timetable(out_path, url=GTFS_URL):
             (services.add if r.get("exception_type") == "1" else services.discard)(r["service_id"])
 
     agencies = {r.get("agency_id", ""): clean(r.get("agency_name")) for r in rows("agency.txt")}
-    routes = {r["route_id"]: r for r in rows("routes.txt")}
-    trips = {r["trip_id"]: r for r in rows("trips.txt") if r.get("service_id") in services}
+    def is_rail(r):  # route_type 2 alebo rozšírené 100–117; MHD a autobusy na tabuľu vlakov nepatria
+        try:
+            t = int(r.get("route_type", -1))
+        except ValueError:
+            return False
+        return t == 2 or 100 <= t <= 117
+    routes = {r["route_id"]: r for r in rows("routes.txt") if is_rail(r)}
+    if not routes:
+        raise RuntimeError("Súbor GTFS neobsahuje vlaky, nejde o cestovný poriadok ŽSR.")
+    trips = {r["trip_id"]: r for r in rows("trips.txt") if r.get("service_id") in services and r.get("route_id") in routes}
 
     # nástupištia jednej stanice zlúčime podľa názvu
     stations, st_index, stop_station = [], {}, {}
