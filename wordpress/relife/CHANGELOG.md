@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.54.0
+- **Lacné letenky:** nová sekcia **Najbližší predĺžený víkend – najlacnejšie** na začiatku stránky (najskorší odlet vo štvrtok/piatok a všetky lety toho istého víkendu, najlacnejšie prvé). Pod ňou sú „Ďalšie predĺžené víkendy“ bez duplicít. Rešpektuje filter Odlet z a zoradenie.
+
 ## 1.53.10
 - **Inzercia:** graf bez čísel pri osi Y; nad grafom už nie je veľké číslo zobrazení, iba zelené „X % návštev“ (hodnota sa mení v administrácii stránky).
 
