@@ -3,7 +3,7 @@ Tags: vlaky, meškanie, odchody, ŽSR, cestovný poriadok
 Requires at least: 6.0
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 
 Tabuľa odchodov a príchodov s aktuálnym meškaním vlakov na Slovensku.
@@ -53,6 +53,10 @@ Vymažte cache optimalizačného pluginu a Cloudflare. Ak to nepomôže, v nasta
 Písma z Google Fonts sa dajú vypnúť v nastaveniach. Plugin nič neukladá o návštevníkoch; v prehliadači si pamätá len vybranú stanicu a veľkosť písma.
 
 == Changelog ==
+
+= 1.5.1 =
+* Mapa polohy vlakov: ŽSR posiela súradnice stanice posledného hlásenia, takže vlak „stál“ v stanici, z ktorej už odišiel. Poloha sa teraz odhadne podľa cestovného poriadku a meškania na úseku k ďalšej stanici (najviac po ňu).
+* Popisok Nové Zámky na mape je vpravo od bodu (predtým pôsobil, akoby patril k Bratislave).
 
 = 1.5.0 =
 * Oprava: predvolená adresa na ArcGIS vracala cestovný poriadok MHD Bratislava (DPB), nie vlakov. Plugin ho uložil a použil, takže na tabuli neboli železničné stanice (klik na Trenčín, Žilinu… nič nevybral) a vlakom chýbala cieľová stanica.

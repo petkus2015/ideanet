@@ -615,6 +615,30 @@
     return { between: Math.min(Math.floor(a.s), stops.length - 2) };
   }
 
+  // Odhad aktuálnej polohy: ŽSR posiela súradnice stanice posledného hlásenia, takže vlak by na mape „stál“
+  // v stanici, z ktorej dávno odišiel. Podľa cestovného poriadku a meškania ho posunieme na úsek k ďalšej
+  // stanici – najviac po ňu (kým sa tam vlak nenahlási, ďalej ho neposúvame).
+  function estPos(t) {
+    const raw = [t.lat, t.lon];
+    const trip = tripOf(t);
+    if (!trip) return raw;
+    const tt = state.tt;
+    const stops = trip[3].map(([si, arr, dep]) => { const [, lat, lon] = tt.stations[si]; return { lat, lon, arr, dep }; });
+    const w = trainWhere(t, stops);
+    if (!w) return raw;
+    const i = w.at ?? w.between;
+    if (i >= stops.length - 1) return raw;
+    let v = nowMin() - (t.delay || 0);   // „plánový“ čas, kde by vlak mal byť bez meškania
+    const first = stops[0].dep ?? stops[0].arr;
+    if (first != null && v < first - 360) v += 1440;   // jazda cez polnoc (časy GTFS nad 24:00)
+    const a = stops[i], b = stops[i + 1];
+    const dep = a.dep ?? a.arr, arr = b.arr ?? b.dep;
+    if (dep == null || arr == null || arr <= dep) return raw;
+    if (v <= dep) return w.at != null ? [a.lat, a.lon] : raw;   // ešte stojí v stanici
+    const f = Math.min(0.95, Math.max(0.03, (v - dep) / (arr - dep)));
+    return [a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f];
+  }
+
   function renderTrain() {
     if (!openKey) return;
     const keys = numKeys(openKey.number);
@@ -1081,7 +1105,7 @@
   const LABELS = {
     BA: [10, 18, 'start', 1], TN: [-10, 4, 'end', 1], ZA: [0, -14, 'middle', 1], BB: [10, -4, 'start', 1],
     ZV: [-10, 14, 'end', 0], PP: [0, -14, 'middle', 1], KE: [10, 18, 'start', 1], PO: [10, 0, 'start', 1],
-    NZ: [-10, 4, 'end', 0], NI: [-10, 4, 'end', 0], HE: [10, 4, 'start', 0], LC: [8, 18, 'start', 0],
+    NZ: [10, 4, 'start', 0], NI: [-10, 4, 'end', 0], HE: [10, 4, 'start', 0], LC: [8, 18, 'start', 0],
     KN: [10, 4, 'start', 0], CA: [0, -12, 'middle', 0], RV: [0, -12, 'middle', 0], TT: [-8, -8, 'end', 0],
   };
   const BORDER = [
@@ -1122,7 +1146,7 @@
         `<text class="st-sel__lbl" x="${x}" y="${y - 22}" text-anchor="middle">${esc(state.station)}</text>`;
     })() : '';
     g.innerHTML = stMark + items.map(t => {
-      const c = catOf(t.delay), [x, y] = proj(t.lat, t.lon), r = 5 + c * 1.6, sel = state.active === t.id;
+      const c = catOf(t.delay), [x, y] = proj(...estPos(t)), r = 5 + c * 1.6, sel = state.active === t.id;
       return (c >= 3 ? `<circle class="halo" cx="${x}" cy="${y}" r="${r}" stroke="var(--c${c})"/>` : '') +
         `<circle class="dot ${sel ? 'sel' : ''}" data-id="${esc(t.id)}" cx="${x}" cy="${y}" r="${r}" fill="var(--c${c})"/>` +
         (sel ? `<circle class="selring" cx="${x}" cy="${y}" r="${r + 7}"/>` : '');
