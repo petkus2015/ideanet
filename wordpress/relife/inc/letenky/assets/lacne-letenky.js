@@ -211,11 +211,13 @@
 
     // najbližší predĺžený víkend: najskorší odlet (štvrtok/piatok) a všetky lety toho istého víkendu, najlacnejšie hore
     var nearDeals = [];
-    if (weekendAll.length) {
-      var minDep = weekendAll.reduce(function (m, d) { return d.depart < m ? d.depart : m; }, weekendAll[0].depart);
+    var nearSrc = fresh ? (data.weekendNear || []).filter(function (d) { return d['return'] && inWindow(d) && fromOrigin(d); }) : [];
+    if (!nearSrc.length) { nearSrc = weekendAll; }   // starší súbor bez weekendNear: najskorší víkend z uložených
+    if (nearSrc.length) {
+      var minDep = nearSrc.reduce(function (m, d) { return d.depart < m ? d.depart : m; }, nearSrc[0].depart);
       var maxDep = new Date(new Date(minDep + 'T12:00:00Z').getTime() + 864e5).toISOString().slice(0, 10);
-      nearDeals = weekendAll.filter(function (d) { return d.depart >= minDep && d.depart <= maxDep; })
-        .sort(function (a, b) { return a.price - b.price; }).slice(0, opts.compact ? 3 : 6);
+      nearDeals = nearSrc.filter(function (d) { return d.depart >= minDep && d.depart <= maxDep; })
+        .sort(function (a, b) { return a.price - b.price; }).slice(0, opts.compact ? 3 : 8);
       // zvyšok zoznamu už nezačína tým istým víkendom
       weekendDeals = weekendDeals.filter(function (d) { return d.depart > maxDep; });
     }
@@ -312,7 +314,7 @@
     // Panel nad ponukami: odkiaľ letím, zoradenie a kedy som ceny vyhľadal
     function toolbarHtml() {
       var counts = {};
-      (data.weekend || []).concat(allDeals).forEach(function (d) { counts[d.origin] = (counts[d.origin] || 0) + 1; });
+      (data.weekend || []).concat(data.weekendNear || [], allDeals).forEach(function (d) { counts[d.origin] = (counts[d.origin] || 0) + 1; });
       var origins = [['all', 'Všetky letiská']].concat((data.origins || []).filter(function (o) { return counts[o.code]; })
         .map(function (o) { return [o.code, o.city || o.code]; }));
       if (origins.length < 3 && !fresh) return '';
@@ -430,7 +432,7 @@
     // Blok začína rovno ponukami; nadpis sa ukáže, len ak ho web zadá (data-title / Nadpis v nastaveniach).
     el.innerHTML =
       (opts.title ? '<h2 class="ll-title">' + esc(opts.title) + '</h2>' : '') +
-      (hasAny || weekendDeals.length ? toolbarHtml() : '') +
+      (hasAny || weekendDeals.length || nearDeals.length ? toolbarHtml() : '') +
       (want('weekend') ? nearHtml() + weekendHtml() : '') +   // 1. najbližší predĺžený víkend + ďalšie víkendy
       (want('long') ? longHtml() : '') +         // 2. dlhší pobyt do 3 mesiacov
       (want('asia') ? asiaHtml() : '') +         // 3. Ázia a Emiráty

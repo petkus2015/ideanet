@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.54.1
+- **Lacné letenky:** sekcia „Najbližší predĺžený víkend“ používa nové pole `weekendNear` zo súboru s cenami (skutočne najbližší víkend, nie len najlacnejší z troch mesiacov). Starší súbor bez tohto poľa funguje ako doteraz.
+
 ## 1.54.0
 - **Lacné letenky:** nová sekcia **Najbližší predĺžený víkend – najlacnejšie** na začiatku stránky (najskorší odlet vo štvrtok/piatok a všetky lety toho istého víkendu, najlacnejšie prvé). Pod ňou sú „Ďalšie predĺžené víkendy“ bez duplicít. Rešpektuje filter Odlet z a zoradenie.
 
