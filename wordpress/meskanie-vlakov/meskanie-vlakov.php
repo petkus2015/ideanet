@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Meškanie vlakov
  * Description:       Tabuľa odchodov a príchodov s aktuálnym meškaním vlakov na Slovensku. Na stránku vložte shortcode [meskanie_vlakov].
- * Version:           1.5.1
+ * Version:           1.5.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            IDEANET
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MV_VERSION', '1.5.1' );
+define( 'MV_VERSION', '1.5.2' );
 define( 'MV_FILE', __FILE__ );
 define( 'MV_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MV_URL', plugin_dir_url( __FILE__ ) );
@@ -247,6 +247,27 @@ function mv_shortcode( $atts ) {
 	// text vo vnútri sa ukazuje len kým sa tabuľa nespustí (potom ho prekryje Shadow DOM)
 	return $css . '<div id="meskanie-vlakov" class="mv-host' . ( $full ? ' alignfull' : '' ) . '"' . $width . ' data-config="' . esc_attr( wp_json_encode( $config ) ) . '">'
 		. '<p style="padding:24px;border-radius:14px;background:#0a0f1c;color:#e7ecf7;font:17px/1.5 system-ui,sans-serif">Načítavam meškanie vlakov…</p></div>'
+		. '<link rel="preload" as="style" href="' . esc_url( $config['cssUrl'] ) . '">'
+		. mv_prefetch_script( $config )
 		. '<template id="mv-template">' . $template . '</template>'
 		. '<noscript><p>Na zobrazenie meškania vlakov je potrebný zapnutý JavaScript.</p></noscript>';
+}
+
+/**
+ * Dáta tabule sa začnú sťahovať hneď počas načítania stránky, nie až keď príde skript v pätičke.
+ * Skript tabule si ich vyzdvihne z window.__mvPre; keď tu niečo zlyhá, stiahne si ich sám.
+ */
+function mv_prefetch_script( $config ) {
+	$urls = wp_json_encode(
+		array(
+			'trains'  => $config['trainsUrl'],
+			'tt'      => $config['timetableUrl'],
+			'history' => $config['historyUrl'],
+		)
+	);
+	return '<script data-cfasync="false" data-no-optimize="1" data-no-defer="1" data-no-minify="1" data-jetpack-boost="ignore" nowprocket>'
+		. '(function(u){try{if(!window.fetch)return;var n=Date.now(),p=window.__mvPre={};'
+		. 'function g(k,url,o){p[k]=fetch(url,o).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});p[k].catch(function(){})}'
+		. 'g("trains",u.trains+"?t="+n,{cache:"no-store"});g("tt",u.tt,{cache:"no-cache"});g("history",u.history+"?t="+n,{cache:"no-store"})}catch(e){}})('
+		. $urls . ');</script>';
 }

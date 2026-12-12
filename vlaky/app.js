@@ -74,10 +74,29 @@
 
   /* ---------------- dáta ---------------- */
 
-  async function getJSON(url) {
-    const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
+  // fresh = vždy nové (vlaky, história); inak podmienená požiadavka: nezmenený súbor príde ako krátke 304 z cache
+  async function getJSON(url, preKey, fresh = true) {
+    // plugin začne sťahovať dáta už počas načítania stránky (window.__mvPre), použijeme ich pri prvom načítaní
+    const pre = window.__mvPre;
+    if (preKey && pre && pre[preKey]) {
+      const p = pre[preKey];
+      delete pre[preKey];
+      try { return await p; } catch { /* skúsime znova nižšie */ }
+    }
+    // hosting pri viacerých požiadavkách naraz občas vráti 429 (príliš veľa požiadaviek): chvíľu počkáme a skúsime znova
+    for (let i = 0; ; i++) {
+      let res;
+      try {
+        res = await fetch(fresh ? `${url}?t=${Date.now()}` : url, { cache: fresh ? 'no-store' : 'no-cache' });
+      } catch (e) {
+        if (i >= 2) throw e;
+      }
+      if (res && res.ok) return res.json();
+      if (res && res.status !== 429 && res.status < 500) throw new Error(`HTTP ${res.status}`);
+      if (i >= 2) throw new Error(`HTTP ${res ? res.status : 'sieť'}`);
+      const ra = Number(res && res.headers.get('Retry-After'));
+      await new Promise(r => setTimeout(r, ra > 0 && ra <= 5 ? ra * 1000 : 700 * (i + 1) + Math.random() * 400));
+    }
   }
 
   /* ---------------- stanica ---------------- */
@@ -186,7 +205,10 @@
     const before = state.trains.length ? summarizeAll(state.trains) : null;
     try {
       if (FORCE_DEMO) throw new Error('demo');
-      const data = await getJSON(DATA_URL);
+      // všetky tri súbory naraz (predtým jeden po druhom)
+      const ttP = !state.tt || state.tt.date !== todayStr() ? getJSON(TIMETABLE_URL, 'tt', false).catch(() => null) : null;
+      const histP = getJSON(HISTORY_URL, 'history').catch(() => []);
+      const data = await getJSON(DATA_URL, 'trains');
       // staré údaje (plánovač WordPressu nebežal): požiadame server o čerstvé na pozadí; stránka sa zatiaľ
       // zobrazí s tým, čo máme (predtým sa na odpoveď čakalo a pomalý server zablokoval celú stránku)
       if (CFG.refreshUrl && Date.now() - new Date(data.updated) > 3 * 60 * 1000 && Date.now() - lastRefreshAsk > 60 * 1000) {
@@ -196,18 +218,14 @@
       if (!Array.isArray(data.trains)) throw new Error('neplatný formát');
       state.trains = data.trains.map(t => ({ ...t, delay: Math.max(0, Number(t.delay) || 0), carrier: shortCarrier(t.carrier) }));
       state.stats24 = data.stats24 && data.stats24.all ? data.stats24 : null;
-      if (!state.tt || state.tt.date !== todayStr()) {
-        try {
-          const tt = await getJSON(TIMETABLE_URL);
-          if (Array.isArray(tt.trips)) {
-            tt.trips.forEach(x => { x[4] = shortCarrier(x[4]); });
-            state.tt = tt;
-          }
-        } catch { /* bez cestovného poriadku */ }
+      const tt = ttP && await ttP;
+      if (tt && Array.isArray(tt.trips)) {
+        tt.trips.forEach(x => { x[4] = shortCarrier(x[4]); });
+        state.tt = tt;
       }
       state.updated = new Date(data.updated);
       state.mode = Date.now() - state.updated > STALE_MS ? 'stale' : 'live';
-      try { state.history = await getJSON(HISTORY_URL); } catch { state.history = []; }
+      state.history = await histP;
     } catch {
       if (state.trains.length && state.mode !== 'demo') {
         state.mode = 'error';   // ponecháme posledné platné dáta
