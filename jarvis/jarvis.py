@@ -6,6 +6,8 @@ Použitie:
     python jarvis.py text         písaný režim (bez mikrofónu)
     python jarvis.py ptt          hlas na Enter (bez budiaceho slova)
     python jarvis.py check        overí pripojenie ku Claude a Home Assistant
+    python jarvis.py voice-test   prehrá ukážku hlasu (aj porovnanie s efektom a bez neho)
+    python jarvis.py voices       vypíše dostupné hlasy (slovenské, britské, viacjazyčné)
 """
 from __future__ import annotations
 
@@ -64,7 +66,7 @@ class Jarvis:
             if not self.vp.enrolled:
                 sys.exit("Hlasový odtlačok chýba. Najprv spustite:  python jarvis.py enroll\n"
                          "(alebo v config.toml nastavte [speaker] enabled = false)")
-        self.speaker = Speaker(v["tts_voice"], v["tts_rate"])
+        self.speaker = Speaker(v["tts_voice"], v["tts_rate"], pitch=v["tts_pitch"], effect=v["tts_effect"])
         self.mic = Mic(v["input_device"] or None)
 
     # --------------------------------------------------------------- výstup
@@ -237,9 +239,39 @@ def check(cfg: dict) -> None:
     print(f"  {'✓' if __import__('os').path.exists(vp) else '–'} Hlasový odtlačok: {vp}")
 
 
+def voice_test(cfg: dict, text: str | None) -> None:
+    from voice import Speaker
+
+    v = cfg["voice"]
+    text = text or (f"Dobrý večer, pane {cfg['user']['name']}. " if cfg["user"]["name"] else "Dobrý večer, pane. ")
+    text += "Všetky systémy sú online. Teplota v dielni je dvadsaťjeden stupňov a dvere sú zamknuté."
+    for label, effect in ((f"s efektom „{v['tts_effect']}“", v["tts_effect"]), ("bez efektu", "none")):
+        print(f"  ▶ {v['tts_voice']}, rýchlosť {v['tts_rate']}, výška {v['tts_pitch']}, {label}")
+        sp = Speaker(v["tts_voice"], v["tts_rate"], pitch=v["tts_pitch"], effect=effect)
+        sp.say(text)
+        sp.wait()
+        if effect == "none":
+            break
+
+
+def list_voices() -> None:
+    import asyncio
+
+    import edge_tts
+
+    voices = asyncio.run(edge_tts.list_voices())
+    for vo in sorted(voices, key=lambda x: x["ShortName"]):
+        name = vo["ShortName"]
+        if name.startswith(("sk-", "cs-", "en-GB-")) or "Multilingual" in name:
+            print(f"  {name:38} {vo['Gender']:7} {vo['Locale']}")
+    print("\n  Hlas nastavte v config.toml → [voice] tts_voice. Viacjazyčné hlasy (Multilingual)\n"
+          "  vedia aj po slovensky, s cudzím prízvukom – vyskúšajte ich cez voice-test.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="J.A.R.V.I.S. – hlasový asistent")
-    ap.add_argument("command", nargs="?", default="voice", choices=["voice", "text", "ptt", "enroll", "check"])
+    ap.add_argument("command", nargs="?", default="voice", choices=["voice", "text", "ptt", "enroll", "check", "voice-test", "voices"])
+    ap.add_argument("text", nargs="?", help="vlastný text pre voice-test")
     ap.add_argument("--config", help="cesta ku config.toml")
     ap.add_argument("--mute", action="store_true", help="nehovoriť nahlas")
     args = ap.parse_args()
@@ -249,6 +281,10 @@ def main() -> None:
         return enroll(cfg)
     if args.command == "check":
         return check(cfg)
+    if args.command == "voice-test":
+        return voice_test(cfg, args.text)
+    if args.command == "voices":
+        return list_voices()
     if args.command == "text":
         cfg["speaker"]["enabled"] = False
 

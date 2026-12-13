@@ -97,8 +97,9 @@ def speakable(text: str) -> str:
 class Speaker:
     """Hovorí vety v poradí na pozadí, aby prvá veta zaznela skôr, než je hotová celá odpoveď."""
 
-    def __init__(self, voice: str = "sk-SK-LukasNeural", rate: str = "+0%", enabled: bool = True) -> None:
-        self.voice, self.rate, self.enabled = voice, rate, enabled
+    def __init__(self, voice: str = "sk-SK-LukasNeural", rate: str = "+0%", enabled: bool = True,
+                 pitch: str = "+0Hz", effect: str = "none") -> None:
+        self.voice, self.rate, self.pitch, self.effect, self.enabled = voice, rate, pitch, effect, enabled
         self.q: queue.Queue[str] = queue.Queue()
         self._offline = None
         threading.Thread(target=self._worker, daemon=True).start()
@@ -129,6 +130,9 @@ class Speaker:
         except Exception as exc:  # bez internetu → offline hlas systému
             print(f"  [hlas] Edge TTS nedostupné ({exc}), používam offline hlas.")
             return self._pyttsx3(text)
+        if self.effect != "none":
+            from voice_fx import apply
+            samples = apply(samples, rate, self.effect)
         sd.play(samples, rate)
         sd.wait()
 
@@ -138,7 +142,8 @@ class Speaker:
 
         async def synth() -> bytes:
             data = bytearray()
-            async for chunk in edge_tts.Communicate(text, self.voice, rate=self.rate).stream():
+            async for chunk in edge_tts.Communicate(text, self.voice, rate=self.rate,
+                                                          pitch=self.pitch).stream():
                 if chunk["type"] == "audio":
                     data.extend(chunk["data"])
             return bytes(data)

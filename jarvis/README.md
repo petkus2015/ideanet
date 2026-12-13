@@ -64,6 +64,7 @@ python jarvis.py          # plný hlasový režim: „Hey Jarvis, zapni svetlo v
 python jarvis.py ptt      # hovoríte po stlačení Enter (bez budiaceho slova)
 python jarvis.py text     # písaný chat v termináli (bez mikrofónu, na skúšanie)
 python jarvis.py --mute   # bez hlasového výstupu
+python jarvis.py voice-test   # vypočuť si hlas
 ```
 
 Prvé spustenie stiahne modely (Whisper, budiace slovo, hlasový odtlačok) — chvíľu to trvá.
@@ -72,6 +73,23 @@ Prvé spustenie stiahne modely (Whisper, budiace slovo, hlasový odtlačok) — 
 `.venv\Scripts\pythonw.exe jarvis.py` (pole *Spustiť v*: priečinok `jarvis`) a vložte ju do
 `shell:startup` (Win+R).
 
+## Hlas v štýle AI komorníka
+
+Predvolene Jarvis hovorí hlbším, pokojnejším hlasom so zvukovým efektom `jarvis`
+(jemný digitálny lesk a ozvena miestnosti) a správa sa ako zdvorilý britský AI komorník.
+
+```bash
+python jarvis.py voice-test               # ukážka s efektom a bez neho
+python jarvis.py voice-test "Ako si želáte, pane."
+python jarvis.py voices                   # slovenské, britské a viacjazyčné hlasy
+```
+
+Ladenie: hlbší hlas `tts_pitch = "-10Hz"`, výraznejší efekt `tts_effect = "jarvis_strong"`.
+Britský prízvuk dostanete s viacjazyčným hlasom (`… Multilingual …` zo zoznamu `voices`), ktorý
+hovorí po slovensky s prízvukom, alebo s `en-GB-RyanNeural` a `user.language = "en"` (celé po anglicky).
+
+Hlas konkrétneho herca Jarvis neklonuje; ide o vlastný štylizovaný hlas.
+
 ## Nastavenia (`config.toml`)
 
 | Nastavenie | Význam |
@@ -79,6 +97,8 @@ Prvé spustenie stiahne modely (Whisper, budiace slovo, hlasový odtlačok) — 
 | `claude.effort` | `low` najrýchlejšie odpovede; `medium`/`high` pre zložitejšie úlohy |
 | `voice.stt_model` | `small` na CPU; s grafickou kartou NVIDIA `large-v3` + `stt_device = "cuda"` = výrazne lepšia slovenčina |
 | `voice.tts_voice` | `sk-SK-LukasNeural` (muž) / `sk-SK-ViktoriaNeural` (žena); bez internetu sa použije hlas systému |
+| `voice.tts_pitch`, `tts_rate` | výška a tempo hlasu, napr. `-7Hz`, `-4%` |
+| `voice.tts_effect` | `jarvis` (AI komorník: digitálny lesk + ozvena miestnosti), `jarvis_strong`, `none` |
 | `voice.wake_word` | vstavané `hey_jarvis` alebo cesta k vlastnému `.onnx` (napr. natrénované len „Jarvis“) |
 | `voice.input_device` | číslo mikrofónu zo zoznamu `python -m sounddevice` |
 | `home_assistant.confirm_domains` | domény, ktoré pred akciou vyžadujú hlasové „áno“ (zámky, alarm, brána…) |
@@ -105,5 +125,6 @@ tools_pc.py    nástroje počítača (aplikácie, médiá, súbory, snímka, nap
 toolkit.py     register nástrojov + kontrola vstupov
 audio.py       mikrofón, budiace slovo, nahratie výpovede
 voice.py       Whisper (reč→text), hlasový odtlačok, hlasový výstup
+voice_fx.py    zvukový efekt „jarvis“
 config.py      načítanie config.toml
 ```

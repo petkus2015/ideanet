@@ -16,8 +16,12 @@ wake_word = "hey_jarvis"   # vstavaný model openWakeWord, alebo cesta k vlastn�
 wake_threshold = 0.5       # vyššie = menej falošných prebudení
 stt_model = "small"        # small (CPU), medium alebo large-v3 (s grafickou kartou = presnejšia slovenčina)
 stt_device = "auto"        # auto | cpu | cuda
-tts_voice = "sk-SK-LukasNeural"   # alebo "sk-SK-ViktoriaNeural"
-tts_rate = "+5%"
+# Hlas v štýle AI komorníka: hlbší, pokojný, s digitálnym leskom a ozvenou miestnosti.
+# Vyskúšajte:  python jarvis.py voice-test      zoznam hlasov:  python jarvis.py voices
+tts_voice = "sk-SK-LukasNeural"   # po slovensky; britský prízvuk: "en-GB-RyanNeural" (hovorí len anglicky)
+tts_rate = "-4%"                  # o niečo pomalšie, rozvážne
+tts_pitch = "-7Hz"                # hlbší hlas
+tts_effect = "jarvis"             # jarvis | jarvis_strong | none
 follow_up_seconds = 6      # koľko čakať na ďalšiu otázku bez "Hey Jarvis"
 input_device = ""          # prázdne = predvolený mikrofón; číslo zo `python -m sounddevice`
 
