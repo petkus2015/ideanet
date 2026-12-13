@@ -1,0 +1,109 @@
+# J.A.R.V.I.S. — hlasový asistent
+
+Osobný asistent, ktorý beží **na vašom počítači**, počúva na „**Hey Jarvis**“,
+**reaguje iba na váš hlas**, rozmýšľa cez **Claude** a ovláda **Home Assistant** aj **počítač**.
+
+```
+mikrofón → „Hey Jarvis“ (openWakeWord) → nahratie vety
+        → overenie hlasu (ECAPA odtlačok)  ✗ cudzí hlas → odmietne
+        → prepis reči (Whisper, slovenčina)
+        → Claude (claude-opus-5-5) + nástroje: Home Assistant · PC · web
+        → odpoveď nahlas (sk-SK hlas), veta po vete
+```
+
+## Čo vie
+
+| Oblasť | Príklady |
+|---|---|
+| Domácnosť (Home Assistant) | „zhasni v obývačke“, „nastav kúrenie na 21“, „sú zamknuté dvere?“, „spusti scénu kino“ |
+| Počítač | „otvor Spotify“, „pusti ďalšiu skladbu“, „čo mám na obrazovke?“, „koľko mám miesta na disku?“, „zamkni počítač“, „čo je v Stiahnutých?“ |
+| Terminál | ľubovoľná úloha cez PowerShell/bash — **každý príkaz potvrdíte hlasom** |
+| Web | počasie, správy, ceny, otváracie hodiny |
+| Rozhovor | po odpovedi ~6 s počúva ďalšiu otázku bez „Hey Jarvis“; „ďakujem“ ukončí |
+
+## Inštalácia (Windows, macOS, Linux)
+
+Potrebujete **Python 3.11 alebo 3.12**, mikrofón a reproduktory.
+
+```bash
+cd jarvis
+python -m venv .venv
+.venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+copy config.example.toml config.toml   # macOS/Linux: cp
+```
+
+**Prístup ku Claude** — prihláste sa `ant auth login` (Claude Console, bez kopírovania kľúča),
+alebo nastavte premennú `ANTHROPIC_API_KEY` s kľúčom z platform.claude.com.
+
+**Home Assistant** — v HA: *Profil → Bezpečnosť → Long-lived access tokens → Vytvoriť*.
+Token a adresu dajte do `config.toml` (sekcia `[home_assistant]`) alebo do premenných `HA_TOKEN` a `HA_URL`.
+
+Overenie, že je všetko pripojené:
+
+```bash
+python jarvis.py check
+```
+
+## Hlasový odtlačok (aby poslúchal iba vás)
+
+```bash
+python jarvis.py enroll
+```
+
+Prečítate 6 viet. Jarvis uloží odtlačok do `voiceprint.npy` a navrhne prah (`threshold`) —
+zapíšte ho do `config.toml`. Pri každom príkaze sa vypíše zhoda, napr. `zhoda 0.71 (prah 0.45) → vy`.
+
+- Ak vás občas neuzná → prah znížte o 0,05.
+- Ak poslúchne aj niekoho iného → prah zvýšte, alebo `enroll` zopakujte v tichšom prostredí.
+
+## Spustenie
+
+```bash
+python jarvis.py          # plný hlasový režim: „Hey Jarvis, zapni svetlo v kuchyni“
+python jarvis.py ptt      # hovoríte po stlačení Enter (bez budiaceho slova)
+python jarvis.py text     # písaný chat v termináli (bez mikrofónu, na skúšanie)
+python jarvis.py --mute   # bez hlasového výstupu
+```
+
+Prvé spustenie stiahne modely (Whisper, budiace slovo, hlasový odtlačok) — chvíľu to trvá.
+
+**Automatické spustenie po štarte Windows:** vytvorte skratku na
+`.venv\Scripts\pythonw.exe jarvis.py` (pole *Spustiť v*: priečinok `jarvis`) a vložte ju do
+`shell:startup` (Win+R).
+
+## Nastavenia (`config.toml`)
+
+| Nastavenie | Význam |
+|---|---|
+| `claude.effort` | `low` najrýchlejšie odpovede; `medium`/`high` pre zložitejšie úlohy |
+| `voice.stt_model` | `small` na CPU; s grafickou kartou NVIDIA `large-v3` + `stt_device = "cuda"` = výrazne lepšia slovenčina |
+| `voice.tts_voice` | `sk-SK-LukasNeural` (muž) / `sk-SK-ViktoriaNeural` (žena); bez internetu sa použije hlas systému |
+| `voice.wake_word` | vstavané `hey_jarvis` alebo cesta k vlastnému `.onnx` (napr. natrénované len „Jarvis“) |
+| `voice.input_device` | číslo mikrofónu zo zoznamu `python -m sounddevice` |
+| `home_assistant.confirm_domains` | domény, ktoré pred akciou vyžadujú hlasové „áno“ (zámky, alarm, brána…) |
+| `pc.allow_commands` / `confirm_commands` | povoliť terminál / vyžadovať potvrdenie každého príkazu |
+| `pc.allowed_paths` | priečinky, ktoré smie Jarvis čítať (predvolene domovský) |
+
+## Bezpečnosť — prečítajte si
+
+- Jarvis má **skutočný prístup k počítaču a domácnosti**. Preto: príkazy v termináli, vypnutie/reštart PC,
+  zámky a alarm sa vždy pýtajú na potvrdenie, a potvrdiť ich musí **váš** hlas.
+- Hlasový odtlačok je **pohodlnosť, nie trezor** — nahrávka vášho hlasu ho môže oklamať.
+  Nedávajte Jarvisovi kontrolu nad vecami, ktoré by nemal ovládať nikto cudzí (napr. odomknutie
+  vchodových dverí bez potvrdenia).
+- `config.toml` a `voiceprint.npy` sú v `.gitignore` — necommitujte ich.
+- Vaše vety a výsledky nástrojov (vrátane snímky obrazovky, ak o ňu požiadate) sa posielajú do Claude API.
+
+## Súbory
+
+```
+jarvis.py      spúšťač a režimy (voice / ptt / text / enroll / check)
+brain.py       konverzácia s Claude, streamovanie viet, slučka nástrojov
+tools_ha.py    nástroje Home Assistant (hľadanie entít, stav, služby, Assist)
+tools_pc.py    nástroje počítača (aplikácie, médiá, súbory, snímka, napájanie, terminál)
+toolkit.py     register nástrojov + kontrola vstupov
+audio.py       mikrofón, budiace slovo, nahratie výpovede
+voice.py       Whisper (reč→text), hlasový odtlačok, hlasový výstup
+config.py      načítanie config.toml
+```

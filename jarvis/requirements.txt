@@ -1,0 +1,20 @@
+# Jadro (stačí pre: python jarvis.py text)
+anthropic>=2.20
+requests>=2.31
+psutil>=5.9
+pyautogui>=0.9.54
+
+# Hlas
+sounddevice>=0.4.6
+numpy>=1.26
+openwakeword>=0.6.0
+onnxruntime>=1.17
+faster-whisper>=1.0.3
+edge-tts>=6.1.10
+miniaudio>=1.59
+pyttsx3>=2.90
+
+# Hlasový odtlačok (overenie, že hovoríte vy)
+speechbrain>=1.0.0
+torch>=2.2
+torchaudio>=2.2

@@ -1,0 +1,266 @@
+"""J.A.R.V.I.S. – hlasový asistent s Claude, Home Assistant a prístupom k PC.
+
+Použitie:
+    python jarvis.py              hlasový režim ("Hey Jarvis", overenie hlasu)
+    python jarvis.py enroll       nahrá váš hlasový odtlačok
+    python jarvis.py text         písaný režim (bez mikrofónu)
+    python jarvis.py ptt          hlas na Enter (bez budiaceho slova)
+    python jarvis.py check        overí pripojenie ku Claude a Home Assistant
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+
+import anthropic
+
+import config
+import tools_ha
+import tools_pc
+from brain import Brain
+from toolkit import Toolkit
+
+YES = re.compile(r"\b(áno|ano|hej|jasné|jasne|potvrdzujem|môžeš|mozes|daj|spusti|urob|ok|okej|yes)\b", re.I)
+NO = re.compile(r"\b(nie|nerob|zruš|zrus|stop|počkaj|pockaj)\b", re.I)
+
+ENROLL_SENTENCES = [
+    "Jarvis, zapni svetlo v obývačke a stlm ho na polovicu.",
+    "Aké bude zajtra počasie v Bratislave?",
+    "Otvor mi prosím Spotify a pusti niečo pokojné.",
+    "Pripomeň mi, že o siedmej mám hovor s klientom.",
+    "Koľko voľného miesta mám na disku a čo najviac zaťažuje počítač?",
+    "Dobrú noc, vypni všetky svetlá a zamkni dvere.",
+]
+
+
+class Jarvis:
+    def __init__(self, cfg: dict, mode: str) -> None:
+        self.cfg, self.mode = cfg, mode
+        self.mic = self.stt = self.vp = self.speaker = None
+        if mode in ("voice", "ptt"):
+            self._init_voice()
+        self.toolkit = Toolkit()
+        tools_pc.register(self.toolkit, cfg["pc"], self.confirm)
+        ha_cfg = cfg["home_assistant"]
+        if ha_cfg["url"] and ha_cfg["token"]:
+            ha = tools_ha.HomeAssistant(ha_cfg["url"], ha_cfg["token"])
+            tools_ha.register(self.toolkit, ha, ha_cfg["confirm_domains"], self.confirm, cfg["user"]["language"])
+        else:
+            print("  (Home Assistant nie je nastavený – v config.toml doplňte url a token.)")
+        self.brain = Brain(cfg, self.toolkit, cfg["user"]["name"])
+
+    # ------------------------------------------------------------ inicializácia
+    def _init_voice(self) -> None:
+        from audio import Mic
+        from voice import Speaker, SpeechToText, VoicePrint
+
+        v, s = self.cfg["voice"], self.cfg["speaker"]
+        print("  Načítavam rozpoznávanie reči…")
+        self.stt = SpeechToText(v["stt_model"], v["stt_device"], self.cfg["user"]["language"])
+        if s["enabled"]:
+            print("  Načítavam overenie hlasu…")
+            self.vp = VoicePrint(s["voiceprint"], s["threshold"])
+            if not self.vp.enrolled:
+                sys.exit("Hlasový odtlačok chýba. Najprv spustite:  python jarvis.py enroll\n"
+                         "(alebo v config.toml nastavte [speaker] enabled = false)")
+        self.speaker = Speaker(v["tts_voice"], v["tts_rate"])
+        self.mic = Mic(v["input_device"] or None)
+
+    # --------------------------------------------------------------- výstup
+    def say(self, text: str) -> None:
+        print(f"  Jarvis: {text}")
+        if self.speaker:
+            self.speaker.say(text)
+
+    def _on_sentence(self, sentence: str) -> None:
+        print(f"  Jarvis: {sentence}")
+        if self.speaker:
+            self.speaker.say(sentence)
+
+    # ------------------------------------------------------------ potvrdenie
+    def confirm(self, question: str) -> bool:
+        if self.mode == "text":
+            ans = input(f"  Jarvis: {question} [áno/nie] ").strip()
+            return bool(YES.search(ans)) and not NO.search(ans)
+        self.say(question + " Povedzte áno alebo nie.")
+        self.speaker.wait()
+        self.mic.flush()
+        for _ in range(2):
+            audio = self.mic.record_utterance(start_timeout=7, max_seconds=6)
+            if audio is None:
+                break
+            if not self._verify(audio, quiet=True):
+                self.say("Potvrdenie musí prísť od vás.")
+                self.speaker.wait()
+                self.mic.flush()
+                continue
+            ans = self.stt.transcribe(audio)
+            print(f"  Vy: {ans}")
+            return bool(YES.search(ans)) and not NO.search(ans)
+        self.say("Bez potvrdenia to nespustím.")
+        return False
+
+    # --------------------------------------------------------------- jadro
+    def _verify(self, audio, quiet: bool = False) -> bool:
+        if self.vp is None:
+            return True
+        ok, score = self.vp.is_owner(audio)
+        print(f"  [hlas] zhoda {score:.2f} (prah {self.vp.threshold:.2f}) → {'vy' if ok else 'cudzí hlas'}")
+        if not ok and not quiet and self.cfg["speaker"]["reply_to_strangers"]:
+            self.say("Prepáčte, váš hlas nepoznám. Poslúcham iba svojho majiteľa.")
+        return ok
+
+    def handle_text(self, text: str) -> None:
+        try:
+            self.brain.ask(text, on_sentence=self._on_sentence,
+                           on_tool=lambda name: print(f"  ⚙  {name}"))
+        except anthropic.AuthenticationError:
+            self.say("Nemám platný kľúč ku Claude API. Skontrolujte nastavenie.")
+        except anthropic.RateLimitError:
+            self.say("Claude je momentálne preťažený, skúste to o chvíľu.")
+        except anthropic.APIConnectionError:
+            self.say("Nemám spojenie s internetom.")
+        except anthropic.APIStatusError as exc:
+            print(f"  [API] {exc.status_code}: {exc.message}")
+            self.say("Pri spojení s Claude nastala chyba.")
+
+    def handle_audio(self, audio, verify_with=None) -> bool:
+        """Spracuje nahratú výpoveď. Vráti False, ak nebola od majiteľa alebo bola prázdna."""
+        if not self._verify(verify_with if verify_with is not None else audio):
+            return False
+        text = self.stt.transcribe(audio)
+        if not text:
+            return False
+        print(f"\n  Vy: {text}")
+        if re.fullmatch(r"\W*(ďakujem|dakujem|to je všetko|stačí|nič)\W*", text, re.I):
+            self.say("Rád som pomohol.")
+            return False
+        self.handle_text(text)
+        return True
+
+    # --------------------------------------------------------------- režimy
+    def run_voice(self) -> None:
+        import numpy as np
+
+        from audio import WakeWord, beep
+
+        v = self.cfg["voice"]
+        wake = WakeWord(v["wake_word"], v["wake_threshold"])
+        with self.mic:
+            self.say("Systémy online. Som pripravený.")
+            self.speaker.wait()
+            self.mic.flush()
+            print(f"\n  Počúvam… povedzte „Hey Jarvis“.  (Ctrl+C ukončí)\n")
+            while True:
+                if not wake.detected(self.mic.read()):
+                    continue
+                wake_audio = self.mic.recent()
+                beep()
+                audio = self.mic.record_utterance(start_timeout=5)
+                if audio is not None:
+                    # hlas overujeme na budiacom slove + príkaze spolu (dlhšia vzorka = presnejšie)
+                    ok = self.handle_audio(audio, verify_with=np.concatenate([wake_audio, audio]))
+                    while ok:  # pokračovanie bez budiaceho slova
+                        self.speaker.wait()
+                        self.mic.flush()
+                        follow = self.mic.record_utterance(start_timeout=v["follow_up_seconds"])
+                        ok = follow is not None and self.handle_audio(follow)
+                self.speaker.wait()
+                self.mic.flush()
+                wake.reset()
+
+    def run_ptt(self) -> None:
+        with self.mic:
+            while True:
+                input("\n  [Enter] a hovorte… ")
+                self.mic.flush()
+                audio = self.mic.record_utterance(start_timeout=6)
+                if audio is not None:
+                    self.handle_audio(audio)
+                    self.speaker.wait()
+
+    def run_text(self) -> None:
+        print("  Písaný režim. Prázdny riadok alebo Ctrl+C ukončí, /novy začne novú konverzáciu.\n")
+        while True:
+            text = input("  Vy: ").strip()
+            if not text:
+                break
+            if text == "/novy":
+                self.brain.reset()
+                continue
+            self.handle_text(text)
+
+
+# ------------------------------------------------------------------ príkazy
+def enroll(cfg: dict) -> None:
+    from audio import Mic
+    from voice import VoicePrint
+
+    vp = VoicePrint(cfg["speaker"]["voiceprint"], cfg["speaker"]["threshold"])
+    samples = []
+    print("\n  Nahrávanie hlasového odtlačku. Čítajte vety normálnym hlasom, v bežnom prostredí.\n")
+    with Mic(cfg["voice"]["input_device"] or None) as mic:
+        for i, sentence in enumerate(ENROLL_SENTENCES, 1):
+            while True:
+                input(f"  {i}/{len(ENROLL_SENTENCES)}  Stlačte Enter a prečítajte:\n      „{sentence}“ ")
+                mic.flush()
+                audio = mic.record_utterance(start_timeout=6, max_seconds=12, silence_seconds=1.2)
+                if audio is not None and len(audio) > 16000 * 1.5:
+                    samples.append(audio)
+                    print("      ✓ nahraté\n")
+                    break
+                print("      Nič som nepočul, skúste znova.\n")
+    scores = vp.enroll(samples)
+    suggested = max(0.25, min(scores) - 0.15)
+    print(f"  Odtlačok uložený: {vp.path}")
+    print(f"  Zhoda vašich vzoriek s odtlačkom: {', '.join(f'{s:.2f}' for s in scores)}")
+    print(f"  Odporúčaný prah v config.toml → [speaker] threshold = {suggested:.2f}")
+
+
+def check(cfg: dict) -> None:
+    client = anthropic.Anthropic(api_key=cfg["claude"]["api_key"]) if cfg["claude"]["api_key"] else anthropic.Anthropic()
+    try:
+        m = client.models.retrieve(cfg["claude"]["model"])
+        print(f"  ✓ Claude API: {m.display_name}")
+    except anthropic.APIError as exc:
+        print(f"  ✗ Claude API: {exc}")
+    ha_cfg = cfg["home_assistant"]
+    if ha_cfg["url"] and ha_cfg["token"]:
+        try:
+            print(f"  ✓ Home Assistant: {tools_ha.HomeAssistant(ha_cfg['url'], ha_cfg['token']).ping()}")
+        except Exception as exc:
+            print(f"  ✗ Home Assistant: {exc}")
+    else:
+        print("  – Home Assistant nie je nastavený")
+    vp = cfg["speaker"]["voiceprint"]
+    print(f"  {'✓' if __import__('os').path.exists(vp) else '–'} Hlasový odtlačok: {vp}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="J.A.R.V.I.S. – hlasový asistent")
+    ap.add_argument("command", nargs="?", default="voice", choices=["voice", "text", "ptt", "enroll", "check"])
+    ap.add_argument("--config", help="cesta ku config.toml")
+    ap.add_argument("--mute", action="store_true", help="nehovoriť nahlas")
+    args = ap.parse_args()
+    cfg = config.load(args.config)
+
+    if args.command == "enroll":
+        return enroll(cfg)
+    if args.command == "check":
+        return check(cfg)
+    if args.command == "text":
+        cfg["speaker"]["enabled"] = False
+
+    print("\n  J.A.R.V.I.S. sa spúšťa…")
+    jarvis = Jarvis(cfg, args.command)
+    if args.mute and jarvis.speaker:
+        jarvis.speaker.enabled = False
+    try:
+        {"voice": jarvis.run_voice, "ptt": jarvis.run_ptt, "text": jarvis.run_text}[args.command]()
+    except (KeyboardInterrupt, EOFError):
+        print("\n  Jarvis: Dovidenia.")
+
+
+if __name__ == "__main__":
+    main()
