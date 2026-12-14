@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J.A.R.V.I.S.</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="jv">
+  <div class="bg bg-cool" aria-hidden="true"></div>
+  <div class="bg bg-warm" aria-hidden="true"></div>
+
+  <div class="status" aria-label="Stav Jarvisa">
+    <div id="verified" class="verified" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3fd08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Hlas overený"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <span id="verifiedText" class="hide-m">Hlas overený</span>
+    </div>
+    <div class="pill" role="status"><span class="pill-dot" aria-hidden="true"></span><span id="stateLabel">Pripravený</span></div>
+    <button type="button" id="cc" class="icon-btn" aria-pressed="false" aria-label="Zobraziť text odpovede" title="Text odpovede (titulky)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg>
+    </button>
+    <button type="button" id="gear" class="icon-btn" aria-label="Nastavenia" title="Nastavenia">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+    </button>
+  </div>
+
+  <main class="mn">
+    <div class="eyezone">
+      <div class="eye">
+        <canvas id="orb" width="1200" height="1200" aria-hidden="true"></canvas>
+        <div class="cap" aria-live="polite">
+          <div class="wave-slot"><div id="wave" class="wave" aria-hidden="true" hidden><span></span><span></span><span></span><span></span><span></span></div></div>
+          <p id="heard" class="heard" hidden></p>
+          <p id="mainText" class="mt"></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="confirm" class="confirm" role="alertdialog" aria-labelledby="confirmQ" hidden>
+      <p id="confirmQ"></p>
+      <div id="confirmBtns" class="confirm-btns">
+        <button type="button" class="btn btn-yes" data-answer="1">Áno, vykonaj</button>
+        <button type="button" class="btn" data-answer="0">Nie</button>
+      </div>
+      <p id="confirmVoice" class="confirm-voice">Povedzte áno alebo nie.</p>
+    </div>
+
+    <div id="enroll" class="confirm enroll" role="dialog" aria-labelledby="enrollMsg" hidden>
+      <div class="enroll-top"><span id="enrollStep" class="enroll-step"></span><div class="enroll-bar"><div id="enrollBar"></div></div></div>
+      <p id="enrollMsg"></p>
+      <p id="enrollSentence" class="enroll-sentence"></p>
+      <div class="confirm-btns"><button type="button" id="enrollCancel" class="btn">Zrušiť</button><button type="button" id="enrollClose" class="btn" hidden>Zavrieť</button></div>
+    </div>
+
+    <form id="cmdForm" class="inrow" autocomplete="off">
+      <button type="button" id="mic" class="mic" aria-label="Hovoriť">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <label for="cmd" class="sr">Príkaz pre Jarvisa</label>
+      <input id="cmd" type="text" placeholder="Napíšte príkaz…">
+    </form>
+  </main>
+
+  <div class="dash">
+    <aside id="left" class="pnl pl" aria-hidden="true">
+      <div class="ph"><span class="ph-dot" aria-hidden="true"></span><h2 id="leftTitle"></h2></div>
+      <div id="leftBody" class="pb"></div>
+    </aside>
+    <aside id="right" class="pnl pr" aria-hidden="true">
+      <div class="ph"><span class="ph-dot" aria-hidden="true"></span><h2 id="rightTitle"></h2></div>
+      <div id="rightBody" class="pb"></div>
+    </aside>
+  </div>
+</div>
+<div id="settings" class="modal" hidden>
+  <form id="settingsForm" class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" autocomplete="off">
+    <h2 id="setTitle">Nastavenia</h2>
+    <label class="fld"><span>Ako vás mám oslovovať</span><input id="setName" type="text" maxlength="60" placeholder="napr. Peter"></label>
+    <fieldset class="grp">
+      <legend>Claude</legend>
+      <p id="setBrain" class="small"></p>
+      <details id="setApi"><summary class="small muted">Namiesto predplatného platené API (nepovinné)</summary>
+        <label class="fld"><span>API kľúč ku Claude</span><input id="setKey" type="password" placeholder="sk-ant-api03-…"><small id="setKeyHint"></small></label>
+      </details>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Hlas Jarvisa</legend>
+      <div class="row"><label class="fld grow"><span>Hlas</span><select id="setPreset"></select></label><button type="button" id="setPreview" class="btn">Vypočuť</button></div>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Home Assistant</legend>
+      <label class="fld"><span>Adresa</span><input id="setHaUrl" type="url" placeholder="http://homeassistant.local:8123"></label>
+      <label class="fld"><span>Long-lived access token</span><input id="setHaToken" type="password" placeholder="Profil → Bezpečnosť → Long-lived token"><small id="setHaHint"></small></label>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Váš hlas</legend>
+      <label class="chk"><input id="setSpeaker" type="checkbox"> Reagovať iba na môj hlas</label>
+      <div class="row"><span id="setVoiceState" class="muted"></span><button type="button" id="setEnroll" class="btn">Nahrať hlas</button></div>
+    </fieldset>
+    <p id="setPaths" class="muted small"></p>
+    <p id="setError" class="err-text" role="alert" hidden></p>
+    <div class="confirm-btns end"><button type="button" id="setCancel" class="btn">Zrušiť</button><button type="submit" class="btn btn-yes">Uložiť a reštartovať</button></div>
+  </form>
+</div>
+<script src="orb.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
