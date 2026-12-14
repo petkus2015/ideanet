@@ -24,6 +24,10 @@ DEFAULTS: dict = {
         "backend": "auto",          # auto | claude_code | api
         "claude_path": "",          # cesta k príkazu claude, ak ho Jarvis nenájde sám
         "cli_model": "",            # model pre Claude Code (prázdne = váš predvolený)
+        "code_tools": True,         # Claude smie pracovať so súbormi, kódom a terminálom (vlastné nástroje Claude Code)
+        "work_dir": "~",            # priečinok, v ktorom Claude pracuje (projekty)
+        "confirm_edits": True,      # pred úpravou súboru sa opýta; príkazy v termináli sa pýtajú vždy
+        "task_minutes": 30,         # najdlhšia úloha (napr. väčšia úprava projektu)
     },
     "user": {
         "name": "",

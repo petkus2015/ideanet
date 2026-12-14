@@ -145,10 +145,14 @@ async function openSettings() {
   const brain = $('setBrain');
   brain.className = 'small ' + (s.brain === 'claude_code' ? 'ok' : s.brain ? '' : 'bad');
   brain.textContent = s.brain === 'claude_code'
-    ? 'Používam Claude Code s vaším predplatným – bez plateného API. Smiem vyhľadávať na webe a používať nástroje Jarvisa.'
+    ? 'Používam Claude Code s vaším predplatným – bez plateného API. Smiem vyhľadávať na webe, pracovať na projektoch a používať nástroje Jarvisa.'
     : s.brain === 'api' ? 'Používam platené API s kľúčom. Pre predplatné nainštalujte Claude Code.'
     : 'Claude Code som nenašiel. V Termináli spustite: curl -fsSL https://claude.ai/install.sh | bash – potom príkaz claude a prihláste sa vaším účtom Claude. Nakoniec Uložiť a reštartovať.';
   $('setApi').open = false;
+  $('setCode').hidden = s.brain !== 'claude_code';
+  $('setCodeTools').checked = !!s.code_tools;
+  $('setWorkDir').value = s.work_dir || '';
+  $('setConfirmEdits').checked = !!s.confirm_edits;
   const sel = $('setPreset');
   sel.innerHTML = '';
   for (const p of s.voice_presets || []) sel.add(new Option(p.label, p.id, false, p.id === s.voice_preset));
@@ -194,6 +198,7 @@ $('settingsForm').addEventListener('submit', async (e) => {
   const res = await api().save_settings({
     name: $('setName').value, api_key: $('setKey').value, ha_url: $('setHaUrl').value,
     ha_token: $('setHaToken').value, speaker_enabled: $('setSpeaker').checked, voice_preset: $('setPreset').value,
+    code_tools: $('setCodeTools').checked, work_dir: $('setWorkDir').value, confirm_edits: $('setConfirmEdits').checked,
   });
   if (res && res.ok) {
     $('settingsForm').querySelector('.btn-yes').textContent = 'Reštartujem…';

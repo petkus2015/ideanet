@@ -6,6 +6,7 @@ a skladá z nich `view` – slovník, ktorý okno (ui/app.js) iba vykreslí.
 from __future__ import annotations
 
 import json
+import os
 import threading
 from typing import Any, Callable
 from urllib.parse import urlparse
@@ -16,11 +17,13 @@ PANELS = {
     "home": ("Domácnosť", "Akcie"),
     "pc": ("Počítač", "Akcie"),
     "web": ("Zdroje", "Vyhľadávanie"),
+    "code": ("Projekt", "Kroky"),
 }
 CAPTIONS = {
     "home": "Ovládam domácnosť…",
     "pc": "Pracujem na počítači…",
     "web": "Hľadám na webe…",
+    "code": "Pracujem na projekte…",
     None: "Premýšľam…",
 }
 OFF_STATES = {"off", "closed", "locked", "unavailable", "unknown", "idle", "standby", "paused", "not_home"}
@@ -32,7 +35,17 @@ STATE_SK = {
 }
 ICONS = {"climate": "°C", "lock": "LCK", "cover": "ROL", "sensor": "SEN", "binary_sensor": "SEN",
          "media_player": "▶", "scene": "SC", "script": "SCR", "camera": "CAM", "vacuum": "VAC"}
-MAX_DEVICES, MAX_STEPS, MAX_SOURCES = 6, 7, 6
+MAX_DEVICES, MAX_STEPS, MAX_SOURCES, MAX_FILES = 6, 7, 6, 8
+# vlastné nástroje Claude Code (práca na projektoch)
+CODE_TOOLS = {"Read", "Edit", "MultiEdit", "Write", "NotebookEdit", "NotebookRead", "Bash", "BashOutput",
+              "KillShell", "Glob", "Grep", "LS", "TodoWrite", "Task", "Agent"}
+FILE_STATE = {"Read": "prečítaný", "NotebookRead": "prečítaný", "Edit": "upravený", "MultiEdit": "upravený",
+              "NotebookEdit": "upravený", "Write": "zapísaný"}
+
+
+def _short_path(path: str) -> str:
+    home = os.path.expanduser("~")
+    return "~" + path[len(home):] if path.startswith(home) else path
 
 
 def category(tool: str) -> str | None:
@@ -42,6 +55,8 @@ def category(tool: str) -> str | None:
         return "pc"
     if tool in ("web_search", "web_fetch"):
         return "web"
+    if tool in CODE_TOOLS:
+        return "code"
     return None
 
 
@@ -74,6 +89,17 @@ def describe(tool: str, data: dict) -> str:
         return d.get("query", "")
     if tool == "web_fetch":
         return d.get("url", "")
+    if tool in FILE_STATE:
+        return _short_path(d.get("file_path") or d.get("notebook_path") or "")
+    if tool == "Bash":
+        return d.get("description") or d.get("command", "")
+    if tool in ("Glob", "Grep"):
+        return d.get("pattern", "") + (f"  v {_short_path(d['path'])}" if d.get("path") else "")
+    if tool in ("Task", "Agent"):
+        return d.get("description", "pomocník")
+    if tool == "TodoWrite":
+        todos = d.get("todos") or []
+        return f"plán: {len(todos)} krokov"
     text = json.dumps(d, ensure_ascii=False)
     return text if len(text) <= 80 else text[:79] + "…"
 
@@ -142,6 +168,7 @@ class Dashboard:
         self.steps: list[dict] = []
         self.devices: dict[str, dict] = {}
         self.sources: list[dict] = []
+        self.files: dict[str, dict] = {}
         self.metrics: list[dict] = []
         self.procs: list[dict] = []
 
@@ -207,6 +234,7 @@ class Dashboard:
 
     def _on_tool(self, d: dict) -> None:
         self._open_category(d["name"])
+        self._file(d["name"], d.get("input") or {}, "run")
         self.steps.append({"id": d["id"], "tool": d["name"], "text": describe(d["name"], d.get("input") or {}), "status": "run"})
 
     def _on_tool_done(self, d: dict) -> None:
@@ -215,6 +243,7 @@ class Dashboard:
         failed = bool(d.get("is_error")) or (isinstance(result, str) and "nepotvrdil" in result)
         if step:
             step["status"] = "err" if failed else "ok"
+        self._file(d["name"], d.get("input") or {}, "err" if failed else "ok")
         if failed:
             return
         name, inp = d["name"], d.get("input") or {}
@@ -236,6 +265,25 @@ class Dashboard:
                     self.devices[eid] = dev
         elif name == "pc_system_info" and isinstance(result, dict):
             pass  # metriky dodáva živé meranie (set_pc)
+
+    def _file(self, tool: str, inp: dict, status: str) -> None:
+        """Súbory, ktoré Claude pri práci na projekte číta a mení (ľavý panel „Projekt“)."""
+        path = inp.get("file_path") or inp.get("notebook_path")
+        if tool not in FILE_STATE or not path:
+            return
+        f = self.files.get(path) or {"id": path, "name": os.path.basename(path), "sub": _short_path(os.path.dirname(path)),
+                                     "icon": (os.path.splitext(path)[1][1:4] or "TXT").upper(), "changed": False}
+        writes = tool not in ("Read", "NotebookRead")
+        if status == "err":
+            f["state"] = "zamietnuté" if writes else "chyba"
+        elif status == "run":
+            f["state"] = "čakám…" if writes else "čítam…"
+        else:
+            f["state"] = FILE_STATE[tool]
+            f["changed"] = f["changed"] or writes
+        f["lit"] = f["changed"]
+        self.files.pop(path, None)
+        self.files[path] = f  # naposledy použitý na koniec
 
     def _on_search(self, d: dict) -> None:
         self._open_category("web_search")
@@ -291,6 +339,10 @@ class Dashboard:
                     left = {"title": ltitle, "kind": "pc", "items": self.metrics}
                 elif self.cat == "web" and self.sources:
                     left = {"title": ltitle, "kind": "web", "items": self.sources}
+                elif self.cat == "code" and self.files:
+                    items = list(self.files.values())[::-1]
+                    items.sort(key=lambda x: not x["changed"])
+                    left = {"title": ltitle, "kind": "home", "items": items[:MAX_FILES]}
                 right = {"title": rtitle, "steps": self.steps[-MAX_STEPS:],
                          "procs": self.procs if self.cat == "pc" else []}
             elif self.steps:

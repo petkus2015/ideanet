@@ -50,9 +50,9 @@ def brain_kind(cfg: dict) -> str:
     return "api" if config.has_api_key(cfg) else ""
 
 
-def make_brain(cfg: dict, toolkit: Toolkit):
+def make_brain(cfg: dict, toolkit: Toolkit, confirm=None):
     if brain_kind(cfg) == "claude_code":
-        return ClaudeCodeBrain(cfg, toolkit, cfg["user"]["name"])
+        return ClaudeCodeBrain(cfg, toolkit, cfg["user"]["name"], confirm)
     return Brain(cfg, toolkit, cfg["user"]["name"])
 
 
@@ -74,7 +74,7 @@ class Jarvis:
             tools_ha.register(self.toolkit, ha, ha_cfg["confirm_domains"], self.confirm, cfg["user"]["language"])
         else:
             print("  (Home Assistant nie je nastavený – v config.toml doplňte url a token.)")
-        self.brain = make_brain(cfg, self.toolkit)
+        self.brain = make_brain(cfg, self.toolkit, self.confirm)
 
     # ------------------------------------------------------------ inicializácia
     def _init_voice(self) -> None:

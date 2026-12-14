@@ -80,6 +80,12 @@
     <fieldset class="grp">
       <legend>Claude</legend>
       <p id="setBrain" class="small"></p>
+      <div id="setCode">
+        <label class="chk"><input id="setCodeTools" type="checkbox"> Pracovať na projektoch (súbory, kód, terminál)</label>
+        <label class="fld"><span>Priečinok projektov</span><input id="setWorkDir" type="text" placeholder="~/Projekty" spellcheck="false"><small>Tu Claude hľadá projekty a pracuje v nich.</small></label>
+        <label class="chk"><input id="setConfirmEdits" type="checkbox"> Pýtať sa pred každou úpravou súboru</label>
+        <p class="muted small">Príkazy v termináli potvrdzujete vždy – hlasom alebo tlačidlom v okne.</p>
+      </div>
       <details id="setApi"><summary class="small muted">Namiesto predplatného platené API (nepovinné)</summary>
         <label class="fld"><span>API kľúč ku Claude</span><input id="setKey" type="password" placeholder="sk-ant-api03-…"><small id="setKeyHint"></small></label>
       </details>

@@ -283,6 +283,9 @@ class App:
             "voice_preset": cfg["voice"].get("preset", ""),
             "voice_presets": [{"id": k, "label": p[0]} for k, p in VOICE_PRESETS.items()],
             "subtitles": bool(cfg["ui"]["subtitles"]),
+            "code_tools": bool(cfg["claude"]["code_tools"]),
+            "work_dir": cfg["claude"]["work_dir"],
+            "confirm_edits": bool(cfg["claude"]["confirm_edits"]),
             "has_api_key": config.has_api_key(cfg),
             "api_key_from_env": env_key,
             "ha_url": cfg["home_assistant"]["url"],
@@ -302,6 +305,13 @@ class App:
                 ("home_assistant", "url"): str(d.get("ha_url", "")).strip().rstrip("/"),
                 ("speaker", "enabled"): bool(d.get("speaker_enabled", True)),
             }
+            if "code_tools" in d:
+                work = str(d.get("work_dir", "")).strip() or "~"
+                if not Path(os.path.expanduser(work)).is_dir():
+                    return {"ok": False, "error": f"Priečinok {work} neexistuje."}
+                changes[("claude", "code_tools")] = bool(d["code_tools"])
+                changes[("claude", "work_dir")] = work
+                changes[("claude", "confirm_edits")] = bool(d.get("confirm_edits", True))
             if d.get("voice_preset") in __import__("voice").VOICE_PRESETS:
                 changes[("voice", "preset")] = d["voice_preset"]
             for field, (section, key, kc_name) in {

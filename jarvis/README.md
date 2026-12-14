@@ -32,9 +32,25 @@ claude                                           # prihlásenie vaším účtom 
 ```
 
 Jarvis potom každú otázku pošle do `claude -p` a rozhovor pokračuje (`--resume`). Claude smie:
-**vyhľadávať a čítať web** (WebSearch, WebFetch) a používať **nástroje Jarvisa** (domácnosť, počítač),
-ktoré mu Jarvis sprístupní cez lokálny MCP server (len `127.0.0.1`, náhodný token). Iné nástroje
-Claude Code (súbory, terminál mimo Jarvisa) sú vypnuté – terminál ide cez Jarvisa s potvrdením hlasom.
+**vyhľadávať a čítať web** (WebSearch, WebFetch), používať **nástroje Jarvisa** (domácnosť, počítač),
+ktoré mu Jarvis sprístupní cez lokálny MCP server (len `127.0.0.1`, náhodný token), a **pracovať na
+projektoch** vlastnými nástrojmi Claude Code.
+
+### Práca na projektoch
+
+„Jarvis, v projekte web oprav prihlasovanie a spusti testy.“ Claude pracuje v priečinku projektov
+(Nastavenia → *Priečinok projektov*, `claude.work_dir`): hľadá v kóde, číta súbory, upravuje ich
+a spúšťa príkazy – rovnako ako v Claude Code. Načíta aj nastavenia projektu (`CLAUDE.md`, `.claude/`).
+
+- **Čítanie a hľadanie** (Read, Glob, Grep) ide bez pýtania; jednoduché čítacie príkazy (`ls`, `cat`…)
+  Claude Code púšťa sám ako bezpečné.
+- **Úprava súboru** (Edit, Write): Jarvis sa opýta „Mám upraviť súbor login.py?“ – hlasom (odpoveď
+  musí prísť od vás) alebo tlačidlami v okne. Vypnete v Nastaveniach (*Pýtať sa pred každou úpravou súboru*).
+- **Príkaz v termináli** (Bash): pýta sa vždy, napr. „Mám spustiť príkaz: spustím testy?“
+- Keď poviete „nie“, Claude zmenu neurobí a povie, čo by bolo treba urobiť.
+- Ľavý panel **Projekt** ukazuje súbory, ktoré Claude číta a mení; pravý panel jednotlivé kroky.
+- Odpoveď je hovorená: kód nečíta nahlas, povie čo zmenil a či testy prešli. Úloha môže trvať najviac
+  `claude.task_minutes` (30 min).
 Jarvis Claude Code nájde aj pri spustení z Finderu (`~/.local/bin`, Homebrew, `~/.claude/local`);
 inak nastavte `claude.claude_path`. Platené API ostáva ako záloha: `claude.backend = "api"` a kľúč v Nastaveniach.
 
@@ -175,6 +191,9 @@ python jarvis.py voices                   # všetky dostupné hlasy
 |---|---|
 | `claude.backend` | `auto` (Claude Code s predplatným, ak je nainštalovaný), `claude_code`, `api` (platený kľúč) |
 | `claude.cli_model` | model pre Claude Code; prázdne = váš predvolený |
+| `claude.code_tools` | `true` = Claude pracuje so súbormi, kódom a terminálom (s potvrdzovaním) |
+| `claude.work_dir` | priečinok projektov (predvolene domovský) |
+| `claude.confirm_edits` | `true` = pýta sa pred každou úpravou súboru; príkazy sa pýtajú vždy |
 | `claude.effort` | len pre `api`: `low` najrýchlejšie; `medium`/`high` pre zložitejšie úlohy |
 | `ui.subtitles` | `false` = odpoveď len hlasom; `true` = aj text v okne (ikona CC) |
 | `voice.stt_model` | `small` na CPU; s grafickou kartou NVIDIA `large-v3` + `stt_device = "cuda"` = výrazne lepšia slovenčina |

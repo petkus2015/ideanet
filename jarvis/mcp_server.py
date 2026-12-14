@@ -15,6 +15,13 @@ from typing import Callable
 from toolkit import Toolkit
 
 PROTOCOL = "2025-06-18"
+CONFIRM_TOOL = {
+    "name": "confirm_action",
+    "description": "Opýta sa používateľa (hlasom alebo v okne), či smie Claude vykonať akciu.",
+    "inputSchema": {"type": "object", "properties": {"tool_name": {"type": "string"}, "input": {"type": "object"},
+                                                     "tool_use_id": {"type": "string"}},
+                    "required": ["tool_name", "input"]},
+}
 
 
 def _to_mcp_content(result) -> list[dict]:
@@ -36,6 +43,9 @@ class ToolServer:
         self.toolkit = toolkit
         self.token = secrets.token_urlsafe(24)
         self.emit: Callable[[str, dict], None] = lambda kind, data: None
+        # Claude Code sa pred úpravou súboru / príkazom pýta cez tento nástroj (--permission-prompt-tool).
+        # ask(tool_name, input) → (povolené?, dôvod)
+        self.ask: Callable[[str, dict], tuple[bool, str]] | None = None
         self._lock = threading.Lock()
         server = self
 
@@ -104,8 +114,13 @@ class ToolServer:
             elif method == "ping":
                 result = {}
             elif method == "tools/list":
-                result = {"tools": [{"name": t.name, "description": t.description, "inputSchema": t.schema}
-                                    for t in self.toolkit.tools.values()]}
+                tools = [{"name": t.name, "description": t.description, "inputSchema": t.schema}
+                         for t in self.toolkit.tools.values()]
+                if self.ask:
+                    tools.append(CONFIRM_TOOL)
+                result = {"tools": tools}
+            elif method == "tools/call" and params.get("name") == CONFIRM_TOOL["name"] and self.ask:
+                result = self._permission(params.get("arguments") or {})
             elif method == "tools/call":
                 result = self._call(str(mid), params.get("name", ""), params.get("arguments") or {})
             else:
@@ -121,6 +136,18 @@ class ToolServer:
             content, is_error = self.toolkit.run(name, args)
         self.emit("tool_done", {**info, "result": content, "is_error": is_error})
         return {"content": _to_mcp_content(content), "isError": bool(is_error)}
+
+    def _permission(self, args: dict) -> dict:
+        """Odpoveď vo formáte, ktorý Claude Code čaká od --permission-prompt-tool."""
+        inp = args.get("input") or {}
+        with self._lock:  # jedno potvrdenie naraz
+            try:
+                ok, why = self.ask(str(args.get("tool_name", "")), inp)
+            except Exception as exc:
+                ok, why = False, f"Potvrdenie zlyhalo: {exc}"
+        decision = {"behavior": "allow", "updatedInput": inp} if ok else \
+            {"behavior": "deny", "message": why or "Používateľ to nepovolil."}
+        return {"content": [{"type": "text", "text": json.dumps(decision, ensure_ascii=False)}]}
 
     def close(self) -> None:
         self.httpd.shutdown()
