@@ -15,6 +15,7 @@ claude_path = ""        # cesta k príkazu claude, ak ho Jarvis nenájde sám
 cli_model = ""          # model pre Claude Code; prázdne = váš predvolený
 code_tools = true       # Claude smie čítať a upravovať súbory, hľadať v projekte a spúšťať príkazy
 work_dir = "~"          # priečinok projektov, v ktorom Claude pracuje
+user_mcp = true         # aj vaše služby z Claude Code (konektory claude.ai, MCP servery); ich použitie sa potvrdzuje
 confirm_edits = true    # pred každou úpravou súboru sa opýta (príkazy v termináli sa pýtajú vždy)
 task_minutes = 30       # najdlhšia úloha
 # api_key = ""          # len pre backend "api": premenná ANTHROPIC_API_KEY alebo Nastavenia

@@ -15,7 +15,10 @@ mikrofón → „Hey Jarvis“ (openWakeWord) → nahratie vety
 
 | Oblasť | Príklady |
 |---|---|
-| Domácnosť (Home Assistant) | „zhasni v obývačke“, „nastav kúrenie na 21“, „sú zamknuté dvere?“, „spusti scénu kino“ |
+| Domácnosť (Home Assistant) | „zhasni v obývačke“, „svetlá v spálni na 30 % a teplú bielu“, „nastav kúrenie na 21“, „sú zamknuté dvere?“, „spusti scénu kino“ |
+| TV a hudba | „zapni televízor a pusti Netflix“, „hlasitosť na 20“, „prepni na HDMI 2“, „stlm reproduktor v kuchyni“ |
+| Projekty | „v projekte web oprav prihlasovanie a spusti testy“ (úpravy a príkazy potvrdzujete) |
+| Vaše služby | čo máte pripojené v Claude Code: Gmail, Kalendár, Drive, GitHub… |
 | Počítač | „otvor Spotify“, „pusti ďalšiu skladbu“, „čo mám na obrazovke?“, „koľko mám miesta na disku?“, „zamkni počítač“, „čo je v Stiahnutých?“ |
 | Terminál | ľubovoľná úloha cez PowerShell/bash — **každý príkaz potvrdíte hlasom** |
 | Web | počasie, správy, ceny, otváracie hodiny |
@@ -35,6 +38,13 @@ Jarvis potom každú otázku pošle do `claude -p` a rozhovor pokračuje (`--res
 **vyhľadávať a čítať web** (WebSearch, WebFetch), používať **nástroje Jarvisa** (domácnosť, počítač),
 ktoré mu Jarvis sprístupní cez lokálny MCP server (len `127.0.0.1`, náhodný token), a **pracovať na
 projektoch** vlastnými nástrojmi Claude Code.
+
+### Vaše služby z Claude Code
+
+Jarvis načíta aj služby, ktoré máte v Claude Code (konektory claude.ai ako Gmail, Kalendár, Drive,
+a MCP servery, napr. GitHub). „Jarvis, čo mám zajtra v kalendári?“ – použitie služby Jarvis nechá
+potvrdiť („Mám použiť Kalendár: list events?“); časté čítacie nástroje si môžete povoliť natrvalo
+v nastaveniach Claude Code (`permissions.allow`). Vypnete v Nastaveniach (`claude.user_mcp = false`).
 
 ### Práca na projektoch
 
@@ -93,8 +103,15 @@ copy config.example.toml config.toml   # macOS/Linux: cp
 **Prístup ku Claude** — nainštalujte a prihláste Claude Code (pozri *Claude bez plateného API*).
 Alternatíva s plateným API: `claude.backend = "api"` a premenná `ANTHROPIC_API_KEY`.
 
-**Home Assistant** — v HA: *Profil → Bezpečnosť → Long-lived access tokens → Vytvoriť*.
-Token a adresu dajte do `config.toml` (sekcia `[home_assistant]`) alebo do premenných `HA_TOKEN` a `HA_URL`.
+**Home Assistant** — najjednoduchšie v okne: Nastavenia → Home Assistant → **Nájsť v sieti** (nájde
+`homeassistant.local` alebo prehľadá vašu domácu sieť na porte 8123) → **Vytvoriť token v Home Assistant**
+(otvorí *Profil → Bezpečnosť*, dole *Dlhodobé prístupové tokeny → Vytvoriť*) → token vložte → **Vyskúšať**
+(ukáže počet svetiel, TV a miestností). Ručne: `config.toml` (sekcia `[home_assistant]`) alebo premenné `HA_TOKEN`, `HA_URL`.
+
+Jarvis pozná **miestnosti** (oblasti z Home Assistant), takže „zhasni v obývačke“ zhasne všetky svetlá
+v obývačke. Ovláda všetko, čo má Home Assistant: svetlá (jas, farba, teplota bielej), TV a reproduktory
+(zapnúť, hlasitosť, vstup HDMI, aplikácia Netflix/YouTube), kúrenie, rolety, zásuvky, vysávač, scény
+a skripty. Zámky, alarm, rolety a brána sa vždy pýtajú na potvrdenie.
 
 Overenie, že je všetko pripojené:
 

@@ -153,6 +153,7 @@ async function openSettings() {
   $('setCodeTools').checked = !!s.code_tools;
   $('setWorkDir').value = s.work_dir || '';
   $('setConfirmEdits').checked = !!s.confirm_edits;
+  $('setUserMcp').checked = !!s.user_mcp;
   const sel = $('setPreset');
   sel.innerHTML = '';
   for (const p of s.voice_presets || []) sel.add(new Option(p.label, p.id, false, p.id === s.voice_preset));
@@ -163,6 +164,8 @@ async function openSettings() {
     : 'Kľúč získate na console.anthropic.com → API Keys.' + (s.keychain ? ' Uložím ho do Kľúčenky.' : '');
   $('setHaUrl').value = s.ha_url || '';
   $('setHaToken').value = '';
+  $('setHaStatus').textContent = '';
+  $('setHaStatus').className = 'small';
   $('setHaHint').textContent = s.has_ha_token ? 'Token je uložený. Nový zadajte len ak ho chcete zmeniť.' : '';
   $('setSpeaker').checked = !!s.speaker_enabled;
   $('setVoiceState').textContent = s.enrolled ? 'Hlasový odtlačok je nahratý.' : 'Hlasový odtlačok ešte nie je nahratý.';
@@ -185,6 +188,32 @@ $('cc').addEventListener('click', () => {
   render(last);
   api().set_subtitles(last.subtitles);
 });
+function haStatus(text, cls) { $('setHaStatus').textContent = text; $('setHaStatus').className = 'small ' + (cls || ''); }
+$('setHaFind').addEventListener('click', async () => {
+  if (!api()) return;
+  const b = $('setHaFind');
+  b.disabled = true; b.textContent = 'Hľadám…';
+  haStatus('Hľadám Home Assistant v sieti (do pol minúty)…');
+  try {
+    const r = await api().find_ha();
+    const urls = (r && r.urls) || [];
+    $('haFound').innerHTML = urls.map((u) => `<option value="${esc(u)}"></option>`).join('');
+    if (urls.length) { $('setHaUrl').value = urls[0]; haStatus('Našiel som: ' + urls.join(', '), 'ok'); }
+    else haStatus('V sieti som Home Assistant nenašiel. Zadajte adresu ručne (napr. http://192.168.1.20:8123).', 'bad');
+  } finally { b.disabled = false; b.textContent = 'Nájsť v sieti'; }
+});
+$('setHaTest').addEventListener('click', async () => {
+  if (!api()) return;
+  haStatus('Skúšam pripojenie…');
+  const r = await api().test_ha($('setHaUrl').value, $('setHaToken').value);
+  haStatus(r.message, r.ok ? 'ok' : 'bad');
+});
+$('setHaTokenLink').addEventListener('click', () => {
+  const url = $('setHaUrl').value.trim().replace(/\/+$/, '');
+  if (!url) { haStatus('Najprv zadajte adresu alebo kliknite na Nájsť v sieti.', 'bad'); return; }
+  if (api()) api().open_url(url + '/profile/security');
+  haStatus('V prehliadači: dole „Dlhodobé prístupové tokeny“ → Vytvoriť token → skopírujte ho sem.');
+});
 $('setPreview').addEventListener('click', () => { if (api() && $('setPreset').value) api().preview_voice($('setPreset').value); });
 $('setCancel').addEventListener('click', closeSettings);
 $('settings').addEventListener('click', (e) => { if (e.target === $('settings')) closeSettings(); });
@@ -198,7 +227,7 @@ $('settingsForm').addEventListener('submit', async (e) => {
   const res = await api().save_settings({
     name: $('setName').value, api_key: $('setKey').value, ha_url: $('setHaUrl').value,
     ha_token: $('setHaToken').value, speaker_enabled: $('setSpeaker').checked, voice_preset: $('setPreset').value,
-    code_tools: $('setCodeTools').checked, work_dir: $('setWorkDir').value, confirm_edits: $('setConfirmEdits').checked,
+    code_tools: $('setCodeTools').checked, work_dir: $('setWorkDir').value, confirm_edits: $('setConfirmEdits').checked, user_mcp: $('setUserMcp').checked,
   });
   if (res && res.ok) {
     $('settingsForm').querySelector('.btn-yes').textContent = 'Reštartujem…';

@@ -84,6 +84,7 @@
         <label class="chk"><input id="setCodeTools" type="checkbox"> Pracovať na projektoch (súbory, kód, terminál)</label>
         <label class="fld"><span>Priečinok projektov</span><input id="setWorkDir" type="text" placeholder="~/Projekty" spellcheck="false"><small>Tu Claude hľadá projekty a pracuje v nich.</small></label>
         <label class="chk"><input id="setConfirmEdits" type="checkbox"> Pýtať sa pred každou úpravou súboru</label>
+        <label class="chk"><input id="setUserMcp" type="checkbox"> Používať moje služby z Claude Code (Gmail, Drive, GitHub…)</label>
         <p class="muted small">Príkazy v termináli potvrdzujete vždy – hlasom alebo tlačidlom v okne.</p>
       </div>
       <details id="setApi"><summary class="small muted">Namiesto predplatného platené API (nepovinné)</summary>
@@ -96,8 +97,11 @@
     </fieldset>
     <fieldset class="grp">
       <legend>Home Assistant</legend>
-      <label class="fld"><span>Adresa</span><input id="setHaUrl" type="url" placeholder="http://homeassistant.local:8123"></label>
+      <div class="row"><label class="fld grow"><span>Adresa</span><input id="setHaUrl" type="url" placeholder="http://homeassistant.local:8123" list="haFound"></label><button type="button" id="setHaFind" class="btn">Nájsť v sieti</button></div>
+      <datalist id="haFound"></datalist>
       <label class="fld"><span>Long-lived access token</span><input id="setHaToken" type="password" placeholder="Profil → Bezpečnosť → Long-lived token"><small id="setHaHint"></small></label>
+      <div class="row"><button type="button" id="setHaTokenLink" class="btn">Vytvoriť token v Home Assistant</button><button type="button" id="setHaTest" class="btn">Vyskúšať</button></div>
+      <p id="setHaStatus" class="small" role="status"></p>
     </fieldset>
     <fieldset class="grp">
       <legend>Váš hlas</legend>

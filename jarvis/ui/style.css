@@ -98,7 +98,9 @@ html, body { margin: 0; height: 100%; background: #05080f; }
 .fld.grow { flex: 1; margin-bottom: 0; }
 #setPreview { align-self: flex-end; }
 #setApi summary { cursor: pointer; margin: 4px 0 12px; }
-#setBrain.ok { color: #3fd08a; }
+#setBrain.ok, #setHaStatus.ok { color: #3fd08a; }
+#setHaStatus.bad { color: #ffb37a; }
+#setHaFind { align-self: flex-end; }
 #setBrain.bad { color: #ffb37a; }
 .icon-btn[aria-pressed="true"] { color: var(--cool); border-color: var(--cool); }
 .fld small { color: var(--muted); font-size: 12px; }

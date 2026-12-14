@@ -36,7 +36,9 @@ mcp__jarvis__pc_open). Na aktuálne informácie použi WebSearch, na prečítani
 CODE_NOTE = """
 
 Smieš pracovať aj na projektoch a súboroch vlastnými nástrojmi Claude Code (Read, Glob, Grep, Edit, Write, Bash…). \
-Pracovný priečinok je {work_dir}; projekty hľadaj v ňom. Úpravy súborov a príkazy v termináli Jarvis \
+Pracovný priečinok je {work_dir}; projekty hľadaj v ňom. Ak má používateľ v Claude Code pripojené služby \
+(nástroje mcp__… okrem mcp__jarvis__, napr. Gmail, Drive, GitHub, Kalendár), smieš ich použiť – aj ich \
+použitie Jarvis nechá potvrdiť. Úpravy súborov a príkazy v termináli Jarvis \
 automaticky nechá potvrdiť používateľa – nepýtaj sa ho na ne sám, jednoducho ich urob; ak niečo zamietne, \
 neskúšaj to obísť. Popis príkazu (description pri Bash) píš po slovensky a krátko, napr. \
 "spustím testy" – používateľ ho počuje ako otázku. Kód ani dlhé výpisy nečítaj nahlas: povedz stručne, čo si zistil alebo zmenil \
@@ -63,6 +65,11 @@ def permission_question(tool: str, inp: dict) -> str:
         return f"Mám {'prepísať' if path and os.path.exists(path) else 'vytvoriť'} súbor {name}?"
     if tool == "KillShell":
         return "Mám zastaviť bežiaci príkaz?"
+    if tool.startswith("mcp__"):  # služba z Claude Code, napr. mcp__claude_ai_Gmail__send_message
+        parts = tool.split("__")
+        service = parts[1].removeprefix("claude_ai_").replace("_", " ") if len(parts) > 1 else tool
+        action = parts[2].replace("_", " ") if len(parts) > 2 else ""
+        return f"Mám použiť {service}: {action}?" if action else f"Mám použiť {service}?"
     return f"Mám použiť nástroj {tool.removeprefix('mcp__')}?" + (f" ({short(path)})" if path else "")
 
 
@@ -102,6 +109,7 @@ class ClaudeCodeBrain:
         self.web = c.get("web_search", True)
         self.code = bool(c.get("code_tools", True))
         self.confirm_edits = bool(c.get("confirm_edits", True))
+        self.user_mcp = bool(c.get("user_mcp", True)) and self.code
         self.task_seconds = float(c.get("task_minutes", 30)) * 60
         work = Path(os.path.expanduser(c.get("work_dir") or "~"))
         self.work_dir = work if work.is_dir() else DATA
@@ -144,7 +152,8 @@ class ClaudeCodeBrain:
                "--output-format", "stream-json", "--verbose", "--include-partial-messages",
                "--system-prompt", self.system,
                "--tools", builtin,
-               "--strict-mcp-config", "--mcp-config", self.tools.mcp_config(),
+               *([] if self.user_mcp else ["--strict-mcp-config"]),  # vaše služby z Claude Code + nástroje Jarvisa
+               "--mcp-config", self.tools.mcp_config(),
                "--allowedTools", *allowed,
                "--setting-sources", "user,project,local" if self.code else "user"]
         if self.code:
@@ -209,7 +218,7 @@ class ClaudeCodeBrain:
                             continue
                         name = block.get("name", "")
                         if name not in ("WebSearch", "WebFetch"):
-                            if not name.startswith("mcp__jarvis__"):  # tie hlási priamo MCP server
+                            if not name.startswith("mcp__jarvis__") and name != "ToolSearch":  # mcp__jarvis__ hlási MCP server
                                 info = {"id": block["id"], "name": name, "input": block.get("input") or {}}
                                 code_calls[block["id"]] = info
                                 emit("tool", info)

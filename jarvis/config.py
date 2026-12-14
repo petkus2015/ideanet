@@ -26,7 +26,8 @@ DEFAULTS: dict = {
         "cli_model": "",            # model pre Claude Code (prázdne = váš predvolený)
         "code_tools": True,         # Claude smie pracovať so súbormi, kódom a terminálom (vlastné nástroje Claude Code)
         "work_dir": "~",            # priečinok, v ktorom Claude pracuje (projekty)
-        "confirm_edits": True,      # pred úpravou súboru sa opýta; príkazy v termináli sa pýtajú vždy
+        "confirm_edits": True,
+        "user_mcp": True,           # aj vaše služby z Claude Code (MCP servery, konektory claude.ai: Gmail, Drive, GitHub…)      # pred úpravou súboru sa opýta; príkazy v termináli sa pýtajú vždy
         "task_minutes": 30,         # najdlhšia úloha (napr. väčšia úprava projektu)
     },
     "user": {

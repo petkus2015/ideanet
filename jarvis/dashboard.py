@@ -35,6 +35,9 @@ STATE_SK = {
 }
 ICONS = {"climate": "°C", "lock": "LCK", "cover": "ROL", "sensor": "SEN", "binary_sensor": "SEN",
          "media_player": "▶", "scene": "SC", "script": "SCR", "camera": "CAM", "vacuum": "VAC"}
+MEDIA_SK = {"on": "zapnúť", "off": "vypnúť", "volume": "hlasitosť", "volume_up": "hlasnejšie", "volume_down": "tichšie",
+            "mute": "stlmiť", "unmute": "zrušiť stlmenie", "play": "prehrať", "pause": "pauza", "play_pause": "prehrať/pauza",
+            "stop": "zastaviť", "next": "ďalšia", "previous": "predošlá", "source": "vstup"}
 MAX_DEVICES, MAX_STEPS, MAX_SOURCES, MAX_FILES = 6, 7, 6, 8
 # vlastné nástroje Claude Code (práca na projektoch)
 CODE_TOOLS = {"Read", "Edit", "MultiEdit", "Write", "NotebookEdit", "NotebookRead", "Bash", "BashOutput",
@@ -68,7 +71,9 @@ def describe(tool: str, data: dict) -> str:
         extra = ", ".join(f"{k} {v}" for k, v in (d.get("data") or {}).items())
         return f"{d.get('domain')}.{d.get('service')} → {target}" + (f" ({extra})" if extra else "")
     if tool == "ha_find_entities":
-        return "hľadám: " + (d.get("search") or d.get("domain") or "všetky zariadenia")
+        return "hľadám: " + (" · ".join(filter(None, (d.get("search"), d.get("area"), d.get("domain")))) or "všetky zariadenia")
+    if tool == "ha_media":
+        return " ".join(filter(None, (d.get("entity_id"), MEDIA_SK.get(d.get("action", ""), d.get("action")), d.get("value"))))
     if tool == "ha_get_state":
         return d.get("entity_id", "")
     if tool == "ha_assist":
@@ -113,6 +118,12 @@ def _parse(result: Any) -> Any:
     return result
 
 
+def _keep_area(new: dict, old: dict | None) -> dict:
+    if old and old.get("sub") != old.get("id") and new.get("sub") == new.get("id"):
+        new["sub"] = old["sub"]  # miestnosť z ha_find_entities
+    return new
+
+
 def _device(s: dict, changed: bool = False) -> dict:
     eid = s.get("entity_id", "")
     domain = eid.split(".")[0]
@@ -124,6 +135,10 @@ def _device(s: dict, changed: bool = False) -> dict:
     unit = s.get("unit_of_measurement", attrs.get("unit_of_measurement", ""))
     if domain == "climate" and temp is not None:
         state = f"{temp} °C"
+    elif domain == "media_player" and raw not in OFF_STATES and raw:
+        vol = s.get("volume_level", attrs.get("volume_level"))
+        what = s.get("media_title") or s.get("source") or attrs.get("media_title") or attrs.get("source") or STATE_SK.get(raw, raw)
+        state = what + (f" · {round(vol * 100)} %" if isinstance(vol, (int, float)) else "")
     elif raw == "on" and isinstance(bright, (int, float)):
         state = f"{round(bright / 2.55)} %"
     elif unit:
@@ -132,7 +147,8 @@ def _device(s: dict, changed: bool = False) -> dict:
         state = STATE_SK.get(raw, raw)
     lit = raw not in OFF_STATES and raw != ""
     icon = ICONS.get(domain) or ("ON" if raw == "on" else "OFF" if raw == "off" else domain[:3].upper())
-    return {"id": eid, "name": name, "sub": eid, "state": state, "icon": icon, "lit": lit, "changed": changed}
+    sub = s.get("area") or eid
+    return {"id": eid, "name": name, "sub": sub, "state": state, "icon": icon, "lit": lit, "changed": changed}
 
 
 def _site(url: str) -> str:
@@ -252,11 +268,21 @@ class Dashboard:
                 self.devices.setdefault(s["entity_id"], _device(s))
         elif name == "ha_get_state" and isinstance(result, dict):
             changed = self.devices.get(result.get("entity_id", ""), {}).get("changed", False)
-            self.devices[result["entity_id"]] = _device(result, changed)
+            self.devices[result["entity_id"]] = _keep_area(_device(result, changed), self.devices.get(result["entity_id"]))
+        elif name == "ha_media":
+            changed = result.get("changed", []) if isinstance(result, dict) else []
+            for s in changed:
+                self.devices[s["entity_id"]] = _keep_area(_device(s, True), self.devices.get(s["entity_id"]))
+            if not changed and inp.get("entity_id"):
+                eid = inp["entity_id"]
+                dev = self.devices.get(eid) or _device({"entity_id": eid, "state": ""})
+                dev["changed"] = True
+                dev["state"] = MEDIA_SK.get(inp.get("action", ""), "✓") + (f" {inp['value']}" if inp.get("value") else "")
+                self.devices[eid] = dev
         elif name == "ha_call_service":
             changed = result.get("changed", []) if isinstance(result, dict) else []
             for s in changed:
-                self.devices[s["entity_id"]] = _device(s, True)
+                self.devices[s["entity_id"]] = _keep_area(_device(s, True), self.devices.get(s["entity_id"]))
             if not changed:  # HA nevrátil nový stav – aspoň označíme cieľ
                 for eid in filter(None, (e.strip() for e in str(inp.get("entity_id", "")).split(","))):
                     dev = self.devices.get(eid) or _device({"entity_id": eid, "state": ""})

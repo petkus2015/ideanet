@@ -62,6 +62,18 @@ class Api:
     def preview_voice(self, preset: str) -> None:
         threading.Thread(target=self._app.preview_voice, args=(preset,), daemon=True).start()
 
+    def find_ha(self) -> dict:
+        import tools_ha
+        return {"urls": tools_ha.discover()}
+
+    def test_ha(self, url: str, token: str) -> dict:
+        return self._app.test_ha(url, token)
+
+    def open_url(self, url: str) -> None:
+        import webbrowser
+        if url.startswith(("http://", "https://")):
+            webbrowser.open(url)
+
     def cancel_enroll(self) -> None:
         self._app.enroll_cancel.set()
 
@@ -286,6 +298,7 @@ class App:
             "code_tools": bool(cfg["claude"]["code_tools"]),
             "work_dir": cfg["claude"]["work_dir"],
             "confirm_edits": bool(cfg["claude"]["confirm_edits"]),
+            "user_mcp": bool(cfg["claude"]["user_mcp"]),
             "has_api_key": config.has_api_key(cfg),
             "api_key_from_env": env_key,
             "ha_url": cfg["home_assistant"]["url"],
@@ -312,6 +325,7 @@ class App:
                 changes[("claude", "code_tools")] = bool(d["code_tools"])
                 changes[("claude", "work_dir")] = work
                 changes[("claude", "confirm_edits")] = bool(d.get("confirm_edits", True))
+                changes[("claude", "user_mcp")] = bool(d.get("user_mcp", True))
             if d.get("voice_preset") in __import__("voice").VOICE_PRESETS:
                 changes[("voice", "preset")] = d["voice_preset"]
             for field, (section, key, kc_name) in {
@@ -330,6 +344,25 @@ class App:
             return {"ok": False, "error": str(exc)}
         threading.Timer(0.4, restart).start()
         return {"ok": True}
+
+    def test_ha(self, url: str, token: str) -> dict:
+        import tools_ha
+
+        url = (url or "").strip().rstrip("/")
+        token = (token or "").strip() or config.load()["home_assistant"]["token"]
+        if not url:
+            return {"ok": False, "message": "Zadajte adresu Home Assistant."}
+        if not token:
+            return {"ok": False, "message": "Chýba token – vytvorte ho tlačidlom vyššie."}
+        try:
+            return {"ok": True, "message": tools_ha.HomeAssistant(url, token).summary()}
+        except Exception as exc:
+            text = str(exc)
+            if "401" in text:
+                text = "Home Assistant odmietol token. Vytvorte nový a vložte ho sem."
+            elif "Connection" in text or "Max retries" in text or "timed out" in text:
+                text = "Na tejto adrese Home Assistant neodpovedá. Skúste Nájsť v sieti."
+            return {"ok": False, "message": text}
 
     def set_subtitles(self, on: bool) -> None:
         self.dash.subtitles = bool(on)
