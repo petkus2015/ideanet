@@ -200,16 +200,6 @@ document.addEventListener('keydown', (e) => {
   if (last.confirm && last.confirm.buttons && api()) api().answer(false);
 });
 
-// ------------------------------------------------------------ hodiny
-const DAYS = ['nedeľa', 'pondelok', 'utorok', 'streda', 'štvrtok', 'piatok', 'sobota'];
-function tick() {
-  const n = new Date();
-  const p = (x) => String(x).padStart(2, '0');
-  $('clock').textContent = `${DAYS[n.getDay()]} ${n.getDate()}. ${n.getMonth() + 1}. · ${p(n.getHours())}:${p(n.getMinutes())}`;
-}
-tick();
-setInterval(tick, 10000);
-
 window.jarvisUI = { render };
 render({ state: 'pokoj', voice: false });
 window.addEventListener('pywebviewready', async () => {
