@@ -25,6 +25,7 @@ import paths
 import tools_ha
 import tools_pc
 from brain import Brain
+from brain_cli import ClaudeCodeBrain, ClaudeCodeError, find_claude
 from toolkit import Toolkit
 
 YES = re.compile(r"\b(áno|ano|hej|jasné|jasne|potvrdzujem|môžeš|mozes|daj|spusti|urob|ok|okej|yes)\b", re.I)
@@ -38,6 +39,21 @@ ENROLL_SENTENCES = [
     "Koľko voľného miesta mám na disku a čo najviac zaťažuje počítač?",
     "Dobrú noc, vypni všetky svetlá a zamkni dvere.",
 ]
+
+
+def brain_kind(cfg: dict) -> str:
+    """Ktorý mozog použiť: "claude_code" (vaše predplatné), "api" (platený kľúč) alebo "" (žiadny)."""
+    backend = cfg["claude"].get("backend", "auto")
+    has_cli = bool(find_claude(cfg["claude"].get("claude_path", "")))
+    if backend == "claude_code" or (backend == "auto" and has_cli):
+        return "claude_code" if has_cli else ""
+    return "api" if config.has_api_key(cfg) else ""
+
+
+def make_brain(cfg: dict, toolkit: Toolkit):
+    if brain_kind(cfg) == "claude_code":
+        return ClaudeCodeBrain(cfg, toolkit, cfg["user"]["name"])
+    return Brain(cfg, toolkit, cfg["user"]["name"])
 
 
 class Jarvis:
@@ -58,7 +74,7 @@ class Jarvis:
             tools_ha.register(self.toolkit, ha, ha_cfg["confirm_domains"], self.confirm, cfg["user"]["language"])
         else:
             print("  (Home Assistant nie je nastavený – v config.toml doplňte url a token.)")
-        self.brain = Brain(cfg, self.toolkit, cfg["user"]["name"])
+        self.brain = make_brain(cfg, self.toolkit)
 
     # ------------------------------------------------------------ inicializácia
     def _init_voice(self) -> None:
@@ -175,6 +191,8 @@ class Jarvis:
         except anthropic.APIStatusError as exc:
             print(f"  [API] {exc.status_code}: {exc.message}")
             self._fail("Pri spojení s Claude nastala chyba.")
+        except ClaudeCodeError as exc:
+            self._fail(str(exc))
         except Exception as exc:  # napr. chýbajúci kľúč – okno nesmie spadnúť
             import traceback
             traceback.print_exc()
@@ -298,7 +316,8 @@ def voice_test(cfg: dict, text: str | None) -> None:
     v = cfg["voice"]
     text = text or (f"Dobrý večer, pane {cfg['user']['name']}. " if cfg["user"]["name"] else "Dobrý večer, pane. ")
     text += "Všetky systémy sú online. Teplota v dielni je dvadsaťjeden stupňov a dvere sú zamknuté."
-    for label, effect in ((f"s efektom „{v['tts_effect']}“", v["tts_effect"]), ("bez efektu", "none")):
+    runs = [(f"s efektom „{v['tts_effect']}“", v["tts_effect"])] if v["tts_effect"] != "none" else []
+    for label, effect in runs + [("bez efektu", "none")]:
         print(f"  ▶ {v['tts_voice']}, rýchlosť {v['tts_rate']}, výška {v['tts_pitch']}, {label}")
         sp = Speaker(v["tts_voice"], v["tts_rate"], pitch=v["tts_pitch"], effect=effect)
         sp.say(text)
@@ -326,7 +345,7 @@ def selftest() -> None:
     import importlib
 
     failed = []
-    for mod in ["anthropic", "requests", "psutil", "numpy", "sounddevice", "openwakeword", "onnxruntime",
+    for mod in ["brain_cli", "mcp_server", "slovak", "anthropic", "requests", "psutil", "numpy", "sounddevice", "openwakeword", "onnxruntime",
                 "faster_whisper", "ctranslate2", "edge_tts", "miniaudio", "speechbrain.inference.speaker",
                 "torch", "torchaudio", "webview", "gui", "dashboard", "voice", "voice_fx", "audio",
                 "tools_ha", "tools_pc"]:

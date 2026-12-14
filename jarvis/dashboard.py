@@ -40,7 +40,7 @@ def category(tool: str) -> str | None:
         return "home"
     if tool.startswith("pc_"):
         return "pc"
-    if tool == "web_search":
+    if tool in ("web_search", "web_fetch"):
         return "web"
     return None
 
@@ -72,6 +72,8 @@ def describe(tool: str, data: dict) -> str:
         return "stav systému"
     if tool == "web_search":
         return d.get("query", "")
+    if tool == "web_fetch":
+        return d.get("url", "")
     text = json.dumps(d, ensure_ascii=False)
     return text if len(text) <= 80 else text[:79] + "…"
 
@@ -123,7 +125,9 @@ class Dashboard:
         self.verified: str | None = None
         self.confirm_q: dict | None = None
         self.enroll: dict | None = None
-        self.setup = False       # chýba API kľúč → okno otvorí Nastavenia
+        self.setup = False       # chýba Claude Code aj API kľúč → okno otvorí Nastavenia
+        self.subtitles = False   # text odpovede v okne (inak len hlas)
+        self.speaks = False      # odpovede zaznejú nahlas
         self.can_enroll = False  # hlasové knižnice sú k dispozícii
         self._new_task("")
         self.heard = ""
@@ -294,6 +298,8 @@ class Dashboard:
             return {
                 "state": self.state,
                 "voice": self.voice,
+                "subtitles": self.subtitles,
+                "speaks": self.speaks,
                 "verified": self.verified,
                 "heard": self.heard,
                 "caption": self.caption,

@@ -91,6 +91,15 @@ html, body { margin: 0; height: 100%; background: #05080f; }
 .fld input { height: 42px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(120, 200, 255, .2);
   background: #05080f; color: var(--text); font: inherit; font-size: 14px; }
 .fld input:focus-visible, .chk input:focus-visible { outline: 2px solid var(--cool); outline-offset: 1px; }
+.fld select { height: 42px; box-sizing: border-box; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(120, 200, 255, .2);
+  background: rgba(8, 20, 34, .8); color: inherit; font: inherit; font-size: 14px; }
+.fld select:focus-visible { outline: 2px solid var(--cool); outline-offset: 1px; }
+.fld.grow { flex: 1; margin-bottom: 0; }
+#setPreview { align-self: flex-end; }
+#setApi summary { cursor: pointer; margin: 4px 0 12px; }
+#setBrain.ok { color: #3fd08a; }
+#setBrain.bad { color: #ffb37a; }
+.icon-btn[aria-pressed="true"] { color: var(--cool); border-color: var(--cool); }
 .fld small { color: var(--muted); font-size: 12px; }
 .grp { margin: 0 0 14px; padding: 12px 14px 2px; border: 1px solid rgba(120, 200, 255, .14); border-radius: 12px; }
 .grp legend { padding: 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fb3d4; }

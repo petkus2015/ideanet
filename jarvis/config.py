@@ -20,6 +20,10 @@ DEFAULTS: dict = {
         "web_search": True,
         "api_key": "",              # radšej ANTHROPIC_API_KEY alebo `ant auth login`
         "reset_after_minutes": 10,  # po tejto nečinnosti začne novú konverzáciu
+        # auto = Claude Code (vaše predplatné), ak je nainštalovaný; inak platené API s kľúčom
+        "backend": "auto",          # auto | claude_code | api
+        "claude_path": "",          # cesta k príkazu claude, ak ho Jarvis nenájde sám
+        "cli_model": "",            # model pre Claude Code (prázdne = váš predvolený)
     },
     "user": {
         "name": "",
@@ -30,12 +34,16 @@ DEFAULTS: dict = {
         "wake_threshold": 0.5,
         "stt_model": "small",
         "stt_device": "auto",
+        "preset": "lukas",          # hlas zo zoznamu (voice.VOICE_PRESETS); "" = vlastné tts_*
         "tts_voice": "sk-SK-LukasNeural",
-        "tts_rate": "-4%",
-        "tts_pitch": "-7Hz",
-        "tts_effect": "jarvis",
+        "tts_rate": "+0%",
+        "tts_pitch": "+0Hz",
+        "tts_effect": "none",
         "follow_up_seconds": 6,
         "input_device": "",
+    },
+    "ui": {
+        "subtitles": False,         # text odpovede v okne; predvolene len hlas
     },
     "speaker": {
         "enabled": True,
@@ -85,6 +93,8 @@ def load(path: str | os.PathLike | None = None) -> dict:
     cfg["home_assistant"]["url"] = os.environ.get("HA_URL", cfg["home_assistant"]["url"]).rstrip("/")
     vp = Path(cfg["speaker"]["voiceprint"])
     cfg["speaker"]["voiceprint"] = str(vp if vp.is_absolute() else HERE / vp)
+    from voice import apply_preset
+    apply_preset(cfg["voice"])
     return cfg
 
 

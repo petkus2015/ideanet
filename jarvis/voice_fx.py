@@ -12,6 +12,7 @@ PRESETS = {
     # sila efektov 0–1
     "jarvis": {"shimmer": 0.30, "room": 0.18, "presence": 0.35},
     "jarvis_strong": {"shimmer": 0.50, "room": 0.28, "presence": 0.45},
+    "room": {"shimmer": 0.0, "room": 0.12, "presence": 0.20},  # len teplo a malá miestnosť
     "none": None,
 }
 

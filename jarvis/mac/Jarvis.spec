@@ -60,7 +60,7 @@ app = BUNDLE(
         "CFBundleDisplayName": "Jarvis",
         "CFBundleName": "Jarvis",
         "CFBundleShortVersionString": VERSION,
-        "LSMinimumSystemVersion": "12.0",
+        "LSMinimumSystemVersion": "13.0",
         "NSHighResolutionCapable": True,
         "LSApplicationCategoryType": "public.app-category.productivity",
         "NSMicrophoneUsageDescription": "Jarvis počúva vaše príkazy („Hey Jarvis“) a overuje, že hovoríte vy.",

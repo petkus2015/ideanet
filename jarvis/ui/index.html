@@ -17,6 +17,9 @@
       <span id="verifiedText" class="hide-m">Hlas overený</span>
     </div>
     <div class="pill" role="status"><span class="pill-dot" aria-hidden="true"></span><span id="stateLabel">Pripravený</span></div>
+    <button type="button" id="cc" class="icon-btn" aria-pressed="false" aria-label="Zobraziť text odpovede" title="Text odpovede (titulky)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg>
+    </button>
     <button type="button" id="gear" class="icon-btn" aria-label="Nastavenia" title="Nastavenia">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
     </button>
@@ -74,7 +77,17 @@
   <form id="settingsForm" class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" autocomplete="off">
     <h2 id="setTitle">Nastavenia</h2>
     <label class="fld"><span>Ako vás mám oslovovať</span><input id="setName" type="text" maxlength="60" placeholder="napr. Peter"></label>
-    <label class="fld"><span>API kľúč ku Claude</span><input id="setKey" type="password" placeholder="sk-ant-…"><small id="setKeyHint"></small></label>
+    <fieldset class="grp">
+      <legend>Claude</legend>
+      <p id="setBrain" class="small"></p>
+      <details id="setApi"><summary class="small muted">Namiesto predplatného platené API (nepovinné)</summary>
+        <label class="fld"><span>API kľúč ku Claude</span><input id="setKey" type="password" placeholder="sk-ant-api03-…"><small id="setKeyHint"></small></label>
+      </details>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Hlas Jarvisa</legend>
+      <div class="row"><label class="fld grow"><span>Hlas</span><select id="setPreset"></select></label><button type="button" id="setPreview" class="btn">Vypočuť</button></div>
+    </fieldset>
     <fieldset class="grp">
       <legend>Home Assistant</legend>
       <label class="fld"><span>Adresa</span><input id="setHaUrl" type="url" placeholder="http://homeassistant.local:8123"></label>

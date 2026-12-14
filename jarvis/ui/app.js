@@ -88,9 +88,14 @@ function render(v) {
   $('wave').hidden = !(v.state === 'počúva' || v.state === 'hovorí');
   $('heard').hidden = !v.heard;
   $('heard').textContent = v.heard ? '„' + v.heard + '“' : '';
+  // Predvolene len hlas: text odpovede sa ukáže, iba ak sú zapnuté titulky, Jarvis nehovorí nahlas, alebo ide o chybu.
+  const showReply = v.reply && (v.subtitles || !v.speaks || v.error);
   const mt = $('mainText');
-  mt.textContent = v.reply || v.caption || '';
-  mt.className = 'mt' + (v.reply ? ' reply' : '') + (v.error ? ' err' : '');
+  mt.textContent = showReply ? v.reply : (v.reply ? '' : v.caption || '');
+  mt.className = 'mt' + (showReply ? ' reply' : '') + (v.error ? ' err' : '');
+  const cc = $('cc');
+  cc.setAttribute('aria-pressed', v.subtitles ? 'true' : 'false');
+  cc.setAttribute('aria-label', v.subtitles ? 'Skryť text odpovede' : 'Zobraziť text odpovede');
 
   const mic = $('mic');
   mic.disabled = !v.voice;
@@ -137,6 +142,17 @@ async function openSettings() {
   if (!api()) return;
   const s = await api().get_settings();
   $('setName').value = s.name || '';
+  const brain = $('setBrain');
+  brain.className = 'small ' + (s.brain === 'claude_code' ? 'ok' : s.brain ? '' : 'bad');
+  brain.textContent = s.brain === 'claude_code'
+    ? 'Používam Claude Code s vaším predplatným – bez plateného API. Smiem vyhľadávať na webe a používať nástroje Jarvisa.'
+    : s.brain === 'api' ? 'Používam platené API s kľúčom. Pre predplatné nainštalujte Claude Code.'
+    : 'Claude Code som nenašiel. V Termináli spustite: curl -fsSL https://claude.ai/install.sh | bash – potom príkaz claude a prihláste sa vaším účtom Claude. Nakoniec Uložiť a reštartovať.';
+  $('setApi').open = false;
+  const sel = $('setPreset');
+  sel.innerHTML = '';
+  for (const p of s.voice_presets || []) sel.add(new Option(p.label, p.id, false, p.id === s.voice_preset));
+  if (!s.voice_preset) sel.add(new Option('Vlastné (config.toml)', '', true, true));
   $('setKey').value = '';
   $('setKeyHint').textContent = s.api_key_from_env ? 'Používam kľúč z premennej ANTHROPIC_API_KEY.'
     : s.has_api_key ? (s.keychain ? 'Kľúč je uložený v Kľúčenke. Nový zadajte len ak ho chcete zmeniť.' : 'Kľúč je uložený. Nový zadajte len ak ho chcete zmeniť.')
@@ -152,13 +168,20 @@ async function openSettings() {
   $('setError').hidden = true;
   settingsFocus = document.activeElement;
   $('settings').hidden = false;
-  (s.has_api_key ? $('setName') : $('setKey')).focus();
+  $('setName').focus();
 }
 function closeSettings() {
   $('settings').hidden = true;
   if (settingsFocus && settingsFocus.focus) settingsFocus.focus();
 }
 $('gear').addEventListener('click', openSettings);
+$('cc').addEventListener('click', () => {
+  if (!api()) return;
+  last.subtitles = !last.subtitles;
+  render(last);
+  api().set_subtitles(last.subtitles);
+});
+$('setPreview').addEventListener('click', () => { if (api() && $('setPreset').value) api().preview_voice($('setPreset').value); });
 $('setCancel').addEventListener('click', closeSettings);
 $('settings').addEventListener('click', (e) => { if (e.target === $('settings')) closeSettings(); });
 $('setEnroll').addEventListener('click', () => {
@@ -170,7 +193,7 @@ $('settingsForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const res = await api().save_settings({
     name: $('setName').value, api_key: $('setKey').value, ha_url: $('setHaUrl').value,
-    ha_token: $('setHaToken').value, speaker_enabled: $('setSpeaker').checked,
+    ha_token: $('setHaToken').value, speaker_enabled: $('setSpeaker').checked, voice_preset: $('setPreset').value,
   });
   if (res && res.ok) {
     $('settingsForm').querySelector('.btn-yes').textContent = 'Reštartujem…';

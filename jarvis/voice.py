@@ -92,7 +92,26 @@ def speakable(text: str) -> str:
     text = re.sub(r"```.*?```", " (kód je na obrazovke) ", text, flags=re.S)
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     text = re.sub(r"https?://\S+", "odkaz", text)
-    return re.sub(r"[*_#`>|]", "", text).strip()
+    text = re.sub(r"[*_#`>|]", "", text).strip()
+    from slovak import spoken  # čísla, jednotky a časy slovami v správnom tvare
+    return spoken(text)
+
+
+# Hlasy na výber v Nastaveniach: (popis, hlas, rýchlosť, výška, efekt). Prirodzené, nie filmový robot.
+VOICE_PRESETS = {
+    "lukas": ("Lukáš – prirodzený", "sk-SK-LukasNeural", "+0%", "+0Hz", "none"),
+    "lukas_calm": ("Lukáš – pokojný, hlbší", "sk-SK-LukasNeural", "-6%", "-4Hz", "none"),
+    "lukas_warm": ("Lukáš – teplý, ako v miestnosti", "sk-SK-LukasNeural", "-3%", "-2Hz", "room"),
+    "viktoria": ("Viktória – prirodzená", "sk-SK-ViktoriaNeural", "+0%", "+0Hz", "none"),
+}
+
+
+def apply_preset(v: dict) -> dict:
+    """Ak je zvolený hlas zo zoznamu, prepíše tts_voice/rate/pitch/effect. Prázdne = vlastné nastavenie."""
+    p = VOICE_PRESETS.get(v.get("preset", ""))
+    if p:
+        v["tts_voice"], v["tts_rate"], v["tts_pitch"], v["tts_effect"] = p[1:]
+    return v
 
 
 class Speaker:

@@ -9,21 +9,29 @@ model = "claude-opus-5-5"
 effort = "low"          # low = najrýchlejšie; medium/high = dôkladnejšie pri zložitých úlohách
 web_search = true       # aktuálne informácie z webu (počasie, správy…)
 reset_after_minutes = 10
-# api_key = ""          # radšej premenná ANTHROPIC_API_KEY alebo `ant auth login`
+# Mozog: auto = Claude Code s vaším predplatným (ak je nainštalovaný a prihlásený), inak platené API.
+backend = "auto"        # auto | claude_code | api
+claude_path = ""        # cesta k príkazu claude, ak ho Jarvis nenájde sám
+cli_model = ""          # model pre Claude Code; prázdne = váš predvolený
+# api_key = ""          # len pre backend "api": premenná ANTHROPIC_API_KEY alebo Nastavenia
 
 [voice]
 wake_word = "hey_jarvis"   # vstavaný model openWakeWord, alebo cesta k vlastnému .onnx
 wake_threshold = 0.5       # vyššie = menej falošných prebudení
 stt_model = "small"        # small (CPU), medium alebo large-v3 (s grafickou kartou = presnejšia slovenčina)
 stt_device = "auto"        # auto | cpu | cuda
-# Hlas v štýle AI komorníka: hlbší, pokojný, s digitálnym leskom a ozvenou miestnosti.
+# Hlas: lukas (prirodzený) | lukas_calm | lukas_warm | viktoria – alebo "" a vlastné tts_* nižšie.
 # Vyskúšajte:  python jarvis.py voice-test      zoznam hlasov:  python jarvis.py voices
-tts_voice = "sk-SK-LukasNeural"   # po slovensky; britský prízvuk: "en-GB-RyanNeural" (hovorí len anglicky)
-tts_rate = "-4%"                  # o niečo pomalšie, rozvážne
-tts_pitch = "-7Hz"                # hlbší hlas
-tts_effect = "jarvis"             # jarvis | jarvis_strong | none
+preset = "lukas"
+tts_voice = "sk-SK-LukasNeural"   # použije sa len pri preset = ""
+tts_rate = "+0%"
+tts_pitch = "+0Hz"
+tts_effect = "none"               # none | room | jarvis
 follow_up_seconds = 6      # koľko čakať na ďalšiu otázku bez "Hey Jarvis"
 input_device = ""          # prázdne = predvolený mikrofón; číslo zo `python -m sounddevice`
+
+[ui]
+subtitles = false          # text odpovede v okne (dá sa zapnúť ikonou CC); predvolene len hlas
 
 [speaker]
 enabled = true             # reaguje iba na váš hlas

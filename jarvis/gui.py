@@ -56,6 +56,12 @@ class Api:
     def start_enroll(self) -> None:
         self._app.cmds.put(("enroll", None))
 
+    def set_subtitles(self, on: bool) -> None:
+        self._app.set_subtitles(on)
+
+    def preview_voice(self, preset: str) -> None:
+        threading.Thread(target=self._app.preview_voice, args=(preset,), daemon=True).start()
+
     def cancel_enroll(self) -> None:
         self._app.enroll_cancel.set()
 
@@ -71,6 +77,7 @@ class App:
         self._pending: dict | None = None
         self._dirty = threading.Event()
         self.dash = Dashboard(on_change=self._push, voice=False)
+        self.dash.subtitles = bool(cfg["ui"]["subtitles"])
 
     # ------------------------------------------------------------ okno
     def _push(self, view: dict) -> None:
@@ -114,9 +121,12 @@ class App:
         self.dash.caption = "Spúšťam systémy…"
         self.dash.idle()
         vp_missing = self.cfg["speaker"]["enabled"] and not Path(self.cfg["speaker"]["voiceprint"]).exists()
-        if not config.has_api_key(self.cfg):
+        from jarvis import brain_kind
+        if not brain_kind(self.cfg):
             self.dash.setup = True
-            self.dash.fail("Vitajte, pane. Na začiatok potrebujem API kľúč ku Claude – zadajte ho v Nastaveniach.")
+            self.dash.fail("Vitajte, pane. Potrebujem Claude Code s vaším predplatným: v Termináli spustite "
+                           "curl -fsSL https://claude.ai/install.sh | bash, potom príkaz claude a prihláste sa. "
+                           "Potom ma reštartujte.")
         if self.want_voice and vp_missing:
             self.dash.fail("Ešte nepoznám váš hlas. Otvorte Nastavenia a kliknite na „Nahrať hlas“. "
                            "Dovtedy mi príkazy píšte.")
@@ -126,6 +136,7 @@ class App:
                 if self.mute and j.speaker:
                     j.speaker.enabled = False
                 self.dash.voice = True
+                self.dash.speaks = bool(j.speaker and j.speaker.enabled)
                 return j
             except SystemExit as exc:  # napr. chýba hlasový odtlačok
                 reason = str(exc).splitlines()[0]
@@ -138,7 +149,7 @@ class App:
         self.cfg["speaker"]["enabled"] = False
         j = Jarvis(self.cfg, "text", ui=self.dash)
         j.confirm_in_window = True
-        self.dash.voice = False
+        self.dash.voice = self.dash.speaks = False
         return j
 
     def engine(self) -> None:
@@ -232,10 +243,19 @@ class App:
 
     # ------------------------------------------------------------ nastavenia
     def settings(self) -> dict:
+        from brain_cli import find_claude
+        from jarvis import brain_kind
+        from voice import VOICE_PRESETS
+
         cfg = config.load()
         env_key = bool(os.environ.get("ANTHROPIC_API_KEY"))
         return {
             "name": cfg["user"]["name"],
+            "brain": brain_kind(cfg),
+            "claude_path": find_claude(cfg["claude"].get("claude_path", "")) or "",
+            "voice_preset": cfg["voice"].get("preset", ""),
+            "voice_presets": [{"id": k, "label": p[0]} for k, p in VOICE_PRESETS.items()],
+            "subtitles": bool(cfg["ui"]["subtitles"]),
             "has_api_key": config.has_api_key(cfg),
             "api_key_from_env": env_key,
             "ha_url": cfg["home_assistant"]["url"],
@@ -255,6 +275,8 @@ class App:
                 ("home_assistant", "url"): str(d.get("ha_url", "")).strip().rstrip("/"),
                 ("speaker", "enabled"): bool(d.get("speaker_enabled", True)),
             }
+            if d.get("voice_preset") in __import__("voice").VOICE_PRESETS:
+                changes[("voice", "preset")] = d["voice_preset"]
             for field, (section, key, kc_name) in {
                 "api_key": ("claude", "api_key", "anthropic_api_key"),
                 "ha_token": ("home_assistant", "token", "home_assistant_token"),
@@ -271,6 +293,29 @@ class App:
             return {"ok": False, "error": str(exc)}
         threading.Timer(0.4, restart).start()
         return {"ok": True}
+
+    def set_subtitles(self, on: bool) -> None:
+        self.dash.subtitles = bool(on)
+        self.dash._emit()
+        try:
+            config.update({("ui", "subtitles"): bool(on)})
+        except Exception as exc:
+            print(f"  [nastavenia] {exc}")
+
+    def preview_voice(self, preset: str) -> None:
+        from voice import VOICE_PRESETS, Speaker
+
+        p = VOICE_PRESETS.get(preset)
+        if not p:
+            return
+        name = self.cfg["user"]["name"]
+        text = (f"Dobrý deň, {name}. " if name else "Dobrý deň. ") + \
+            "Takto budem znieť. V obývačke je dvadsaťjeden stupňov a dvere sú zamknuté."
+        try:
+            sp = Speaker(p[1], p[2], pitch=p[3], effect=p[4])
+            sp.say(text)
+        except Exception as exc:
+            print(f"  [hlas] {exc}")
 
     # ------------------------------------------------------------ hlasový odtlačok
     def _enroll(self, mic=None, vp=None) -> None:
