@@ -33,27 +33,70 @@ def _wheel_min_macos(dist) -> tuple[int, int] | None:
     return min(found) if found else None
 
 
+def _dist_min_macos(dist) -> tuple[int, int] | None:
+    """Najnovší macOS, ktorý vyžadujú binárne súbory balíka (štítok wheelu niekedy klame)."""
+    found = []
+    for f in dist.files or []:
+        if f.suffix in (".so", ".dylib") or "dylibs" in str(f):
+            m = macho_minos(Path(f.locate()))
+            if m:
+                found.append(m)
+    return max(found) if found else None
+
+
+def _wheel_ok(whl: Path, target: tuple[int, int]) -> bool:
+    import zipfile
+
+    with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(whl) as z:
+        names = [n for n in z.namelist() if n.endswith((".so", ".dylib"))]
+        for n in names:
+            z.extract(n, tmp)
+        found = [m for m in (macho_minos(Path(tmp) / n) for n in names) if m]
+    return not found or max(found) <= target
+
+
+def _download(name: str, spec: str, plat: str, py: str, dest: str) -> Path | None:
+    out = tempfile.mkdtemp(dir=dest)
+    r = subprocess.run([sys.executable, "-m", "pip", "download", "-q", "--no-deps", "--only-binary=:all:",
+                        "--platform", plat, "--python-version", py, "--implementation", "cp", "-d", out,
+                        f"{name}{spec}"], capture_output=True, text=True)
+    whl = next(Path(out).glob("*.whl"), None)
+    return whl if r.returncode == 0 and whl else None
+
+
+def _version_of(whl: Path) -> str:
+    return whl.name.split("-")[1]
+
+
 def fix(target: tuple[int, int]) -> None:
     plat = f"macosx_{target[0]}_{target[1]}_arm64"
     py = f"{sys.version_info.major}{sys.version_info.minor}"
     todo = []
     for dist in metadata.distributions():
-        need = _wheel_min_macos(dist)
+        need = max(filter(None, [_wheel_min_macos(dist), _dist_min_macos(dist)]), default=None)
         if need and need > target:
             todo.append((dist.metadata["Name"], dist.version, need))
     if not todo:
         print(f"  ✓ všetky balíky bežia na macOS {target[0]}.{target[1]}")
         return
+    wheels = []
     with tempfile.TemporaryDirectory() as tmp:
         for name, version, need in todo:
-            print(f"  ↺ {name} {version} (vyžaduje macOS {need[0]}.{need[1]}) → wheel pre {plat}")
-            base = ["download", "-q", "--no-deps", "--only-binary=:all:", "--platform", plat,
-                    "--python-version", py, "--implementation", "cp", "-d", tmp]
-            ok = subprocess.run([sys.executable, "-m", "pip", *base, f"{name}=={version}"]).returncode == 0
-            if not ok:  # táto verzia pre starší macOS neexistuje → najnovšia, ktorá áno
-                print(f"    {name} {version} pre {plat} neexistuje, beriem najnovšiu kompatibilnú verziu")
-                subprocess.run([sys.executable, "-m", "pip", *base, name], check=True)
-        wheels = [str(p) for p in Path(tmp).glob("*.whl")]
+            print(f"  ↺ {name} {version} vyžaduje macOS {need[0]}.{need[1]}")
+            # rovnaká verzia pre starší macOS, inak postupne staršie verzie, kým binárky nesedia
+            whl = _download(name, f"=={version}", plat, py, tmp)
+            for _ in range(12):
+                if whl and _wheel_ok(whl, target):
+                    break
+                v = (_version_of(whl) if whl else version).split(".")
+                below = ".".join(v[:2]) if len(v) > 2 else ".".join(v)  # 1.23.2 → <1.23 (o minor nižšie)
+                whl = _download(name, f"<{below}", plat, py, tmp)
+                if whl is None:
+                    break
+            if not whl or not _wheel_ok(whl, target):
+                sys.exit(f"  ✗ {name}: žiadna verzia pre macOS {target[0]}.{target[1]}")
+            print(f"    → {whl.name}")
+            wheels.append(str(whl))
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--force-reinstall", "--no-deps", *wheels],
                        check=True)
     subprocess.run([sys.executable, "-m", "pip", "check"])  # len upozornenie, nezastaví zostavenie
