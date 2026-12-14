@@ -124,6 +124,9 @@ Prvé spustenie stiahne modely (Whisper, budiace slovo, hlasový odtlačok) — 
 
 - **Oko v strede.** V pokoji je to modrý kruh J.A.R.V.I.S.; modrý zostáva aj keď počúva.
   Keď premýšľa, pracuje alebo hovorí, plynulo sa zmení na oranžovú 3D guľu.
+  **Oko kmitá podľa skutočného hlasu:** keď Jarvis hovorí, guľa pulzuje so slabikami jeho reči
+  (obálka hlasitosti sa pošle do okna spolu so zvukom); keď počúva vás, modrý HUD zjasnie
+  a zväčší sa podľa hlasitosti mikrofónu. Pásik pod okom sa hýbe rovnako.
 - **Dashboardy po stranách** sa vysunú podľa toho, na čom práve pracuje:
 
   | Úloha | Vľavo | Vpravo |

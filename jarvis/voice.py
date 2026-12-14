@@ -114,12 +114,30 @@ def apply_preset(v: dict) -> dict:
     return v
 
 
+ENV_FPS = 30
+
+
+def envelope(samples: np.ndarray, rate: int, fps: int = ENV_FPS) -> list[float]:
+    """Hlasitosť reči po krokoch 1/fps s (0–1), aby oko v okne kmitalo presne podľa hlasu."""
+    step = max(1, rate // fps)
+    n = len(samples) // step
+    if n == 0:
+        return []
+    x = samples[: n * step].astype(np.float32).reshape(n, step)
+    rms = np.sqrt(np.mean(x * x, axis=1))
+    ref = float(np.percentile(rms, 95)) or 1.0  # hlasné slabiky ≈ 1, pauzy ≈ 0 – pre každú vetu zvlášť
+    lv = np.sqrt(np.clip(rms / ref, 0.0, 1.0))
+    lv[rms < 120] = 0.0  # ticho
+    return [round(float(v), 2) for v in lv]
+
+
 class Speaker:
     """Hovorí vety v poradí na pozadí, aby prvá veta zaznela skôr, než je hotová celá odpoveď."""
 
     def __init__(self, voice: str = "sk-SK-LukasNeural", rate: str = "+0%", enabled: bool = True,
                  pitch: str = "+0Hz", effect: str = "none") -> None:
         self.voice, self.rate, self.pitch, self.effect, self.enabled = voice, rate, pitch, effect, enabled
+        self.on_audio = None  # zavolá sa s obálkou hlasitosti tesne pred prehraním (oko v okne)
         self.q: queue.Queue[str] = queue.Queue()
         self._offline = None
         threading.Thread(target=self._worker, daemon=True).start()
@@ -153,6 +171,11 @@ class Speaker:
         if self.effect != "none":
             from voice_fx import apply
             samples = apply(samples, rate, self.effect)
+        if self.on_audio:
+            try:
+                self.on_audio(envelope(samples, rate), ENV_FPS)
+            except Exception as exc:
+                print(f"  [okno] {exc}")
         sd.play(samples, rate)
         sd.wait()
 

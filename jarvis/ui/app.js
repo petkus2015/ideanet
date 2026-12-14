@@ -223,7 +223,21 @@ document.addEventListener('keydown', (e) => {
   if (last.confirm && last.confirm.buttons && api()) api().answer(false);
 });
 
-window.jarvisUI = { render };
+// Pásik pod okom kopíruje rovnakú úroveň hlasu ako oko.
+const bars = Array.from(document.querySelectorAll('#wave span'));
+const shape = [0.55, 0.85, 1, 0.8, 0.6];
+(function wave() {
+  requestAnimationFrame(wave);
+  const lv = orb.level;
+  $('wave').classList.toggle('live', lv != null);
+  if (lv == null) return;
+  const t = performance.now() / 1000;
+  bars.forEach((b, i) => {
+    const jitter = 0.75 + 0.25 * Math.sin(t * 9 + i * 1.7);
+    b.style.height = (5 + 19 * Math.min(1, lv * shape[i] * jitter * 1.3)).toFixed(1) + 'px';
+  });
+})();
+window.jarvisUI = { render, speak: (env, fps) => orb.speak(env, fps), listen: (x) => orb.listen(x) };
 render({ state: 'pokoj', voice: false });
 window.addEventListener('pywebviewready', async () => {
   const v = await api().ready();

@@ -74,6 +74,7 @@ class App:
         self.loaded = threading.Event()
         self.enroll_cancel = threading.Event()
         self.cmds: queue.Queue = queue.Queue()
+        self.live: queue.Queue = queue.Queue()
         self._pending: dict | None = None
         self._dirty = threading.Event()
         self.dash = Dashboard(on_change=self._push, voice=False)
@@ -98,6 +99,31 @@ class App:
             except Exception as exc:  # okno sa zatvára
                 print(f"  [okno] {exc}")
             time.sleep(0.03)
+
+    # ------------------------------------------------------------ hlas → oko
+    def _live_sender(self) -> None:
+        """Úroveň hlasu ide do okna mimo bežného stavu, aby oko kmitalo bez oneskorenia."""
+        self.loaded.wait()
+        while True:
+            js = self.live.get()
+            try:
+                if self.window is not None:
+                    self.window.evaluate_js(js)
+            except Exception as exc:
+                print(f"  [okno] {exc}")
+
+    def voice_env(self, env: list[float], fps: int) -> None:
+        self.live.put("window.jarvisUI && jarvisUI.speak(%s, %d)" % (json.dumps(env), fps))
+
+    def mic_level(self, x: float) -> None:
+        if self.live.qsize() < 3:  # radšej vynechať úroveň než meškať
+            self.live.put("window.jarvisUI && jarvisUI.listen(%.2f)" % x)
+
+    def _hook_levels(self, j) -> None:
+        if j.speaker:
+            j.speaker.on_audio = self.voice_env
+        if j.mic:
+            j.mic.on_level = self.mic_level
 
     def _pc_meter(self) -> None:
         """Kým Jarvis pracuje na počítači, dashboard ukazuje živé hodnoty."""
@@ -137,6 +163,7 @@ class App:
                     j.speaker.enabled = False
                 self.dash.voice = True
                 self.dash.speaks = bool(j.speaker and j.speaker.enabled)
+                self._hook_levels(j)
                 return j
             except SystemExit as exc:  # napr. chýba hlasový odtlačok
                 reason = str(exc).splitlines()[0]
@@ -313,6 +340,7 @@ class App:
             "Takto budem znieť. V obývačke je dvadsaťjeden stupňov a dvere sú zamknuté."
         try:
             sp = Speaker(p[1], p[2], pitch=p[3], effect=p[4])
+            sp.on_audio = self.voice_env
             sp.say(text)
         except Exception as exc:
             print(f"  [hlas] {exc}")
@@ -335,6 +363,7 @@ class App:
                 vp = VoicePrint(self.cfg["speaker"]["voiceprint"], self.cfg["speaker"]["threshold"])
             if mic is None:
                 own_mic = mic = Mic(self.cfg["voice"]["input_device"] or None).__enter__()
+                mic.on_level = self.mic_level
             samples = []
             for i, sentence in enumerate(ENROLL_SENTENCES, 1):
                 for attempt in range(ENROLL_TRIES):
@@ -379,6 +408,7 @@ class App:
             width=1280, height=800, min_size=(380, 640), background_color="#05080F",
         )
         threading.Thread(target=self._pusher, daemon=True).start()
+        threading.Thread(target=self._live_sender, daemon=True).start()
         threading.Thread(target=self._pc_meter, daemon=True).start()
         threading.Thread(target=self.engine, daemon=True).start()
         webview.start()

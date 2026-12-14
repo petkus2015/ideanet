@@ -10,6 +10,34 @@ class Orb {
     requestAnimationFrame(loop);
   }
   set(look) { this._orb = look; }
+  // Hlas Jarvisa: obálka hlasitosti (0–1) po krokoch 1/fps s, prehrá sa synchrónne so zvukom.
+  speak(env, fps) { this._env = env; this._fps = fps || 30; this._envT = performance.now(); }
+  // Mikrofón počas počúvania: aktuálna úroveň 0–1 (~12× za sekundu).
+  listen(x) { this._mic = x; this._micT = performance.now(); }
+  // Okamžitá úroveň hlasu (0–1) alebo null, ak práve nič neznie.
+  _target(now) {
+    if (this._env) {
+      const f = Math.max(0, (now - this._envT) / 1000 * this._fps);
+      if (f < this._env.length) {
+        const i = Math.floor(f), u = f - i;
+        return this._env[i] * (1 - u) + (this._env[Math.min(i + 1, this._env.length - 1)] || 0) * u;
+      }
+      this._env = null;
+    }
+    if (this._micT && now - this._micT < 350) return this._mic;
+    return null;
+  }
+  // Vyhladená úroveň: rýchly nábeh, pomalší dozvuk. live = hlas práve riadi oko.
+  _voice(now) {
+    const x = this._target(now);
+    const lv = this._lv || 0, goal = x == null ? 0 : x;
+    this._lv = lv + (goal - lv) * (goal > lv ? 0.5 : 0.22);
+    if (!isFinite(this._lv)) this._lv = 0;
+    if (x != null) this._liveT = now;
+    this._live = this._liveT != null && now - this._liveT < 400;
+    return this._lv;
+  }
+  get level() { return this._live ? this._lv : null; }
   drawOrb(now) {
     const cv = this.canvas;
     if (!cv) return;
@@ -34,7 +62,12 @@ class Orb {
     this._s = this._s == null ? o.spin : this._s + (o.spin - this._s) * 0.05;
     this._a = (this._a || 0) + 0.006 * this._s * (this._still ? 0.1 : 1);
     const e = this._e;
-    const amp = e * (0.45 + 0.55 * Math.abs(Math.sin(t * 3.1) * Math.sin(t * 1.7 + 1)));
+    const lv = this._voice(now);
+    const k = this._still ? 0.3 : 1;
+    // amplitúda podľa skutočného hlasu; bez neho pokojné „dýchanie“
+    const amp = this._live ? e * (0.12 + 1.25 * lv * k) + 0.18 * lv * k
+      : e * (0.45 + 0.55 * Math.abs(Math.sin(t * 3.1) * Math.sin(t * 1.7 + 1)));
+    this._amp = amp;
     g.globalCompositeOperation = 'lighter';
     // p: priebeh prechodu 0 = pokojový HUD → 1 = aktívna guľa (1,2 s, obojsmerne)
     const dt = Math.min(0.05, (now - (this._last || now)) / 1000);
@@ -44,7 +77,7 @@ class Orb {
     const p = this._p;
     const sm = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
     const hudA = 1 - sm(0.3, 0.8, p), orbIn = sm(0.35, 1, p);
-    if (hudA > 0.01) { g.globalAlpha = hudA; this.drawHud(g, W, t, p); }
+    if (hudA > 0.01) { g.globalAlpha = hudA; this.drawHud(g, W, t, p, this._live ? lv * k : 0); }
     if (p > 0.12 && p < 0.88) {  // rázová vlna, keď sa HUD mení na guľu
       const q = (p - 0.12) / 0.76;
       g.globalAlpha = Math.sin(q * Math.PI) * 0.85;
@@ -115,7 +148,8 @@ class Orb {
     }
     g.lineWidth = 1.6 * S;
     for (const r of this._rays) {
-      const len = R * (0.55 + 1.45 * e * (0.5 + 0.5 * Math.sin(t * r[4] + r[3]))) * orbIn;
+      const flick = this._live ? 0.35 + 0.65 * Math.abs(Math.sin(t * r[4] + r[3])) : 0.5 + 0.5 * Math.sin(t * r[4] + r[3]);
+      const len = R * (0.55 + 1.45 * (this._live ? 0.4 * e + 1.1 * lv * k : e) * flick) * orbIn;
       const a = proj(r[0] * R * 0.2, r[1] * R * 0.2, r[2] * R * 0.2);
       const b = proj(r[0] * len, r[1] * len, r[2] * len);
       const lg = g.createLinearGradient(a[0], a[1], b[0], b[1]);
@@ -132,8 +166,9 @@ class Orb {
     g.beginPath(); g.arc(cx, cy, R * (0.42 + 0.18 * amp), 0, Math.PI * 2); g.fill();
     g.globalAlpha = 1;
   }
-  drawHud(g, Wc, t, p) {
+  drawHud(g, Wc, t, p, lv) {
     p = p || 0;
+    lv = lv || 0;  // váš hlas počas počúvania: HUD pulzuje a zjasní
     g.save();
     g.scale(Wc / 600, Wc / 600);
     const W = 600;
@@ -148,12 +183,12 @@ class Orb {
     const gold = (a) => 'rgba(245,197,66,' + a.toFixed(3) + ')';
     const arc = (r, a0, a1, w, color) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke(); };
     const ray = (a, r0, r1) => { g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke(); };
-    const br = 0.85 + 0.15 * Math.sin(t * 1.6);
+    const br = 0.85 + 0.15 * Math.sin(t * 1.6) + 0.6 * lv;
     g.globalCompositeOperation = 'source-over';
     const ez = sm2(p);
     g.save();
     g.translate(cx, cy);
-    g.scale(1 + 0.35 * ez, 1 + 0.35 * ez);
+    g.scale(1 + 0.35 * ez + 0.07 * lv, 1 + 0.35 * ez + 0.07 * lv);
     g.rotate(ez * 1.6);
     g.translate(-cx, -cy);
     const gl = g.createRadialGradient(cx, cy, 60, cx, cy, 300);

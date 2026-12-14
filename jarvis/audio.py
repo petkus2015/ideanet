@@ -18,6 +18,7 @@ class Mic:
             device = int(device)
         self.q: queue.Queue[np.ndarray] = queue.Queue()
         self.history: collections.deque[np.ndarray] = collections.deque(maxlen=int(2.5 * RATE / FRAME))
+        self.on_level = None  # zavolá sa s úrovňou 0–1 počas nahrávania výpovede (oko v okne)
         self.stream = sd.InputStream(samplerate=RATE, channels=1, dtype="int16", blocksize=FRAME,
                                      device=device or None, callback=self._callback)
 
@@ -65,6 +66,8 @@ class Mic:
         while True:
             f = self.read()
             rms = _rms(f)
+            if self.on_level:
+                self.on_level(loudness(rms))
             if noise is None:
                 noise = rms
             threshold = max(noise * 2.5, 350.0)
@@ -84,6 +87,13 @@ class Mic:
                 break
         audio = np.concatenate(frames)
         return audio if len(audio) > RATE * 0.4 else None
+
+
+def loudness(rms: float) -> float:
+    """RMS (int16) → vnímaná hlasitosť 0–1 (logaritmicky, ticho ≈ 0, hlasná reč ≈ 1)."""
+    if rms <= 0:
+        return 0.0
+    return float(min(1.0, max(0.0, (np.log10(rms) - 2.4) / 1.4)))
 
 
 def _rms(frame: np.ndarray) -> float:
