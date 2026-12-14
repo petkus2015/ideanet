@@ -81,6 +81,7 @@ class VoicePrint:
         embs = [self.embed(a) for a in samples]
         ref = np.mean(embs, axis=0)
         ref /= np.linalg.norm(ref)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         np.save(self.path, ref)
         self.reference = ref
         return [float(np.dot(e, ref)) for e in embs]

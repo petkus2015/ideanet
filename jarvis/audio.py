@@ -95,7 +95,7 @@ class WakeWord:
         import openwakeword
         from openwakeword.model import Model
 
-        if not model.endswith((".onnx", ".tflite")):
+        if not model.endswith((".onnx", ".tflite")) and not _bundled(openwakeword, model):
             openwakeword.utils.download_models(model_names=[model])
         self.model = Model(wakeword_models=[model], inference_framework="onnx")
         self.threshold = threshold
@@ -106,6 +106,15 @@ class WakeWord:
 
     def reset(self) -> None:
         self.model.reset()
+
+
+def _bundled(openwakeword, model: str) -> bool:
+    """Modely pribalené v aplikácii (Jarvis.app) netreba sťahovať – a do balíka sa ani nedá zapisovať."""
+    import os
+
+    paths = [m["model_path"] for name, m in getattr(openwakeword, "MODELS", {}).items() if name.startswith(model)]
+    paths += [m["model_path"] for m in getattr(openwakeword, "FEATURE_MODELS", {}).values()]
+    return bool(paths) and all(os.path.exists(p.replace(".tflite", ".onnx")) for p in paths)
 
 
 def beep(freq: float = 880.0, ms: int = 120, volume: float = 0.2) -> None:

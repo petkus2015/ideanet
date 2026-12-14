@@ -3,3 +3,4 @@ voiceprint.npy
 models/
 __pycache__/
 .venv/
+build/

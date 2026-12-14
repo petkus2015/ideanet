@@ -122,6 +122,9 @@ class Dashboard:
         self.state = IDLE
         self.verified: str | None = None
         self.confirm_q: dict | None = None
+        self.enroll: dict | None = None
+        self.setup = False       # chýba API kľúč → okno otvorí Nastavenia
+        self.can_enroll = False  # hlasové knižnice sú k dispozícii
         self._new_task("")
         self.heard = ""
 
@@ -260,6 +263,11 @@ class Dashboard:
             self.confirm_q = {"question": question, "buttons": buttons, "voice": voice}
             self._emit()
 
+    def set_enroll(self, info: dict | None) -> None:
+        with self.lock:
+            self.enroll = info
+            self._emit()
+
     def clear_ask(self) -> None:
         with self.lock:
             self.confirm_q = None
@@ -292,6 +300,8 @@ class Dashboard:
                 "reply": self.reply,
                 "error": self.error,
                 "confirm": self.confirm_q,
+                "enroll": self.enroll,
+                "setup": self.setup,
                 "left": left,
                 "right": right,
             }

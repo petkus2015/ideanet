@@ -21,7 +21,30 @@ mikrofón → „Hey Jarvis“ (openWakeWord) → nahratie vety
 | Web | počasie, správy, ceny, otváracie hodiny |
 | Rozhovor | po odpovedi ~6 s počúva ďalšiu otázku bez „Hey Jarvis“; „ďakujem“ ukončí |
 
-## Inštalácia (Windows, macOS, Linux)
+## Aplikácia pre Mac (Jarvis.app)
+
+Hotová aplikácia pre Mac s Apple Silicon (M1 a novší), macOS 12 a novší. Python netreba.
+
+1. **Stiahnutie:** GitHub → Actions → „Jarvis – aplikácia pre Mac“ → posledný úspešný beh →
+   Artifacts → **Jarvis-mac** (zip s `Jarvis.dmg`).
+2. Otvorte `Jarvis.dmg` a pretiahnite **Jarvis** do **Aplikácie**.
+3. **Prvé spustenie:** aplikácia nie je podpísaná Apple Developer účtom, preto ju prvýkrát otvorte
+   **pravým klikom → Otvoriť → Otvoriť**. (Alebo v Termináli: `xattr -dr com.apple.quarantine /Applications/Jarvis.app`.)
+4. Jarvis otvorí **Nastavenia**: zadajte API kľúč ku Claude (uloží sa do **Kľúčenky**), meno
+   a voliteľne Home Assistant. Potom **Nahrať hlas** – prečítate 6 viet a Jarvis sa reštartuje.
+5. macOS sa spýta na **mikrofón** – povoľte. Pri prvom použití sa môže pýtať aj na
+   **lokálnu sieť** (Home Assistant), **snímku obrazovky** a **ovládanie aplikácií** – povoľte podľa potreby
+   (Nastavenia systému → Súkromie a bezpečnosť).
+
+Prvé spustenie stiahne rozpoznávanie reči (Whisper) a model hlasu – chvíľu to trvá.
+Nastavenia a hlasový odtlačok sú v `~/Library/Application Support/Jarvis/`, záznam
+v `~/Library/Logs/Jarvis.log` (aplikácia Konzola).
+
+**Zostavenie na vlastnom Macu:** `cd jarvis && ./mac/build.sh` (potrebuje `python3.12`, napr. z Homebrew)
+→ `jarvis/build/Jarvis.dmg`. Mac s procesorom Intel nie je podporovaný v zbalenej podobe
+(PyTorch preň už nevydáva nové verzie) – spustite Jarvisa zo zdrojákov podľa návodu nižšie.
+
+## Inštalácia zo zdrojákov (Windows, macOS, Linux)
 
 Potrebujete **Python 3.11 alebo 3.12**, mikrofón a reproduktory.
 
@@ -150,6 +173,9 @@ jarvis.py      spúšťač a režimy (gui / voice / ptt / text / enroll / check)
 gui.py         okno: spája Jarvisa s ui/, hlasová slučka, živé meranie PC
 dashboard.py   stav okna: čo Jarvis robí a čo ukázať v dashboardoch
 ui/            vzhľad okna (index.html, style.css, app.js, orb.js – oko)
+paths.py       kde sú nastavenia (zdrojáky vs. Jarvis.app)
+keychain.py    API kľúč a token v Kľúčenke macOS
+mac/           zostavenie Jarvis.app (PyInstaller), ikona, oprávnenia
 brain.py       konverzácia s Claude, streamovanie viet, slučka nástrojov
 tools_ha.py    nástroje Home Assistant (hľadanie entít, stav, služby, Assist)
 tools_pc.py    nástroje počítača (aplikácie, médiá, súbory, snímka, napájanie, terminál)

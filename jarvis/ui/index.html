@@ -20,6 +20,9 @@
     </div>
     <div class="grow"></div>
     <div id="clock" class="clock hide-m"></div>
+    <button type="button" id="gear" class="icon-btn" aria-label="Nastavenia" title="Nastavenia">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+    </button>
   </header>
 
   <main class="mn">
@@ -43,6 +46,13 @@
       <p id="confirmVoice" class="confirm-voice">Povedzte áno alebo nie.</p>
     </div>
 
+    <div id="enroll" class="confirm enroll" role="dialog" aria-labelledby="enrollMsg" hidden>
+      <div class="enroll-top"><span id="enrollStep" class="enroll-step"></span><div class="enroll-bar"><div id="enrollBar"></div></div></div>
+      <p id="enrollMsg"></p>
+      <p id="enrollSentence" class="enroll-sentence"></p>
+      <div class="confirm-btns"><button type="button" id="enrollCancel" class="btn">Zrušiť</button><button type="button" id="enrollClose" class="btn" hidden>Zavrieť</button></div>
+    </div>
+
     <form id="cmdForm" class="inrow" autocomplete="off">
       <button type="button" id="mic" class="mic" aria-label="Hovoriť">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
@@ -62,6 +72,26 @@
       <div id="rightBody" class="pb"></div>
     </aside>
   </div>
+</div>
+<div id="settings" class="modal" hidden>
+  <form id="settingsForm" class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" autocomplete="off">
+    <h2 id="setTitle">Nastavenia</h2>
+    <label class="fld"><span>Ako vás mám oslovovať</span><input id="setName" type="text" maxlength="60" placeholder="napr. Peter"></label>
+    <label class="fld"><span>API kľúč ku Claude</span><input id="setKey" type="password" placeholder="sk-ant-…"><small id="setKeyHint"></small></label>
+    <fieldset class="grp">
+      <legend>Home Assistant</legend>
+      <label class="fld"><span>Adresa</span><input id="setHaUrl" type="url" placeholder="http://homeassistant.local:8123"></label>
+      <label class="fld"><span>Long-lived access token</span><input id="setHaToken" type="password" placeholder="Profil → Bezpečnosť → Long-lived token"><small id="setHaHint"></small></label>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Váš hlas</legend>
+      <label class="chk"><input id="setSpeaker" type="checkbox"> Reagovať iba na môj hlas</label>
+      <div class="row"><span id="setVoiceState" class="muted"></span><button type="button" id="setEnroll" class="btn">Nahrať hlas</button></div>
+    </fieldset>
+    <p id="setPaths" class="muted small"></p>
+    <p id="setError" class="err-text" role="alert" hidden></p>
+    <div class="confirm-btns end"><button type="button" id="setCancel" class="btn">Zrušiť</button><button type="submit" class="btn btn-yes">Uložiť a reštartovať</button></div>
+  </form>
 </div>
 <script src="orb.js"></script>
 <script src="app.js"></script>

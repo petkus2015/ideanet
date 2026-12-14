@@ -107,7 +107,78 @@ function render(v) {
 
   setPanel('left', v.left, renderLeft(v.left));
   setPanel('right', v.right, renderRight(v.right));
+  renderEnroll(v.enroll);
+  if (v.setup && !setupShown) { setupShown = true; openSettings(); }
 }
+
+// ------------------------------------------------------------ nahrávanie hlasu
+let setupShown = false;
+function renderEnroll(e) {
+  const box = $('enroll');
+  const visible = !!e && !(e.status === 'cancelled' && enrollDismissed);
+  box.hidden = !visible;
+  if (!visible) return;
+  const ended = ['done', 'error', 'cancelled'].includes(e.status);
+  box.classList.toggle('live', e.status === 'listening');
+  $('enrollStep').textContent = e.step ? `${e.step} / ${e.total}` : '';
+  $('enrollBar').style.width = `${Math.round(100 * (e.status === 'done' ? 1 : Math.max(0, e.step - 1) / e.total))}%`;
+  $('enrollMsg').textContent = e.message || '';
+  $('enrollSentence').textContent = e.sentence ? '„' + e.sentence + '“' : '';
+  $('enrollCancel').hidden = ended;
+  $('enrollClose').hidden = !ended || e.status === 'done';
+}
+let enrollDismissed = false;
+$('enrollCancel').addEventListener('click', () => { if (api()) api().cancel_enroll(); });
+$('enrollClose').addEventListener('click', () => { $('enroll').hidden = true; enrollDismissed = true; });
+
+// ------------------------------------------------------------ nastavenia
+let settingsFocus = null;
+async function openSettings() {
+  if (!api()) return;
+  const s = await api().get_settings();
+  $('setName').value = s.name || '';
+  $('setKey').value = '';
+  $('setKeyHint').textContent = s.api_key_from_env ? 'Používam kľúč z premennej ANTHROPIC_API_KEY.'
+    : s.has_api_key ? (s.keychain ? 'Kľúč je uložený v Kľúčenke. Nový zadajte len ak ho chcete zmeniť.' : 'Kľúč je uložený. Nový zadajte len ak ho chcete zmeniť.')
+    : 'Kľúč získate na console.anthropic.com → API Keys.' + (s.keychain ? ' Uložím ho do Kľúčenky.' : '');
+  $('setHaUrl').value = s.ha_url || '';
+  $('setHaToken').value = '';
+  $('setHaHint').textContent = s.has_ha_token ? 'Token je uložený. Nový zadajte len ak ho chcete zmeniť.' : '';
+  $('setSpeaker').checked = !!s.speaker_enabled;
+  $('setVoiceState').textContent = s.enrolled ? 'Hlasový odtlačok je nahratý.' : 'Hlasový odtlačok ešte nie je nahratý.';
+  $('setEnroll').textContent = s.enrolled ? 'Nahrať znova' : 'Nahrať hlas';
+  $('setEnroll').disabled = !s.can_enroll;
+  $('setPaths').textContent = 'Nastavenia: ' + s.data_dir + (s.log ? ' · Záznam: ' + s.log : '');
+  $('setError').hidden = true;
+  settingsFocus = document.activeElement;
+  $('settings').hidden = false;
+  (s.has_api_key ? $('setName') : $('setKey')).focus();
+}
+function closeSettings() {
+  $('settings').hidden = true;
+  if (settingsFocus && settingsFocus.focus) settingsFocus.focus();
+}
+$('gear').addEventListener('click', openSettings);
+$('setCancel').addEventListener('click', closeSettings);
+$('settings').addEventListener('click', (e) => { if (e.target === $('settings')) closeSettings(); });
+$('setEnroll').addEventListener('click', () => {
+  closeSettings();
+  enrollDismissed = false;
+  if (api()) api().start_enroll();
+});
+$('settingsForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const res = await api().save_settings({
+    name: $('setName').value, api_key: $('setKey').value, ha_url: $('setHaUrl').value,
+    ha_token: $('setHaToken').value, speaker_enabled: $('setSpeaker').checked,
+  });
+  if (res && res.ok) {
+    $('settingsForm').querySelector('.btn-yes').textContent = 'Reštartujem…';
+  } else {
+    $('setError').textContent = 'Nepodarilo sa uložiť: ' + ((res && res.error) || 'neznáma chyba');
+    $('setError').hidden = false;
+  }
+});
 
 // ------------------------------------------------------------ vstupy
 $('cmdForm').addEventListener('submit', (e) => {
@@ -124,8 +195,9 @@ $('confirmBtns').addEventListener('click', (e) => {
   if (b && api()) api().answer(b.dataset.answer === '1');
 });
 document.addEventListener('keydown', (e) => {
-  if (!last.confirm || !last.confirm.buttons || !api()) return;
-  if (e.key === 'Escape') api().answer(false);
+  if (e.key !== 'Escape') return;
+  if (!$('settings').hidden) { closeSettings(); return; }
+  if (last.confirm && last.confirm.buttons && api()) api().answer(false);
 });
 
 // ------------------------------------------------------------ hodiny

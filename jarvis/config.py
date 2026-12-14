@@ -2,11 +2,16 @@
 from __future__ import annotations
 
 import copy
+import json
 import os
+import re
 import tomllib
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+import keychain
+from paths import CODE, DATA
+
+HERE = DATA  # config.toml a voiceprint.npy (v zbalenej aplikácii: ~/Library/Application Support/Jarvis)
 
 DEFAULTS: dict = {
     "claude": {
@@ -61,6 +66,10 @@ def _merge(base: dict, override: dict) -> dict:
     return out
 
 
+def path() -> Path:
+    return HERE / "config.toml"
+
+
 def load(path: str | os.PathLike | None = None) -> dict:
     cfg_path = Path(path) if path else HERE / "config.toml"
     data: dict = {}
@@ -69,8 +78,72 @@ def load(path: str | os.PathLike | None = None) -> dict:
             data = tomllib.load(fh)
     cfg = _merge(DEFAULTS, data)
     # Tajomstvá môžu prísť aj z prostredia, aby neboli v súbore.
-    cfg["home_assistant"]["token"] = os.environ.get("HA_TOKEN", cfg["home_assistant"]["token"])
+    cfg["home_assistant"]["token"] = (os.environ.get("HA_TOKEN") or cfg["home_assistant"]["token"]
+                                      or keychain.get("home_assistant_token") or "")
+    if not cfg["claude"]["api_key"] and not os.environ.get("ANTHROPIC_API_KEY"):
+        cfg["claude"]["api_key"] = keychain.get("anthropic_api_key") or ""
     cfg["home_assistant"]["url"] = os.environ.get("HA_URL", cfg["home_assistant"]["url"]).rstrip("/")
     vp = Path(cfg["speaker"]["voiceprint"])
     cfg["speaker"]["voiceprint"] = str(vp if vp.is_absolute() else HERE / vp)
     return cfg
+
+
+def has_api_key(cfg: dict) -> bool:
+    return bool(cfg["claude"]["api_key"] or os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+
+
+def _toml_value(value) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(_toml_value(v) for v in value) + "]"
+    return json.dumps(str(value), ensure_ascii=False)  # TOML basic string = JSON string
+
+
+def update(changes: dict[tuple[str, str], object], cfg_path: Path | None = None) -> Path:
+    """Zmení hodnoty v config.toml a zachová komentáre. Chýbajúci súbor vytvorí zo vzoru."""
+    cfg_path = cfg_path or path()
+    if cfg_path.exists():
+        lines = cfg_path.read_text(encoding="utf-8").splitlines()
+    else:
+        example = CODE / "config.example.toml"
+        lines = example.read_text(encoding="utf-8").splitlines() if example.exists() else []
+    pending = dict(changes)
+    section = None
+    out: list[str] = []
+
+    def flush(sec):  # kľúče sekcie, ktoré v súbore neboli
+        for (s, k), v in list(pending.items()):
+            if s == sec:
+                out.append(f"{k} = {_toml_value(v)}")
+                del pending[(s, k)]
+
+    for line in lines:
+        head = re.match(r"\s*\[([^\]]+)\]\s*$", line)
+        if head:
+            flush(section)
+            section = head.group(1).strip()
+            out.append(line)
+            continue
+        m = re.match(r"(\s*#?\s*)([A-Za-z_]+)(\s*=\s*)(.*)$", line)
+        if m and (section, m.group(2)) in pending:
+            value = pending.pop((section, m.group(2)))
+            cm = re.search(r'\s+#[^"\]]*$', m.group(4))  # komentár za hodnotou ponecháme
+            comment = cm.group(0) if cm and not m.group(1).strip() else ""
+            out.append(f"{m.group(2)} = {_toml_value(value)}{comment}")
+            continue
+        out.append(line)
+    flush(section)
+    for sec in sorted({s for s, _ in pending}):
+        out += ["", f"[{sec}]"]
+        flush(sec)
+    cfg_path.parent.mkdir(parents=True, exist_ok=True)
+    cfg_path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    try:
+        os.chmod(cfg_path, 0o600)  # môže obsahovať token
+    except OSError:
+        pass
+    tomllib.loads(cfg_path.read_text(encoding="utf-8"))  # overenie, že je stále platný TOML
+    return cfg_path

@@ -7,15 +7,20 @@ Hlas, Claude a nástroje bežia v samostatnom vlákne, okno zostáva plynulé.
 from __future__ import annotations
 
 import json
+import os
 import queue
 import sys
 import threading
 import time
 from pathlib import Path
 
+import config
+import keychain
 from dashboard import Dashboard, sample_pc
+from paths import CODE, DATA, FROZEN, log_file
 
-UI_DIR = Path(__file__).resolve().parent / "ui"
+UI_DIR = CODE / "ui"
+ENROLL_TRIES = 3
 
 
 class Api:
@@ -41,6 +46,19 @@ class Api:
         if self._app.jarvis:
             self._app.jarvis.answer(bool(yes))
 
+    # ------------------------------------------------------------ nastavenia
+    def get_settings(self) -> dict:
+        return self._app.settings()
+
+    def save_settings(self, data: dict) -> dict:
+        return self._app.save_settings(data or {})
+
+    def start_enroll(self) -> None:
+        self._app.cmds.put(("enroll", None))
+
+    def cancel_enroll(self) -> None:
+        self._app.enroll_cancel.set()
+
 
 class App:
     def __init__(self, cfg: dict, voice: bool, mute: bool) -> None:
@@ -48,6 +66,7 @@ class App:
         self.window = None
         self.jarvis = None
         self.loaded = threading.Event()
+        self.enroll_cancel = threading.Event()
         self.cmds: queue.Queue = queue.Queue()
         self._pending: dict | None = None
         self._dirty = threading.Event()
@@ -94,7 +113,14 @@ class App:
 
         self.dash.caption = "Spúšťam systémy…"
         self.dash.idle()
-        if self.want_voice:
+        vp_missing = self.cfg["speaker"]["enabled"] and not Path(self.cfg["speaker"]["voiceprint"]).exists()
+        if not config.has_api_key(self.cfg):
+            self.dash.setup = True
+            self.dash.fail("Vitajte, pane. Na začiatok potrebujem API kľúč ku Claude – zadajte ho v Nastaveniach.")
+        if self.want_voice and vp_missing:
+            self.dash.fail("Ešte nepoznám váš hlas. Otvorte Nastavenia a kliknite na „Nahrať hlas“. "
+                           "Dovtedy mi príkazy píšte.")
+        elif self.want_voice:
             try:
                 j = Jarvis(self.cfg, "voice", ui=self.dash)
                 if self.mute and j.speaker:
@@ -107,6 +133,8 @@ class App:
                 reason = f"Hlas sa nepodarilo spustiť ({exc.__class__.__name__}: {exc})."
             print(f"  [hlas] {reason}")
             self.dash.fail(reason + " Pokračujem bez mikrofónu – príkazy píšte.")
+        if self.want_voice:
+            self.dash.can_enroll = True
         self.cfg["speaker"]["enabled"] = False
         j = Jarvis(self.cfg, "text", ui=self.dash)
         j.confirm_in_window = True
@@ -122,7 +150,8 @@ class App:
         if self.dash.voice:
             self._voice_loop()
         else:
-            self.dash.caption = ""
+            if not self.dash.error:
+                self.dash.caption = ""
             self.dash.idle()
             self._text_loop()
 
@@ -138,7 +167,9 @@ class App:
     def _text_loop(self) -> None:
         while True:
             kind, text = self.cmds.get()
-            if kind == "text":
+            if kind == "enroll":
+                self._enroll()
+            elif kind == "text":
                 self.jarvis.handle_text(text)
                 self._hold_reply()
                 self.dash.idle()
@@ -162,6 +193,8 @@ class App:
                 if kind == "text":
                     j.handle_text(text)
                     self._after_reply()
+                elif kind == "enroll":
+                    self._enroll(j.mic, j.vp)
                 elif kind == "mic":
                     beep()
                     self._conversation(None)
@@ -197,6 +230,98 @@ class App:
             ok = follow is not None and j.handle_audio(follow)
         self._after_reply()
 
+    # ------------------------------------------------------------ nastavenia
+    def settings(self) -> dict:
+        cfg = config.load()
+        env_key = bool(os.environ.get("ANTHROPIC_API_KEY"))
+        return {
+            "name": cfg["user"]["name"],
+            "has_api_key": config.has_api_key(cfg),
+            "api_key_from_env": env_key,
+            "ha_url": cfg["home_assistant"]["url"],
+            "has_ha_token": bool(cfg["home_assistant"]["token"]),
+            "speaker_enabled": bool(cfg["speaker"]["enabled"]),
+            "enrolled": Path(cfg["speaker"]["voiceprint"]).exists(),
+            "can_enroll": self.dash.can_enroll,
+            "keychain": keychain.AVAILABLE,
+            "data_dir": str(DATA),
+            "log": str(log_file()) if FROZEN else "",
+        }
+
+    def save_settings(self, d: dict) -> dict:
+        try:
+            changes = {
+                ("user", "name"): str(d.get("name", "")).strip()[:60],
+                ("home_assistant", "url"): str(d.get("ha_url", "")).strip().rstrip("/"),
+                ("speaker", "enabled"): bool(d.get("speaker_enabled", True)),
+            }
+            for field, (section, key, kc_name) in {
+                "api_key": ("claude", "api_key", "anthropic_api_key"),
+                "ha_token": ("home_assistant", "token", "home_assistant_token"),
+            }.items():
+                value = str(d.get(field, "")).strip()
+                if not value:
+                    continue  # prázdne pole = ponechať uložený kľúč
+                if keychain.AVAILABLE and keychain.set(kc_name, value):
+                    changes[(section, key)] = ""  # kľúč je v Kľúčenke, nie v súbore
+                else:
+                    changes[(section, key)] = value
+            config.update(changes)
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+        threading.Timer(0.4, restart).start()
+        return {"ok": True}
+
+    # ------------------------------------------------------------ hlasový odtlačok
+    def _enroll(self, mic=None, vp=None) -> None:
+        """Sprievodca v okne: prečítate 6 viet, Jarvis si uloží odtlačok vášho hlasu."""
+        from jarvis import ENROLL_SENTENCES
+
+        self.enroll_cancel.clear()
+        total = len(ENROLL_SENTENCES)
+        show = lambda **kw: self.dash.set_enroll({"total": total, **kw})  # noqa: E731
+        show(step=0, sentence="", status="loading", message="Pripravujem mikrofón a model hlasu…")
+        own_mic = None
+        try:
+            from audio import Mic
+            from voice import VoicePrint
+
+            if vp is None:
+                vp = VoicePrint(self.cfg["speaker"]["voiceprint"], self.cfg["speaker"]["threshold"])
+            if mic is None:
+                own_mic = mic = Mic(self.cfg["voice"]["input_device"] or None).__enter__()
+            samples = []
+            for i, sentence in enumerate(ENROLL_SENTENCES, 1):
+                for attempt in range(ENROLL_TRIES):
+                    if self.enroll_cancel.is_set():
+                        show(step=i, sentence="", status="cancelled", message="Nahrávanie zrušené.")
+                        return
+                    show(step=i, sentence=sentence, status="listening",
+                         message="Prečítajte nahlas:" if attempt == 0 else "Nič som nepočul, skúste znova:")
+                    mic.flush()
+                    audio = mic.record_utterance(start_timeout=8, max_seconds=12, silence_seconds=1.2)
+                    if audio is not None and len(audio) > 16000 * 1.5:
+                        samples.append(audio)
+                        break
+                else:
+                    show(step=i, sentence="", status="error", message="Nepočul som vás. Skontrolujte mikrofón a skúste to znova.")
+                    return
+            show(step=total, sentence="", status="saving", message="Ukladám odtlačok vášho hlasu…")
+            scores = vp.enroll(samples)
+            threshold = round(max(0.25, min(scores) - 0.15), 2)
+            config.update({("speaker", "enabled"): True, ("speaker", "threshold"): threshold})
+            print(f"  [hlas] odtlačok uložený, zhoda {', '.join(f'{s:.2f}' for s in scores)}, prah {threshold}")
+            show(step=total, sentence="", status="done",
+                 message="Hotovo, pane. Váš hlas poznám. Reštartujem sa, aby som počúval na „Hey Jarvis“.")
+            time.sleep(2.5)
+            restart()
+        except Exception as exc:
+            print(f"  [hlas] nahrávanie zlyhalo: {exc}")
+            show(step=0, sentence="", status="error", message=f"Nahrávanie zlyhalo: {exc}")
+        finally:
+            if own_mic is not None:
+                own_mic.__exit__(None, None, None)
+
     # ------------------------------------------------------------ spustenie
     def run(self) -> None:
         try:
@@ -214,7 +339,15 @@ class App:
         webview.start()
 
 
+def restart() -> None:
+    """Spustí aplikáciu nanovo (po zmene nastavení alebo nahratí hlasu)."""
+    print("  Reštartujem…", flush=True)
+    args = sys.argv[1:] if FROZEN else sys.argv
+    os.execv(sys.executable, [sys.executable, *args])
+
+
 def run(cfg: dict, voice: bool = True, mute: bool = False) -> None:
     print("\n  J.A.R.V.I.S. sa spúšťa v okne…")
+    DATA.mkdir(parents=True, exist_ok=True)
     App(cfg, voice, mute).run()
     print("  Jarvis: Dovidenia.")

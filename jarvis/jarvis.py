@@ -21,6 +21,7 @@ import threading
 import anthropic
 
 import config
+import paths
 import tools_ha
 import tools_pc
 from brain import Brain
@@ -174,6 +175,10 @@ class Jarvis:
         except anthropic.APIStatusError as exc:
             print(f"  [API] {exc.status_code}: {exc.message}")
             self._fail("Pri spojení s Claude nastala chyba.")
+        except Exception as exc:  # napr. chýbajúci kľúč – okno nesmie spadnúť
+            import traceback
+            traceback.print_exc()
+            self._fail(f"Nastala chyba: {exc}")
 
     def handle_audio(self, audio, verify_with=None) -> bool:
         """Spracuje nahratú výpoveď. Vráti False, ak nebola od majiteľa alebo bola prázdna."""
@@ -316,6 +321,46 @@ def list_voices() -> None:
           "  vedia aj po slovensky, s cudzím prízvukom – vyskúšajte ich cez voice-test.")
 
 
+def selftest() -> None:
+    """Kontrola zbalenej aplikácie (CI): načítajú sa všetky knižnice a pribalené súbory."""
+    import importlib
+
+    failed = []
+    for mod in ["anthropic", "requests", "psutil", "numpy", "sounddevice", "openwakeword", "onnxruntime",
+                "faster_whisper", "ctranslate2", "edge_tts", "miniaudio", "speechbrain.inference.speaker",
+                "torch", "torchaudio", "webview", "gui", "dashboard", "voice", "voice_fx", "audio",
+                "tools_ha", "tools_pc"]:
+        try:
+            importlib.import_module(mod)
+            print(f"  ✓ {mod}")
+        except Exception as exc:
+            failed.append(mod)
+            print(f"  ✗ {mod}: {exc.__class__.__name__}: {exc}")
+    import openwakeword
+
+    from audio import _bundled
+    checks = {
+        "ui/index.html": (paths.CODE / "ui" / "index.html").exists(),
+        "config.example.toml": (paths.CODE / "config.example.toml").exists(),
+        "hey_jarvis model": _bundled(openwakeword, "hey_jarvis"),
+    }
+    for name, ok in checks.items():
+        print(f"  {'✓' if ok else '✗'} {name}")
+        if not ok:
+            failed.append(name)
+    try:
+        from openwakeword.model import Model
+        import numpy as np
+        m = Model(wakeword_models=["hey_jarvis"], inference_framework="onnx")
+        m.predict(np.zeros(1280, dtype=np.int16))
+        print("  ✓ budiace slovo beží")
+    except Exception as exc:
+        failed.append("wakeword")
+        print(f"  ✗ budiace slovo: {exc}")
+    print("SELFTEST " + ("OK" if not failed else "FAILED: " + ", ".join(failed)))
+    sys.exit(1 if failed else 0)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="J.A.R.V.I.S. – hlasový asistent")
     ap.add_argument("command", nargs="?", default="gui",
@@ -324,7 +369,13 @@ def main() -> None:
     ap.add_argument("--config", help="cesta ku config.toml")
     ap.add_argument("--mute", action="store_true", help="nehovoriť nahlas")
     ap.add_argument("--no-voice", action="store_true", help="okno bez mikrofónu (príkazy sa píšu)")
-    args = ap.parse_args()
+    ap.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)
+    # macOS pri spustení z Finderu môže pridať argument -psn_…
+    args = ap.parse_args([a for a in sys.argv[1:] if not a.startswith("-psn_")])
+    if args.selftest:
+        return selftest()
+    if paths.FROZEN and args.command == "gui" and not sys.stdout.isatty():
+        paths.redirect_output()
     cfg = config.load(args.config)
 
     if args.command == "enroll":
