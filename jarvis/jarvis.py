@@ -1,7 +1,9 @@
 """J.A.R.V.I.S. – hlasový asistent s Claude, Home Assistant a prístupom k PC.
 
 Použitie:
-    python jarvis.py              hlasový režim ("Hey Jarvis", overenie hlasu)
+    python jarvis.py              okno Jarvisa + hlas ("Hey Jarvis", overenie hlasu)
+    python jarvis.py gui --no-voice   okno bez mikrofónu (príkazy sa píšu)
+    python jarvis.py voice        hlasový režim v termináli (bez okna)
     python jarvis.py enroll       nahrá váš hlasový odtlačok
     python jarvis.py text         písaný režim (bez mikrofónu)
     python jarvis.py ptt          hlas na Enter (bez budiaceho slova)
@@ -14,6 +16,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import threading
 
 import anthropic
 
@@ -37,8 +40,12 @@ ENROLL_SENTENCES = [
 
 
 class Jarvis:
-    def __init__(self, cfg: dict, mode: str) -> None:
+    def __init__(self, cfg: dict, mode: str, ui=None) -> None:
         self.cfg, self.mode = cfg, mode
+        self.ui = ui  # dashboard.Dashboard pre okno, alebo None v termináli
+        self.confirm_in_window = False  # okno bez mikrofónu: potvrdenie tlačidlami
+        self._answer: bool | None = None
+        self._answered = threading.Event()
         self.mic = self.stt = self.vp = self.speaker = None
         if mode in ("voice", "ptt"):
             self._init_voice()
@@ -72,19 +79,55 @@ class Jarvis:
     # --------------------------------------------------------------- výstup
     def say(self, text: str) -> None:
         print(f"  Jarvis: {text}")
+        if self.ui:
+            self.ui.sentence(text)
         if self.speaker:
             self.speaker.say(text)
 
     def _on_sentence(self, sentence: str) -> None:
-        print(f"  Jarvis: {sentence}")
+        self.say(sentence)
+
+    def _fail(self, text: str) -> None:
+        print(f"  Jarvis: {text}")
+        if self.ui:
+            self.ui.fail(text)
         if self.speaker:
-            self.speaker.say(sentence)
+            self.speaker.say(text)
 
     # ------------------------------------------------------------ potvrdenie
     def confirm(self, question: str) -> bool:
+        if self.confirm_in_window:
+            return self._confirm_in_window(question)
         if self.mode == "text":
             ans = input(f"  Jarvis: {question} [áno/nie] ").strip()
             return bool(YES.search(ans)) and not NO.search(ans)
+        if self.ui:
+            self.ui.ask(question, buttons=False, voice=True)
+        try:
+            return self._confirm_by_voice(question)
+        finally:
+            if self.ui:
+                self.ui.clear_ask()
+
+    def _confirm_in_window(self, question: str, timeout: float = 120) -> bool:
+        """Okno bez mikrofónu: otázka s tlačidlami Áno / Nie (bez odpovede = nie)."""
+        print(f"  Jarvis: {question} (čakám na potvrdenie v okne)")
+        self._answered.clear()
+        self._answer = None
+        self.ui.ask(question, buttons=True, voice=False)
+        try:
+            self._answered.wait(timeout)
+            return bool(self._answer)
+        finally:
+            self.ui.clear_ask()
+
+    def answer(self, yes: bool) -> None:
+        """Odpoveď z tlačidla v okne (platí iba pre okno bez mikrofónu)."""
+        if self.confirm_in_window:
+            self._answer = yes
+            self._answered.set()
+
+    def _confirm_by_voice(self, question: str) -> bool:
         self.say(question + " Povedzte áno alebo nie.")
         self.speaker.wait()
         self.mic.flush()
@@ -109,23 +152,28 @@ class Jarvis:
             return True
         ok, score = self.vp.is_owner(audio)
         print(f"  [hlas] zhoda {score:.2f} (prah {self.vp.threshold:.2f}) → {'vy' if ok else 'cudzí hlas'}")
+        if self.ui and ok:
+            self.ui.set_verified(self.cfg["user"]["name"] or "vy")
         if not ok and not quiet and self.cfg["speaker"]["reply_to_strangers"]:
             self.say("Prepáčte, váš hlas nepoznám. Poslúcham iba svojho majiteľa.")
         return ok
 
     def handle_text(self, text: str) -> None:
+        if self.ui:
+            self.ui.begin(text)
         try:
             self.brain.ask(text, on_sentence=self._on_sentence,
-                           on_tool=lambda name: print(f"  ⚙  {name}"))
+                           on_tool=lambda name: print(f"  ⚙  {name}"),
+                           on_event=self.ui.event if self.ui else None)
         except anthropic.AuthenticationError:
-            self.say("Nemám platný kľúč ku Claude API. Skontrolujte nastavenie.")
+            self._fail("Nemám platný kľúč ku Claude API. Skontrolujte nastavenie.")
         except anthropic.RateLimitError:
-            self.say("Claude je momentálne preťažený, skúste to o chvíľu.")
+            self._fail("Claude je momentálne preťažený, skúste to o chvíľu.")
         except anthropic.APIConnectionError:
-            self.say("Nemám spojenie s internetom.")
+            self._fail("Nemám spojenie s internetom.")
         except anthropic.APIStatusError as exc:
             print(f"  [API] {exc.status_code}: {exc.message}")
-            self.say("Pri spojení s Claude nastala chyba.")
+            self._fail("Pri spojení s Claude nastala chyba.")
 
     def handle_audio(self, audio, verify_with=None) -> bool:
         """Spracuje nahratú výpoveď. Vráti False, ak nebola od majiteľa alebo bola prázdna."""
@@ -270,10 +318,12 @@ def list_voices() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="J.A.R.V.I.S. – hlasový asistent")
-    ap.add_argument("command", nargs="?", default="voice", choices=["voice", "text", "ptt", "enroll", "check", "voice-test", "voices"])
+    ap.add_argument("command", nargs="?", default="gui",
+                    choices=["gui", "voice", "text", "ptt", "enroll", "check", "voice-test", "voices"])
     ap.add_argument("text", nargs="?", help="vlastný text pre voice-test")
     ap.add_argument("--config", help="cesta ku config.toml")
     ap.add_argument("--mute", action="store_true", help="nehovoriť nahlas")
+    ap.add_argument("--no-voice", action="store_true", help="okno bez mikrofónu (príkazy sa píšu)")
     args = ap.parse_args()
     cfg = config.load(args.config)
 
@@ -285,6 +335,9 @@ def main() -> None:
         return voice_test(cfg, args.text)
     if args.command == "voices":
         return list_voices()
+    if args.command == "gui":
+        import gui
+        return gui.run(cfg, voice=not args.no_voice, mute=args.mute)
     if args.command == "text":
         cfg["speaker"]["enabled"] = False
 

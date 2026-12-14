@@ -63,8 +63,17 @@ class Brain:
         self.messages = []
 
     def ask(self, text: str, on_sentence: Callable[[str], None] | None = None,
-            on_tool: Callable[[str], None] | None = None) -> str:
-        """Pošle požiadavku a vráti celú textovú odpoveď. Vety priebežne posiela do on_sentence."""
+            on_tool: Callable[[str], None] | None = None,
+            on_event: Callable[[str, dict], None] | None = None) -> str:
+        """Pošle požiadavku a vráti celú textovú odpoveď. Vety priebežne posiela do on_sentence.
+
+        on_event(kind, data) dostáva priebeh práce pre okno:
+          "tool"      {id, name, input}                    – začína vlastný nástroj
+          "tool_done" {id, name, input, result, is_error}  – nástroj skončil
+          "search"    {id, query}                          – Claude hľadá na webe
+          "sources"   {id, results: [{url, title}], error} – výsledky vyhľadávania
+        """
+        emit = on_event or (lambda kind, data: None)
         if time.time() - self.last_turn > self.reset_after:
             self.reset()
         n = datetime.now()
@@ -92,12 +101,14 @@ class Brain:
                             sentence, buf = m.group(1).strip(), buf[m.end():]
                             spoken.append(sentence)
                             on_sentence(sentence)
-                    elif event.type == "content_block_stop" and buf.strip():
-                        # koniec textového bloku: dopovedz zvyšok
-                        if on_sentence:
-                            on_sentence(buf.strip())
-                        spoken.append(buf.strip())
-                        buf = ""
+                    elif event.type == "content_block_stop":
+                        if buf.strip():
+                            # koniec textového bloku: dopovedz zvyšok
+                            if on_sentence:
+                                on_sentence(buf.strip())
+                            spoken.append(buf.strip())
+                            buf = ""
+                        _server_tool_event(getattr(event, "content_block", None), emit)
                 msg = stream.get_final_message()
 
             if msg.stop_reason == "refusal":
@@ -121,7 +132,10 @@ class Brain:
                     continue
                 if on_tool:
                     on_tool(block.name)
+                info = {"id": block.id, "name": block.name, "input": block.input}
+                emit("tool", info)
                 content, is_error = self.toolkit.run(block.name, block.input)
+                emit("tool_done", {**info, "result": content, "is_error": is_error})
                 results.append({"type": "tool_result", "tool_use_id": block.id,
                                 "content": content, "is_error": is_error})
             self.messages.append({"role": "user", "content": results})
@@ -131,6 +145,20 @@ class Brain:
 
         self.last_turn = time.time()
         return " ".join(spoken)
+
+
+def _server_tool_event(block, emit: Callable[[str, dict], None]) -> None:
+    """Vyhľadávanie na webe beží na strane Claude; do okna posielame dopyt a nájdené zdroje."""
+    kind = getattr(block, "type", None)
+    if kind == "server_tool_use" and block.name == "web_search":
+        emit("search", {"id": block.id, "query": (block.input or {}).get("query", "")})
+    elif kind == "web_search_tool_result":
+        content = block.content
+        if isinstance(content, list):
+            results = [{"url": r.url, "title": r.title} for r in content if getattr(r, "url", None)]
+            emit("sources", {"id": block.tool_use_id, "results": results, "error": False})
+        else:
+            emit("sources", {"id": block.tool_use_id, "results": [], "error": True})
 
 
 def _say(on_sentence, spoken: list[str], text: str) -> str:

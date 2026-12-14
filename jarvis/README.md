@@ -60,7 +60,9 @@ zapíšte ho do `config.toml`. Pri každom príkaze sa vypíše zhoda, napr. `zh
 ## Spustenie
 
 ```bash
-python jarvis.py          # plný hlasový režim: „Hey Jarvis, zapni svetlo v kuchyni“
+python jarvis.py          # okno Jarvisa + hlas: „Hey Jarvis, zapni svetlo v kuchyni“
+python jarvis.py gui --no-voice   # okno bez mikrofónu (príkazy píšete do okna)
+python jarvis.py voice    # hlasový režim iba v termináli, bez okna
 python jarvis.py ptt      # hovoríte po stlačení Enter (bez budiaceho slova)
 python jarvis.py text     # písaný chat v termináli (bez mikrofónu, na skúšanie)
 python jarvis.py --mute   # bez hlasového výstupu
@@ -72,6 +74,32 @@ Prvé spustenie stiahne modely (Whisper, budiace slovo, hlasový odtlačok) — 
 **Automatické spustenie po štarte Windows:** vytvorte skratku na
 `.venv\Scripts\pythonw.exe jarvis.py` (pole *Spustiť v*: priečinok `jarvis`) a vložte ju do
 `shell:startup` (Win+R).
+
+## Okno
+
+`python jarvis.py` otvorí okno (pywebview, vo Windows cez vstavaný Edge WebView2):
+
+![Okno Jarvisa počas práce na domácnosti](docs/okno.png)
+
+- **Oko v strede.** V pokoji je to modrý kruh J.A.R.V.I.S.; modrý zostáva aj keď počúva.
+  Keď premýšľa, pracuje alebo hovorí, plynulo sa zmení na oranžovú 3D guľu.
+- **Dashboardy po stranách** sa vysunú podľa toho, na čom práve pracuje:
+
+  | Úloha | Vľavo | Vpravo |
+  |---|---|---|
+  | Domácnosť (`ha_*`) | zariadenia, ktorých sa úloha týka; zmenené sú zvýraznené | kroky (✓ hotovo, • prebieha, ✕ chyba) |
+  | Počítač (`pc_*`) | živé hodnoty: procesor, pamäť, disk, batéria | kroky + procesy s najväčšou pamäťou |
+  | Web | nájdené zdroje | vyhľadávané dopyty |
+
+- **Titulky pod okom:** vaša veta, čo Jarvis práve robí a jeho odpoveď.
+- **Dole** je pole na písaný príkaz a tlačidlo mikrofónu (hovoríte bez „Hey Jarvis“).
+- **Potvrdenie** nebezpečnej akcie sa zobrazí ako karta nad poľom. S mikrofónom ju potvrdzujete
+  **hlasom** (overeným); v režime `--no-voice` tlačidlami Áno / Nie (bez odpovede do 2 minút = nie).
+- Úzke okno (pod 900 px) sa prepne na mobilné rozloženie: oko hore, dashboardy ako posuvné karty.
+- Ak sa hlas nepodarí spustiť (chýba odtlačok, knižnica alebo mikrofón), okno to napíše
+  a pokračuje bez mikrofónu.
+
+V Linuxe potrebuje pywebview GTK alebo Qt: `pip install "pywebview[qt]"`.
 
 ## Hlas v štýle AI komorníka
 
@@ -118,7 +146,10 @@ Hlas konkrétneho herca Jarvis neklonuje; ide o vlastný štylizovaný hlas.
 ## Súbory
 
 ```
-jarvis.py      spúšťač a režimy (voice / ptt / text / enroll / check)
+jarvis.py      spúšťač a režimy (gui / voice / ptt / text / enroll / check)
+gui.py         okno: spája Jarvisa s ui/, hlasová slučka, živé meranie PC
+dashboard.py   stav okna: čo Jarvis robí a čo ukázať v dashboardoch
+ui/            vzhľad okna (index.html, style.css, app.js, orb.js – oko)
 brain.py       konverzácia s Claude, streamovanie viet, slučka nástrojov
 tools_ha.py    nástroje Home Assistant (hľadanie entít, stav, služby, Assist)
 tools_pc.py    nástroje počítača (aplikácie, médiá, súbory, snímka, napájanie, terminál)
