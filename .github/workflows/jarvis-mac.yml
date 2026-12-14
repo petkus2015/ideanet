@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest  # Apple Silicon (arm64)
+    runs-on: macos-26  # Apple Silicon (arm64); macos-latest často nemá voľnú kapacitu. Ventura zaručuje mac/ventura.py
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
