@@ -2,46 +2,93 @@
 
 | Súbor | Na čo slúži |
 |---|---|
-| `Sparring_SEO_redirect_mapping_v2.xlsx` | Vyplnená, opravená a označená tabuľka. Legenda a zoznam opráv sú na prvom hárku. |
-| `nginx-redirects.conf` | Konfigurácia pre server nového rozcestníka (nginx). Otestovaná: 493 URL, 0 chýb. |
-| `cloudflare-bulk-redirects.csv` | Rovnaké 301 presmerovania na import do Cloudflare (Bulk Redirects). |
+| `zoznam-presmerovani.csv` | Zoznam všetkých starých URL: čo sa s každou stane a kam povedie (otvorí sa v Exceli). |
+| `install.sh` | Inštalácia presmerovaní na server rozcestníka (nginx), vrátane testu, SSL, kontroly a vrátenia späť. |
+| `nginx-redirects.conf` | Samotné pravidlá (458 URL + záchranné pravidlá). Z neho čerpá `install.sh`. |
+| `check-redirects.sh` | Kontrola všetkých URL naživo po prepnutí DNS, výsledok v CSV. |
+| `cloudflare-bulk-redirects.csv` | Rovnaké 301 presmerovania na import do Cloudflare (Bulk Redirects), ak sa nepoužije nginx. |
 | `cloudflare-410-paths.txt` | URL, ktoré musia vrátiť 410. Cloudflare Redirects to nevie, rieši to server alebo Worker. |
-| `check-redirects.sh` | Kontrola po spustení: `bash check-redirects.sh`, výsledok je v CSV. |
+| `Sparring_SEO_redirect_mapping_v2.xlsx` | Pracovná tabuľka s dátami zo Search Console. **Nie je v repozitári** (klientske dáta). |
 
 ## Dôležité: presmerovania nepatria na starý web
 
 Presmerovanie spraví vždy ten server, na ktorý ukazuje DNS danej domény.
 Keď sa `sparring.io` prepne na nový rozcestník, starý WordPress už žiadne požiadavky
-na túto doménu nedostane, a presmerovania nastavené v ňom by sa nikdy nespustili.
-Preto ich nastav na novom serveri (alebo v Cloudflare pred ním).
+nedostane. Preto sa všetko inštaluje na **server nového rozcestníka**.
 
-Platí to aj pre staré subdomény `cs.`, `playbook.`, `us.` a `www.`:
-ich DNS musí po vypnutí WordPressu ukazovať na nový server (alebo Cloudflare),
-inak Google dostane chybu DNS namiesto 301/410. **DNS aj SSL certifikáty nechaj aspoň 12 mesiacov.**
+Platí to aj pre staré subdomény `www.`, `cs.`, `playbook.` a `us.`: ich DNS musí ukazovať
+na nový server, inak Google dostane chybu namiesto 301/410.
+**DNS aj SSL certifikáty pre ne nechaj aspoň 12 mesiacov.**
 
-**Pozor na `sk.sparring.io`:** beží na tom istom WordPresse (Polylang). Ak sa WordPress vypne
-skôr, ako bude SK web presunutý, zmizne aj SK web.
+**Pozor na `sk.sparring.io`:** beží na tom istom WordPresse. Ak sa WordPress vypne
+skôr, ako bude SK web presunutý, zmizne aj SK web. Jeho DNS sa teraz nemení.
 
-## Postup nasadenia
+## Inštalácia (server rozcestníka s nginx)
 
-1. **Pred spustením:**
-   - doriešiť modré riadky v tabuľke (rozhodnutia)
-   - vytvoriť cieľové stránky, ktoré v tabuľke majú „To create“: SK landing Playbooku, 20 stránok Playbooku, profily tímu, 2 SK články, privacy policy na rozcestníku
-   - overiť, že cieľy na `sparring.legal` existujú
-2. **Server rozcestníka (nginx):**
-   - vlož blok `map` z `nginx-redirects.conf` do `http {}`
-   - pridaj server bloky pre `www.`, `cs.`, `playbook.`, `us.` (sú v súbore)
-   - do server bloku rozcestníka (`sparring.io`) vlož pred obsluhu stránky dva riadky s `if ($sp_redirect ...)`
-   - vydaj SSL certifikáty pre všetky hosty (napr. Let's Encrypt, jeden certifikát na všetky mená)
-   - spusti `nginx -t` a potom `nginx -s reload`
-3. **DNS:** nasmeruj `sparring.io`, `www`, `cs`, `playbook` a `us` na nový server.
-   `sk` nechaj, kým nie je SK web presunutý.
-4. **Hneď po prepnutí:**
-   - `bash check-redirects.sh` (všetky riadky musia byť OK)
-   - v Google Search Console odošli sitemapu rozcestníka a SK webu
-5. **Monitoring 4–8 týždňov:**
-   - Search Console: Stránky, Indexovanie a Výkon
-   - 404 log servera
+Skopíruj celý priečinok `sparring-redirects` na server (napr. do `/root/sparring-redirects`)
+a spúšťaj príkazy v ňom.
 
-Ak rozcestník nebeží na nginx (Apache/.htaccess, Vercel, Netlify, Cloudflare Pages),
-súbory sa dajú vygenerovať aj v tom formáte.
+**1. Test pravidiel** (nič nemení, spustí dočasný nginx na 127.0.0.1:18099):
+
+```
+bash install.sh test
+```
+
+Musí skončiť `pravidlá fungujú` a `zle: 0`.
+
+**2. Inštalácia** (dá sa spraviť ešte pred prepnutím DNS):
+
+```
+sudo bash install.sh install --gateway-conf /etc/nginx/sites-available/sparring.io
+```
+
+`--gateway-conf` je súbor, v ktorom je server blok rozcestníka (`server_name sparring.io;`).
+Skript:
+- zálohuje konfiguráciu do `/var/backups/sparring-redirects/`;
+- zapíše pravidlá do `/etc/nginx/conf.d/sparring-redirects.conf`;
+- do rozcestníka vloží 2 riadky, ktoré presmerovania spúšťajú;
+- spustí `nginx -t` a reload. **Ak test zlyhá, sám všetko vráti** a web beží ďalej bez zmeny.
+
+Spustiť ho znova je bezpečné (napr. po zmene pravidiel).
+
+**3. Prepnutie DNS:** `sparring.io`, `www`, `cs`, `playbook`, `us` → IP nového servera.
+`sk` nemeň. Počkaj, kým sa DNS rozšíri (`dig +short cs.sparring.io` ukáže novú IP).
+
+**4. SSL pre staré subdomény** (až po prepnutí DNS, potrebuje `certbot`):
+
+```
+sudo bash install.sh certs --email tvoj@email
+```
+
+Certifikát sa obnovuje automaticky.
+SSL pre samotný `sparring.io` patrí k rozcestníku a rieši ho jeho správca.
+
+**5. Kontrola naživo:**
+
+```
+bash install.sh check
+```
+
+Všetky riadky v `redirect-check-report.csv` musia byť `OK`.
+Potom v Google Search Console odošli sitemapu rozcestníka a SK webu.
+
+**Vrátenie späť** (do stavu pred prvou inštaláciou):
+
+```
+sudo bash install.sh rollback
+```
+
+## Pred spustením treba ešte
+
+- doriešiť modré riadky v tabuľke (hárok „Na rozhodnutie“)
+- vytvoriť cieľové stránky „treba vytvoriť“ (stĺpec „Kam to vedie“ v zozname): SK landing Playbooku,
+  20 stránok Playbooku, profily tímu, 2 SK články, privacy policy na rozcestníku
+- overiť, že ciele na `sparring.legal` existujú
+
+## Po spustení: 4–8 týždňov sledovať
+
+- Search Console: Stránky, Indexovanie, Výkon
+- 404 v logu servera (`/var/log/nginx/access.log`)
+
+Ak rozcestník nebeží na nginx (Apache/.htaccess, Vercel, Netlify, Webflow),
+pravidlá sa dajú vygenerovať aj v tom formáte.
