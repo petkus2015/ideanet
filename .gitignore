@@ -1,2 +1,5 @@
 vlaky/data/*.json
 __pycache__/
+
+# client data (Search Console metrics): keep out of the public repo
+sparring-redirects/*.xlsx
