@@ -8,6 +8,20 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.35.0
+
+- **Namiesto telefónu je v úvode oko.** Guľa z rovnobežiek a poludníkov,
+  okolo rovníka krivka ako na osciloskope, v strede dúhovka so zrenicou.
+  Povrch sa vlní, celé to dýcha a pozerá sa za kurzorom.
+- Kreslí sa do plátna priamo v prehliadači — žiadny obrázok, žiadna
+  knižnica, nič sa nedoťahuje zo siete. Mimo obrazovky sa zastaví, komu
+  má systém vypnuté animácie, ten uvidí jednu statickú snímku.
+- **Video z úvodu sa nestratilo** — beží v dúhovke oka, orezané do
+  kruhu. Polia ostávajú tam, kde boli, len sa volajú *Video v oku*.
+- Pole *Text na obrazovke telefónu* je preč; pod okom nie je kde ho
+  ukázať.
+- Na mobile (pod 860 px) sa úvodná ozdoba neukazuje tak ako doteraz.
+
 ## 1.34.0
 
 - **Revízie majú jedno pravidlo pre všetkých.** V cene je jedno kolo,

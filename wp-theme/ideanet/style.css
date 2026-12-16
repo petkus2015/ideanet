@@ -4,7 +4,7 @@ Theme URI: https://github.com/petkus2015/ideanet
 Author: Peter Miškus
 Author URI: https://ideanet.sk
 Description: Téma pre videotvorcu — vertikálne Reels, vizuály a identita, cenník s tromi pohľadmi, interaktívna kalkulačka a formulár na dopyt. Celý obsah, menu, videá, obrázky, texty aj ceny sa upravujú vo WordPresse, bez zásahu do kódu a bez ďalších pluginov.
-Version: 1.34.0
+Version: 1.35.0
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -315,7 +315,7 @@ body.is-menu .nav.is-away{transform:none}
   .mobile-menu,.mobile-menu nav a,.mobile-menu__foot{animation:none;opacity:1;transform:none}
   /* Ozdoby v úvode sa hýbu donekonečna — kto si pohyb vypol, nemá ho
      mať ani tu. */
-  .phone,.chip,.marquee__track,.phone__bar::after{animation:none}
+  .oko,.chip,.marquee__track{animation:none}
 }
 
 /* ── tlačidlá ────────────────────────────── */
@@ -395,56 +395,52 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 .hero__cta{display:flex;flex-wrap:wrap;gap:.8rem;margin:2rem 0 2.6rem}
 
 .hero__visual{position:relative;display:grid;place-items:center;min-height:min(62vh,540px)}
-/* Pomer strán nedrží telo telefónu, ale displej — telo je len rámik
-   okolo neho. Keď je v úvode video, --pomer doplní JS podľa jeho
-   rozmerov, takže sa telefón prispôsobí tomu, čo v ňom beží. */
-.phone{
-  width:min(260px,64vw);border-radius:34px;padding:9px;
-  background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.03) 40%,rgba(255,45,148,.28));
-  box-shadow:var(--shadow);
-  animation:tilt 9s ease-in-out infinite;
-}
-.phone__screen{
-  position:relative;aspect-ratio:var(--pomer, 9 / 19.5);border-radius:26px;overflow:hidden;
-  background:linear-gradient(200deg,#1a1250,#0a0e26 45%,#05060f);
+/* ── oko: 3D oscilátor v úvode ────────────
+   Namiesto obrázka telefónu. Guľa z rovnobežiek a poludníkov sa
+   kreslí do canvasu (app.js), tu je len jej miesto, dúhovka
+   v strede a žiara pod ňou. */
+.oko{
+  position:relative;width:min(420px,32vw);aspect-ratio:1;
   display:grid;place-items:center;
+  animation:vznasanie 11s ease-in-out infinite;
 }
-.phone__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.oko::before{
+  content:"";position:absolute;inset:14%;border-radius:50%;z-index:0;
+  background:radial-gradient(circle,rgba(255,45,148,.3),rgba(110,60,255,.14) 45%,transparent 70%);
+  filter:blur(26px);
+}
+.oko__plocha{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
 
-/* Ostrovček hore ako na iPhone 18 Pro — pilulka s okom kamery, stále
-   v strede, ale asi o tretinu užšia než na sedemnástke. Leží nad
-   videom, preto vyšší z-index než obsah displeja. */
-.phone__ostrov{
-  position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:3;
-  width:min(21%,52px);height:20px;border-radius:999px;
-  background:#04050c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
-  display:flex;align-items:center;justify-content:flex-end;padding-right:5px;
+/* Dúhovka dýcha s povrchom gule — mieru dáva --puls z app.js. */
+.oko__duhovka{
+  position:relative;z-index:2;width:30%;aspect-ratio:1;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 34% 28%,#7a53ff,#2a1b6b 48%,#05060f 100%);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.14),
+    0 0 52px -6px rgba(255,45,148,.8),
+    inset 0 0 30px rgba(0,0,0,.92);
+  transform:scale(var(--puls,1));
 }
-.phone__ostrov::after{
-  content:"";width:6px;height:6px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #2b3570, #0a0e22 70%);
-  box-shadow:0 0 0 1px rgba(255,255,255,.08);
+/* Vlákna dúhovky — lúče od zrenice k okraju. */
+.oko__duhovka::after{
+  content:"";position:absolute;inset:0;border-radius:50%;z-index:1;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.12) 0deg 2deg,transparent 2deg 6deg);
+  mask:radial-gradient(circle,transparent 30%,#000 44%,#000 86%,transparent 96%);
+  -webkit-mask:radial-gradient(circle,transparent 30%,#000 44%,#000 86%,transparent 96%);
+  mix-blend-mode:screen;opacity:.75;
 }
-.phone__screen::before{
-  content:"";position:absolute;inset:0;
-  background:
-    radial-gradient(60% 40% at 50% 20%,rgba(255,45,148,.45),transparent 70%),
-    repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 6px);
+.oko__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* Zrenica je dierou do videa, preto až nad ním. */
+.oko__zrenica{
+  position:absolute;inset:0;margin:auto;z-index:2;width:38%;height:38%;border-radius:50%;
+  background:#04050c;box-shadow:0 0 20px 7px rgba(4,5,12,.9);
 }
-.phone__play{
-  width:64px;height:64px;border-radius:50%;position:relative;z-index:1;
-  background:rgba(255,255,255,.12);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.3);
-  display:grid;place-items:center;
+.oko__lesk{
+  position:absolute;z-index:3;top:14%;left:18%;width:26%;height:26%;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,0) 68%);
 }
-.phone__play::after{content:"";border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:5px}
-/* Spodný okraj je 16 px. Keď je pod lištou vyplnený titulok, uhne mu
-   vyššie — inak by mu sedela na texte. */
-.phone__bar{position:absolute;left:14px;right:14px;bottom:16px;height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;z-index:2}
-.phone__bar::after{content:"";position:absolute;inset:0;width:38%;background:var(--magenta);border-radius:3px;animation:progress 6s linear infinite}
-.phone__bar:has(~ .phone__caption){bottom:38px}
-@keyframes progress{from{width:4%}to{width:100%}}
-.phone__caption{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);z-index:2;text-shadow:0 1px 10px rgba(0,0,0,.9)}
-@keyframes tilt{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(2.5deg) translateY(-14px)}}
+@keyframes vznasanie{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
 
 .chip{
   position:absolute;padding:.5rem .85rem;border-radius:999px;font-size:.78rem;font-weight:600;
@@ -1555,8 +1551,10 @@ body.is-locked{overflow:hidden}
 /* ═══ RESPONZÍVNE ═══════════════════════════ */
 @media (max-width:1024px){
   .hero__inner{grid-template-columns:1fr;text-align:left}
-  .hero__visual{order:-1;min-height:auto;margin-bottom:1rem}
-  .phone{width:min(216px,52vw)}
+  /* Oko je štvorec, nie telefón na výšku — bez vlastnej výšky by sa
+     štítky okolo neho stlačili na seba. */
+  .hero__visual{order:-1;min-height:430px;margin-bottom:1rem}
+  .oko{width:min(320px,62vw)}
   .chip--1{left:2%}
   .chip--2,.chip--4,.chip--6{right:2%}
   .chip--5{left:2%}
@@ -1691,11 +1689,10 @@ body.is-locked{overflow:hidden}
 .comment-respond .comment-form-cookies-consent{display:flex;gap:.5rem;align-items:flex-start}
 .comment-respond .comment-form-cookies-consent label{margin:0}
 
-/* ── video v telefóne na úvodnej obrazovke ──
-   Pomer telefónu aj vypĺňanie displeja rieši spoločné CSS (.phone,
-   .phone__screen, .phone__video) — tento súbor sa pripája za neho,
-   takže sem patrí len to, čo platí výhradne pre WordPress.
+/* ── video v oku na úvodnej obrazovke ───────
+   Guľu aj dúhovku rieši spoločné CSS (.oko, .oko__duhovka,
+   .oko__video) — tento súbor sa pripája za neho, takže sem patrí
+   len to, čo platí výhradne pre WordPress.
 
-   Prekrytie s odleskom a riadkami stíšime, inak by z videa nebolo
-   vidieť nič. */
-.phone--video .phone__screen::before{opacity:.4;z-index:1;pointer-events:none}
+   Keď je dúhovkou video, vnútorná žiara ho prekrývala — stíšime ju. */
+.oko--video .oko__duhovka{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 52px -6px rgba(255,45,148,.8),inset 0 0 22px rgba(0,0,0,.65)}

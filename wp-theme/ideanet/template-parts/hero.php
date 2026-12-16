@@ -40,12 +40,13 @@ $marquee = array_filter( array_map( 'trim', explode( ',', ideanet_opt( 'hero_mar
 		</div>
 
 		<div class="hero__visual reveal" aria-hidden="true">
-			<div class="phone<?php echo $ma_video ? ' phone--video' : ''; ?>">
-				<div class="phone__screen">
-					<span class="phone__ostrov"></span>
+			<?php /* Oko namiesto telefónu: guľu kreslí canvas v app.js, video je dúhovkou. */ ?>
+			<div class="oko<?php echo $ma_video ? ' oko--video' : ''; ?>">
+				<canvas class="oko__plocha"></canvas>
+				<div class="oko__duhovka">
 					<?php if ( $ma_video ) : ?>
 						<?php /* Ozdoba, nie obsah — preto bez zvuku, bez ovládania a v slučke. */ ?>
-						<video class="phone__video" id="heroVideo" autoplay muted loop playsinline preload="metadata"
+						<video class="oko__video" id="heroVideo" autoplay muted loop playsinline preload="metadata"
 							<?php echo $poster ? 'poster="' . esc_url( $poster ) . '"' : ''; ?>>
 							<?php if ( $video ) : ?>
 								<source src="<?php echo esc_url( $video ); ?>" type="video/mp4">
@@ -54,13 +55,9 @@ $marquee = array_filter( array_map( 'trim', explode( ',', ideanet_opt( 'hero_mar
 								<source src="<?php echo esc_url( $webm ); ?>" type="video/webm">
 							<?php endif; ?>
 						</video>
-					<?php else : ?>
-						<span class="phone__bar"></span>
-						<span class="phone__play"></span>
 					<?php endif; ?>
-					<?php if ( ideanet_opt( 'hero_caption' ) ) : ?>
-						<span class="phone__caption"><?php echo esc_html( ideanet_opt( 'hero_caption' ) ); ?></span>
-					<?php endif; ?>
+					<span class="oko__zrenica"></span>
+					<span class="oko__lesk"></span>
 				</div>
 			</div>
 			<?php foreach ( $chips as $i => $chip ) : ?>

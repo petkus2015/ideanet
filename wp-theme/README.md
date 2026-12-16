@@ -29,7 +29,7 @@ zmažte v databáze možnosť `ideanet_seeded` a tému znovu aktivujte.
 Vzhľad → Prispôsobiť sa pri každom texte objaví modrá ceruzka. Kliknutím
 na ňu sa vľavo otvorí práve to pole — nemusíte ho v zozname hľadať.
 Funguje to pri nadpisoch, vetách, cenách, kontakte, formulári aj pri
-telefóne v úvode.
+oku v úvode.
 
 Videá, vizuály a ceny sú položky obsahu, nie texty — tie ceruzku nemajú.
 Keď ste prihlásený a pozeráte sa na web, máte ich v hornej lište pod
@@ -105,26 +105,37 @@ nastavíte cez *Poradie* v boxe Vlastnosti stránky.
   sa rozsah dohaduje.
 - **Zvýrazniť kartu** dá karte farebný rám. Zapnite ho najviac jednej.
 
-### Video v úvodnej obrazovke
+### Oko v úvodnej obrazovke
+
+Vpravo hore sa točí guľa z rovnobežiek a poludníkov, okolo rovníka jej
+beží krivka ako na osciloskope a v strede má dúhovku. Kreslí sa do
+jedného plátna priamo v prehliadači — nie je to obrázok ani video, takže
+neváži nič a nenačítava sa. Pozerá sa za kurzorom.
+
+Na mobile sa neukazuje vôbec (pod 860 px) — tam zaberal pravý blok celú
+prvú obrazovku a text odtláčal pod zlom.
+
+Komu má systém vypnuté animácie, tomu sa oko zastaví na jednej snímke.
+
+### Video v oku
 
 Prispôsobiť → IDEANET → **Úvodná obrazovka**. Dole sú tri polia:
-*Video v telefóne (MP4)*, nepovinný *WebM* a *Prvý obrázok videa*.
+*Video v oku (MP4)*, nepovinný *WebM* a *Prvý obrázok videa*.
 
-Nahrajte krátku vertikálnu slučku (9:16, pár sekúnd, bez zvuku —
-prehráva sa automaticky a stlmene). Kým je pole prázdne, v telefóne
-zostane animovaná obrazovka s tlačidlom, takže sa nič nepokazí.
+Video beží v dúhovke, orezané do kruhu — v strede je zrenica, takže je
+z neho vidieť prstenec okolo nej. Najlepšie fungujú zábery s pohybom
+a farbou, nie detail s textom. Krátka slučka, bez zvuku (prehráva sa
+automaticky a stlmene). Kým je pole prázdne, dúhovka zostane svietiaca,
+takže sa nič nepokazí.
 
 > **Dve miesta, kde sa to dá prehliadnuť.** Okno s médiami sa otvára na
 > záložke **Nahrať súbory**. Ak už video v knižnici máte, prepnite hore
 > na **Knižnica médií** — inak to vyzerá, že tam nič nie je. A po výbere
 > treba ešte hore kliknúť na **Zverejniť**, inak sa zmena neuloží.
 
-Telefón sa videu prispôsobí: video sedí hore v pomere **9:16**, celé
-a neorezané, a dole zostane voľný pás s popisom. Ak nahráte iný pomer
-(napríklad 16:9), oreže sa — do telefónu patrí vertikál.
-
-Komu má systém vypnuté animácie, tomu sa video nespustí a uvidí prvý
-obrázok. Preto sa oplatí ho vyplniť.
+Na pomere strán nezáleží, kruh si z videa vezme stred. Komu má systém
+vypnuté animácie, tomu sa video nespustí a uvidí prvý obrázok — preto sa
+oplatí ho vyplniť.
 
 ### Pridanie videa
 

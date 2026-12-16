@@ -1365,25 +1365,237 @@
 })();
 
 /* ═══════════════════════════════════════════════
-   TELEFÓN PODĽA VIDEA
-   Rám v úvode sa prispôsobí tomu, čo v ňom beží.
-   Pomer sa nedá napísať dopredu — video si vyberie
-   zákazník v Prispôsobiť a môže byť na výšku aj na
-   šírku.
+   OKO — 3D OSCILÁTOR V ÚVODE
+   Guľa z rovnobežiek a poludníkov, ktorej polomer
+   rozvlní súčet sínusov. V strede dúhovka, okolo
+   rovníka krivka ako na osciloskope. Kreslí to
+   jeden canvas, bez knižnice.
+
+   Pozerá sa za kurzorom: naklonenie je len zlomok
+   uhla k myši, nech to nepôsobí ako hračka.
    ═══════════════════════════════════════════════ */
 (() => {
   'use strict';
 
-  const video = document.querySelector('.phone__video');
-  if (!video) return;
-  const telefon = video.closest('.phone');
-  if (!telefon) return;
+  const plocha = document.querySelector('.oko__plocha');
+  if (!plocha || !plocha.getContext) return;
 
-  const nastav = () => {
-    if (!video.videoWidth || !video.videoHeight) return;
-    telefon.style.setProperty('--pomer', video.videoWidth + ' / ' + video.videoHeight);
+  const ctx = plocha.getContext('2d');
+  const oko = plocha.closest('.oko');
+  if (!ctx || !oko) return;
+
+  const tichy = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const ROVNOBEZKY = 13;   // vodorovné kružnice
+  const POLUDNIKY  = 20;   // zvislé oblúky
+  const KROK       = 72;   // bodov na jednu čiaru
+  const KAMERA     = 3.1;  // vzdialenosť oka v násobkoch polomeru
+
+  let W = 0, H = 0, R = 0;
+  /* Kľudový sklon: pri nule by sa rovník premietol do rovnej čiary
+     a z prstenca by nezostalo nič. */
+  const SKLON = 0.2;
+  let cielX = SKLON, cielY = 0, uholX = SKLON, uholY = 0.4;
+  let cas = 0, posledny = 0, beh = 0, vidno = true;
+
+  /* ── rozmery ─────────────────────────────── */
+  const rozmer = () => {
+    const r = plocha.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = r.width;
+    H = r.height;
+    plocha.width  = Math.round(W * dpr);
+    plocha.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = Math.min(W, H) * 0.42;
   };
 
-  if (video.readyState >= 1) nastav();
-  video.addEventListener('loadedmetadata', nastav);
+  /* ── jeden bod na guli ───────────────────── */
+  /* theta je od pólu k pólu, phi okolo osi. Vlna je súčet troch
+     sínusov s nesúdeliteľnými rýchlosťami, takže sa povrch nikdy
+     neopakuje rovnako. */
+  const bod = (theta, phi, t, amp) => {
+    const st = Math.sin(theta);
+
+    /* Vlnu tlmíme k pólom (× st), inak sa guľa roztiahne do kvapky. */
+    const vlna = st * (
+      0.022 * Math.sin(3 * theta + t * 1.70) +
+      0.018 * Math.sin(4 * phi   + t * 1.13) +
+      0.014 * Math.sin(7 * theta + 5 * phi - t * 2.31)
+    );
+
+    const r  = R * (1 + vlna * amp);
+    const x  = r * st * Math.cos(phi);
+    const y  = r * Math.cos(theta);
+    const z  = r * st * Math.sin(phi);
+
+    /* otočenie okolo zvislej osi, potom okolo vodorovnej */
+    const cy = Math.cos(uholY), sy = Math.sin(uholY);
+    const x2 =  x * cy + z * sy;
+    const z2 = -x * sy + z * cy;
+
+    const cx = Math.cos(uholX), sx = Math.sin(uholX);
+    const y2 = y * cx - z2 * sx;
+    const z3 = y * sx + z2 * cx;
+
+    const k = (KAMERA * R) / (KAMERA * R - z3);
+    return [ W / 2 + x2 * k, H / 2 + y2 * k, z3 ];
+  };
+
+  /* ── čiara dopredu a dozadu ──────────────── */
+  /* Kreslíme dvakrát: raz celú slabo, potom ešte raz len prednú
+     polovicu. Tým vznikne hĺbka bez toho, aby sa každý úsek
+     stroked zvlášť — to by bolo tisíc ťahov na snímku. */
+  const ciara = (body, farba, vpredu, vzadu, hrubka) => {
+    ctx.lineWidth = hrubka;
+
+    ctx.strokeStyle = farba + vzadu + ')';
+    ctx.beginPath();
+    for (let i = 0; i < body.length; i++) {
+      const p = body[i];
+      i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = farba + vpredu + ')';
+    ctx.beginPath();
+    let zdvihnuté = true;
+    for (let i = 0; i < body.length; i++) {
+      const p = body[i];
+      if (p[2] > 0) {
+        if (zdvihnuté) { ctx.moveTo(p[0], p[1]); zdvihnuté = false; }
+        else ctx.lineTo(p[0], p[1]);
+      } else {
+        zdvihnuté = true;
+      }
+    }
+    ctx.stroke();
+  };
+
+  /* ── jedna snímka ────────────────────────── */
+  const kresli = (t) => {
+    if (!R) return;
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineJoin = 'round';
+    ctx.lineCap  = 'round';
+
+    /* Dych: pomalá obálka, ktorá rozkýve povrch aj zrenicu. */
+    const dych = 0.5 + 0.5 * Math.sin(t * 0.55);
+    const amp  = 0.5 + 0.65 * dych;
+    oko.style.setProperty('--puls', (0.94 + 0.12 * dych).toFixed(3));
+
+    /* rovnobežky */
+    for (let i = 1; i < ROVNOBEZKY; i++) {
+      const theta = Math.PI * i / ROVNOBEZKY;
+      const body  = [];
+      for (let j = 0; j <= KROK; j++) {
+        body.push(bod(theta, 2 * Math.PI * j / KROK, t, amp));
+      }
+
+      /* od ružovej pri póloch k tyrkysovej na rovníku */
+      const k = Math.sin(theta);
+      const farba = 'rgba(' +
+        Math.round(255 - 213 * k) + ',' +
+        Math.round(45 + 167 * k) + ',' +
+        Math.round(148 + 82 * k) + ',';
+
+      ciara(body, farba, '.52', '.12', 1);
+    }
+
+    /* poludníky */
+    for (let i = 0; i < POLUDNIKY; i++) {
+      const phi  = 2 * Math.PI * i / POLUDNIKY;
+      const body = [];
+      for (let j = 0; j <= KROK; j++) {
+        body.push(bod(Math.PI * j / KROK, phi, t, amp));
+      }
+      ciara(body, 'rgba(154,163,199,', '.30', '.07', 1);
+    }
+
+    /* rovník ako krivka na osciloskope */
+    const vlna = [];
+    for (let j = 0; j <= 240; j++) {
+      const phi = 2 * Math.PI * j / 240;
+      const v   =
+        0.044 * Math.sin(9 * phi + t * 3.1) +
+        0.026 * Math.sin(17 * phi - t * 2.2) +
+        0.013 * Math.sin(29 * phi + t * 4.6);
+      const r  = R * (1 + v * (0.45 + 0.8 * dych));
+      const cy = Math.cos(uholY), sy = Math.sin(uholY);
+      const x  = r * Math.cos(phi), z = r * Math.sin(phi);
+      const x2 =  x * cy + z * sy;
+      const z2 = -x * sy + z * cy;
+      const cx = Math.cos(uholX), sx = Math.sin(uholX);
+      const y2 = -z2 * sx;
+      const z3 =  z2 * cx;
+      const k  = (KAMERA * R) / (KAMERA * R - z3);
+      vlna.push([ W / 2 + x2 * k, H / 2 + y2 * k, z3 ]);
+    }
+
+    ctx.shadowColor = 'rgba(255,45,148,.8)';
+    ctx.shadowBlur  = 14;
+    ciara(vlna, 'rgba(255,255,255,', '.92', '.18', 1.6);
+    ctx.shadowBlur  = 0;
+  };
+
+  /* ── beh ─────────────────────────────────── */
+  const snimka = (teraz) => {
+    beh = 0;
+    if (!vidno) return;
+
+    const delta = posledny ? Math.min((teraz - posledny) / 1000, 0.05) : 0;
+    posledny = teraz;
+    cas += delta;
+
+    /* pohľad sa k myši približuje, neskáče k nej */
+    uholY += (cielY - uholY) * 0.06 + delta * 0.14;
+    uholX += (cielX - uholX) * 0.06;
+
+    kresli(cas);
+    beh = requestAnimationFrame(snimka);
+  };
+
+  const spusti = () => {
+    if (beh || !vidno || tichy.matches) return;
+    posledny = 0;
+    beh = requestAnimationFrame(snimka);
+  };
+
+  const zastav = () => {
+    if (beh) cancelAnimationFrame(beh);
+    beh = 0;
+  };
+
+  /* ── obsluha ─────────────────────────────── */
+  addEventListener('resize', () => { rozmer(); if (!beh) kresli(cas); });
+
+  addEventListener('pointermove', (e) => {
+    const r = plocha.getBoundingClientRect();
+    if (!r.width) return;
+    const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth;
+    const dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+    cielY = Math.max(-0.5, Math.min(0.5, dx * 1.1));
+    cielX = SKLON + Math.max(-0.3, Math.min(0.3, dy * 0.9));
+  }, { passive: true });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((zaznamy) => {
+      vidno = zaznamy.some((z) => z.isIntersecting);
+      vidno ? spusti() : zastav();
+    }, { threshold: 0 }).observe(oko);
+  }
+
+  const start = () => {
+    rozmer();
+    if (tichy.matches) { uholY = 0.6; uholX = SKLON; kresli(0); return; }
+    spusti();
+  };
+
+  if (tichy.addEventListener) {
+    tichy.addEventListener('change', () => { zastav(); start(); });
+  }
+
+  start();
 })();
