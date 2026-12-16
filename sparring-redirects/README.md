@@ -21,18 +21,22 @@ Platí to aj pre staré subdomény `www.`, `cs.`, `playbook.` a `us.`: ich DNS m
 na nový server, inak Google dostane chybu namiesto 301/410.
 **DNS aj SSL certifikáty pre ne nechaj aspoň 12 mesiacov.**
 
-**Pozor na `sk.sparring.io`:** beží na tom istom WordPresse. Ak sa WordPress vypne
-skôr, ako bude SK web presunutý, zmizne aj SK web. Jeho DNS sa teraz nemení.
+**SK web sa sťahuje na `sparringlegal.sk`.** Každá adresa `sk.sparring.io/<cesta>` pôjde 301
+na `https://sparringlegal.sk/<cesta>` (rovnaká cesta), okrem `/krypto/` (410).
+Preto **nový SK web musí zachovať rovnaké URL** ako dnes (napr. `/o-nas/`, `/ceny/`, `/team-member/<meno>/`).
+Ak sa URL zmenia, pošli zoznam nových adries a pravidlá sa upravia.
+`sk.sparring.io` beží na tom istom WordPresse ako starý web: WordPress vypni až keď beží `sparringlegal.sk`.
+V Google Search Console použi pri SK webe nástroj „Zmena adresy“ (sk.sparring.io -> sparringlegal.sk).
 
 ## Inštalácia na bežnom webhostingu (FTP, Apache)
 
-1. V administrácii hostingu pridaj k webu rozcestníka subdomény `www`, `cs`, `playbook`, `us`
+1. V administrácii hostingu pridaj k webu rozcestníka subdomény `www`, `cs`, `playbook`, `us`, `sk`
    ako aliasy (musia ukazovať na ten istý priečinok) a zapni SSL pre všetky.
 2. Zapni „Vynútiť HTTPS“ (presmerovanie http na https), ak ho hosting ponúka.
 3. Cez FTP nahraj `.htaccess` do priečinka, kde je `index.html` / `index.php` rozcestníka.
    Ak tam už `.htaccess` je, vlož tento obsah na jeho začiatok.
    Ak je rozcestník na WordPresse, vymaž v súbore blok „Staré WordPress cesty“.
-4. Prepni DNS (`sparring.io`, `www`, `cs`, `playbook`, `us`) na tento hosting. `sk` nemeň.
+4. Prepni DNS (`sparring.io`, `www`, `cs`, `playbook`, `us`, `sk`) na tento hosting. `sk` až keď beží `sparringlegal.sk`.
 5. Skontroluj: `bash check-redirects.sh` (na počítači s bashom), alebo pár adries v prehliadači.
 
 Súbor sa v počítači nemusí zobraziť, lebo začína bodkou (skrytý súbor). Vo FTP programe
@@ -66,8 +70,8 @@ Skript:
 
 Spustiť ho znova je bezpečné (napr. po zmene pravidiel).
 
-**3. Prepnutie DNS:** `sparring.io`, `www`, `cs`, `playbook`, `us` → IP nového servera.
-`sk` nemeň. Počkaj, kým sa DNS rozšíri (`dig +short cs.sparring.io` ukáže novú IP).
+**3. Prepnutie DNS:** `sparring.io`, `www`, `cs`, `playbook`, `us`, `sk` → IP nového servera.
+`sk` prepni až keď beží `sparringlegal.sk`. Počkaj, kým sa DNS rozšíri (`dig +short cs.sparring.io` ukáže novú IP).
 
 **4. SSL pre staré subdomény** (až po prepnutí DNS, potrebuje `certbot`):
 
@@ -85,7 +89,7 @@ bash install.sh check
 ```
 
 Všetky riadky v `redirect-check-report.csv` musia byť `OK`.
-Potom v Google Search Console odošli sitemapu rozcestníka a SK webu.
+Potom v Google Search Console odošli sitemapu rozcestníka a `sparringlegal.sk`.
 
 **Vrátenie späť** (do stavu pred prvou inštaláciou):
 

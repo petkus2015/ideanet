@@ -20,7 +20,7 @@ BACKUP_ROOT="/var/backups/sparring-redirects"
 ACME="/var/www/sparring-acme"
 CERT_NAME="sparring-old-hosts"
 CERT_DIR="/etc/letsencrypt/live/$CERT_NAME"
-OLD_HOSTS="www.sparring.io cs.sparring.io playbook.sparring.io us.sparring.io"
+OLD_HOSTS="www.sparring.io cs.sparring.io playbook.sparring.io us.sparring.io sk.sparring.io"
 MARK_BEGIN="# sparring-redirects:begin"
 MARK_END="# sparring-redirects:end"
 
@@ -67,7 +67,7 @@ server {
 server {
     listen 443 ssl;
     $v6_443
-    server_name cs.sparring.io playbook.sparring.io us.sparring.io;
+    server_name cs.sparring.io playbook.sparring.io us.sparring.io sk.sparring.io;
     ssl_certificate     $CERT_DIR/fullchain.pem;
     ssl_certificate_key $CERT_DIR/privkey.pem;
     if (\$sp_redirect = "410") { return 410; }
@@ -197,7 +197,7 @@ do_install() {
   if [ -f "$CERT_DIR/fullchain.pem" ]; then
     echo "  Po prepnutí DNS spusti: bash install.sh check"
   else
-    echo "  Ďalší krok: prepni DNS (www, cs, playbook, us -> tento server), potom:"
+    echo "  Ďalší krok: prepni DNS (www, cs, playbook, us, sk -> tento server), potom:"
     echo "    sudo bash install.sh certs --email tvoj@email"
   fi
 }
