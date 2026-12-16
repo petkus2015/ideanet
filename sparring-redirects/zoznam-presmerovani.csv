@@ -1,8 +1,8 @@
 ﻿Web;Stará URL;Čo sa stane;Nová URL;Kam to vedie;Poznámka
 sparring.io;http://sparring.io/;301 presmerovanie;https://sparring.io/;nový rozcestník;najprv http -> https
 sparring.io;https://sparring.io/3division/;301 presmerovanie;https://www.sparring.legal/expertise/3division;existujúca stránka US webu (neoverené);
-sparring.io;https://sparring.io/about-us;301 presmerovanie;https://sparring.io/;nový rozcestník;
-sparring.io;https://sparring.io/about-us/;301 presmerovanie;https://sparring.io/;nový rozcestník;
+sparring.io;https://sparring.io/about-us;301 presmerovanie;https://www.sparring.legal/;existujúca stránka US webu (neoverené);
+sparring.io;https://sparring.io/about-us/;301 presmerovanie;https://www.sparring.legal/;existujúca stránka US webu (neoverené);
 sparring.io;https://sparring.io/addressing-ai-bias-a-guide-for-cee-ai-founders/;301 presmerovanie;https://sk.sparring.io/pravo-a-predpisy-o-ai/;existujúca stránka SK webu;
 sparring.io;https://sparring.io/ai-law-and-regulations/;301 presmerovanie;https://sk.sparring.io/pravo-a-predpisy-o-ai/;existujúca stránka SK webu;
 sparring.io;https://sparring.io/careers/;301 presmerovanie;https://sparring.io/;nový rozcestník;

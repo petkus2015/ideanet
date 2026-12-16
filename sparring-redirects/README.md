@@ -3,6 +3,7 @@
 | Súbor | Na čo slúži |
 |---|---|
 | `zoznam-presmerovani.csv` | Zoznam všetkých starých URL: čo sa s každou stane a kam povedie (otvorí sa v Exceli). |
+| `.htaccess` | Presmerovania pre bežný webhosting (Apache). Nahrá sa cez FTP, nič sa nespúšťa. Otestované: 464 URL, 0 chýb. |
 | `install.sh` | Inštalácia presmerovaní na server rozcestníka (nginx), vrátane testu, SSL, kontroly a vrátenia späť. |
 | `nginx-redirects.conf` | Samotné pravidlá (458 URL + záchranné pravidlá). Z neho čerpá `install.sh`. |
 | `check-redirects.sh` | Kontrola všetkých URL naživo po prepnutí DNS, výsledok v CSV. |
@@ -22,6 +23,20 @@ na nový server, inak Google dostane chybu namiesto 301/410.
 
 **Pozor na `sk.sparring.io`:** beží na tom istom WordPresse. Ak sa WordPress vypne
 skôr, ako bude SK web presunutý, zmizne aj SK web. Jeho DNS sa teraz nemení.
+
+## Inštalácia na bežnom webhostingu (FTP, Apache)
+
+1. V administrácii hostingu pridaj k webu rozcestníka subdomény `www`, `cs`, `playbook`, `us`
+   ako aliasy (musia ukazovať na ten istý priečinok) a zapni SSL pre všetky.
+2. Zapni „Vynútiť HTTPS“ (presmerovanie http na https), ak ho hosting ponúka.
+3. Cez FTP nahraj `.htaccess` do priečinka, kde je `index.html` / `index.php` rozcestníka.
+   Ak tam už `.htaccess` je, vlož tento obsah na jeho začiatok.
+   Ak je rozcestník na WordPresse, vymaž v súbore blok „Staré WordPress cesty“.
+4. Prepni DNS (`sparring.io`, `www`, `cs`, `playbook`, `us`) na tento hosting. `sk` nemeň.
+5. Skontroluj: `bash check-redirects.sh` (na počítači s bashom), alebo pár adries v prehliadači.
+
+Súbor sa v počítači nemusí zobraziť, lebo začína bodkou (skrytý súbor). Vo FTP programe
+zapni zobrazovanie skrytých súborov.
 
 ## Inštalácia (server rozcestníka s nginx)
 

@@ -2,7 +2,7 @@ source_url,target_url,status_code,preserve_query_string,include_subdomains,subpa
 sparring.io/team-member/marek-krizka/,https://sparring.legal/team/marek-krizka/,301,FALSE,FALSE,FALSE,FALSE
 cs.sparring.io/,https://sparring.io/,301,FALSE,FALSE,FALSE,FALSE
 sparring.io/team-member/marian-porvaznik-sr/,https://sk.sparring.io/team-member/marian-porvaznik-sr/,301,FALSE,FALSE,FALSE,FALSE
-sparring.io/about-us/,https://sparring.io/,301,FALSE,FALSE,FALSE,FALSE
+sparring.io/about-us/,https://www.sparring.legal/,301,FALSE,FALSE,FALSE,FALSE
 playbook.sparring.io/template/nda-non-disclosure-agreement/,https://sk.sparring.io/playbook/sablony/nda-non-disclosure-agreement/,301,FALSE,FALSE,FALSE,FALSE
 sparring.io/team-member/tatiana-pavelkova/,https://sk.sparring.io/team-member/tatiana-pavelkova/,301,FALSE,FALSE,FALSE,FALSE
 sparring.io/team-member/martin-repka/,https://sparring.legal/team/martin-repka/,301,FALSE,FALSE,FALSE,FALSE
