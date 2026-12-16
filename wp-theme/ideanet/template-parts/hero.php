@@ -7,7 +7,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$chips   = array_slice( ideanet_lines( 'hero_chips' ), 0, 6 );
 $video   = ideanet_opt( 'hero_video' );
 $webm    = ideanet_opt( 'hero_webm' );
 $poster  = ideanet_opt( 'hero_poster' );
@@ -40,13 +39,13 @@ $marquee = array_filter( array_map( 'trim', explode( ',', ideanet_opt( 'hero_mar
 		</div>
 
 		<div class="hero__visual reveal" aria-hidden="true">
-			<?php /* Oko namiesto telefónu: guľu kreslí canvas v app.js, video je dúhovkou. */ ?>
-			<div class="oko<?php echo $ma_video ? ' oko--video' : ''; ?>">
-				<canvas class="oko__plocha"></canvas>
-				<div class="oko__duhovka">
+			<?php /* Oscilátor: prstence kreslí plátno v app.js, video je jadrom. */ ?>
+			<div class="osc<?php echo $ma_video ? ' osc--video' : ''; ?>">
+				<canvas class="osc__plocha"></canvas>
+				<span class="osc__jadro">
 					<?php if ( $ma_video ) : ?>
 						<?php /* Ozdoba, nie obsah — preto bez zvuku, bez ovládania a v slučke. */ ?>
-						<video class="oko__video" id="heroVideo" autoplay muted loop playsinline preload="metadata"
+						<video class="osc__video" id="heroVideo" autoplay muted loop playsinline preload="metadata"
 							<?php echo $poster ? 'poster="' . esc_url( $poster ) . '"' : ''; ?>>
 							<?php if ( $video ) : ?>
 								<source src="<?php echo esc_url( $video ); ?>" type="video/mp4">
@@ -56,13 +55,8 @@ $marquee = array_filter( array_map( 'trim', explode( ',', ideanet_opt( 'hero_mar
 							<?php endif; ?>
 						</video>
 					<?php endif; ?>
-					<span class="oko__zrenica"></span>
-					<span class="oko__lesk"></span>
-				</div>
+				</span>
 			</div>
-			<?php foreach ( $chips as $i => $chip ) : ?>
-				<span class="chip chip--<?php echo (int) ( $i + 1 ); ?>"><?php echo esc_html( $chip ); ?></span>
-			<?php endforeach; ?>
 		</div>
 	</div>
 

@@ -1528,38 +1528,88 @@
 })();
 
 /* ═══════════════════════════════════════════════
-   OKO — 3D OSCILÁTOR V ÚVODE
-   Guľa z rovnobežiek a poludníkov, ktorej polomer
-   rozvlní súčet sínusov. V strede dúhovka, okolo
-   rovníka krivka ako na osciloskope. Kreslí to
-   jeden canvas, bez knižnice.
+   OSCILÁTOR V ÚVODE
+   Tri prstence v priestore, ktoré sa vlnia, akoby
+   počuli zvuk. Výchylku nedáva jeden sínus — to by
+   bolo pravidelné ako metronóm —, ale šesť vĺn
+   s nesúdeliteľnými rýchlosťami, ktorými hýbe
+   obálka s náhodnými nárazmi: rýchly nábeh, pomalé
+   doznievanie, ako slabiky v reči. Preto sa to
+   nikdy neopakuje rovnako.
 
-   Pozerá sa za kurzorom: naklonenie je len zlomok
-   uhla k myši, nech to nepôsobí ako hračka.
+   Kreslí sa do plátna, bez knižnice a bez zvuku —
+   mikrofón nikto nepotrebuje, ide o dojem.
    ═══════════════════════════════════════════════ */
 (() => {
   'use strict';
 
-  const plocha = document.querySelector('.oko__plocha');
+  const plocha = document.querySelector('.osc__plocha');
   if (!plocha || !plocha.getContext) return;
 
   const ctx = plocha.getContext('2d');
-  const oko = plocha.closest('.oko');
-  if (!ctx || !oko) return;
+  const osc = plocha.closest('.osc');
+  if (!ctx || !osc) return;
 
   const tichy = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const ROVNOBEZKY = 13;   // vodorovné kružnice
-  const POLUDNIKY  = 20;   // zvislé oblúky
-  const KROK       = 72;   // bodov na jednu čiaru
-  const KAMERA     = 3.1;  // vzdialenosť oka v násobkoch polomeru
+  const KROK   = 180;  // bodov na prstenec
+  const KAMERA = 14;   // vzdialenosť oka v násobkoch polomeru — takmer
+                       // bez perspektívy, inak sa prstenec posunie nadol
 
   let W = 0, H = 0, R = 0;
-  /* Kľudový sklon: pri nule by sa rovník premietol do rovnej čiary
-     a z prstenca by nezostalo nič. */
-  const SKLON = 0.2;
-  let cielX = SKLON, cielY = 0, uholX = SKLON, uholY = 0.4;
   let cas = 0, posledny = 0, beh = 0, vidno = true;
+
+  /* ── obálka „zvuku“ ──────────────────────── */
+  /* hlasitost ide hore skokom a dolu pomaly; do ďalšieho nárazu
+     ostáva náhodný čas, takže rytmus nie je pravidelný. */
+  let hlasitost = 0, cielHlasitost = 0.4, doNarazu = 0.25;
+
+  /* Šesť vĺn okolo prstenca. Celé číslo je počet hrbov, rýchlosť
+     dáva, ako rýchlo sa vlna točí dookola. */
+  const VLNY = [
+    { n: 4,  a: 0, cielA: 0.5, v:  0.21, f: 0 },
+    { n: 7,  a: 0, cielA: 0.4, v: -0.33, f: 1.3 },
+    { n: 11, a: 0, cielA: 0.3, v:  0.47, f: 2.1 },
+    { n: 16, a: 0, cielA: 0.2, v: -0.62, f: 0.7 },
+    { n: 23, a: 0, cielA: 0.1, v:  0.85, f: 3.4 },
+    { n: 31, a: 0, cielA: 0.1, v: -1.10, f: 5.2 },
+  ];
+
+  const naraz = () => {
+    cielHlasitost = 0.3 + Math.random() * 0.7;
+    doNarazu = 0.1 + Math.random() * 0.45;
+
+    /* Nové rozloženie: raz prevážia pomalé vlny, inokedy drobné. */
+    const sklon = Math.random();
+    for (let i = 0; i < VLNY.length; i++) {
+      const v = VLNY[i];
+      v.cielA = (0.15 + Math.random()) * Math.pow(sklon + 0.25, i * 0.45) / (1 + i * 0.5);
+    }
+  };
+
+  const posunObalku = (d) => {
+    doNarazu -= d;
+    if (doNarazu <= 0) naraz();
+
+    /* nábeh rýchlo, doznievanie pomaly */
+    const k = cielHlasitost > hlasitost ? 1 - Math.pow(0.02, d) : 1 - Math.pow(0.35, d);
+    hlasitost += (cielHlasitost - hlasitost) * k;
+    cielHlasitost *= 1 - Math.min(d * 1.6, 0.9);
+
+    for (const v of VLNY) {
+      v.a += (v.cielA - v.a) * (1 - Math.pow(0.08, d));
+      v.f += v.v * d;
+    }
+  };
+
+  /* Výchylka na danom mieste prstenca, −1 až +1. Delíme súčtom
+     amplitúd, inak by sa vlny sčítali a z kruhu by bola kaňka. */
+  let sucet = 1;
+  const vychylka = (phi) => {
+    let s = 0;
+    for (const v of VLNY) s += v.a * Math.sin(v.n * phi + v.f);
+    return (s / sucet) * hlasitost;
+  };
 
   /* ── rozmery ─────────────────────────────── */
   const rozmer = () => {
@@ -1572,45 +1622,40 @@
     plocha.width  = Math.round(W * dpr);
     plocha.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    R = Math.min(W, H) * 0.42;
+    R = Math.min(W, H) * 0.38;
   };
 
-  /* ── jeden bod na guli ───────────────────── */
-  /* theta je od pólu k pólu, phi okolo osi. Vlna je súčet troch
-     sínusov s nesúdeliteľnými rýchlosťami, takže sa povrch nikdy
-     neopakuje rovnako. */
-  const bod = (theta, phi, t, amp) => {
-    const st = Math.sin(theta);
+  /* ── jeden prstenec ──────────────────────── */
+  /* Kružnica stojí čelom k divákovi; sklon ju preklopí dopredu
+     a nato otočí doľava. Oba uhly sa pomaly menia, takže prstenec
+     neustále mení pohľad bez toho, aby sa krútil dokola. */
+  const prstenec = (polomer, sklon, nato, amp, posun) => {
+    const body = [];
+    const cs = Math.cos(sklon), ss = Math.sin(sklon);
+    const cn = Math.cos(nato),  sn = Math.sin(nato);
 
-    /* Vlnu tlmíme k pólom (× st), inak sa guľa roztiahne do kvapky. */
-    const vlna = st * (
-      0.022 * Math.sin(3 * theta + t * 1.70) +
-      0.018 * Math.sin(4 * phi   + t * 1.13) +
-      0.014 * Math.sin(7 * theta + 5 * phi - t * 2.31)
-    );
+    for (let j = 0; j <= KROK; j++) {
+      const phi = 2 * Math.PI * j / KROK;
+      const r   = polomer * (1 + vychylka(phi + posun) * amp);
 
-    const r  = R * (1 + vlna * amp);
-    const x  = r * st * Math.cos(phi);
-    const y  = r * Math.cos(theta);
-    const z  = r * st * Math.sin(phi);
+      const x0 = r * Math.cos(phi);
+      const y0 = r * Math.sin(phi);
 
-    /* otočenie okolo zvislej osi, potom okolo vodorovnej */
-    const cy = Math.cos(uholY), sy = Math.sin(uholY);
-    const x2 =  x * cy + z * sy;
-    const z2 = -x * sy + z * cy;
+      const y1 = y0 * cs;
+      const z1 = y0 * ss;
 
-    const cx = Math.cos(uholX), sx = Math.sin(uholX);
-    const y2 = y * cx - z2 * sx;
-    const z3 = y * sx + z2 * cx;
+      const x2 =  x0 * cn + z1 * sn;
+      const z2 = -x0 * sn + z1 * cn;
 
-    const k = (KAMERA * R) / (KAMERA * R - z3);
-    return [ W / 2 + x2 * k, H / 2 + y2 * k, z3 ];
+      const k = (KAMERA * R) / (KAMERA * R - z2);
+      body.push([ W / 2 + x2 * k, H / 2 + y1 * k, z2 ]);
+    }
+    return body;
   };
 
   /* ── čiara dopredu a dozadu ──────────────── */
-  /* Kreslíme dvakrát: raz celú slabo, potom ešte raz len prednú
-     polovicu. Tým vznikne hĺbka bez toho, aby sa každý úsek
-     stroked zvlášť — to by bolo tisíc ťahov na snímku. */
+  /* Dva ťahy namiesto tisíca: raz celá slabo, potom len predná
+     polovica jasno. Tým vznikne hĺbka za zlomok ceny. */
   const ciara = (body, farba, vpredu, vzadu, hrubka) => {
     ctx.lineWidth = hrubka;
 
@@ -1644,63 +1689,29 @@
     ctx.lineJoin = 'round';
     ctx.lineCap  = 'round';
 
-    /* Dych: pomalá obálka, ktorá rozkýve povrch aj zrenicu. */
-    const dych = 0.5 + 0.5 * Math.sin(t * 0.55);
-    const amp  = 0.5 + 0.65 * dych;
-    oko.style.setProperty('--puls', (0.94 + 0.12 * dych).toFixed(3));
+    osc.style.setProperty('--hlas', (0.88 + 0.26 * hlasitost).toFixed(3));
 
-    /* rovnobežky */
-    for (let i = 1; i < ROVNOBEZKY; i++) {
-      const theta = Math.PI * i / ROVNOBEZKY;
-      const body  = [];
-      for (let j = 0; j <= KROK; j++) {
-        body.push(bod(theta, 2 * Math.PI * j / KROK, t, amp));
-      }
+    sucet = 0;
+    for (const v of VLNY) sucet += v.a;
+    sucet = Math.max(sucet, 0.001);
 
-      /* od ružovej pri póloch k tyrkysovej na rovníku */
-      const k = Math.sin(theta);
-      const farba = 'rgba(' +
-        Math.round(255 - 213 * k) + ',' +
-        Math.round(45 + 167 * k) + ',' +
-        Math.round(148 + 82 * k) + ',';
+    /* najskôr tie vzadu, nakoniec hlavný */
+    ctx.shadowColor = 'rgba(110,60,255,.6)';
+    ctx.shadowBlur  = 10;
+    ciara(prstenec(R * 1.22, 0.30 + 0.16 * Math.sin(t * 0.11), -0.55 + 0.22 * Math.sin(t * 0.09), 0.09, 2.2),
+      'rgba(154,120,255,', '.45', '.12', 1);
 
-      ciara(body, farba, '.52', '.12', 1);
-    }
+    ctx.shadowColor = 'rgba(42,212,230,.65)';
+    ctx.shadowBlur  = 12;
+    ciara(prstenec(R * 0.78, -0.72 + 0.20 * Math.sin(t * 0.23), 0.62 + 0.28 * Math.sin(t * 0.17), 0.14, 1.1),
+      'rgba(42,212,230,', '.72', '.16', 1.3);
 
-    /* poludníky */
-    for (let i = 0; i < POLUDNIKY; i++) {
-      const phi  = 2 * Math.PI * i / POLUDNIKY;
-      const body = [];
-      for (let j = 0; j <= KROK; j++) {
-        body.push(bod(Math.PI * j / KROK, phi, t, amp));
-      }
-      ciara(body, 'rgba(154,163,199,', '.30', '.07', 1);
-    }
+    ctx.shadowColor = 'rgba(255,45,148,.85)';
+    ctx.shadowBlur  = 18;
+    ciara(prstenec(R * 1.00, 0.52 + 0.18 * Math.sin(t * 0.19), 0.26 * Math.sin(t * 0.13), 0.12, 0),
+      'rgba(255,255,255,', '.95', '.20', 2);
 
-    /* rovník ako krivka na osciloskope */
-    const vlna = [];
-    for (let j = 0; j <= 240; j++) {
-      const phi = 2 * Math.PI * j / 240;
-      const v   =
-        0.044 * Math.sin(9 * phi + t * 3.1) +
-        0.026 * Math.sin(17 * phi - t * 2.2) +
-        0.013 * Math.sin(29 * phi + t * 4.6);
-      const r  = R * (1 + v * (0.45 + 0.8 * dych));
-      const cy = Math.cos(uholY), sy = Math.sin(uholY);
-      const x  = r * Math.cos(phi), z = r * Math.sin(phi);
-      const x2 =  x * cy + z * sy;
-      const z2 = -x * sy + z * cy;
-      const cx = Math.cos(uholX), sx = Math.sin(uholX);
-      const y2 = -z2 * sx;
-      const z3 =  z2 * cx;
-      const k  = (KAMERA * R) / (KAMERA * R - z3);
-      vlna.push([ W / 2 + x2 * k, H / 2 + y2 * k, z3 ]);
-    }
-
-    ctx.shadowColor = 'rgba(255,45,148,.8)';
-    ctx.shadowBlur  = 14;
-    ciara(vlna, 'rgba(255,255,255,', '.92', '.18', 1.6);
-    ctx.shadowBlur  = 0;
+    ctx.shadowBlur = 0;
   };
 
   /* ── beh ─────────────────────────────────── */
@@ -1708,14 +1719,11 @@
     beh = 0;
     if (!vidno) return;
 
-    const delta = posledny ? Math.min((teraz - posledny) / 1000, 0.05) : 0;
+    const delta = posledny ? Math.min((teraz - posledny) / 1000, 0.05) : 0.016;
     posledny = teraz;
     cas += delta;
 
-    /* pohľad sa k myši približuje, neskáče k nej */
-    uholY += (cielY - uholY) * 0.06 + delta * 0.14;
-    uholX += (cielX - uholX) * 0.06;
-
+    posunObalku(delta);
     kresli(cas);
     beh = requestAnimationFrame(snimka);
   };
@@ -1734,25 +1742,23 @@
   /* ── obsluha ─────────────────────────────── */
   addEventListener('resize', () => { rozmer(); if (!beh) kresli(cas); });
 
-  addEventListener('pointermove', (e) => {
-    const r = plocha.getBoundingClientRect();
-    if (!r.width) return;
-    const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth;
-    const dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
-    cielY = Math.max(-0.5, Math.min(0.5, dx * 1.1));
-    cielX = SKLON + Math.max(-0.3, Math.min(0.3, dy * 0.9));
-  }, { passive: true });
-
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((zaznamy) => {
       vidno = zaznamy.some((z) => z.isIntersecting);
       vidno ? spusti() : zastav();
-    }, { threshold: 0 }).observe(oko);
+    }, { threshold: 0 }).observe(osc);
   }
 
   const start = () => {
     rozmer();
-    if (tichy.matches) { uholY = 0.6; uholX = SKLON; kresli(0); return; }
+    if (tichy.matches) {
+      /* jedna pokojná snímka, bez náhody */
+      hlasitost = 0.5;
+      for (let i = 0; i < VLNY.length; i++) VLNY[i].a = VLNY[i].cielA;
+      kresli(0);
+      return;
+    }
+    naraz();
     spusti();
   };
 

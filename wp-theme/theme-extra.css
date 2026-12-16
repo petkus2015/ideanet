@@ -73,10 +73,10 @@
 .comment-respond .comment-form-cookies-consent{display:flex;gap:.5rem;align-items:flex-start}
 .comment-respond .comment-form-cookies-consent label{margin:0}
 
-/* ── video v oku na úvodnej obrazovke ───────
-   Guľu aj dúhovku rieši spoločné CSS (.oko, .oko__duhovka,
-   .oko__video) — tento súbor sa pripája za neho, takže sem patrí
-   len to, čo platí výhradne pre WordPress.
+/* ── video v jadre oscilátora ───────────────
+   Prstence aj jadro rieši spoločné CSS (.osc, .osc__jadro,
+   .osc__video) — tento súbor sa pripája za neho, takže sem patrí len
+   to, čo platí výhradne pre WordPress.
 
-   Keď je dúhovkou video, vnútorná žiara ho prekrývala — stíšime ju. */
-.oko--video .oko__duhovka{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 52px -6px rgba(255,45,148,.8),inset 0 0 22px rgba(0,0,0,.65)}
+   Keď je v jadre video, ružová výplň pod ním netreba. */
+.osc--video .osc__jadro{background:#05060f;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 70px -6px rgba(255,45,148,.85)}

@@ -8,6 +8,18 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.36.0
+
+- **Oko bolo priveľmi oko.** Namiesto gule s dúhovkou sa v úvode vlnia
+  tri prstence okolo svietiaceho jadra — akoby počuli zvuk.
+- Vlnenie je **nepravidelné**: nie jeden sínus, ale šesť vĺn
+  s nesúdeliteľnými rýchlosťami, ktorými hýbe obálka s náhodnými
+  nárazmi — rýchly nábeh, pomalé doznievanie, ako slabiky v reči.
+  Nikdy sa to neopakuje rovnako. Mikrofón sa nepoužíva, ide o dojem.
+- **Štítky okolo (9:16, Titulky, Hudba…) sú preč**, aj pole
+  *Štítky okolo oka* v Prispôsobiť. Úvod je tým pokojnejší.
+- Video z úvodu beží ďalej, teraz v jadre uprostred prstencov.
+
 ## 1.35.0
 
 - **Namiesto telefónu je v úvode oko.** Guľa z rovnobežiek a poludníkov,

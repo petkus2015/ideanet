@@ -45,7 +45,6 @@ function ideanet_defaults() {
 		'hero_cta1_url'   => '#cennik',
 		'hero_cta2'       => 'Pozrieť tvorbu',
 		'hero_cta2_url'   => '#portfolio',
-		'hero_chips'      => "9:16 / 16:9\nTitulky\nSame-day alebo do 24 h\nHudba\nEfekty FX, SFX & AI FX\nThumbnail",
 		'hero_video'      => '',
 		'hero_webm'       => '',
 		'hero_poster'     => '',

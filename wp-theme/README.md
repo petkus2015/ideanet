@@ -29,7 +29,7 @@ zmažte v databáze možnosť `ideanet_seeded` a tému znovu aktivujte.
 Vzhľad → Prispôsobiť sa pri každom texte objaví modrá ceruzka. Kliknutím
 na ňu sa vľavo otvorí práve to pole — nemusíte ho v zozname hľadať.
 Funguje to pri nadpisoch, vetách, cenách, kontakte, formulári aj pri
-oku v úvode.
+oscilátore v úvode.
 
 Videá, vizuály a ceny sú položky obsahu, nie texty — tie ceruzku nemajú.
 Keď ste prihlásený a pozeráte sa na web, máte ich v hornej lište pod
@@ -105,28 +105,34 @@ nastavíte cez *Poradie* v boxe Vlastnosti stránky.
   sa rozsah dohaduje.
 - **Zvýrazniť kartu** dá karte farebný rám. Zapnite ho najviac jednej.
 
-### Oko v úvodnej obrazovke
+### Oscilátor v úvodnej obrazovke
 
-Vpravo hore sa točí guľa z rovnobežiek a poludníkov, okolo rovníka jej
-beží krivka ako na osciloskope a v strede má dúhovku. Kreslí sa do
-jedného plátna priamo v prehliadači — nie je to obrázok ani video, takže
-neváži nič a nenačítava sa. Pozerá sa za kurzorom.
+Vpravo sa vlnia tri prstence okolo svietiaceho jadra — akoby počuli
+zvuk. Výchylku nedáva jeden sínus, to by bolo pravidelné ako metronóm:
+je to šesť vĺn s nesúdeliteľnými rýchlosťami, ktorými hýbe obálka
+s náhodnými nárazmi — rýchly nábeh, pomalé doznievanie, ako slabiky
+v reči. Preto sa to nikdy neopakuje rovnako.
+
+Kreslí sa do jedného plátna priamo v prehliadači — nie je to obrázok
+ani video, takže neváži nič a nenačítava sa. Žiadny mikrofón sa
+nepoužíva a o nič sa neprosí; ide o dojem, nie o skutočný zvuk.
 
 Na mobile sa neukazuje vôbec (pod 860 px) — tam zaberal pravý blok celú
-prvú obrazovku a text odtláčal pod zlom.
+prvú obrazovku a text odtláčal pod zlom. Komu má systém vypnuté
+animácie, tomu sa prstence zastavia na jednej pokojnej snímke.
 
-Komu má systém vypnuté animácie, tomu sa oko zastaví na jednej snímke.
+Nastavovať sa na ňom nedá nič, je to ozdoba. Jediné, čo doň vstupuje,
+je video v jadre.
 
-### Video v oku
+### Video v jadre oscilátora
 
 Prispôsobiť → IDEANET → **Úvodná obrazovka**. Dole sú tri polia:
 *Video v oku (MP4)*, nepovinný *WebM* a *Prvý obrázok videa*.
 
-Video beží v dúhovke, orezané do kruhu — v strede je zrenica, takže je
-z neho vidieť prstenec okolo nej. Najlepšie fungujú zábery s pohybom
-a farbou, nie detail s textom. Krátka slučka, bez zvuku (prehráva sa
-automaticky a stlmene). Kým je pole prázdne, dúhovka zostane svietiaca,
-takže sa nič nepokazí.
+Video beží v jadre uprostred prstencov, orezané do kruhu. Kruh je malý,
+takže tam fungujú zábery s pohybom a farbou, nie detail s textom. Krátka
+slučka, bez zvuku (prehráva sa automaticky a stlmene). Kým je pole
+prázdne, jadro zostane svietiace, takže sa nič nepokazí.
 
 > **Dve miesta, kde sa to dá prehliadnuť.** Okno s médiami sa otvára na
 > záložke **Nahrať súbory**. Ak už video v knižnici máte, prepnite hore

@@ -4,7 +4,7 @@ Theme URI: https://github.com/petkus2015/ideanet
 Author: Peter Miškus
 Author URI: https://ideanet.sk
 Description: Téma pre videotvorcu — vertikálne Reels, vizuály a identita, cenník s tromi pohľadmi, interaktívna kalkulačka a formulár na dopyt. Celý obsah, menu, videá, obrázky, texty aj ceny sa upravujú vo WordPresse, bez zásahu do kódu a bez ďalších pluginov.
-Version: 1.35.0
+Version: 1.36.0
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -315,7 +315,7 @@ body.is-menu .nav.is-away{transform:none}
   .mobile-menu,.mobile-menu nav a,.mobile-menu__foot{animation:none;opacity:1;transform:none}
   /* Ozdoby v úvode sa hýbu donekonečna — kto si pohyb vypol, nemá ho
      mať ani tu. */
-  .oko,.chip,.marquee__track{animation:none}
+  .osc,.marquee__track{animation:none}
 }
 
 /* ── tlačidlá ────────────────────────────── */
@@ -395,67 +395,40 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 .hero__cta{display:flex;flex-wrap:wrap;gap:.8rem;margin:2rem 0 2.6rem}
 
 .hero__visual{position:relative;display:grid;place-items:center;min-height:min(62vh,540px)}
-/* ── oko: 3D oscilátor v úvode ────────────
-   Namiesto obrázka telefónu. Guľa z rovnobežiek a poludníkov sa
-   kreslí do canvasu (app.js), tu je len jej miesto, dúhovka
-   v strede a žiara pod ňou. */
-.oko{
-  position:relative;width:min(420px,32vw);aspect-ratio:1;
+/* ── oscilátor v úvode ────────────────────
+   Tri prstence v priestore, ktoré sa vlnia, akoby počuli zvuk.
+   Kreslí ich plátno (app.js), tu je len ich miesto, jadro v strede
+   a žiara pod nimi. --hlas dáva app.js podľa hlasitosti. */
+.osc{
+  position:relative;width:min(440px,34vw);aspect-ratio:1;
   display:grid;place-items:center;
-  animation:vznasanie 11s ease-in-out infinite;
+  animation:vznasanie 13s ease-in-out infinite;
 }
-.oko::before{
-  content:"";position:absolute;inset:14%;border-radius:50%;z-index:0;
-  background:radial-gradient(circle,rgba(255,45,148,.3),rgba(110,60,255,.14) 45%,transparent 70%);
-  filter:blur(26px);
+.osc::before{
+  content:"";position:absolute;inset:12%;border-radius:50%;z-index:0;
+  background:radial-gradient(circle,rgba(255,45,148,.26),rgba(110,60,255,.13) 48%,transparent 72%);
+  filter:blur(30px);transform:scale(var(--hlas,1));
 }
-.oko__plocha{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+/* Žiara jadra je vlastná vrstva, nie tieň prvku — tieň sa kreslí až
+   za jeho okrajom a na priehľadnom kruhu z neho vznikne tmavý prstenec. */
+.osc::after{
+  content:"";position:absolute;inset:34%;border-radius:50%;z-index:0;
+  background:radial-gradient(circle,rgba(255,45,148,.85),rgba(255,45,148,.25) 42%,transparent 66%);
+  filter:blur(16px);transform:scale(var(--hlas,1));
+}
+.osc__plocha{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
 
-/* Dúhovka dýcha s povrchom gule — mieru dáva --puls z app.js. */
-.oko__duhovka{
-  position:relative;z-index:2;width:30%;aspect-ratio:1;border-radius:50%;overflow:hidden;
-  background:radial-gradient(circle at 34% 28%,#7a53ff,#2a1b6b 48%,#05060f 100%);
-  box-shadow:
-    0 0 0 1px rgba(255,255,255,.14),
-    0 0 52px -6px rgba(255,45,148,.8),
-    inset 0 0 30px rgba(0,0,0,.92);
-  transform:scale(var(--puls,1));
+/* Jadro dýcha s prstencami. Keď je v ňom video, orezané je do kruhu. */
+.osc__jadro{
+  position:relative;z-index:2;display:block;width:19%;aspect-ratio:1;border-radius:50%;overflow:hidden;
+  /* Bez videa je to zdroj svetla, nie guľa — preto sa výplň stratí
+     ešte pred okrajom a žiadny ostrý okraj nevznikne. */
+  background:radial-gradient(circle,#fff 0%,#ffa8d6 22%,rgba(236,46,146,.62) 46%,rgba(150,32,126,.22) 68%,transparent 84%);
+  transform:scale(var(--hlas,1));
 }
-/* Vlákna dúhovky — lúče od zrenice k okraju. */
-.oko__duhovka::after{
-  content:"";position:absolute;inset:0;border-radius:50%;z-index:1;
-  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.12) 0deg 2deg,transparent 2deg 6deg);
-  mask:radial-gradient(circle,transparent 30%,#000 44%,#000 86%,transparent 96%);
-  -webkit-mask:radial-gradient(circle,transparent 30%,#000 44%,#000 86%,transparent 96%);
-  mix-blend-mode:screen;opacity:.75;
-}
-.oko__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-/* Zrenica je dierou do videa, preto až nad ním. */
-.oko__zrenica{
-  position:absolute;inset:0;margin:auto;z-index:2;width:38%;height:38%;border-radius:50%;
-  background:#04050c;box-shadow:0 0 20px 7px rgba(4,5,12,.9);
-}
-.oko__lesk{
-  position:absolute;z-index:3;top:14%;left:18%;width:26%;height:26%;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,0) 68%);
-}
+.osc__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 @keyframes vznasanie{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 
-
-.chip{
-  position:absolute;padding:.5rem .85rem;border-radius:999px;font-size:.78rem;font-weight:600;
-  background:rgba(10,14,35,.82);border:1px solid var(--line-2);backdrop-filter:blur(10px);
-  box-shadow:0 12px 30px -14px #000;animation:bob 6s ease-in-out infinite;
-}
-/* šesť štítkov okolo telefónu — tri vľavo, tri vpravo, každý vo vlastnom
-   vodorovnom pásme, nech sa pri poskakovaní nestretnú */
-.chip--1{top:3%;left:-2%;color:#fff}
-.chip--2{top:19%;right:-4%;border-color:rgba(255,45,148,.45);color:#ffd7ea;animation-delay:-1s}
-.chip--5{top:37%;left:-8%;animation-delay:-2s}
-.chip--4{top:53%;right:-7%;animation-delay:-3s}
-.chip--6{bottom:26%;right:-1%;animation-delay:-4s}
-.chip--3{bottom:9%;left:2%;animation-delay:-5s}
-@keyframes bob{50%{transform:translateY(-12px)}}
 
 .marquee{border-block:1px solid var(--line);overflow:hidden;background:rgba(5,7,20,.5);padding-block:.85rem}
 .marquee__track{display:flex;align-items:center;gap:2rem;width:max-content;animation:scroll 34s linear infinite;font-family:var(--display);font-size:clamp(.95rem,1.6vw,1.15rem);letter-spacing:.02em;color:var(--muted)}
@@ -1551,13 +1524,8 @@ body.is-locked{overflow:hidden}
 /* ═══ RESPONZÍVNE ═══════════════════════════ */
 @media (max-width:1024px){
   .hero__inner{grid-template-columns:1fr;text-align:left}
-  /* Oko je štvorec, nie telefón na výšku — bez vlastnej výšky by sa
-     štítky okolo neho stlačili na seba. */
-  .hero__visual{order:-1;min-height:430px;margin-bottom:1rem}
-  .oko{width:min(320px,62vw)}
-  .chip--1{left:2%}
-  .chip--2,.chip--4,.chip--6{right:2%}
-  .chip--5{left:2%}
+  .hero__visual{order:-1;min-height:auto;margin-bottom:1rem}
+  .osc{width:min(330px,64vw)}
   .contact{grid-template-columns:1fr}
 }
 @media (max-width:900px){
@@ -1579,16 +1547,6 @@ body.is-locked{overflow:hidden}
   .web__meta,.set__meta{padding:2rem 1rem .9rem}
 }
 @media (max-width:560px){
-  /* Na úzkom displeji je telefón nízky a štítky sú dlhé, takže
-     rozhadzovanie do rohov nestačí — rozložíme ich do štyroch
-     vodorovných pásiem a striedavo doľava a doprava. */
-  .chip{font-size:.72rem;padding:.42rem .7rem}
-  .chip--1{top:0%;bottom:auto;left:2%;right:auto}
-  .chip--2{top:13%;bottom:auto;right:2%;left:auto}
-  .chip--5{top:26%;bottom:auto;left:2%;right:auto}
-  .chip--4{top:39%;bottom:auto;right:2%;left:auto}
-  .chip--6{top:52%;bottom:auto;left:2%;right:auto}
-  .chip--3{top:65%;bottom:auto;right:2%;left:auto}
   .tabs__btn{padding:.6rem .9rem;font-size:.88rem}
   .tabs__btn span{display:none}
   .tier{align-items:flex-start}
@@ -1689,10 +1647,10 @@ body.is-locked{overflow:hidden}
 .comment-respond .comment-form-cookies-consent{display:flex;gap:.5rem;align-items:flex-start}
 .comment-respond .comment-form-cookies-consent label{margin:0}
 
-/* ── video v oku na úvodnej obrazovke ───────
-   Guľu aj dúhovku rieši spoločné CSS (.oko, .oko__duhovka,
-   .oko__video) — tento súbor sa pripája za neho, takže sem patrí
-   len to, čo platí výhradne pre WordPress.
+/* ── video v jadre oscilátora ───────────────
+   Prstence aj jadro rieši spoločné CSS (.osc, .osc__jadro,
+   .osc__video) — tento súbor sa pripája za neho, takže sem patrí len
+   to, čo platí výhradne pre WordPress.
 
-   Keď je dúhovkou video, vnútorná žiara ho prekrývala — stíšime ju. */
-.oko--video .oko__duhovka{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 52px -6px rgba(255,45,148,.8),inset 0 0 22px rgba(0,0,0,.65)}
+   Keď je v jadre video, ružová výplň pod ním netreba. */
+.osc--video .osc__jadro{background:#05060f;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 70px -6px rgba(255,45,148,.85)}
