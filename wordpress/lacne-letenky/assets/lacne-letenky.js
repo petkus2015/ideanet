@@ -208,6 +208,15 @@
           .sort(function (a, b) { return a.price - b.price; }).slice(0, Math.max(limit, 8)).sort(order)
       : [];
 
+    // najbližší predĺžený víkend: vždy zobrazený, kým je v budúcnosti (zostavuje scripts/update_deals.py)
+    var nearestInfo = data.nearest || null;
+    var nearestOn = !!(nearestInfo && nearestInfo['return'] && nearestInfo['return'].length &&
+      nearestInfo['return'][nearestInfo['return'].length - 1] > viennaDate(0));
+    var nearestDeals = nearestOn && fresh
+      ? (nearestInfo.deals || []).filter(function (d) { return d['return'] && d.depart > viennaDate(0) && fromOrigin(d); })
+          .sort(order)
+      : [];
+
     function datesText(d) {
       return esc(day(d.depart)) + (d['return'] ? ' – ' + esc(day(d['return'])) : '') + ' · ' + nights(d.nights);
     }
@@ -300,7 +309,7 @@
     // Panel nad ponukami: odkiaľ letím, zoradenie a kedy som ceny vyhľadal
     function toolbarHtml() {
       var counts = {};
-      (data.weekend || []).concat(allDeals).forEach(function (d) { counts[d.origin] = (counts[d.origin] || 0) + 1; });
+      (data.weekend || []).concat(allDeals, nearestInfo && nearestInfo.deals || []).forEach(function (d) { counts[d.origin] = (counts[d.origin] || 0) + 1; });
       var origins = [['all', 'Všetky letiská']].concat((data.origins || []).filter(function (o) { return counts[o.code]; })
         .map(function (o) { return [o.code, o.city || o.code]; }));
       if (origins.length < 3 && !fresh) return '';
@@ -318,11 +327,26 @@
       '</div>';
     }
 
+    // Najbližší predĺžený víkend – karusel s najlacnejšími letenkami presne na tento termín
+    function nearestHtml() {
+      if (!nearestOn) return '';
+      var out = nearestInfo.depart || [], back = nearestInfo['return'] || [];
+      var when = 'Odlet ' + out.map(day).join(' alebo ') + ', návrat ' + back.map(day).join(' alebo ');
+      return '<section class="ll-sect ll-nearest" aria-label="Najbližší predĺžený víkend">' +
+        '<div class="ll-sect-head"><div><h3 class="ll-sect-title">Najbližší predĺžený víkend – najlacnejšie letenky</h3>' +
+          '<p class="ll-sub">' + esc(when) + '</p></div>' + countHtml(nearestDeals.length) + '</div>' +
+        (nearestDeals.length
+          ? railHtml(nearestDeals, 'Lacné letenky na najbližší predĺžený víkend')
+          : '<div class="ll-empty"><b>Na tento víkend som zatiaľ nenašiel lacné letenky</b><span>' +
+            (origin === 'all' ? 'Skúste nové hľadanie neskôr – ceny sa menia.' : 'Skúste iné letisko odletu.') + '</span></div>') +
+        '</section>';
+    }
+
     function weekendHtml() {
       if (!weekendDeals.length) return '';   // bez nájdenej letenky sekciu nezobrazujeme
       return '<section class="ll-sect ll-weekend" aria-label="Predĺžený víkend">' +
         '<div class="ll-sect-head"><div><h3 class="ll-sect-title">Na predĺžený víkend – najlacnejšie letenky</h3>' +
-          '<p class="ll-sub">Odlet vo štvrtok alebo piatok, návrat v nedeľu alebo pondelok (3 až 4 noci).</p></div>' + countHtml(weekendDeals.length) + '</div>' +
+          '<p class="ll-sub">Aj ďalšie víkendy do 3 mesiacov: odlet vo štvrtok alebo piatok, návrat v nedeľu alebo pondelok (3 až 4 noci).</p></div>' + countHtml(weekendDeals.length) + '</div>' +
         railHtml(weekendDeals, 'Lacné letenky na predĺžený víkend') + '</section>';
     }
 
@@ -397,13 +421,14 @@
 
     var regions = [['all', 'Všetky'], ['eu', 'Európa'], ['world', 'Mimo Európy']];
     var hasAny = allDeals.length > 0;
-    var hasWx = allDeals.concat(weekendDeals, watch.map(function (w) { return w.deal; }), listed.map(function (w) { return w.deal; }))
+    var hasWx = allDeals.concat(weekendDeals, nearestDeals, watch.map(function (w) { return w.deal; }), listed.map(function (w) { return w.deal; }))
       .some(function (d) { return d && d.weather; });
 
     // Blok začína rovno ponukami; nadpis sa ukáže, len ak ho web zadá (data-title / Nadpis v nastaveniach).
     el.innerHTML =
       (opts.title ? '<h2 class="ll-title">' + esc(opts.title) + '</h2>' : '') +
-      (hasAny || weekendDeals.length ? toolbarHtml() : '') +
+      (hasAny || weekendDeals.length || nearestOn ? toolbarHtml() : '') +
+      nearestHtml() +   // 0. najbližší predĺžený víkend (vždy hore)
       weekendHtml() +   // 1. predĺžený víkend
       longHtml() +      // 2. dlhší pobyt do 3 mesiacov
       asiaHtml() +      // 3. Ázia a Emiráty

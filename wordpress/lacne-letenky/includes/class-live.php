@@ -479,6 +479,22 @@ class Lacne_Letenky_Live {
 		}
 		$weekend = Lacne_Letenky_Weather::apply( $weekend );
 
+		// Najbližší predĺžený víkend (presné dátumy) – tiež z dát z GitHubu, iba lety, ktoré ešte neodleteli
+		$nearest = null;
+		$src_nw  = is_array( $base ) && isset( $base['nearest'] ) ? $base['nearest'] : ( is_array( $prev ) && isset( $prev['nearest'] ) ? $prev['nearest'] : null );
+		if ( is_array( $src_nw ) && ! empty( $src_nw['deals'] ) && is_array( $src_nw['deals'] ) ) {
+			$nw_deals = array();
+			foreach ( $src_nw['deals'] as $d ) {
+				if ( ! empty( $d['depart'] ) && ! empty( $d['return'] ) && $d['depart'] > $from ) {
+					$nw_deals[] = $d;
+				}
+			}
+			$src_nw['deals'] = Lacne_Letenky_Weather::apply( $nw_deals );
+			$nearest         = $src_nw;
+		} elseif ( is_array( $src_nw ) ) {
+			$nearest = $src_nw;
+		}
+
 		// Bangkok, Dubaj, Abu Dhabí – iba spiatočné letenky
 		$prev_alt   = array(); // ponuky z ďalšieho letiska (SAE z Budapešti) – naživo sa nehľadajú, berú sa z GitHubu
 		foreach ( is_array( $prev ) && isset( $prev['watch'] ) ? $prev['watch'] : array() as $w ) {
@@ -534,6 +550,7 @@ class Lacne_Letenky_Live {
 			'errors'      => array_slice( $errors, 0, 10 ),
 			'watch'       => $watch,
 			'weekend'     => $weekend,
+			'nearest'     => $nearest,
 			'deals'       => self::per_group( $unique, $geo['max_per_group'] ),
 			'live'        => true,
 			'liveAt'      => time(),

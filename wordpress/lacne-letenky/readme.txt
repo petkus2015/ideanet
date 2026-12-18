@@ -3,7 +3,7 @@ Tags: letenky, lety, ryanair, wizzair, momondo
 Requires at least: 5.8
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.16.0
+Stable tag: 1.17.0
 License: GPL-2.0-or-later
 
 Blok s najlacnejšími letenkami z Viedne a Bratislavy: Bangkok, Dubaj, Abu Dhabí a ponuky kamkoľvek.
@@ -32,7 +32,16 @@ Nastavenia: Nastavenia → Lacné letenky (zdroj dát, cache, počet kariet, pí
 
 == Changelog ==
 
+= 1.17.0 =
+* Nová sekcia navrchu: karusel s najlacnejšími letenkami na najbližší predĺžený víkend (odlet štvrtok alebo piatok, návrat nedeľa alebo pondelok). Zobrazuje sa vždy a po víkende sa sám posunie na ďalší.
+
 = 1.16.0 =
+* Panel nad ponukami: výber letiska odletu, zoradenie podľa ceny alebo termínu a čas posledného hľadania. Štítok „Najlacnejšie“, počet ponúk v sekcii, viac kariet vedľa seba a šípky po stranách pásu.
+
+= 1.15.0 =
+* V Európe sa vyberajú najlacnejšie letenky iba z vybraných destinácií (Španielsko, Taliansko, Grécko, Portugalsko, Francúzsko, Malta, Balkán, Poľsko, západná a severná Európa, Turecko a ďalšie).
+
+= 1.14.0 =
 * Tri sekcie v poradí: Na predĺžený víkend, Najlacnejšie letenky na dlhší pobyt do 3 mesiacov (pobyt 5 až 14 nocí, s filtrom Európa / Mimo Európy) a Do Ázie a Emirátov (Bangkok a zoznam krajín).
 * Odlety: Viedeň, Bratislava a Budapešť. Texty používajú „z Viedne“, „z Bratislavy“, „z Budapešti“.
 

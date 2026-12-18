@@ -235,6 +235,7 @@ def add_weather(data: dict, today: dt.date, data_dir: Path, pool: list[str] | No
     """Doplní deal["weather"] = {"t": °C max, "c": ikona, "k": "f" predpoveď | "c" typické počasie}
     a zapíše data/weather.json + data/climate.json pre plugin."""
     deals = (list(data.get("deals") or []) + list(data.get("weekend") or [])
+             + list((data.get("nearest") or {}).get("deals") or [])
              + [w["deal"] for w in data.get("watch") or [] if w.get("deal")])
     deals = [d for d in deals if d.get("depart")]
     shown = list(dict.fromkeys(d["dest"] for d in deals))  # najprv to, čo sa v bloku zobrazí
