@@ -22,6 +22,7 @@ class Lacne_Letenky_Settings {
 			'aff'           => array(), // partnerské odkazy podľa spoločnosti (momondo, ryanair, wizzair, pegasus, default)
 			'tp_marker'     => '',      // Travelpayouts: ID partnera (marker) – v šablónach ako {marker}
 			'tp_trs'        => '',      // Travelpayouts: ID projektu (trs) – v šablónach ako {trs}
+			'tp_token'      => '',      // Travelpayouts: API token – živé hľadanie cez Aviasales (nízkonákladovky, AirAsia…)
 		);
 	}
 
@@ -100,6 +101,7 @@ class Lacne_Letenky_Settings {
 		// ID z Travelpayouts sú čísla; iné znaky zahodíme
 		$out['tp_marker'] = substr( preg_replace( '/\D+/', '', isset( $in['tp_marker'] ) ? (string) $in['tp_marker'] : '' ), 0, 12 );
 		$out['tp_trs']    = substr( preg_replace( '/\D+/', '', isset( $in['tp_trs'] ) ? (string) $in['tp_trs'] : '' ), 0, 12 );
+		$out['tp_token']  = substr( preg_replace( '/[^A-Za-z0-9_-]+/', '', isset( $in['tp_token'] ) ? (string) $in['tp_token'] : '' ), 0, 80 );
 		$out['aff'] = array();
 		foreach ( self::aff_keys() as $k => $label ) {
 			$v = isset( $in['aff'][ $k ] ) ? trim( (string) $in['aff'][ $k ] ) : '';
@@ -243,7 +245,10 @@ class Lacne_Letenky_Settings {
 							<input id="ll-tp-marker" type="text" inputmode="numeric" class="regular-text" placeholder="napr. 123456" name="<?php echo esc_attr( self::OPTION ); ?>[tp_marker]" value="<?php echo esc_attr( $o['tp_marker'] ); ?>">
 							&nbsp; <label for="ll-tp-trs"><strong>ID projektu (trs)</strong></label>
 							<input id="ll-tp-trs" type="text" inputmode="numeric" class="small-text" placeholder="voliteľné" name="<?php echo esc_attr( self::OPTION ); ?>[tp_trs]" value="<?php echo esc_attr( $o['tp_trs'] ); ?>"></p>
-							<p class="description">Zadaj raz a v šablónach nižšie použi <code>{marker}</code> a <code>{trs}</code>. Šablóna, ktorá ich potrebuje, sa bez zadaného ID nepoužije. API kľúč (token) sem nepíš.</p>
+							<p class="description">Zadaj raz a v šablónach nižšie použi <code>{marker}</code> a <code>{trs}</code>. Šablóna, ktorá ich potrebuje, sa bez zadaného ID nepoužije.</p>
+							<p><label for="ll-tp-token"><strong>Travelpayouts API token</strong></label><br>
+							<input id="ll-tp-token" type="password" autocomplete="off" class="regular-text code" placeholder="voliteľné" name="<?php echo esc_attr( self::OPTION ); ?>[tp_token]" value="<?php echo esc_attr( $o['tp_token'] ); ?>"></p>
+							<p class="description">Ak token zadáš, živé hľadanie pridá ceny cez Aviasales (nízkonákladové aerolinky vrátane AirAsia). Odkazy na tieto lety majú tvoje ID partnera (marker). Token sa ukladá len v databáze tohto webu a nikam sa nevypisuje.</p>
 							<?php foreach ( self::aff_keys() as $k => $label ) : ?>
 								<p><label for="ll-aff-<?php echo esc_attr( $k ); ?>"><strong><?php echo esc_html( $label ); ?></strong></label><br>
 								<input id="ll-aff-<?php echo esc_attr( $k ); ?>" type="url" class="large-text code" placeholder="https://… {url_enc}" name="<?php echo esc_attr( self::OPTION ); ?>[aff][<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( isset( $o['aff'][ $k ] ) ? $o['aff'][ $k ] : '' ); ?>"></p>

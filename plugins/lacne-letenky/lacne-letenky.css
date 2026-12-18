@@ -168,12 +168,13 @@
 .ll-price strong { font: 700 clamp(22px, 1.2rem + 0.6vw, 28px)/1 var(--ll-font); letter-spacing: -.02em; }
 .ll-price-label { display: flex; gap: 8px; align-items: center; min-height: 20px; }
 .ll-source { font-size: 12px; font-weight: 600; color: var(--ll-ink-2); }
-.ll-source[data-src="ryanair"]::before, .ll-source[data-src="wizzair"]::before, .ll-source[data-src="momondo"]::before {
+.ll-source[data-src="ryanair"]::before, .ll-source[data-src="wizzair"]::before, .ll-source[data-src="momondo"]::before, .ll-source[data-src="travelpayouts"]::before {
   content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px;
 }
 .ll-source[data-src="ryanair"]::before { background: #1f4bb8; }
 .ll-source[data-src="wizzair"]::before { background: #c6007e; }
 .ll-source[data-src="momondo"]::before { background: #ff6a4d; }
+.ll-source[data-src="travelpayouts"]::before { background: #1aa179; }
 .ll-change { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
 .ll-change.is-down { color: var(--ll-good); background: var(--ll-good-soft); }
 .ll-change.is-up { color: var(--ll-ink-2); background: var(--ll-surface); font-weight: 600; }

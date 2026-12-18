@@ -155,6 +155,13 @@ class Lacne_Letenky_Live {
 				}
 			}
 			$reqs[ "ryanair|$o|" ] = array( 'url' => self::ryanair_url( $o, $today ), 'headers' => self::headers( 'https://www.ryanair.com/' ) );
+			// Aviasales (Travelpayouts): najlacnejšie spiatočné ponuky na každý mesiac odletu (iba s tokenom)
+			if ( self::tp_token() ) {
+				for ( $m = 0; $m < 4; $m++ ) {
+					$ym = $today->modify( "first day of +$m month" )->format( 'Y-m' );
+					$reqs[ "tp|$o|$ym" ] = array( 'url' => self::tp_url( $o, $ym ), 'headers' => self::tp_headers() );
+				}
+			}
 		}
 
 		$deals = array();
@@ -169,7 +176,11 @@ class Lacne_Letenky_Live {
 				$errors[] = "$src $origin: neplatná odpoveď";
 				continue;
 			}
-			$deals = array_merge( $deals, 'ryanair' === $src ? self::parse_ryanair( $json, $origin ) : self::parse_momondo( $json, $origin ) );
+			if ( 'tp' === $src ) {
+				$deals = array_merge( $deals, self::parse_travelpayouts( $json, $origin ) );
+			} else {
+				$deals = array_merge( $deals, 'ryanair' === $src ? self::parse_ryanair( $json, $origin ) : self::parse_momondo( $json, $origin ) );
+			}
 		}
 		if ( ! $deals ) {
 			return array();
@@ -270,6 +281,97 @@ class Lacne_Letenky_Live {
 
 	private static function nights( $dep, $ret ) {
 		return $dep && $ret ? (int) ( ( strtotime( $ret ) - strtotime( $dep ) ) / DAY_IN_SECONDS ) : null;
+	}
+
+	// ---------- Aviasales / Travelpayouts (Data API) ----------
+
+	private static function tp_token() {
+		return (string) Lacne_Letenky_Settings::get( 'tp_token' );
+	}
+
+	private static function tp_headers() {
+		return array( 'Accept' => 'application/json', 'X-Access-Token' => self::tp_token() );
+	}
+
+	private static function tp_url( $origin, $ym ) {
+		return 'https://api.travelpayouts.com/aviasales/v3/prices_for_dates?' . http_build_query( array(
+			'origin' => $origin, 'departure_at' => $ym, 'one_way' => 'false', 'unique' => 'true',
+			'sorting' => 'price', 'currency' => 'eur', 'limit' => 100, 'page' => 1,
+		) );
+	}
+
+	/** IATA → [ mesto, kód krajiny ] z verejných číselníkov Travelpayouts (uložené na týždeň). */
+	private static function tp_places() {
+		$key    = 'lacne_letenky_tp_places';
+		$places = get_transient( $key );
+		if ( is_array( $places ) ) {
+			return $places;
+		}
+		$places = array();
+		$get    = function ( $name ) {
+			$r = wp_remote_get( 'https://api.travelpayouts.com/data/en/' . $name . '.json', array( 'timeout' => 15 ) );
+			$j = is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ? null : json_decode( wp_remote_retrieve_body( $r ), true );
+			return is_array( $j ) ? $j : array();
+		};
+		$cities = array();
+		foreach ( $get( 'cities' ) as $c ) {
+			if ( ! empty( $c['code'] ) && ! empty( $c['name'] ) ) {
+				$cities[ $c['code'] ] = $c['name'];
+			}
+		}
+		foreach ( $get( 'airports' ) as $a ) {
+			if ( empty( $a['code'] ) || empty( $a['country_code'] ) || empty( $a['flightable'] ) ) {
+				continue;
+			}
+			$city                  = isset( $a['city_code'], $cities[ $a['city_code'] ] ) ? $cities[ $a['city_code'] ] : ( isset( $a['name'] ) ? $a['name'] : $a['code'] );
+			$places[ $a['code'] ] = array( $city, $a['country_code'] );
+			if ( ! empty( $a['city_code'] ) && ! isset( $places[ $a['city_code'] ] ) ) {
+				$places[ $a['city_code'] ] = array( $city, $a['country_code'] );
+			}
+		}
+		if ( $places ) {
+			set_transient( $key, $places, WEEK_IN_SECONDS );
+		}
+		return $places;
+	}
+
+	private static function parse_travelpayouts( $json, $origin ) {
+		$out    = array();
+		$places = null;
+		$marker = (string) Lacne_Letenky_Settings::get( 'tp_marker' );
+		foreach ( isset( $json['data'] ) && is_array( $json['data'] ) ? $json['data'] : array() as $d ) {
+			$dest  = isset( $d['destination_airport'] ) ? $d['destination_airport'] : ( isset( $d['destination'] ) ? $d['destination'] : '' );
+			$price = isset( $d['price'] ) ? $d['price'] : null;
+			$dep   = self::date( isset( $d['departure_at'] ) ? $d['departure_at'] : null );
+			$ret   = self::date( isset( $d['return_at'] ) ? $d['return_at'] : null );
+			if ( ! $dest || ! is_numeric( $price ) || ! $dep || ! $ret ) {
+				continue; // iba spiatočné ponuky s dátumami
+			}
+			$dest = strtoupper( $dest );
+			if ( null === $places ) {
+				$places = self::tp_places();
+			}
+			$pl = isset( $places[ $dest ] ) ? $places[ $dest ] : ( isset( $d['destination'], $places[ $d['destination'] ] ) ? $places[ $d['destination'] ] : null );
+			if ( ! $pl ) {
+				continue; // bez krajiny nevieme určiť oblasť
+			}
+			list( $code, $country, $region ) = self::country( $pl[1], null );
+			$link = isset( $d['link'] ) ? (string) $d['link'] : '';
+			$url  = 'https://www.aviasales.com' . ( 0 === strpos( $link, '/' ) ? $link : '/search/' . $origin . $dest );
+			if ( $marker ) {
+				$url .= ( false === strpos( $url, '?' ) ? '?' : '&' ) . 'marker=' . rawurlencode( $marker );
+			}
+			$stops = max( (int) ( isset( $d['transfers'] ) ? $d['transfers'] : 0 ), (int) ( isset( $d['return_transfers'] ) ? $d['return_transfers'] : 0 ) );
+			$out[] = array(
+				'origin' => $origin, 'dest' => $dest, 'city' => (string) $pl[0],
+				'country' => $country, 'countryCode' => $code, 'region' => $region,
+				'price' => (int) round( (float) $price ), 'currency' => self::CURRENCY,
+				'depart' => $dep, 'return' => $ret, 'nights' => self::nights( $dep, $ret ),
+				'stops' => $stops, 'url' => $url, 'source' => 'travelpayouts',
+				'airline' => isset( $d['airline'] ) ? (string) $d['airline'] : '',
+			);
+		}
+		return $out;
 	}
 
 	private static function parse_momondo( $json, $origin ) {

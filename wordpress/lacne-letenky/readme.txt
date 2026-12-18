@@ -3,7 +3,7 @@ Tags: letenky, lety, ryanair, wizzair, momondo
 Requires at least: 5.8
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.17.0
+Stable tag: 1.18.0
 License: GPL-2.0-or-later
 
 Blok s najlacnejšími letenkami z Viedne a Bratislavy: Bangkok, Dubaj, Abu Dhabí a ponuky kamkoľvek.
@@ -31,6 +31,9 @@ Nastavenia: Nastavenia → Lacné letenky (zdroj dát, cache, počet kariet, pí
 3. Vložte blok na stránku niektorým zo spôsobov vyššie.
 
 == Changelog ==
+
+= 1.18.0 =
+* Nový zdroj cien: Aviasales cez Travelpayouts API (nízkonákladové aerolinky vrátane AirAsia). Zapne sa zadaním API tokenu v Nastavenia → Lacné letenky; odkazy na tieto lety nesú tvoj marker a majú rel="sponsored".
 
 = 1.17.0 =
 * Nová sekcia navrchu: karusel s najlacnejšími letenkami na najbližší predĺžený víkend (odlet štvrtok alebo piatok, návrat nedeľa alebo pondelok). Zobrazuje sa vždy a po víkende sa sám posunie na ďalší.

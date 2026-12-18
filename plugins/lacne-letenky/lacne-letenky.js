@@ -78,7 +78,7 @@
     document.head.appendChild(l);
   }
 
-  var SOURCES = { momondo: 'momondo', ryanair: 'Ryanair', wizzair: 'Wizz Air' };
+  var SOURCES = { momondo: 'momondo', ryanair: 'Ryanair', wizzair: 'Wizz Air', travelpayouts: 'Aviasales' };
   function sourceName(d) { return SOURCES[d.source] || 'momondo'; }
   var REFRESH = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5v3.5H13"/></svg>';
   // Ponuky staršie ako toto sa už nezobrazia (aktualizácia zlyhala viackrát po sebe).
@@ -143,6 +143,7 @@
   // {depart}, {return}, {source}. Bez šablóny sa použije pôvodný odkaz.
   function affiliateFor(opts, d) {
     var a = opts.affiliate || {};
+    if (d.source === 'travelpayouts') return null; // odkaz už nesie ID partnera (marker) z API
     var tpl = a[d.source] || a['default'] || '';
     if (!tpl || !d.url) return null;
     var vars = { url: d.url, url_enc: encodeURIComponent(d.url), origin: d.origin, dest: d.dest,
@@ -246,7 +247,8 @@
     // href + rel odkazu na let; pri partnerskom odkaze rel="sponsored nofollow" (pravidlá Google)
     function linkAttrs(d) {
       var aff = affiliateFor(opts, d);
-      return 'href="' + esc(aff || d.url) + '" target="_blank" rel="' + (aff ? 'sponsored nofollow noopener' : 'noopener') + '"';
+      var partner = !!aff || (d.source === 'travelpayouts' && /[?&]marker=/.test(d.url || ''));
+      return 'href="' + esc(aff || d.url) + '" target="_blank" rel="' + (partner ? 'sponsored nofollow noopener' : 'noopener') + '"';
     }
 
     function cardHtml(d, best) {
@@ -441,7 +443,7 @@
             (data.fx ? ', prepočítané kurzom ECB' + (data.fx.date ? ' z ' + esc(data.fx.date) : '') : '') +
             (fresh ? '. Hľadané ' + relDay(data.updatedAt) + ' ' + time(data.updatedAt) : '') +
             '. Ceny sa menia, pred nákupom ich overte.' +
-            (hasAffiliate(opts) ? ' Odkazy na letenky sú partnerské: ak cez ne kúpite, môžem dostať províziu, cena sa pre vás nemení.' : '') +
+            ((hasAffiliate(opts) || allDeals.some(function (d) { return d.source === 'travelpayouts' && /[?&]marker=/.test(d.url || ''); })) ? ' Odkazy na letenky sú partnerské: ak cez ne kúpite, môžem dostať províziu, cena sa pre vás nemení.' : '') +
             (hasWx ? ' Počasie v deň príletu: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (predpoveď do 15 dní, ďalej odhad ~ z minulých rokov).' : '') +
             '</p>'
         : '');
