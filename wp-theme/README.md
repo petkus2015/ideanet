@@ -29,7 +29,7 @@ zmažte v databáze možnosť `ideanet_seeded` a tému znovu aktivujte.
 Vzhľad → Prispôsobiť sa pri každom texte objaví modrá ceruzka. Kliknutím
 na ňu sa vľavo otvorí práve to pole — nemusíte ho v zozname hľadať.
 Funguje to pri nadpisoch, vetách, cenách, kontakte, formulári aj pri
-oscilátore v úvode.
+jadre v úvode.
 
 Videá, vizuály a ceny sú položky obsahu, nie texty — tie ceruzku nemajú.
 Keď ste prihlásený a pozeráte sa na web, máte ich v hornej lište pod
@@ -105,32 +105,38 @@ nastavíte cez *Poradie* v boxe Vlastnosti stránky.
   sa rozsah dohaduje.
 - **Zvýrazniť kartu** dá karte farebný rám. Zapnite ho najviac jednej.
 
-### Oscilátor v úvodnej obrazovke
+### Jadro v úvodnej obrazovke
 
-Vpravo sa vlnia tri prstence okolo svietiaceho jadra — akoby počuli
-zvuk. Výchylku nedáva jeden sínus, to by bolo pravidelné ako metronóm:
-je to šesť vĺn s nesúdeliteľnými rýchlosťami, ktorými hýbe obálka
-s náhodnými nárazmi — rýchly nábeh, pomalé doznievanie, ako slabiky
-v reči. Preto sa to nikdy neopakuje rovnako.
+Vpravo horí reaktorové jadro: guľa z tisícky iskier, okolo nej tri
+gyroskopické prstence s ryskami, z vnútra šľahajú lúče a v strede je
+biely bod s krížom odlesku. Všetko hýbe jedna obálka, ktorá sa tvári
+ako zvuk — výchylku nedáva jeden sínus, to by bolo pravidelné ako
+metronóm, ale šesť vĺn s nesúdeliteľnými rýchlosťami, ktorými lomcujú
+náhodné nárazy: rýchly nábeh, pomalé doznievanie, ako slabiky v reči.
+Preto sa to nikdy neopakuje rovnako.
 
 Kreslí sa do jedného plátna priamo v prehliadači — nie je to obrázok
 ani video, takže neváži nič a nenačítava sa. Žiadny mikrofón sa
 nepoužíva a o nič sa neprosí; ide o dojem, nie o skutočný zvuk.
 
+Farby sú jantárové ako v Iron Mane. Prepnúť sa dajú na ružové
+v brandových farbách: v `assets/js/app.js` nájdite riadok
+`const PALETA = PALETY.jarvis;` a zmeňte `jarvis` na `znacka`. Iné
+nastavovanie jadro nemá, je to ozdoba; jediné, čo doň vstupuje, je
+video v strede.
+
 Na mobile sa neukazuje vôbec (pod 860 px) — tam zaberal pravý blok celú
 prvú obrazovku a text odtláčal pod zlom. Komu má systém vypnuté
-animácie, tomu sa prstence zastavia na jednej pokojnej snímke.
+animácie, tomu jadro zastane na jednej pokojnej snímke.
 
-Nastavovať sa na ňom nedá nič, je to ozdoba. Jediné, čo doň vstupuje,
-je video v jadre.
-
-### Video v jadre oscilátora
+### Video v strede jadra
 
 Prispôsobiť → IDEANET → **Úvodná obrazovka**. Dole sú tri polia:
 *Video v oku (MP4)*, nepovinný *WebM* a *Prvý obrázok videa*.
 
-Video beží v jadre uprostred prstencov, orezané do kruhu. Kruh je malý,
-takže tam fungujú zábery s pohybom a farbou, nie detail s textom. Krátka
+Video beží v strede jadra, orezané do kruhu. Kruh je malý a okolo neho
+horí svetlo, takže tam fungujú zábery s pohybom a farbou, nie detail
+s textom. Krátka
 slučka, bez zvuku (prehráva sa automaticky a stlmene). Kým je pole
 prázdne, jadro zostane svietiace, takže sa nič nepokazí.
 

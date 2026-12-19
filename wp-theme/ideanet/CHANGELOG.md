@@ -8,6 +8,20 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.37.0
+
+- **Z troch prstencov je reaktorové jadro.** Guľa z tisícky iskier,
+  okolo nej tri gyroskopické prstence s ryskami, z vnútra šľahajú lúče
+  a v strede horí biely bod s krížom odlesku.
+- Farby sú **jantárové ako v Iron Mane**. Na ružové v brandových
+  farbách sa prepnú jedným slovom v `assets/js/app.js` — riadok
+  `const PALETA = PALETY.jarvis;`, `jarvis` → `znacka`.
+- Hýbe tým tá istá nepravidelná obálka ako doteraz: iskry dýchajú,
+  lúče menia dĺžku, jadro pulzuje. Mikrofón sa nepoužíva, ide o dojem.
+- Kreslí sa do plátna, bez knižnice a bez sťahovania. Jedna snímka
+  stojí okolo 2 ms, mimo obrazovky sa kreslenie zastaví a pri vypnutých
+  animáciách zostane jedna pokojná snímka.
+
 ## 1.36.0
 
 - **Oko bolo priveľmi oko.** Namiesto gule s dúhovkou sa v úvode vlnia
