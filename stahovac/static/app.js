@@ -232,7 +232,8 @@
     onInput();
     el.notice.hidden = true;
     if (!url) { showError(srv('Vložte odkaz na video.')); return; }
-    if (!platformOf(url)) { showError(srv('Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku a X.')); return; }
+    if (platformOf(url) === 'youtube') { showError(srv('Sťahovanie z YouTube je dočasne vypnuté. Funguje TikTok, Instagram, Facebook, X a Reddit.')); return; }
+    if (!platformOf(url)) { showError(srv('Podporované sú odkazy z TikToku, Instagramu, Facebooku, X a Redditu.')); return; }
 
     stopJob(true);
     el.result.hidden = true;

@@ -45,6 +45,9 @@ function normalize_url(string $url): string
     return $url;
 }
 
+/** YouTube dočasne vypnutý (YouTube blokuje server). Zapnete ho zmenou na true. */
+const YOUTUBE_ENABLED = false;
+
 function platform_of(string $url): string
 {
     $parts = parse_url(normalize_url($url));
@@ -55,11 +58,14 @@ function platform_of(string $url): string
     foreach (PLATFORMS as $name => $domains) {
         foreach ($domains as $d) {
             if ($host === $d || str_ends_with($host, '.' . $d)) {
+                if ($name === 'youtube' && !YOUTUBE_ENABLED) {
+                    throw new UserError('Sťahovanie z YouTube je dočasne vypnuté. Funguje TikTok, Instagram, Facebook, X a Reddit.', 503);
+                }
                 return $name;
             }
         }
     }
-    throw new UserError('Podporované sú odkazy z TikToku, Instagramu, YouTube, Facebooku, X a Redditu.');
+    throw new UserError('Podporované sú odkazy z TikToku, Instagramu, Facebooku, X a Redditu.');
 }
 
 /** Facebook/Instagram dávajú do názvu „Reakcie: 11 | popis | autor“ – necháme len popis. */
