@@ -12,6 +12,7 @@
   const TIMETABLE_URL = CFG.timetableUrl || 'data/timetable.json';   // cestovný poriadok na dnes (z GTFS ŽSR)
   const BOARD_PAGE = 20;
   const BOARD_AHEAD = 240;   // minúty dopredu na tabuli odchodov
+  const PLAN_SOON = 10;      // vlak, ktorý ešte nevyrazil (bez živých dát), sa ukáže až tesne pred svojím časom
   const REFRESH_MS = 2 * 60 * 1000;
   const STALE_MS = 10 * 60 * 1000;
   const STEP = `${REFRESH_MS / 60000} min`;   // „za 2 min“ pri zmenách súhrnu
@@ -297,6 +298,9 @@
         status = 'plan';
       }
       if ((status === 'gone' || status === 'arrived') && exp < now - 10) return;
+      // vlaky, ktoré ešte nevyrazili: len keď je ich čas blízko (meškajúce, stojace v stanici a práve
+      // odídené majú živé dáta alebo už prešli časom, tie zostávajú)
+      if (status === 'plan' && exp - now > PLAN_SOON) return;
 
       const names = idx => idx.map(k => tt.stations[stops[k][0]][0]);
       const rest = mode === 'dep'
@@ -432,7 +436,7 @@
     const lateN = ahead.filter(e => e.delay > 5).length;
     $('fidsNote').textContent = `Do ${hm(now + BOARD_AHEAD)}: ${ahead.length} vlakov, ${lateN ? `${lateN} mešká` : 'všetky načas'}`;
     if (!ttFresh()) $('fidsNote').textContent += ` · Pozor: cestovný poriadok je zo dňa ${state.tt.date.split('-').reverse().map(Number).join('. ')}, dnešný sa ešte pripravuje.`;
-    $('count').textContent = 'Časy podľa cestovného poriadku, meškanie podľa skutočnej polohy vlaku.';
+    $('count').textContent = `Vlaky na ceste a tie, ktoré odchádzajú do ${PLAN_SOON} min. Ostatné sa zobrazia, keď vyrazia. Časy podľa cestovného poriadku, meškanie podľa skutočnej polohy vlaku.`;
     $('fidsRows').innerHTML = items.length ? items.slice(0, state.boardShown).map(e => {
       const [cls, label] = STATUS[e.status];
       const c = e.delay != null ? catOf(e.delay) : 0;
@@ -456,7 +460,7 @@
         <span class="col-via">${via}</span>
         <span class="fl__st"><span class="st st--${cls}">${esc(stText)}</span>${late ? `<small class="st__new">nový čas <b>${hm(e.exp)}</b></small>` : ''}</span>
       </li>`;
-    }).join('') : `<li class="empty">V najbližších ${BOARD_AHEAD / 60} hodinách tu podľa filtra nič ${mode === 'dep' ? 'neodchádza' : 'neprichádza'}.</li>`;
+    }).join('') : `<li class="empty">Teraz sem podľa filtra nesmeruje žiadny vlak na ceste. Spoje, ktoré ešte nevyrazili, sa zobrazia ${PLAN_SOON} min pred ${mode === 'dep' ? 'odchodom' : 'príchodom'}.</li>`;
     const rest = items.length - state.boardShown;
     $('fidsMore').hidden = rest <= 0;
     $('fidsMore').textContent = `Zobraziť ďalšie spoje (${rest})`;

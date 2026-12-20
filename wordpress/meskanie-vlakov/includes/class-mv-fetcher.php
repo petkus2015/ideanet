@@ -95,7 +95,7 @@ class MV_Fetcher {
 	/**
 	 * Cestovný poriadok na dnes. Najprv rýchlo (pod sekundu) z uložených a pribalených súborov, bez sťahovania,
 	 * aby tabuľa po polnoci hneď fungovala. Sťahovanie nového GTFS (veľký súbor, môže trvať minúty) beží osobitne
-	 * cez WP-Cron najviac raz za 12 hodín, nikdy počas návštevy stránky.
+	 * cez WP-Cron každých 6 hodín (4-krát denne), nikdy počas návštevy stránky; stiahnutý súbor sa uloží na server.
 	 */
 	public static function ensure_timetable() {
 		$tt    = self::read_json( 'timetable.json' );
@@ -105,8 +105,8 @@ class MV_Fetcher {
 			self::set_status( array( 'tt_local_at' => time() ) );
 			self::build_timetable( true );
 		}
-		// pokus o stiahnutie (aj keď spadne na časovom limite PHP, ďalší príde až o 12 hodín)
-		if ( time() - (int) ( $st['tt_dl_at'] ?? 0 ) > 12 * HOUR_IN_SECONDS
+		// pokus o stiahnutie (aj keď spadne na časovom limite PHP, ďalší príde o DL_EVERY)
+		if ( time() - (int) ( $st['tt_dl_at'] ?? 0 ) > self::DL_EVERY
 			&& ! get_transient( 'mv_tt_running' ) && ! wp_next_scheduled( 'mv_build_timetable' ) ) {
 			wp_schedule_single_event( time() + 30, 'mv_build_timetable' );
 		}
@@ -227,6 +227,7 @@ class MV_Fetcher {
 	/* ---------- evidencia jázd za posledných 24 h (štatistiky podľa druhu vlaku) ---------- */
 
 	const LEDGER_SECONDS = DAY_IN_SECONDS;
+	const DL_EVERY       = 6 * HOUR_IN_SECONDS; // ako často sťahovať GTFS ŽSR zo servera
 	const NEW_RUN_GAP    = 6 * HOUR_IN_SECONDS; // vlak s rovnakým číslom po 6 h neprítomnosti = nová jazda (ďalší deň)
 
 	private static function run_stats( $runs ) {

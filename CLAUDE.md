@@ -23,7 +23,8 @@ Nasadený na https://relife.sk/meskanie-vlakov/ (téma „relife“, cache StarC
   Používa sa najnovšia platná verzia (feed_version). Súbory bez vlakov (route_type 2, 100–117) sa odmietnu —
   raz sa na web dostal GTFS MHD Bratislava a nefungovali kliky na stanice.
 - **Server:** WP-Cron `mv_2min` → `MV_Fetcher::cron_trains` → `trains.json`, `history.json`; `timetable.json` (v3)
-  sa stavia lokálne max. raz za 10 min, sťahovanie GTFS na pozadí max. raz za 12 h. Súbory v `wp-content/uploads/meskanie-vlakov/`.
+  sa stavia lokálne max. raz za 10 min, sťahovanie GTFS na pozadí každých 6 h (`DL_EVERY`). Súbory v `wp-content/uploads/meskanie-vlakov/`.
+- **Tabuľa:** nevyrazené vlaky (bez živých dát) sa ukážu až `PLAN_SOON` (10) min pred časom.
 - **Front-end:** Shadow DOM (`CFG.root`), dáta prednačítané inline skriptom (`window.__mvPre`), opakovanie pri HTTP 429
   (hosting má limit požiadaviek na IP).
 
