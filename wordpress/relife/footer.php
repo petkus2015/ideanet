@@ -109,13 +109,16 @@ $action = (string) get_theme_mod( 'relife_newsletter_action', '' );
 			<svg class="ico-close" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
 		</span>
 	</button>
+	<?php $tab_tr = function_exists( 'relife_trains_url' ) ? relife_trains_url() : ''; ?>
+	<?php if ( '' !== $tab_tr ) : ?>
+		<a class="rl-tab js-tab" data-match="trains" href="<?php echo esc_url( $tab_tr ); ?>">
+			<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8 2 4 2.5 4 6v9.5A3.5 3.5 0 0 0 7.5 19L6 21v1h2l2-2h4l2 2h2v-1l-1.5-2a3.5 3.5 0 0 0 3.5-3.5V6c0-3.5-4-4-8-4zM7.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm9 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 10H6V6h12v4z"/></svg>
+			<?php esc_html_e( 'Meškania', 'relife' ); ?>
+		</a>
+	<?php endif; ?>
 	<a class="rl-tab js-tab" data-match="saved" href="<?php echo esc_url( relife_page_url_by_template( 'template-saved.php' ) ); ?>">
 		<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
 		<?php esc_html_e( 'Uložené', 'relife' ); ?>
-	</a>
-	<a class="rl-tab js-tab" data-match="weekly" href="#newsletter">
-		<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg>
-		Weekly
 	</a>
 </nav>
 

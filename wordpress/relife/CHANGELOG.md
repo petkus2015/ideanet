@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.54.2
+- **Spodné menu (mobil):** „Weekly“ je nahradené položkou **Uložené** a pôvodné Uložené je nahradené ikonou vlaku s názvom **Meškania** (odkaz na stránku s meškaním vlakov, aktívna záložka sa podsvieti).
+
 ## 1.54.1
 - **Lacné letenky:** sekcia „Najbližší predĺžený víkend“ používa nové pole `weekendNear` zo súboru s cenami (skutočne najbližší víkend, nie len najlacnejší z troch mesiacov). Starší súbor bez tohto poľa funguje ako doteraz.
 

@@ -190,6 +190,9 @@ function relife_fallback_menu(): void {
  */
 function relife_body_class( array $classes ): array {
 	$classes[] = 'rl-dark';
+	if ( is_page() && has_shortcode( (string) get_post_field( 'post_content', get_queried_object_id() ), 'meskanie_vlakov' ) ) {
+		$classes[] = 'rl-trains-page'; // aktívna záložka Meškania v spodnom menu
+	}
 	return $classes;
 }
 add_filter( 'body_class', 'relife_body_class' );
