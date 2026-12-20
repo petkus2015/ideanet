@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 OUT=dist/stahovac
 rm -rf dist && mkdir -p "$OUT"
-cp static/styles.css static/app.js static/i18n.js static/pow-worker.js static/manifest.webmanifest static/icon.svg static/sw.js "$OUT/"
+cp static/styles.css static/app.js static/i18n.js static/pow-worker.js static/manifest.webmanifest static/icon.svg static/apple-touch-icon.png static/icon-512.png static/sw.js "$OUT/"
 cp -r static/vendor "$OUT/vendor"
 cp -r static/fonts "$OUT/fonts"
 cp php/api.php php/common.php php/setup.php php/index.php "$OUT/"
@@ -14,7 +14,7 @@ sed 's#<meta name="theme-color" content="\#05060A">#<meta name="theme-color" con
   static/index.html > "$OUT/app.html"
 grep -q 'name="stahovac-api" content="api.php"' "$OUT/app.html"
 # cache-busting: ?v=<hash obsahu>, aby prehliadač po nasadení nebral starý CSS/JS z cache
-for f in styles.css i18n.js app.js; do
+for f in styles.css i18n.js app.js icon.svg apple-touch-icon.png; do
   h=$(sha1sum "$OUT/$f" | cut -c1-10)
   sed -i "s#\(href\|src\)=\"$f\"#\1=\"$f?v=$h\"#" "$OUT/app.html"
   grep -q "$f?v=$h" "$OUT/app.html"
