@@ -1,2 +1,6 @@
 vlaky/data/*.json
 __pycache__/
+orbita/storage/*
+!orbita/storage/.htaccess
+orbita/uploads/*
+!orbita/uploads/.htaccess

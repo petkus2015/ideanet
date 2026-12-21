@@ -1,0 +1,195 @@
+<?php
+declare(strict_types=1);
+// Orbita CMS – jadro: konfigurácia, DB, relácia, bezpečnosť, pomocné funkcie.
+const ORBITA_VERSION = '1.0.0';
+define('ORBITA_ROOT', dirname(__DIR__));
+define('ORBITA_STORAGE', getenv('ORBITA_STORAGE') ?: ORBITA_ROOT . '/storage');
+
+function e(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function base_path(): string { return rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/'); }
+function url(string $p = ''): string { return base_path() . '/' . ltrim($p, '/'); }
+function redirect(string $p): never { header('Location: ' . (str_starts_with($p, 'http') ? $p : url($p))); exit; }
+
+function config(): array {
+    static $c = null;
+    if ($c === null) { $f = ORBITA_STORAGE . '/config.php'; $c = is_file($f) ? (require $f) : []; }
+    return $c;
+}
+function installed(): bool { return !empty(config()['installed']); }
+
+function pdo_connect(array $c): PDO {
+    $o = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC];
+    switch ($c['driver']) {
+        case 'sqlite':
+            $p = new PDO('sqlite:' . $c['path'], null, null, $o);
+            $p->exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;');
+            return $p;
+        case 'mysql':
+            return new PDO("mysql:host={$c['host']};port={$c['port']};dbname={$c['name']};charset=utf8mb4", $c['user'], $c['pass'], $o);
+        case 'pgsql':
+            return new PDO("pgsql:host={$c['host']};port={$c['port']};dbname={$c['name']}", $c['user'], $c['pass'], $o);
+    }
+    throw new RuntimeException('Neznámy typ databázy');
+}
+function db(): PDO { static $p = null; return $p ??= pdo_connect(config()['db']); }
+function q(string $sql, array $a = []): PDOStatement { $s = db()->prepare($sql); $s->execute($a); return $s; }
+function row(string $sql, array $a = []): ?array { return q($sql, $a)->fetch() ?: null; }
+function rows(string $sql, array $a = []): array { return q($sql, $a)->fetchAll(); }
+function val(string $sql, array $a = []): mixed { $r = q($sql, $a)->fetch(PDO::FETCH_NUM); return $r ? $r[0] : null; }
+function insert(string $t, array $d, ?PDO $pdo = null): int {
+    $pdo ??= db();
+    $s = $pdo->prepare("INSERT INTO $t (" . implode(',', array_keys($d)) . ') VALUES (' . implode(',', array_fill(0, count($d), '?')) . ')');
+    $s->execute(array_values($d));
+    return (int)$pdo->lastInsertId($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'pgsql' ? $t . '_id_seq' : null);
+}
+function update(string $t, int $id, array $d): void {
+    q("UPDATE $t SET " . implode(',', array_map(fn($k) => "$k=?", array_keys($d))) . ' WHERE id=?', [...array_values($d), $id]);
+}
+function setting(string $k, string $def = ''): string {
+    static $all = null;
+    $all ??= array_column(rows('SELECT k, v FROM settings'), 'v', 'k');
+    return $all[$k] ?? $def;
+}
+function set_setting(string $k, string $v): void {
+    q('DELETE FROM settings WHERE k=?', [$k]);
+    q('INSERT INTO settings (k, v) VALUES (?, ?)', [$k, $v]);
+}
+function now(): string { return date('Y-m-d H:i:s'); }
+
+// ---- relácia, CSRF, hlavičky ----
+function start_session(): void {
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    session_name('orbita');
+    session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS']), 'path' => base_path() . '/']);
+    session_start();
+}
+function security_headers(): void {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'");
+}
+function csrf(): string { return $_SESSION['csrf'] ??= bin2hex(random_bytes(24)); }
+function csrf_field(): string { return '<input type="hidden" name="_t" value="' . e(csrf()) . '">'; }
+function check_csrf(): void {
+    if (!hash_equals(csrf(), (string)($_POST['_t'] ?? ''))) { http_response_code(419); exit('Neplatný token formulára. Obnovte stránku a skúste znova.'); }
+}
+function flash(?string $m = null, string $type = 'ok'): ?array {
+    if ($m !== null) { $_SESSION['flash'] = [$m, $type]; return null; }
+    $f = $_SESSION['flash'] ?? null; unset($_SESSION['flash']); return $f;
+}
+
+// ---- používatelia a oprávnenia ----
+const ROLES = ['admin' => 'Správca', 'editor' => 'Editor', 'author' => 'Autor', 'contributor' => 'Prispievateľ'];
+const PERMS = [
+    'write'   => ['admin', 'editor', 'author', 'contributor'],
+    'publish' => ['admin', 'editor', 'author'],
+    'others'  => ['admin', 'editor'],
+    'media'   => ['admin', 'editor', 'author'],
+    'system'  => ['admin'],
+];
+function user(): ?array {
+    static $u = false;
+    if ($u === false) $u = isset($_SESSION['uid']) ? row('SELECT * FROM users WHERE id=?', [$_SESSION['uid']]) : null;
+    return $u;
+}
+function can(string $p): bool { $u = user(); return $u && in_array($u['role'], PERMS[$p] ?? [], true); }
+function require_perm(string $p): void { if (!can($p)) { http_response_code(403); exit('Na túto akciu nemáte oprávnenie.'); } }
+function hash_pw(string $p): string { return password_hash($p, defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT); }
+
+// ---- TOTP (RFC 6238) ----
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32_encode(string $b): string {
+    $bits = ''; foreach (str_split($b) as $c) $bits .= str_pad(decbin(ord($c)), 8, '0', STR_PAD_LEFT);
+    $o = ''; foreach (str_split($bits, 5) as $ch) $o .= B32[bindec(str_pad($ch, 5, '0'))];
+    return $o;
+}
+function b32_decode(string $s): string {
+    $bits = ''; foreach (str_split(strtoupper($s)) as $c) { $i = strpos(B32, $c); if ($i !== false) $bits .= str_pad(decbin($i), 5, '0', STR_PAD_LEFT); }
+    $o = ''; foreach (str_split($bits, 8) as $b) if (strlen($b) === 8) $o .= chr(bindec($b));
+    return $o;
+}
+function totp_code(string $secret, int $step): string {
+    $h = hash_hmac('sha1', pack('J', $step), b32_decode($secret), true);
+    $o = ord($h[19]) & 15;
+    $n = ((ord($h[$o]) & 0x7f) << 24) | (ord($h[$o + 1]) << 16) | (ord($h[$o + 2]) << 8) | ord($h[$o + 3]);
+    return str_pad((string)($n % 1000000), 6, '0', STR_PAD_LEFT);
+}
+function totp_ok(string $secret, string $code): bool {
+    $t = intdiv(time(), 30);
+    foreach ([-1, 0, 1] as $d) if (hash_equals(totp_code($secret, $t + $d), trim($code))) return true;
+    return false;
+}
+
+// ---- obsah ----
+function slugify(string $s): string {
+    $s = transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $s) ?: $s;
+    $s = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($s)), '-');
+    return $s !== '' ? mb_substr($s, 0, 120) : 'bez-nazvu';
+}
+function unique_slug(string $table, string $base, int $skip = 0): string {
+    $s = $base; $i = 2;
+    while (val("SELECT COUNT(*) FROM $table WHERE slug=? AND id<>?", [$s, $skip])) $s = $base . '-' . $i++;
+    return $s;
+}
+function clean_html(string $h): string {
+    if (trim($h) === '') return '';
+    $ok = ['p','h2','h3','h4','strong','b','em','i','a','ul','ol','li','blockquote','br','img','table','thead','tbody','tr','th','td','code','pre','hr','figure','figcaption'];
+    $drop = ['script','style','iframe','object','embed','form','input','button','svg','math','link','meta','textarea','select'];
+    $d = new DOMDocument();
+    libxml_use_internal_errors(true);
+    $d->loadHTML('<?xml encoding="utf-8"?><div>' . $h . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
+    $root = $d->getElementsByTagName('div')->item(0);
+    $nodes = iterator_to_array($root->getElementsByTagName('*'));
+    foreach (array_reverse($nodes) as $n) {
+        $t = strtolower($n->nodeName);
+        if (in_array($t, $drop, true)) { $n->parentNode->removeChild($n); continue; }
+        if (!in_array($t, $ok, true)) {
+            while ($n->firstChild) $n->parentNode->insertBefore($n->firstChild, $n);
+            $n->parentNode->removeChild($n); continue;
+        }
+        $keep = $t === 'a' ? ['href', 'title'] : ($t === 'img' ? ['src', 'alt'] : []);
+        foreach (iterator_to_array($n->attributes) as $a) {
+            $name = strtolower($a->name);
+            if (!in_array($name, $keep, true) || (in_array($name, ['href', 'src'], true) && !preg_match('~^(https?:|mailto:|/|#)~i', trim($a->value)))) $n->removeAttribute($a->name);
+        }
+        if ($t === 'a' && $n->hasAttribute('href') && preg_match('~^https?:~i', $n->getAttribute('href'))) $n->setAttribute('rel', 'noopener nofollow');
+    }
+    $o = ''; foreach ($root->childNodes as $c) $o .= $d->saveHTML($c);
+    return $o;
+}
+function seo_score(array $p): array {
+    $checks = []; $plain = trim(strip_tags($p['body'] ?? ''));
+    $checks[] = [!empty(trim($p['excerpt'] ?? '')), 'Odpoveď v skratke'];
+    $checks[] = [mb_strlen($plain) >= 600, 'Dostatočná dĺžka textu (600+ znakov)'];
+    $checks[] = [!empty($p['cover']), 'Titulný obrázok'];
+    $checks[] = [mb_strlen($p['title'] ?? '') >= 20 && mb_strlen($p['title'] ?? '') <= 70, 'Nadpis 20 až 70 znakov'];
+    $noalt = preg_match('~<img(?![^>]*\balt="[^"]+")[^>]*>~i', $p['body'] ?? '');
+    $checks[] = [!$noalt, 'Všetky obrázky v texte majú alt text'];
+    $checks[] = [stripos($p['body'] ?? '', '<h2') !== false, 'Aspoň jeden medzinadpis'];
+    $ok = count(array_filter($checks, fn($c) => $c[0]));
+    return [(int)round($ok / count($checks) * 100), $checks];
+}
+
+// ---- pluginy a hooky ----
+$GLOBALS['orbita_hooks'] = [];
+function add_hook(string $n, callable $f): void { $GLOBALS['orbita_hooks'][$n][] = $f; }
+function run_hook(string $n, ...$a): string { $o = ''; foreach ($GLOBALS['orbita_hooks'][$n] ?? [] as $f) $o .= (string)$f(...$a); return $o; }
+function plugins_available(): array {
+    $out = [];
+    foreach (glob(ORBITA_ROOT . '/plugins/*/plugin.json') ?: [] as $f) {
+        $slug = basename(dirname($f));
+        if (!preg_match('/^[a-z0-9_-]+$/', $slug)) continue;
+        $m = json_decode((string)file_get_contents($f), true);
+        if (is_array($m)) $out[$slug] = $m + ['name' => $slug, 'version' => '?', 'description' => '', 'permissions' => []];
+    }
+    return $out;
+}
+function load_plugins(): void {
+    $on = array_column(rows('SELECT slug FROM plugins WHERE enabled=1'), 'slug');
+    foreach (plugins_available() as $slug => $_) if (in_array($slug, $on, true) && is_file($f = ORBITA_ROOT . "/plugins/$slug/plugin.php")) require_once $f;
+}
+
+// ---- cache stránok ----
+function cache_purge(): void { foreach (glob(ORBITA_STORAGE . '/cache/*.html') ?: [] as $f) @unlink($f); }
