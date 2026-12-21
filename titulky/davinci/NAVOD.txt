@@ -1,0 +1,76 @@
+SUBGEN PS TITULKY PRE DAVINCI RESOLVE (Mac)
+===========================================
+
+Dva štýly animovaných titulkov, rovnaké ako „PS blue“ a „PS red“ v Subgene:
+  • Subgen PS modré:   biely text, tmavomodrý obrys, vyslovované slovo svieti modro (#00B8FC)
+  • Subgen PS červené: biely text, červený obrys, vyslovované slovo svieti ružovo (#F8A0B6)
+Písmo: Montserrat ExtraBold Italic (priložené, licencia OFL).
+
+Požiadavky: DaVinci Resolve 20 alebo 21. Animované titulky (časovanie slov z prepisu)
+sú v Resolve dostupné len vo verzii Studio.
+
+
+1) INŠTALÁCIA
+-------------
+a) Zatvor DaVinci Resolve.
+b) Dvakrát klikni na „Instalovat.command“.
+   Ak macOS napíše, že súbor nemožno otvoriť: klikni naň pravým tlačidlom, zvoľ Otvoriť
+   a potvrď Otvoriť. Prípadne choď do Systémové nastavenia > Súkromie a bezpečnosť
+   a dole klikni na „Aj tak otvoriť“.
+c) Spusti DaVinci Resolve.
+
+Inštalátor skopíruje šablóny do:
+  ~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles/Subtitles/Animated/
+a font do ~/Library/Fonts/.
+
+Ručná inštalácia (bez inštalátora):
+  1. Vo Finderi stlač Cmd+Shift+G a vlož cestu:
+     ~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles/
+  2. Vytvor v nej priečinky Subtitles a v ňom Animated (ak ešte nie sú).
+  3. Skopíruj do Animated 4 súbory z priečinka „Sablony“ (.setting a .png).
+  4. Dvakrát klikni na Font/Montserrat-ExtraBoldItalic.ttf a zvoľ Inštalovať.
+  5. Reštartuj Resolve.
+
+Alternatíva: v Resolve otvor stránku Fusion a pretiahni súbor „Subgen PS titulky.drfx“
+do okna prehliadača. Resolve ponúkne inštaláciu; potom ho reštartuj. Aj tu nainštaluj font.
+
+
+2) POUŽITIE
+-----------
+1. Na stránke Edit: Timeline > Create Subtitles from Audio (vytvor titulky).
+   Ak chceš preklad, prelož titulky v Resolve ako zvyčajne.
+2. Otvor Effects (Effects Library) > Toolbox > Titles > Subtitles > Animated.
+   Nájdeš tam „Subgen PS modre“ a „Subgen PS cervene“ (s náhľadom).
+3. Pretiahni štýl na HLAVIČKU titulkovej stopy (ľavý okraj stopy s názvom Subtitle 1),
+   nie na jednotlivý titulok.
+4. Klikni na hlavičku stopy a v Inspektore uprav podľa potreby:
+   Words per line (počet slov v riadku), Size (veľkosť), Center (pozícia),
+   Hrúbka obrysu, Write On Words (postupné vypisovanie slov).
+
+Tip: pri videu na výšku (9:16) zmenši Words per line na 2–3 a zväčši Size.
+Po preklade Resolve nemusí mať presné časy jednotlivých slov, zvýrazňovanie
+potom nemusí presne sedieť na hovorené slovo.
+
+
+3) AK SA ŠTÝL NEZOBRAZÍ ALEBO NEZVÝRAZŇUJE SLOVÁ (plán B, funguje vždy)
+-----------------------------------------------------------------------
+Šablónu môžeš vytvoriť priamo v Resolve zo vstavaného štýlu „Word Highlight“:
+1. Pretiahni Titles > Subtitles > Animated > Word Highlight na hlavičku titulkovej stopy.
+2. V Inspektore nastav:
+   Font: Montserrat, Style: ExtraBold Italic
+   Farba textu: biela (#FFFFFF)
+   Zvýraznenie (Highlight) – farba:  modré #00B8FC  |  červené #F8A0B6
+   Obrys (Outline): zapnutý, farba:  modré #00007D  |  červené #F50306
+   Pozícia: stred obrazu, veľkosť podľa videa
+3. Ulož ako vlastný štýl:
+   - Pravým tlačidlom na hlavičku titulkovej stopy > Save Track as Preset (ak ponuku máš), alebo
+   - Otvor stránku Fusion, klikni pravým na uzol skupiny (napr. „MacroTool1“) >
+     Settings > Save As… a ulož ho do priečinka
+     ~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles/Subtitles/Animated/
+     pod názvom napr. „Moje PS modre.setting“.
+4. Reštartuj Resolve. Štýl bude v Titles > Subtitles > Animated.
+
+
+ODINŠTALOVANIE
+--------------
+Dvakrát klikni na „Odinstalovat.command“ (font ostane v systéme).
