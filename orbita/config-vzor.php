@@ -3,6 +3,11 @@
 // Skopírujte ako config.php a upravte. Zadajte len to, čo chcete zmeniť.
 return [
     'site_url' => 'https://orbita.sk/',
+    // Jazyk sa vyberá podľa prehliadača návštevníka. Zoznam jazykov (súbory v lang/),
+    // základný jazyk (bez hlavičky jazyka) a náhradný jazyk (keď prehliadač žiada iný jazyk).
+    'languages'     => ['sk', 'cs', 'en', 'de', 'pl', 'hu', 'es'],
+    'default_lang'  => 'sk',
+    'fallback_lang' => 'en',
     'urls' => [
         'titulky'   => 'https://orbita.sk/subgen/',
         'konvertor' => 'https://orbita.sk/converter/',

@@ -216,6 +216,11 @@ main { position: relative; }
 }
 .foot .disp { font-size: 13px; font-weight: 600; letter-spacing: .34em; }
 .foot p { max-width: 640px; font-size: 13px; color: var(--ink-4); }
+.langs { flex-basis: 100%; }
+.langs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.langs a { display: inline-block; padding: 8px 0; font-size: 13px; color: var(--ink-3); text-decoration: none; }
+.langs a:hover { color: var(--ink); }
+.langs a[aria-current] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
 /* jemný pohyb planét (vypnutý pri obmedzenom pohybe) */
 @media (prefers-reduced-motion: no-preference) {
