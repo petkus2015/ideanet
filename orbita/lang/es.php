@@ -14,6 +14,7 @@ return [
     'orbits_aria' => 'Tres órbitas con los planetas Subtítulos, Conversor y Descargador',
     'grp_web_lbl' => 'Herramientas web', 'grp_web_h' => 'Elige lo que necesitas',
     'grp_plugin_lbl' => 'Plugins y plantillas', 'grp_plugin_h' => 'Para WordPress y DaVinci',
+    'per_year' => 'año',
     'free' => 'Gratis',
     'soon' => 'Próximamente',
     'soon_dl' => 'Descarga próximamente',

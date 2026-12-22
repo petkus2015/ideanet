@@ -14,6 +14,7 @@ return [
     'orbits_aria' => 'Drei Umlaufbahnen mit den Planeten Untertitel, Konverter und Downloader',
     'grp_web_lbl' => 'Web-Werkzeuge', 'grp_web_h' => 'Wählen Sie, was Sie brauchen',
     'grp_plugin_lbl' => 'Plugins und Vorlagen', 'grp_plugin_h' => 'Für WordPress und DaVinci',
+    'per_year' => 'Jahr',
     'free' => 'Kostenlos',
     'soon' => 'In Vorbereitung',
     'soon_dl' => 'Download bald verfügbar',

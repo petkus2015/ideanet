@@ -14,6 +14,7 @@ return [
     'orbits_aria' => 'Trzy orbity z planetami Napisy, Konwerter i Pobieranie',
     'grp_web_lbl' => 'Narzędzia online', 'grp_web_h' => 'Wybierz, czego potrzebujesz',
     'grp_plugin_lbl' => 'Wtyczki i szablony', 'grp_plugin_h' => 'Do WordPressa i DaVinci',
+    'per_year' => 'rok',
     'free' => 'Za darmo',
     'soon' => 'Wkrótce',
     'soon_dl' => 'Wkrótce do pobrania',

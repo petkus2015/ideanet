@@ -14,6 +14,7 @@ return [
     'orbits_aria' => 'Tři oběžné dráhy s planetami Titulky, Převodník a Stahovač',
     'grp_web_lbl' => 'Webové nástroje', 'grp_web_h' => 'Vyberte, co potřebujete',
     'grp_plugin_lbl' => 'Pluginy a šablony', 'grp_plugin_h' => 'Pro WordPress a DaVinci',
+    'per_year' => 'rok',
     'free' => 'Zdarma',
     'soon' => 'Připravujeme',
     'soon_dl' => 'Brzy ke stažení',

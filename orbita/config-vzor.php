@@ -17,9 +17,9 @@ return [
         'cms'       => '',
         'davinci'   => '',
     ],
-    // 'Zadarmo' alebo suma, napr. '39 €'
+    // 'Zadarmo', suma ('39 €') alebo predplatné ('4,90 € / rok', „rok“ sa preloží)
     'prices' => [
-        'titulky'   => 'Zadarmo',
+        'titulky'   => '4,90 € / rok',
         'konvertor' => 'Zadarmo',
         'stahovac'  => 'Zadarmo',
         'starcache' => 'Zadarmo',

@@ -149,7 +149,7 @@ main { position: relative; }
   font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
 }
 .price.is-free { color: var(--ink); border: 1px solid rgba(var(--a), .55); box-shadow: 0 0 20px -6px rgba(var(--a), .7); }
-.price.is-paid { color: var(--space); background: var(--ink); font-weight: 600; letter-spacing: .06em; font-size: 14px; box-shadow: 0 0 24px -6px rgba(var(--a), .9); }
+.price.is-paid { color: var(--space); background: var(--ink); font-weight: 600; letter-spacing: .06em; font-size: 14px; text-transform: none; box-shadow: 0 0 24px -6px rgba(var(--a), .9); }
 .svc.is-off .price { box-shadow: none; }
 .svc h3 { font-size: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .svc-body { display: flex; flex-direction: column; gap: 10px; flex: 1; }

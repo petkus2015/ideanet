@@ -14,6 +14,7 @@ return [
     'orbits_aria' => 'Három pálya a Feliratok, Átalakító és Letöltő bolygókkal',
     'grp_web_lbl' => 'Webes eszközök', 'grp_web_h' => 'Válassza ki, mire van szüksége',
     'grp_plugin_lbl' => 'Bővítmények és sablonok', 'grp_plugin_h' => 'WordPresshez és DaVincihez',
+    'per_year' => 'év',
     'free' => 'Ingyenes',
     'soon' => 'Hamarosan',
     'soon_dl' => 'Hamarosan letölthető',

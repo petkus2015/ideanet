@@ -33,9 +33,9 @@ $config = [
         'cms'       => '',
         'davinci'   => '',
     ],
-    // Cena na karte: 'Zadarmo' (zelené označenie) alebo suma, napr. '39 €'.
+    // Cena na karte: 'Zadarmo', suma ('39 €') alebo predplatné ('4,90 € / rok', „rok“ sa preloží).
     'prices' => [
-        'titulky'   => 'Zadarmo',
+        'titulky'   => '4,90 € / rok',
         'konvertor' => 'Zadarmo',
         'stahovac'  => 'Zadarmo',
         'starcache' => 'Zadarmo',
@@ -144,7 +144,11 @@ function service_icon(array $s): string
 
 $isOn = static fn(string $key): bool => (bool) ($config['available'][$key] ?? true);
 $url = static fn(string $key): string => (string) ($config['urls'][$key] ?? '');
-$price = static fn(string $key): string => trim((string) ($config['prices'][$key] ?? ''));
+$price = static function (string $key) use ($config, $T): string {
+    $p = trim((string) ($config['prices'][$key] ?? ''));
+    // „/ rok“ (ročné predplatné) sa zobrazí v jazyku návštevníka
+    return (string) preg_replace('~\s*/\s*(rok|year)$~iu', ' / ' . $T['per_year'], $p);
+};
 $isFree = static fn(string $p): bool => in_array(mb_strtolower($p), ['zadarmo', 'free', '0', '0 €'], true);
 $siteUrl = trim((string) $config['site_url']);
 $asset = static function (string $path): string {

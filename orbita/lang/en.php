@@ -14,6 +14,7 @@ return [
     'orbits_aria' => 'Three orbits with the planets Subtitles, Converter and Downloader',
     'grp_web_lbl' => 'Web tools', 'grp_web_h' => 'Pick what you need',
     'grp_plugin_lbl' => 'Plugins and templates', 'grp_plugin_h' => 'For WordPress and DaVinci',
+    'per_year' => 'year',
     'free' => 'Free',
     'soon' => 'Coming soon',
     'soon_dl' => 'Download coming soon',

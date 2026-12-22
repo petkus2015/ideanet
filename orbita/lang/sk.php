@@ -15,6 +15,7 @@ return [
     'orbits_aria' => 'Tri obežné dráhy s planétami Titulky, Konvertor a Sťahovač',
     'grp_web_lbl' => 'Webové nástroje', 'grp_web_h' => 'Vyberte, čo potrebujete',
     'grp_plugin_lbl' => 'Pluginy a šablóny', 'grp_plugin_h' => 'Pre WordPress a DaVinci',
+    'per_year' => 'rok',
     'free' => 'Zadarmo',
     'soon' => 'Pripravujeme',
     'soon_dl' => 'Čoskoro na stiahnutie',
