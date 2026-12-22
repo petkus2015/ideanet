@@ -14,7 +14,7 @@ return [
     ],
     // 'Zadarmo' alebo suma, napr. '39 €'
     'prices' => [
-        'titulky'   => 'Platené',
+        'titulky'   => 'Zadarmo',
         'konvertor' => 'Zadarmo',
         'stahovac'  => 'Zadarmo',
         'starcache' => 'Zadarmo',
