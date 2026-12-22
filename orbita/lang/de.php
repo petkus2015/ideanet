@@ -29,7 +29,7 @@ return [
             'chips' => ['Audio', 'Bilder', 'WebP']],
         'stahovac' => ['name' => 'Downloader', 'kind' => 'Web-App', 'cta' => 'Downloader öffnen',
             'text' => 'Videos in Originalqualität. Link einfügen und aus den verfügbaren Versionen wählen.',
-            'chips' => ['TikTok', 'Instagram', 'YouTube', 'Facebook', 'X (Twitter)']],
+            'chips' => ['TikTok', 'Instagram', 'Facebook', 'X (Twitter)', 'Reddit']],
         'starcache' => ['name' => 'StarCache', 'kind' => 'WordPress-Plugin', 'cta' => 'Plugin herunterladen',
             'text' => 'Eine schnellere WordPress-Website. Seiten werden zwischengespeichert und laden für Besucher sofort.',
             'chips' => ['WordPress', 'Cache', 'Geschwindigkeit']],

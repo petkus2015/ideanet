@@ -29,7 +29,7 @@ return [
             'chips' => ['Hang', 'Képek', 'WebP']],
         'stahovac' => ['name' => 'Letöltő', 'kind' => 'Webalkalmazás', 'cta' => 'Letöltő megnyitása',
             'text' => 'Videók eredeti minőségben. Illesszen be egy linket, és válasszon az elérhető változatok közül.',
-            'chips' => ['TikTok', 'Instagram', 'YouTube', 'Facebook', 'X (Twitter)']],
+            'chips' => ['TikTok', 'Instagram', 'Facebook', 'X (Twitter)', 'Reddit']],
         'starcache' => ['name' => 'StarCache', 'kind' => 'WordPress bővítmény', 'cta' => 'Bővítmény letöltése',
             'text' => 'Gyorsabb WordPress oldal. Az oldalak gyorsítótárba kerülnek, és a látogatóknak azonnal betöltődnek.',
             'chips' => ['WordPress', 'Gyorsítótár', 'Sebesség']],

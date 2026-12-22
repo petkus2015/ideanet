@@ -29,7 +29,7 @@ return [
             'chips' => ['Audio', 'Images', 'WebP']],
         'stahovac' => ['name' => 'Downloader', 'kind' => 'Web app', 'cta' => 'Open Downloader',
             'text' => 'Videos in original quality. Paste a link and pick from the available versions.',
-            'chips' => ['TikTok', 'Instagram', 'YouTube', 'Facebook', 'X (Twitter)']],
+            'chips' => ['TikTok', 'Instagram', 'Facebook', 'X (Twitter)', 'Reddit']],
         'starcache' => ['name' => 'StarCache', 'kind' => 'WordPress plugin', 'cta' => 'Download plugin',
             'text' => 'A faster WordPress site. Pages are cached and load instantly for your visitors.',
             'chips' => ['WordPress', 'Cache', 'Speed']],

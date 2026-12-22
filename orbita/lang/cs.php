@@ -29,7 +29,7 @@ return [
             'chips' => ['Zvuk', 'Obrázky', 'WebP']],
         'stahovac' => ['name' => 'Stahovač', 'kind' => 'Webová aplikace', 'cta' => 'Otevřít Stahovač',
             'text' => 'Videa v původní kvalitě. Vložíte odkaz a vyberete z dostupných verzí.',
-            'chips' => ['TikTok', 'Instagram', 'YouTube', 'Facebook', 'X (Twitter)']],
+            'chips' => ['TikTok', 'Instagram', 'Facebook', 'X (Twitter)', 'Reddit']],
         'starcache' => ['name' => 'StarCache', 'kind' => 'Plugin pro WordPress', 'cta' => 'Stáhnout plugin',
             'text' => 'Rychlejší web na WordPressu. Stránky se ukládají do cache a návštěvníkům se načtou hned.',
             'chips' => ['WordPress', 'Cache', 'Rychlost']],
