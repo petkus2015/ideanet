@@ -32,3 +32,12 @@ Podmienky: verejná doména s platným HTTPS; Orbita v koreni domény (discovery
 ## Obrázky
 JPG/JPEG/PNG sa pri každom nahratí (médiá, import z WordPressu, MCP) automaticky prevedú na WebP (kvalita 82, max. 2560 px, bez EXIF, priehľadnosť zachovaná).
 Ak by bol WebP väčší než pôvodný súbor, ostane originál. GIF, WebP a AVIF sa ukladajú bez zmeny.
+
+## Aktualizácia na novú verziu
+1. Urobte zálohu priečinkov `storage/` (konfigurácia a SQLite databáza) a `uploads/`.
+2. Rozbaľte `orbita-update-X.Y.Z.zip` a nahrajte jeho obsah na hosting **cez existujúce súbory** (prepíšte všetko, ktoré sa pýta).
+   Balík neobsahuje `storage/` ani `uploads/`, takže vaše dáta, konfigurácia ani obrázky sa neprepíšu.
+3. Otvorte web alebo administráciu. Pri prvej návšteve sa databáza sama aktualizuje (migrácie) a zmaže sa cache.
+   Aktuálnu verziu vidno v administrácii (Prehľad → Systém).
+4. Ak máte vlastné pluginy, ostanú nedotknuté (prepíšu sa len `plugins/seo` a `plugins/mcp`).
+Pri MariaDB/MySQL/PostgreSQL urobte pred aktualizáciou export databázy.

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Orbita CMS – jadro: konfigurácia, DB, relácia, bezpečnosť, pomocné funkcie.
-const ORBITA_VERSION = '1.0.0';
+const ORBITA_VERSION = '1.1.1';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', getenv('ORBITA_STORAGE') ?: ORBITA_ROOT . '/storage');
 
@@ -245,4 +245,22 @@ function to_webp(string $file, array $info): ?string {
     imagepalettetotruecolor($im); imagealphablending($im, false); imagesavealpha($im, true);
     ob_start(); $ok = imagewebp($im, null, IMG_WEBP_QUALITY); $out = (string)ob_get_clean();
     return $ok && $out !== '' ? $out : null;
+}
+
+// ---- aktualizácia: po nahratí nových súborov sa pri prvej návšteve sama upraví databáza ----
+function maybe_upgrade(): void {
+    $c = config();
+    if (($c['version'] ?? '') === ORBITA_VERSION) return;
+    $lock = @fopen(ORBITA_STORAGE . '/upgrade.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return; // iný proces už aktualizuje
+    try {
+        require_once __DIR__ . '/schema.php';
+        run_migrations(db());
+        $c['version'] = ORBITA_VERSION; $c['upgraded_at'] = date('Y-m-d H:i:s');
+        $f = ORBITA_STORAGE . '/config.php';
+        $tmp = $f . '.tmp'; file_put_contents($tmp, "<?php\nreturn " . var_export($c, true) . ";\n", LOCK_EX); @chmod($tmp, 0600); rename($tmp, $f);
+        if (function_exists('opcache_invalidate')) @opcache_invalidate($f, true);
+        cache_purge();
+    } catch (Throwable $e) { error_log('orbita upgrade: ' . $e->getMessage()); }
+    finally { flock($lock, LOCK_UN); fclose($lock); }
 }

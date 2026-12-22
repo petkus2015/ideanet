@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/src/lib.php';
 date_default_timezone_set('Europe/Bratislava');
 if (!installed()) { header('Location: ' . (base_path() ?: '') . '/install.php'); exit; }
+if (function_exists('maybe_upgrade')) maybe_upgrade(); // pri nahrávaní súborov môže opcache chvíľu držať starý lib.php
 security_headers(); load_plugins();
 $path = trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
 $bp = trim(base_path(), '/');
