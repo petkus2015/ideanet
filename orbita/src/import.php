@@ -28,17 +28,7 @@ function wp_safe_download(string $url, int $max = 15_000_000): ?string {
     return null;
 }
 
-function wp_store_image(string $bytes, string $origName): ?string {
-    $tmp = tempnam(sys_get_temp_dir(), 'orb'); file_put_contents($tmp, $bytes);
-    $info = @getimagesize($tmp); @unlink($tmp);
-    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/avif' => 'avif'][$info['mime'] ?? ''] ?? null;
-    if (!$ext) return null;
-    $dir = ORBITA_ROOT . '/uploads/' . date('Y/m');
-    if (!is_dir($dir)) mkdir($dir, 0755, true);
-    $name = slugify(pathinfo($origName, PATHINFO_FILENAME)) . '-' . bin2hex(random_bytes(3)) . '.' . $ext;
-    file_put_contents("$dir/$name", $bytes);
-    return date('Y/m') . '/' . $name;
-}
+function wp_store_image(string $bytes, string $origName): ?string { return store_image($bytes, $origName); }
 
 function wp_autop(string $h): string {
     $h = preg_replace('~<!--.*?-->~s', '', $h);

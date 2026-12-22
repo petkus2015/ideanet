@@ -64,7 +64,7 @@ elseif ($post && ($_POST['go'] ?? '') === 'admin' && $I['db']) {
             $pdo = pdo_connect($I['db']);
             insert('users', ['name' => mb_substr(trim((string)$_POST['name']), 0, 100) ?: 'Správca', 'email' => $em, 'password' => hash_pw($pw), 'role' => 'admin', 'created_at' => now()], $pdo);
             foreach (['site_name' => trim((string)$_POST['site']) ?: 'Orbita', 'tagline' => '', 'cache' => '0'] as $k => $v) insert('settings', ['k' => $k, 'v' => $v], $pdo);
-            insert('plugins', ['slug' => 'seo', 'enabled' => 1], $pdo);
+            foreach (['seo', 'mcp'] as $pl) insert('plugins', ['slug' => $pl, 'enabled' => 1], $pdo);
             insert('categories', ['name' => 'Všeobecné', 'slug' => 'vseobecne'], $pdo);
             $cfg = ['installed' => true, 'app_key' => bin2hex(random_bytes(32)), 'db' => $I['db'], 'version' => ORBITA_VERSION, 'installed_at' => now()];
             if (!is_dir(ORBITA_STORAGE) && !mkdir(ORBITA_STORAGE, 0750, true)) throw new RuntimeException('storage/ neexistuje');

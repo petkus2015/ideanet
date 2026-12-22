@@ -1,0 +1,1 @@
+{"name":"Claude konektor (MCP)","version":"1.0.0","description":"Vzdialený MCP server na adrese /mcp. Claude cez neho vie čítať, písať, upravovať a publikovať články a nahrávať obrázky. Prístup len cez tokeny, ktoré vytvoríte v administrácii.","permissions":["čítanie a zápis článkov","nahrávanie médií","externé požiadavky (sťahovanie obrázkov)"]}

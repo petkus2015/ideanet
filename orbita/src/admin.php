@@ -19,7 +19,9 @@ function admin_route(array $seg): void {
         case 'users': require_perm('system'); admin_users($post); break;
         case 'settings': require_perm('system'); admin_settings($post); break;
         case 'profile': admin_profile($post); break;
-        default: http_response_code(404); admin_layout('Nenájdené', '', '<h1>Stránka neexistuje</h1>');
+        default:
+            if (isset($GLOBALS['orbita_admin_pages'][$a])) { require_perm('system'); $GLOBALS['orbita_admin_pages'][$a][1](); break; }
+            http_response_code(404); admin_layout('Nenájdené', '', '<h1>Stránka neexistuje</h1>');
     }
 }
 
@@ -29,15 +31,16 @@ function admin_login(bool $post): void {
         check_csrf();
         $ip = $_SERVER['REMOTE_ADDR'] ?? '?'; $email = mb_strtolower(trim((string)($_POST['email'] ?? '')));
         q('DELETE FROM login_attempts WHERE ts < ?', [time() - 900]);
-        if (val('SELECT COUNT(*) FROM login_attempts WHERE ip=? OR email=?', [$ip, $email]) >= 5) $err = 'Príliš veľa pokusov. Skúste to znova o 15 minút.';
+        if (val("SELECT COUNT(*) FROM login_attempts WHERE (ip=? OR email=?) AND email<>'[mcp]'", [$ip, $email]) >= 5) $err = 'Príliš veľa pokusov. Skúste to znova o 15 minút.';
         else {
             $u = row('SELECT * FROM users WHERE email=?', [$email]);
             $good = $u && password_verify((string)($_POST['password'] ?? ''), $u['password']) && (!$u['totp_secret'] || totp_ok($u['totp_secret'], (string)($_POST['code'] ?? '')));
             if ($good) {
                 session_regenerate_id(true); $_SESSION['uid'] = (int)$u['id'];
-                q('DELETE FROM login_attempts WHERE ip=? OR email=?', [$ip, $email]);
+                q("DELETE FROM login_attempts WHERE (ip=? OR email=?) AND email<>'[mcp]'", [$ip, $email]);
                 update('users', (int)$u['id'], ['last_login' => now()]);
-                redirect('admin');
+                $n = $_SESSION['next'] ?? null; unset($_SESSION['next']);
+                redirect(is_string($n) && str_starts_with($n, 'mcp-oauth/authorize?') ? $n : 'admin'); // návrat do OAuth autorizácie konektora
             }
             insert('login_attempts', ['ip' => $ip, 'email' => $email, 'ts' => time()]);
             $err = 'Nesprávny e-mail, heslo alebo overovací kód.';
@@ -177,9 +180,9 @@ function admin_media(bool $post): void {
                 if (!is_uploaded_file($tmp) || $_FILES['files']['error'][$i] !== UPLOAD_ERR_OK) continue;
                 $stored = wp_store_image((string)file_get_contents($tmp), (string)$_FILES['files']['name'][$i]);
                 if (!$stored) continue;
-                insert('media', ['filename' => $stored, 'original' => mb_substr(basename((string)$_FILES['files']['name'][$i]), 0, 250), 'mime' => getimagesize($tmp)['mime'], 'size' => filesize(ORBITA_ROOT . '/uploads/' . $stored), 'alt' => trim((string)($_POST['alt'] ?? '')), 'created_at' => now()]); $ok++;
+                insert('media', ['filename' => $stored, 'original' => mb_substr(basename((string)$_FILES['files']['name'][$i]), 0, 250), 'mime' => (string)(getimagesize(ORBITA_ROOT . '/uploads/' . $stored)['mime'] ?? 'image/webp'), 'size' => filesize(ORBITA_ROOT . '/uploads/' . $stored), 'alt' => trim((string)($_POST['alt'] ?? '')), 'created_at' => now()]); $ok++;
             }
-            flash($ok ? "Nahraných: $ok." : 'Nič sa nenahralo. Povolené sú obrázky JPG, PNG, GIF, WebP a AVIF.', $ok ? 'ok' : 'err');
+            flash($ok ? "Nahraných: $ok." : 'Nič sa nenahralo. Povolené sú obrázky JPG, PNG, GIF, WebP a AVIF (JPG a PNG sa automaticky prevedú na WebP).', $ok ? 'ok' : 'err');
         }
         redirect('admin/media');
     }

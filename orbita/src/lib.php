@@ -191,5 +191,58 @@ function load_plugins(): void {
     foreach (plugins_available() as $slug => $_) if (in_array($slug, $on, true) && is_file($f = ORBITA_ROOT . "/plugins/$slug/plugin.php")) require_once $f;
 }
 
+// ---- rozšírenia pre pluginy: vlastné trasy a stránky v administrácii ----
+$GLOBALS['orbita_routes'] = []; $GLOBALS['orbita_admin_pages'] = [];
+function add_route(string $path, callable $f): void { $GLOBALS['orbita_routes'][trim($path, '/')] = $f; }
+function add_admin_page(string $slug, string $label, callable $f): void { $GLOBALS['orbita_admin_pages'][$slug] = [$label, $f]; }
+
 // ---- cache stránok ----
 function cache_purge(): void { foreach (glob(ORBITA_STORAGE . '/cache/*.html') ?: [] as $f) @unlink($f); }
+
+// ---- obrázky: JPG/JPEG/PNG sa pred uložením vždy prevedú na WebP ----
+const IMG_MAX_SIDE = 2560;   // dlhšia strana sa zmenší na tento rozmer
+const IMG_WEBP_QUALITY = 82;
+
+/** Uloží obrázok do uploads/RRRR/MM/ a vráti relatívnu cestu (alebo null, ak nejde o podporovaný obrázok). */
+function store_image(string $bytes, string $origName): ?string {
+    $tmp = tempnam(sys_get_temp_dir(), 'orb'); file_put_contents($tmp, $bytes);
+    try {
+        $info = @getimagesize($tmp);
+        $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/avif' => 'avif'][$info['mime'] ?? ''] ?? null;
+        if (!$ext) return null;
+        if (in_array($info['mime'], ['image/jpeg', 'image/png'], true)) {
+            $webp = to_webp($tmp, $info);
+            $oversize = $info[0] > IMG_MAX_SIDE || $info[1] > IMG_MAX_SIDE;
+            if ($webp !== null && ($oversize || strlen($webp) < strlen($bytes))) { $bytes = $webp; $ext = 'webp'; } // WebP, ak je menší (alebo sa obrázok zmenšil)
+        }
+    } finally { @unlink($tmp); }
+    $dir = ORBITA_ROOT . '/uploads/' . date('Y/m');
+    if (!is_dir($dir)) mkdir($dir, 0755, true);
+    $name = slugify(pathinfo($origName, PATHINFO_FILENAME)) . '-' . bin2hex(random_bytes(3)) . '.' . $ext;
+    file_put_contents("$dir/$name", $bytes);
+    return date('Y/m') . '/' . $name;
+}
+
+/** Prevedie JPEG/PNG na WebP: zachová priehľadnosť, opraví orientáciu z EXIF, odstráni metadáta, zmenší nad IMG_MAX_SIDE. */
+function to_webp(string $file, array $info): ?string {
+    if (!function_exists('imagewebp')) return null;
+    [$w, $h] = $info;
+    if ($w < 1 || $h < 1 || $w * $h > 60_000_000) return null; // ochrana pred vyčerpaním pamäte
+    $lim = ini_get('memory_limit'); $lim = $lim === '-1' ? PHP_INT_MAX : (int)$lim * (str_ends_with(strtolower($lim), 'g') ? 1073741824 : (str_ends_with(strtolower($lim), 'm') ? 1048576 : (str_ends_with(strtolower($lim), 'k') ? 1024 : 1)));
+    if ($w * $h * 6 > $lim - memory_get_usage()) return null;
+    $im = $info['mime'] === 'image/png' ? @imagecreatefrompng($file) : @imagecreatefromjpeg($file);
+    if (!$im) return null;
+    if ($info['mime'] === 'image/jpeg' && function_exists('exif_read_data')) {
+        $o = (int)(@exif_read_data($file)['Orientation'] ?? 1);
+        $rot = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
+        if ($rot && ($r = imagerotate($im, $rot, 0))) { $im = $r; }
+    }
+    $w = imagesx($im); $h = imagesy($im);
+    if (max($w, $h) > IMG_MAX_SIDE) {
+        $k = IMG_MAX_SIDE / max($w, $h);
+        if ($s = imagescale($im, max(1, (int)round($w * $k)), max(1, (int)round($h * $k)), IMG_BICUBIC)) $im = $s;
+    }
+    imagepalettetotruecolor($im); imagealphablending($im, false); imagesavealpha($im, true);
+    ob_start(); $ok = imagewebp($im, null, IMG_WEBP_QUALITY); $out = (string)ob_get_clean();
+    return $ok && $out !== '' ? $out : null;
+}

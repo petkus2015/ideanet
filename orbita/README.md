@@ -21,3 +21,14 @@ Správca, Editor, Autor, Prispievateľ (nemôže publikovať, len posielať na s
 
 ## Pluginy
 Priečinok `plugins/<názov>/` s `plugin.json` a `plugin.php`; hooky cez `add_hook()`. Príklad: `plugins/seo`.
+
+## Pripojenie ku Claude (plugin „Claude konektor (MCP)“)
+Plugin je po inštalácii zapnutý. V Claude: **Nastavenia → Konektory → Pridať vlastný konektor**, adresa `https://vasa-domena/mcp`.
+Claude vás presmeruje na prihlásenie do Orbity (OAuth 2.1 + PKCE), kde pripojenie povolíte (voliteľne aj právo publikovať).
+Potom Claude vie: zobraziť, vytvoriť, upraviť a publikovať články, spravovať kategórie a nahrávať obrázky.
+Pripojenia sa spravujú v administrácii → Claude (MCP). Pre Claude Code/API je k dispozícii aj ručný token.
+Podmienky: verejná doména s platným HTTPS; Orbita v koreni domény (discovery adresy `/.well-known/…`); `Authorization` hlavička musí prejsť na PHP.
+
+## Obrázky
+JPG/JPEG/PNG sa pri každom nahratí (médiá, import z WordPressu, MCP) automaticky prevedú na WebP (kvalita 82, max. 2560 px, bez EXIF, priehľadnosť zachovaná).
+Ak by bol WebP väčší než pôvodný súbor, ostane originál. GIF, WebP a AVIF sa ukladajú bez zmeny.
