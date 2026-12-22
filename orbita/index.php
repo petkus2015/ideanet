@@ -19,12 +19,25 @@ $config = [
     // Verejná adresa stránky (pre canonical a Open Graph), napr. https://orbita.sk/
     'site_url' => 'https://orbita.sk/',
     'title'    => 'ORBITA — titulky, konvertor zvuku a obrázkov, sťahovač videí',
-    'description' => 'Orbita prepíše reč na titulky, prevedie súbory medzi formátmi a stiahne video. Tri nástroje s rovnakým ovládaním, priamo v prehliadači. Video na titulky sa nikam neposiela.',
+    'description' => 'Orbita prepíše reč na titulky, prevedie súbory medzi formátmi a stiahne video. Tri nástroje s rovnakým ovládaním, priamo v prehliadači. Video na titulky sa nikam neposiela. Pluginy pre WordPress a animované titulky pre DaVinci Resolve.',
     // Adresy jednotlivých nástrojov (relatívne alebo celé URL).
     'urls' => [
         'titulky'   => '/subgen/',
         'konvertor' => '/converter/',
         'stahovac'  => '/download/',
+        // Pluginy a šablóny: odkaz na stiahnutie alebo kúpu (prázdne = „Čoskoro“).
+        'starcache' => '',
+        'cms'       => '',
+        'davinci'   => '',
+    ],
+    // Cena na karte: 'Zadarmo' (zelené označenie) alebo suma, napr. '39 €'.
+    'prices' => [
+        'titulky'   => 'Platené',
+        'konvertor' => 'Zadarmo',
+        'stahovac'  => 'Zadarmo',
+        'starcache' => 'Zadarmo',
+        'cms'       => 'Zadarmo',
+        'davinci'   => '39 €',
     ],
     // Dostupnosť nástrojov: false = sivá karta „Pripravujeme“ bez odkazu.
     'available' => [
@@ -68,6 +81,43 @@ $services = [
         'rgb'   => '255,176,92',
         'icon'  => '<path d="M12 6.5v8M8.5 11.5 12 15l3.5-3.5M8 17.5h8"/>',
     ],
+    'starcache' => [
+        'group' => 'plugin',
+        'kind'  => 'Plugin pre WordPress',
+        'name'  => 'StarCache',
+        'text'  => 'Rýchlejší web na WordPresse. Stránky sa ukladajú do cache a návštevníkom sa načítajú hneď.',
+        'chips' => ['WordPress', 'Cache', 'Rýchlosť'],
+        'rgb'   => '196,181,253',
+        'icon'  => '<path d="M12 6.8l1.5 3.2 3.5.4-2.6 2.4.7 3.5L12 14.6l-3.1 1.7.7-3.5L7 10.4l3.5-.4z"/>',
+        'cta'   => 'Stiahnuť plugin',
+    ],
+    'cms' => [
+        'group' => 'plugin',
+        'kind'  => 'Redakčný systém',
+        'name'  => 'CMS Orbita',
+        'text'  => 'Ľahký redakčný systém na vlastný hosting. Články, stránky, médiá a používatelia, prechod z WordPressu jedným importom.',
+        'chips' => ['Import z WordPressu', 'Články', '2FA'],
+        'rgb'   => '242,244,248',
+        'icon'  => '<path d="M7.5 8.5h9M7.5 12h9M7.5 15.5h5"/>',
+        'cta'   => 'Stiahnuť CMS',
+    ],
+    'davinci' => [
+        'group' => 'plugin',
+        'kind'  => 'Šablóny pre DaVinci Resolve',
+        'name'  => 'Animované titulky',
+        'text'  => 'Hotové animované titulky pre DaVinci Resolve. Vložíte na časovú os, prepíšete text a hotovo.',
+        'chips' => ['DaVinci Resolve', 'Animácie', 'Titulky'],
+        'rgb'   => '255,143,177',
+        'icon'  => '<path d="M8 8.5h8M12 8.5v8M15 13.5l2.5 1.5L15 16.5z"/>',
+        'cta'   => 'Kúpiť šablóny',
+    ],
+];
+foreach ($services as $k => $sv) {
+    $services[$k] += ['group' => 'web', 'kind' => 'Webová aplikácia', 'cta' => 'Otvoriť ' . $sv['name']];
+}
+$groups = [
+    'web'    => ['id' => 'nastroje', 'lbl' => 'Webové nástroje', 'h' => 'Vyberte, čo potrebujete'],
+    'plugin' => ['id' => 'pluginy',  'lbl' => 'Pluginy a šablóny', 'h' => 'Pre WordPress a DaVinci'],
 ];
 
 /** Ikona služby: kruh dráhy, symbol a planéta vo farbe služby. */
@@ -79,7 +129,9 @@ function service_icon(array $s): string
 }
 
 $isOn = static fn(string $key): bool => (bool) ($config['available'][$key] ?? true);
-$url = static fn(string $key): string => (string) ($config['urls'][$key] ?? '#nastroje');
+$url = static fn(string $key): string => (string) ($config['urls'][$key] ?? '');
+$price = static fn(string $key): string => trim((string) ($config['prices'][$key] ?? ''));
+$isFree = static fn(string $p): bool => mb_strtolower($p) === 'zadarmo';
 $siteUrl = trim((string) $config['site_url']);
 $asset = static function (string $path): string {
     $file = __DIR__ . '/' . $path;
@@ -135,6 +187,7 @@ header('X-LiteSpeed-Cache-Control: no-cache');
     <nav class="nav" aria-label="Sekcie">
       <ul>
         <li><a href="#nastroje">Nástroje</a></li>
+        <li><a href="#pluginy">Pluginy</a></li>
         <li><a href="#postup">Ako to funguje</a></li>
         <li><a href="#preco">Prečo Orbita</a></li>
       </ul>
@@ -170,18 +223,25 @@ header('X-LiteSpeed-Cache-Control: no-cache');
       </div>
     </section>
 
-    <section id="nastroje" class="wrap sec" aria-labelledby="nastroje-h">
+<?php foreach ($groups as $gKey => $g): ?>
+    <section id="<?= e($g['id']) ?>" class="wrap sec" aria-labelledby="<?= e($g['id']) ?>-h">
       <div class="sec-head">
-        <span class="lbl">Nástroje</span>
-        <h2 id="nastroje-h" class="disp">Vyberte, čo potrebujete</h2>
+        <span class="lbl"><?= e($g['lbl']) ?></span>
+        <h2 id="<?= e($g['id']) ?>-h" class="disp"><?= e($g['h']) ?></h2>
       </div>
       <div class="grid grid-svc">
-<?php foreach ($services as $key => $s): ?>
-<?php $on = $isOn($key); ?>
-        <article class="card svc t-<?= e($key) ?><?= $on ? '' : ' is-off' ?>" aria-labelledby="svc-<?= e($key) ?>">
-          <div class="svc-head">
+<?php foreach ($services as $key => $s): if ($s['group'] !== $gKey) { continue; } ?>
+<?php $on = $isOn($key) && $url($key) !== ''; $p = $price($key); ?>
+        <article class="card svc t-<?= e($key) ?><?= $isOn($key) ? '' : ' is-off' ?>" style="--a:<?= e($s['rgb']) ?>" aria-labelledby="svc-<?= e($key) ?>">
+          <div class="svc-top">
             <div class="tile"><?= service_icon($s) ?></div>
-            <h3 id="svc-<?= e($key) ?>" class="disp"><?= e($s['name']) ?><?php if (!$on): ?> <span class="soon">Pripravujeme</span><?php endif; ?></h3>
+<?php if ($p !== ''): ?>
+            <span class="price <?= $isFree($p) ? 'is-free' : 'is-paid' ?>"><?= e($p) ?></span>
+<?php endif; ?>
+          </div>
+          <div class="svc-head">
+            <span class="lbl"><?= e($s['kind']) ?></span>
+            <h3 id="svc-<?= e($key) ?>" class="disp"><?= e($s['name']) ?><?php if (!$isOn($key)): ?> <span class="soon">Pripravujeme</span><?php endif; ?></h3>
           </div>
           <div class="svc-body"><p><?= e($s['text']) ?></p></div>
           <ul class="chips" aria-label="Možnosti">
@@ -190,14 +250,15 @@ header('X-LiteSpeed-Cache-Control: no-cache');
 <?php endforeach; ?>
           </ul>
 <?php if ($on): ?>
-          <a class="btn btn-g" href="<?= e($url($key)) ?>">Otvoriť <?= e($s['name']) ?></a>
+          <a class="btn btn-g" href="<?= e($url($key)) ?>"><?= e($s['cta']) ?></a>
 <?php else: ?>
-          <span class="btn btn-g is-disabled" aria-disabled="true">Zatiaľ nedostupné</span>
+          <span class="btn btn-g is-disabled" aria-disabled="true"><?= $isOn($key) ? 'Čoskoro na stiahnutie' : 'Zatiaľ nedostupné' ?></span>
 <?php endif; ?>
         </article>
 <?php endforeach; ?>
       </div>
     </section>
+<?php endforeach; ?>
 
     <section id="postup" class="wrap sec" aria-labelledby="postup-h">
       <div class="sec-head">
@@ -229,7 +290,7 @@ header('X-LiteSpeed-Cache-Control: no-cache');
         <h2 id="cta-h" class="disp">Začnite tým, čo máte pri ruke</h2>
         <p>Video na prepis, súbor na prevod alebo odkaz na stiahnutie.</p>
         <div class="actions">
-<?php foreach ($services as $key => $s): ?>
+<?php foreach ($services as $key => $s): if ($s['group'] !== 'web') { continue; } ?>
 <?php if ($isOn($key)): ?>
           <a class="btn btn-p t-<?= e($key) ?>" href="<?= e($url($key)) ?>"><?= e($s['name']) ?></a>
 <?php else: ?>
