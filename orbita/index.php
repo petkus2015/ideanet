@@ -252,7 +252,7 @@ header('Content-Language: ' . $lang);
       <div class="grid grid-svc">
 <?php foreach ($services as $key => $s): if ($s['group'] !== $gKey) { continue; } ?>
 <?php $on = $isOn($key) && $url($key) !== ''; $p = $price($key); ?>
-        <article class="card svc t-<?= e($key) ?><?= $isOn($key) ? '' : ' is-off' ?>" style="--a:<?= e($s['rgb']) ?>" aria-labelledby="svc-<?= e($key) ?>">
+        <article class="card svc t-<?= e($key) ?><?= $on ? '' : ' is-off' ?>"<?= $on ? ' style="--a:' . e($s['rgb']) . '"' : '' ?> aria-labelledby="svc-<?= e($key) ?>">
           <div class="svc-top">
             <div class="tile"><?= service_icon($s) ?></div>
 <?php if ($p !== ''): ?>
@@ -261,7 +261,7 @@ header('Content-Language: ' . $lang);
           </div>
           <div class="svc-head">
             <span class="lbl"><?= e($s['kind']) ?></span>
-            <h3 id="svc-<?= e($key) ?>" class="disp"><?= e($s['name']) ?><?php if (!$isOn($key)): ?> <span class="soon"><?= e($T['soon']) ?></span><?php endif; ?></h3>
+            <h3 id="svc-<?= e($key) ?>" class="disp"><?= e($s['name']) ?><?php if (!$on): ?> <span class="soon"><?= e($T['soon']) ?></span><?php endif; ?></h3>
           </div>
           <div class="svc-body"><p><?= e($s['text']) ?></p></div>
           <ul class="chips" aria-label="<?= e($T['chips_aria']) ?>">

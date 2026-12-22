@@ -165,7 +165,8 @@ main { position: relative; }
 .chips li { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 13px; color: var(--ink-2); }
 
 /* nedostupná služba: sivá, bez žiary a odkazu */
-.svc.is-off { --a: 138, 145, 162; }
+.svc.is-off { --a: 138, 145, 162; opacity: .45; }
+.svc.is-off .price.is-paid { background: transparent; color: var(--ink-3); border: 1px solid var(--line-2); }
 .svc.is-off .tile { box-shadow: none; color: var(--ink-4); }
 .svc.is-off .tile svg circle:last-child { fill: var(--ink-4); }
 .svc.is-off h3 { color: var(--ink-3); }
