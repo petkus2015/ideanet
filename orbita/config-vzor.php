@@ -16,6 +16,12 @@ return [
         'starcache' => '',
         'cms'       => '',
         'davinci'   => '',
+        // pluginy pre CMS Orbita
+        'cms-starcache' => '',
+        'cms-code'      => '',
+        'cms-cas'       => '',
+        'cms-obsah'     => '',
+        'cms-import'    => '',
     ],
     // 'Zadarmo', suma ('39 €') alebo predplatné ('4,90 € / rok', „rok“ sa preloží)
     'prices' => [
@@ -25,6 +31,11 @@ return [
         'starcache' => 'Zadarmo',
         'cms'       => 'Zadarmo',
         'davinci'   => '39 €',
+        'cms-starcache' => 'Zadarmo',
+        'cms-code'      => 'Zadarmo',
+        'cms-cas'       => 'Zadarmo',
+        'cms-obsah'     => 'Zadarmo',
+        'cms-import'    => 'Zadarmo',
     ],
     // true = nástroj je dostupný, false = sivá karta „Pripravujeme“ bez odkazu
     'available' => [

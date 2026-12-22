@@ -32,6 +32,12 @@ $config = [
         'starcache' => '',
         'cms'       => '',
         'davinci'   => '',
+        // pluginy pre CMS Orbita
+        'cms-starcache' => '',
+        'cms-code'      => '',
+        'cms-cas'       => '',
+        'cms-obsah'     => '',
+        'cms-import'    => '',
     ],
     // Cena na karte: 'Zadarmo', suma ('39 €') alebo predplatné ('4,90 € / rok', „rok“ sa preloží).
     'prices' => [
@@ -41,6 +47,11 @@ $config = [
         'starcache' => 'Zadarmo',
         'cms'       => 'Zadarmo',
         'davinci'   => '39 €',
+        'cms-starcache' => 'Zadarmo',
+        'cms-code'      => 'Zadarmo',
+        'cms-cas'       => 'Zadarmo',
+        'cms-obsah'     => 'Zadarmo',
+        'cms-import'    => 'Zadarmo',
     ],
     // Dostupnosť nástrojov: false = sivá karta „Pripravujeme“ bez odkazu.
     'available' => [
@@ -68,8 +79,13 @@ $services = [
     'konvertor' => ['group' => 'web', 'rgb' => '94,234,212',  'icon' => '<path d="M7.5 10h9l-2.5-2.5M16.5 14h-9l2.5 2.5"/>'],
     'stahovac'  => ['group' => 'web', 'rgb' => '255,176,92',  'icon' => '<path d="M12 6.5v8M8.5 11.5 12 15l3.5-3.5M8 17.5h8"/>'],
     'starcache' => ['group' => 'plugin', 'rgb' => '196,181,253', 'icon' => '<path d="M12 6.8l1.5 3.2 3.5.4-2.6 2.4.7 3.5L12 14.6l-3.1 1.7.7-3.5L7 10.4l3.5-.4z"/>'],
-    'cms'       => ['group' => 'plugin', 'rgb' => '242,244,248', 'icon' => '<rect x="6.3" y="7.3" width="11.4" height="9.4" rx="1.3"/><path d="M6.3 9.9h11.4M9.6 9.9v6.8M11.6 12.2h4.1M11.6 14.4h2.6"/>'],
+    'cms'       => ['group' => 'cms', 'rgb' => '242,244,248', 'icon' => '<rect x="6.3" y="7.3" width="11.4" height="9.4" rx="1.3"/><path d="M6.3 9.9h11.4M9.6 9.9v6.8M11.6 12.2h4.1M11.6 14.4h2.6"/>'],
     'davinci'   => ['group' => 'plugin', 'rgb' => '255,143,177', 'icon' => '<path d="M7.2 8h9.6a1.2 1.2 0 0 1 1.2 1.2v5.6a1.2 1.2 0 0 1-1.2 1.2h-6.3L8 18v-2h-.8A1.2 1.2 0 0 1 6 14.8V9.2A1.2 1.2 0 0 1 7.2 8z"/><path d="M8.5 11.2h2.2M12.3 11.2h3.2M8.5 13.6h4.8M14.8 13.6h.7"/>'],
+    'cms-starcache' => ['group' => 'cms', 'rgb' => '242,244,248', 'icon' => '<path d="M12 6.8l1.5 3.2 3.5.4-2.6 2.4.7 3.5L12 14.6l-3.1 1.7.7-3.5L7 10.4l3.5-.4z"/>'],
+    'cms-code'      => ['group' => 'cms', 'rgb' => '242,244,248', 'icon' => '<path d="M9.5 9 7 12l2.5 3M14.5 9 17 12l-2.5 3M12.8 8.5l-1.6 7"/>'],
+    'cms-cas'       => ['group' => 'cms', 'rgb' => '242,244,248', 'icon' => '<circle cx="12" cy="12" r="5"/><path d="M12 9.5V12l1.8 1.2"/>'],
+    'cms-obsah'     => ['group' => 'cms', 'rgb' => '242,244,248', 'icon' => '<path d="M10.2 9h6.3M10.2 12h6.3M10.2 15h6.3M7.6 9h.1M7.6 12h.1M7.6 15h.1"/>'],
+    'cms-import'    => ['group' => 'cms', 'rgb' => '242,244,248', 'icon' => '<path d="M12 7v6.5M9.5 11 12 13.5 14.5 11M7.5 14.5v2h9v-2"/>'],
 ];
 
 /* ---------- Jazyk ----------
@@ -132,6 +148,7 @@ $metaDesc = ($lang === $defaultLang && !empty($config['description'])) ? (string
 $groups = [
     'web'    => ['id' => 'nastroje', 'lbl' => $T['grp_web_lbl'], 'h' => $T['grp_web_h']],
     'plugin' => ['id' => 'pluginy',  'lbl' => $T['grp_plugin_lbl'], 'h' => $T['grp_plugin_h']],
+    'cms'    => ['id' => 'cms',      'lbl' => $T['grp_cms_lbl'], 'h' => $T['grp_cms_h']],
 ];
 
 /** Ikona služby: kruh dráhy, symbol a planéta vo farbe služby. */
@@ -212,6 +229,7 @@ header('Content-Language: ' . $lang);
       <ul>
         <li><a href="#nastroje"><?= e($T['nav_tools']) ?></a></li>
         <li><a href="#pluginy"><?= e($T['nav_plugins']) ?></a></li>
+        <li><a href="#cms"><?= e($T['nav_cms']) ?></a></li>
         <li><a href="#postup"><?= e($T['nav_how']) ?></a></li>
         <li><a href="#preco"><?= e($T['nav_why']) ?></a></li>
       </ul>
