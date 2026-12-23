@@ -1,14 +1,12 @@
-name: Meškanie vlakov (každých 5 min)
+name: Meškanie vlakov (GitHub Pages, len ručne)
 
-# GitHub Actions nedovolí plánovať častejšie ako raz za 5 minút.
-# Aktualizáciu každé 2 minúty zabezpečí WordPress plugin alebo `fetch_zsr.py --loop` na vlastnom serveri.
+# Statická verzia tabule na GitHub Pages. Spúšťa sa len ručne (Actions → Run workflow):
+# dáta aj cestovný poriadok pre relife.sk obnovuje WordPress plugin sám a GitHub Pages
+# v tomto repozitári nie je zapnuté (automatické spúšťanie každých 5 min len padalo).
+# Na zapnutie: Settings → Pages → Source: GitHub Actions a vrátiť sem `schedule`.
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
