@@ -73,10 +73,3 @@
 .comment-respond .comment-form-cookies-consent{display:flex;gap:.5rem;align-items:flex-start}
 .comment-respond .comment-form-cookies-consent label{margin:0}
 
-/* ── video v jadre oscilátora ───────────────
-   Prstence aj jadro rieši spoločné CSS (.osc, .osc__jadro,
-   .osc__video) — tento súbor sa pripája za neho, takže sem patrí len
-   to, čo platí výhradne pre WordPress.
-
-   Keď je v jadre video, ružová výplň pod ním netreba. */
-.osc--video .osc__jadro{background:#05060f;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 70px -6px rgba(255,45,148,.85)}

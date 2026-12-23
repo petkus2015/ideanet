@@ -28,8 +28,7 @@ zmažte v databáze možnosť `ideanet_seeded` a tému znovu aktivujte.
 **Najrýchlejšia cesta: kliknite na text priamo v náhľade.** Vo
 Vzhľad → Prispôsobiť sa pri každom texte objaví modrá ceruzka. Kliknutím
 na ňu sa vľavo otvorí práve to pole — nemusíte ho v zozname hľadať.
-Funguje to pri nadpisoch, vetách, cenách, kontakte, formulári aj pri
-jadre v úvode.
+Funguje to pri nadpisoch, vetách, cenách, kontakte aj vo formulári.
 
 Videá, vizuály a ceny sú položky obsahu, nie texty — tie ceruzku nemajú.
 Keď ste prihlásený a pozeráte sa na web, máte ich v hornej lište pod
@@ -105,49 +104,22 @@ nastavíte cez *Poradie* v boxe Vlastnosti stránky.
   sa rozsah dohaduje.
 - **Zvýrazniť kartu** dá karte farebný rám. Zapnite ho najviac jednej.
 
-### Jadro v úvodnej obrazovke
+### Vejár reelsov v úvodnej obrazovke
 
-Vpravo horí reaktorové jadro: guľa z tisícky iskier, okolo nej tri
-gyroskopické prstence s ryskami, z vnútra šľahajú lúče a v strede je
-biely bod s krížom odlesku. Všetko hýbe jedna obálka, ktorá sa tvári
-ako zvuk — výchylku nedáva jeden sínus, to by bolo pravidelné ako
-metronóm, ale šesť vĺn s nesúdeliteľnými rýchlosťami, ktorými lomcujú
-náhodné nárazy: rýchly nábeh, pomalé doznievanie, ako slabiky v reči.
-Preto sa to nikdy neopakuje rovnako.
+Vpravo sú tri karty cez seba, predná hrá. Berú sa **prvé tri Reels**
+z portfólia — to, čo je v IDEANET → Reels hore, je aj v úvode. Nič sa
+nenastavuje zvlášť: keď pridáte nové video a dáte mu nižšie *Poradie*,
+objaví sa aj tu.
 
-Kreslí sa do jedného plátna priamo v prehliadači — nie je to obrázok
-ani video, takže neváži nič a nenačítava sa. Žiadny mikrofón sa
-nepoužíva a o nič sa neprosí; ide o dojem, nie o skutočný zvuk.
+Karty sa po pár sekundách prestriedajú — predná ide doprava, pravá
+doľava, ľavá dopredu. Hrá vždy len tá vpredu, aby sa v úvode netočili
+tri videá naraz. Pod prednou kartou je názov a pod ním kategória s dĺžkou.
 
-Farby sú jantárové ako v Iron Mane. Prepnúť sa dajú na ružové
-v brandových farbách: v `assets/js/app.js` nájdite riadok
-`const PALETA = PALETY.jarvis;` a zmeňte `jarvis` na `znacka`. Iné
-nastavovanie jadro nemá, je to ozdoba; jediné, čo doň vstupuje, je
-video v strede.
+Keď žiadne Reels nemáte, pravý blok sa nevykreslí vôbec a úvod zostane
+jednostĺpcový. Na mobile (pod 860 px) sa neukazuje tak či tak. Komu má
+systém vypnuté animácie, ten uvidí tri karty bez striedania a bez
+prehrávania.
 
-Na mobile sa neukazuje vôbec (pod 860 px) — tam zaberal pravý blok celú
-prvú obrazovku a text odtláčal pod zlom. Komu má systém vypnuté
-animácie, tomu jadro zastane na jednej pokojnej snímke.
-
-### Video v strede jadra
-
-Prispôsobiť → IDEANET → **Úvodná obrazovka**. Dole sú tri polia:
-*Video v oku (MP4)*, nepovinný *WebM* a *Prvý obrázok videa*.
-
-Video beží v strede jadra, orezané do kruhu. Kruh je malý a okolo neho
-horí svetlo, takže tam fungujú zábery s pohybom a farbou, nie detail
-s textom. Krátka
-slučka, bez zvuku (prehráva sa automaticky a stlmene). Kým je pole
-prázdne, jadro zostane svietiace, takže sa nič nepokazí.
-
-> **Dve miesta, kde sa to dá prehliadnuť.** Okno s médiami sa otvára na
-> záložke **Nahrať súbory**. Ak už video v knižnici máte, prepnite hore
-> na **Knižnica médií** — inak to vyzerá, že tam nič nie je. A po výbere
-> treba ešte hore kliknúť na **Zverejniť**, inak sa zmena neuloží.
-
-Na pomere strán nezáleží, kruh si z videa vezme stred. Komu má systém
-vypnuté animácie, tomu sa video nespustí a uvidí prvý obrázok — preto sa
-oplatí ho vyplniť.
 
 ### Pridanie videa
 

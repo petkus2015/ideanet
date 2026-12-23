@@ -1098,6 +1098,125 @@
     });
   }
 
+
+  /* ═══════════════════════════════════════════════
+     VEJÁR REELSOV V ÚVODE
+     Tri karty cez seba, predná hrá. Berie prvé tri
+     videá z portfólia, takže sa úvod mení sám, keď
+     pribudne nová práca — netreba ho nastavovať.
+
+     Karty sa po chvíli prestriedajú: predná ide
+     doprava, pravá doľava, ľavá dopredu. Hrá vždy
+     len tá vpredu, ostatné stoja na plagáte, aby
+     sa v úvode nekrútili tri videá naraz.
+     ═══════════════════════════════════════════════ */
+  (() => {
+    'use strict';
+
+    const miesto = document.querySelector('#vejar');
+    if (!miesto) return;
+
+    const zoznam = (Array.isArray(REELS) ? REELS : []).slice(0, 3);
+
+    /* Bez videí nemá vejár čo ukázať — nech po ňom nezostane diera. */
+    if (!zoznam.length) {
+      const obal = miesto.closest('.hero__visual');
+      (obal || miesto).remove();
+      return;
+    }
+
+    const tichy  = matchMedia('(prefers-reduced-motion: reduce)');
+    const MIESTA = ['is-vlavo', 'is-vpredu', 'is-vpravo'];
+    const STRIED = 5600;   // ms medzi prestriedaniami
+
+    /* ── karty ───────────────────────────────── */
+    const karty = zoznam.map((r, i) => {
+      const k = document.createElement('article');
+      k.className = 'vk';
+
+      const v = document.createElement('video');
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.preload = i === 0 ? 'auto' : 'metadata';
+      if (r.poster) v.poster = r.poster;
+
+      /* Webm je menší, mp4 je istota — poradie rozhodne prehliadač. */
+      for (const [src, typ] of [[r.demo, 'video/webm'], [r.video, 'video/mp4']]) {
+        if (!src) continue;
+        const s = document.createElement('source');
+        s.src = src;
+        s.type = typ;
+        v.appendChild(s);
+      }
+      k.appendChild(v);
+
+      const st = document.createElement('span');
+      st.className = 'vk__st';
+      const b = document.createElement('b');
+      b.textContent = r.title || '';
+      const i2 = document.createElement('i');
+      i2.textContent = [r.cat, r.dur].filter(Boolean).join(' · ');
+      st.append(b, i2);
+      k.appendChild(st);
+
+      miesto.appendChild(k);
+      return k;
+    });
+
+    /* ── striedanie ──────────────────────────── */
+    let vpredu = 0;
+
+    const usad = () => {
+      karty.forEach((k, i) => {
+        /* Poradie miest je ľavá → predná → pravá, preto +1: karta
+           s číslom `vpredu` má sedieť na prostrednom mieste. */
+        const m = MIESTA[(i - vpredu + 1 + 6) % 3];
+        k.classList.remove('is-vlavo', 'is-vpredu', 'is-vpravo');
+        k.classList.add(m);
+
+        const v = k.firstElementChild;
+        if (m === 'is-vpredu' && !tichy.matches) {
+          const p = v.play();
+          if (p) p.catch(() => {});
+        } else {
+          v.pause();
+        }
+      });
+    };
+
+    let hodiny = 0;
+    const vidno = () => !!miesto.offsetParent;
+
+    const spusti = () => {
+      if (hodiny || tichy.matches || karty.length < 2) return;
+      hodiny = setInterval(() => {
+        if (!vidno()) return;
+        vpredu = (vpredu + 1) % karty.length;
+        usad();
+      }, STRIED);
+    };
+
+    const zastav = () => {
+      clearInterval(hodiny);
+      hodiny = 0;
+      karty.forEach((k) => k.firstElementChild.pause());
+    };
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((z) => {
+        if (z.some((x) => x.isIntersecting)) { usad(); spusti(); }
+        else zastav();
+      }, { threshold: 0 }).observe(miesto);
+    }
+
+    if (tichy.addEventListener) {
+      tichy.addEventListener('change', () => { zastav(); usad(); spusti(); });
+    }
+
+    usad();
+    spusti();
+  })();
 })();
 
 /* ═══════════════════════════════════════════════
@@ -1525,381 +1644,4 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape') zavri(); });
   addEventListener('scroll', zavri, { passive: true });
   addEventListener('resize', zavri);
-})();
-
-/* ═══════════════════════════════════════════════
-   JADRO V ÚVODE
-   Guľa z tisícky iskier, okolo nej gyroskopické
-   prstence s ryskami, z vnútra šľahajú lúče a
-   v strede horí biely bod s krížom odlesku.
-
-   Všetko hýbe jedna obálka, ktorá sa tvári ako
-   zvuk: výchylku nedáva jeden sínus — to by bolo
-   pravidelné ako metronóm —, ale šesť vĺn
-   s nesúdeliteľnými rýchlosťami, ktorými lomcujú
-   náhodné nárazy: rýchly nábeh, pomalé doznievanie,
-   ako slabiky v reči. Preto sa to nikdy neopakuje
-   rovnako.
-
-   Kreslí sa do plátna, bez knižnice. Mikrofón nikto
-   nepotrebuje, ide o dojem.
-   ═══════════════════════════════════════════════ */
-(() => {
-  'use strict';
-
-  const plocha = document.querySelector('.osc__plocha');
-  if (!plocha || !plocha.getContext) return;
-
-  const ctx = plocha.getContext('2d');
-  const osc = plocha.closest('.osc');
-  if (!ctx || !osc) return;
-
-  const tichy = matchMedia('(prefers-reduced-motion: reduce)');
-
-  /* ── farby ───────────────────────────────── */
-  /* Prepnutie na ružové jadro v brandových farbách: PALETA = PALETY.znacka. */
-  const PALETY = {
-    jarvis: { jadro: '255,236,200', ziara: '255,132,18',  iskra: '255,170,60',  prstenec: '255,150,40', prstenec2: '255,208,110', luc: '255,186,80' },
-    znacka: { jadro: '255,226,244', ziara: '255,45,148', iskra: '255,120,190', prstenec: '255,45,148', prstenec2: '42,212,230', luc: '255,150,205' },
-  };
-  const PALETA = PALETY.jarvis;
-
-  const KAMERA = 14;   // takmer bez perspektívy, inak sa guľa posunie nadol
-  const LUCE   = 22;   // lúče z jadra
-  const RYSKY  = 44;   // rysky na prstenci
-
-  let W = 0, H = 0, R = 0, ISKIER = 0;
-  let cas = 0, posledny = 0, beh = 0, vidno = true;
-
-  /* ── obálka „zvuku“ ──────────────────────── */
-  let hlasitost = 0, cielHlasitost = 0.4, doNarazu = 0.25;
-
-  const VLNY = [
-    { n: 4,  a: 0, cielA: 0.5, v:  0.21, f: 0 },
-    { n: 7,  a: 0, cielA: 0.4, v: -0.33, f: 1.3 },
-    { n: 11, a: 0, cielA: 0.3, v:  0.47, f: 2.1 },
-    { n: 16, a: 0, cielA: 0.2, v: -0.62, f: 0.7 },
-    { n: 23, a: 0, cielA: 0.1, v:  0.85, f: 3.4 },
-    { n: 31, a: 0, cielA: 0.1, v: -1.10, f: 5.2 },
-  ];
-
-  const naraz = () => {
-    cielHlasitost = 0.3 + Math.random() * 0.7;
-    doNarazu = 0.1 + Math.random() * 0.45;
-
-    const sklon = Math.random();
-    for (let i = 0; i < VLNY.length; i++) {
-      const v = VLNY[i];
-      v.cielA = (0.15 + Math.random()) * Math.pow(sklon + 0.25, i * 0.45) / (1 + i * 0.5);
-    }
-  };
-
-  const posunObalku = (d) => {
-    doNarazu -= d;
-    if (doNarazu <= 0) naraz();
-
-    const k = cielHlasitost > hlasitost ? 1 - Math.pow(0.02, d) : 1 - Math.pow(0.35, d);
-    hlasitost += (cielHlasitost - hlasitost) * k;
-    cielHlasitost *= 1 - Math.min(d * 1.6, 0.9);
-
-    for (const v of VLNY) {
-      v.a += (v.cielA - v.a) * (1 - Math.pow(0.08, d));
-      v.f += v.v * d;
-    }
-  };
-
-  /* Výchylka na danom mieste, −1 až +1. Delíme súčtom amplitúd,
-     inak by sa vlny sčítali a z kruhu by bola kaňka. */
-  let sucet = 1;
-  const vychylka = (phi) => {
-    let s = 0;
-    for (const v of VLNY) s += v.a * Math.sin(v.n * phi + v.f);
-    return (s / sucet) * hlasitost;
-  };
-
-  /* ── iskra ako obrázok ───────────────────── */
-  /* Tisíc tieňov za snímku by plátno položilo. Raz si nakreslíme
-     bodku so žiarou a potom ju už len kopírujeme. */
-  const iskra = (farba, mocne) => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 32;
-    const g = c.getContext('2d');
-    const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-    gr.addColorStop(0,   'rgba(' + farba + ',1)');
-    gr.addColorStop(mocne ? 0.18 : 0.1, 'rgba(' + farba + ',.65)');
-    gr.addColorStop(0.5, 'rgba(' + farba + ',.16)');
-    gr.addColorStop(1,   'rgba(' + farba + ',0)');
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 32, 32);
-    return c;
-  };
-  const ISKRY = [ iskra(PALETA.ziara, false), iskra(PALETA.iskra, false), iskra(PALETA.jadro, true) ];
-
-  /* ── body na guli ────────────────────────── */
-  /* Fibonacciho mriežka — body sedia rovnomerne, bez zhlukov pri
-     póloch, aké by vyšli z pravidelných rovnobežiek. */
-  let BODY = [];
-  const rozlozBody = (n) => {
-    BODY = new Array(n);
-    const zlaty = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < n; i++) {
-      const y = 1 - (i / (n - 1)) * 2;
-      const r = Math.sqrt(Math.max(0, 1 - y * y));
-      const t = zlaty * i;
-      BODY[i] = [ Math.cos(t) * r, y, Math.sin(t) * r, Math.random() * 6.28, 0.6 + Math.random() * 0.8 ];
-    }
-  };
-
-  /* ── rozmery ─────────────────────────────── */
-  const rozmer = () => {
-    const r = plocha.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    W = r.width;
-    H = r.height;
-    plocha.width  = Math.round(W * dpr);
-    plocha.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    R = Math.min(W, H) * 0.33;
-
-    /* na menšom plátne netreba toľko iskier */
-    const chce = Math.round(Math.min(W, H) * 3.7);
-    if (chce !== ISKIER) { ISKIER = chce; rozlozBody(ISKIER); }
-  };
-
-  /* ── otáčanie ────────────────────────────── */
-  let cy = 1, sy = 0, cx = 1, sx = 0;
-  const nastavOtocenie = (t) => {
-    const uy = t * 0.16;
-    const ux = 0.34 + 0.1 * Math.sin(t * 0.13);
-    cy = Math.cos(uy); sy = Math.sin(uy);
-    cx = Math.cos(ux); sx = Math.sin(ux);
-  };
-
-  /* svet → plátno */
-  const premietni = (x, y, z) => {
-    const x1 =  x * cy + z * sy;
-    const z1 = -x * sy + z * cy;
-    const y2 =  y * cx - z1 * sx;
-    const z2 =  y * sx + z1 * cx;
-    const k  = (KAMERA * R) / (KAMERA * R - z2);
-    return [ W / 2 + x1 * k, H / 2 + y2 * k, z2, k ];
-  };
-
-  /* ── čiara dopredu a dozadu ──────────────── */
-  const ciara = (body, farba, vpredu, vzadu, hrubka) => {
-    ctx.lineWidth = hrubka;
-
-    ctx.strokeStyle = farba + vzadu + ')';
-    ctx.beginPath();
-    for (let i = 0; i < body.length; i++) {
-      const p = body[i];
-      i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
-    }
-    ctx.stroke();
-
-    ctx.strokeStyle = farba + vpredu + ')';
-    ctx.beginPath();
-    let zdvihnuté = true;
-    for (let i = 0; i < body.length; i++) {
-      const p = body[i];
-      if (p[2] > 0) {
-        if (zdvihnuté) { ctx.moveTo(p[0], p[1]); zdvihnuté = false; }
-        else ctx.lineTo(p[0], p[1]);
-      } else {
-        zdvihnuté = true;
-      }
-    }
-    ctx.stroke();
-  };
-
-  /* ── prstenec s ryskami ──────────────────── */
-  const prstenec = (polomer, sklon, nato, amp, posun, farba, hrubka) => {
-    const cs = Math.cos(sklon), ss = Math.sin(sklon);
-    const cn = Math.cos(nato),  sn = Math.sin(nato);
-
-    /* bod prstenca v priestore */
-    const bod = (phi, mierka) => {
-      const r  = polomer * mierka * (1 + vychylka(phi + posun) * amp);
-      const x0 = r * Math.cos(phi);
-      const y0 = r * Math.sin(phi);
-      const y1 = y0 * cs;
-      const z1 = y0 * ss;
-      return premietni(x0 * cn + z1 * sn, y1, -x0 * sn + z1 * cn);
-    };
-
-    const krivka = [];
-    for (let j = 0; j <= 150; j++) krivka.push(bod(2 * Math.PI * j / 150, 1));
-    ciara(krivka, farba, '.8', '.16', hrubka);
-
-    /* rysky — krátke priečky, každá štvrtá dlhšia */
-    ctx.lineWidth = 1;
-    for (let j = 0; j < RYSKY; j++) {
-      const phi = 2 * Math.PI * j / RYSKY;
-      const dlha = j % 4 === 0;
-      const a = bod(phi, 1);
-      const b = bod(phi, dlha ? 1.075 : 1.04);
-      ctx.strokeStyle = farba + (a[2] > 0 ? (dlha ? '.75' : '.4') : '.12') + ')';
-      ctx.beginPath();
-      ctx.moveTo(a[0], a[1]);
-      ctx.lineTo(b[0], b[1]);
-      ctx.stroke();
-    }
-  };
-
-  /* ── jedna snímka ────────────────────────── */
-  const kresli = (t) => {
-    if (!R) return;
-
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, W, H);
-    ctx.lineJoin = 'round';
-    ctx.lineCap  = 'round';
-
-    sucet = 0;
-    for (const v of VLNY) sucet += v.a;
-    sucet = Math.max(sucet, 0.001);
-
-    nastavOtocenie(t);
-    osc.style.setProperty('--hlas', (0.84 + 0.3 * hlasitost).toFixed(3));
-
-    /* ── iskry ──────────────────────────────── */
-    /* Sčítavame svetlo, nie farby — tam, kde sa iskry prekryjú,
-       vzniká biely okraj gule sám od seba. */
-    ctx.globalCompositeOperation = 'lighter';
-
-    for (let i = 0; i < BODY.length; i++) {
-      const b = BODY[i];
-      const dych = 1 + 0.085 * Math.sin(b[3] + t * 2.1) * (0.4 + hlasitost);
-      const p = premietni(b[0] * R * dych, b[1] * R * dych, b[2] * R * dych);
-
-      /* vzadu tlmíme, vpredu svietia naplno */
-      const hlbka = (p[2] / R + 1) / 2;
-      const sila  = (0.2 + 0.8 * hlbka * hlbka) * b[4] * (0.65 + 0.5 * hlasitost);
-      if (sila < 0.04) continue;
-
-      const obr = ISKRY[hlbka > 0.86 ? 2 : hlbka > 0.5 ? 1 : 0];
-      const d   = (1.7 + 2.9 * hlbka) * b[4];
-
-      ctx.globalAlpha = Math.min(sila, 1);
-      ctx.drawImage(obr, p[0] - d, p[1] - d, d * 2, d * 2);
-    }
-    ctx.globalAlpha = 1;
-
-    /* ── lúče z jadra ───────────────────────── */
-    for (let i = 0; i < LUCE; i++) {
-      const phi   = 2 * Math.PI * i / LUCE;
-      const sila  = Math.max(0, 0.35 + vychylka(phi * 2.3 + i));
-      const dlzka = R * (0.95 + 1.15 * sila);
-
-      /* smer v priestore: po obvode, s miernym naklonením */
-      const nak = Math.sin(i * 2.4) * 0.55;
-      const x = Math.cos(phi) * Math.cos(nak);
-      const y = Math.sin(nak);
-      const z = Math.sin(phi) * Math.cos(nak);
-
-      const a = premietni(x * R * 0.3, y * R * 0.3, z * R * 0.3);
-      const b = premietni(x * dlzka, y * dlzka, z * dlzka);
-
-      const g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
-      g.addColorStop(0,    'rgba(' + PALETA.jadro + ',' + (0.85 * sila + 0.12).toFixed(3) + ')');
-      g.addColorStop(0.3,  'rgba(' + PALETA.luc   + ',' + (0.5 * sila).toFixed(3) + ')');
-      g.addColorStop(0.72, 'rgba(' + PALETA.ziara + ',' + (0.14 * sila).toFixed(3) + ')');
-      g.addColorStop(1,    'rgba(' + PALETA.ziara + ',0)');
-      ctx.strokeStyle = g;
-      ctx.lineWidth = b[2] > 0 ? 1.3 : 0.8;
-      ctx.beginPath();
-      ctx.moveTo(a[0], a[1]);
-      ctx.lineTo(b[0], b[1]);
-      ctx.stroke();
-    }
-
-    /* ── prstence ───────────────────────────── */
-    ctx.globalCompositeOperation = 'source-over';
-    prstenec(R * 1.30, 0.30 + 0.16 * Math.sin(t * 0.11), -0.55 + 0.22 * Math.sin(t * 0.09), 0.018, 2.2, 'rgba(' + PALETA.prstenec2 + ',', 1);
-    prstenec(R * 1.14, -0.72 + 0.20 * Math.sin(t * 0.23), 0.62 + 0.28 * Math.sin(t * 0.17), 0.022, 1.1, 'rgba(' + PALETA.prstenec + ',', 1.2);
-    prstenec(R * 1.46, 0.52 + 0.18 * Math.sin(t * 0.19), 0.26 * Math.sin(t * 0.13), 0.014, 0, 'rgba(' + PALETA.prstenec + ',', 1);
-
-    /* ── kríž odlesku v strede ──────────────── */
-    ctx.globalCompositeOperation = 'lighter';
-    const dlzkaK = R * (0.78 + 0.55 * hlasitost);
-    const uhlyK  = [ 0, Math.PI / 2, Math.PI / 4, -Math.PI / 4 ];
-    for (let i = 0; i < uhlyK.length; i++) {
-      const u = uhlyK[i] + 0.12 * Math.sin(t * 0.3);
-      const d = dlzkaK * (i < 2 ? 1 : 0.4);
-      const g = ctx.createLinearGradient(W / 2 - Math.cos(u) * d, H / 2 - Math.sin(u) * d,
-                                         W / 2 + Math.cos(u) * d, H / 2 + Math.sin(u) * d);
-      /* Krátke a horúce: od okraja nič, v strede biele. */
-      g.addColorStop(0,    'rgba(' + PALETA.ziara + ',0)');
-      g.addColorStop(0.34, 'rgba(' + PALETA.ziara + ',' + (i < 2 ? 0.2 : 0.12) + ')');
-      g.addColorStop(0.5,  'rgba(255,255,255,' + (i < 2 ? 0.95 : 0.6) + ')');
-      g.addColorStop(0.66, 'rgba(' + PALETA.ziara + ',' + (i < 2 ? 0.2 : 0.12) + ')');
-      g.addColorStop(1,    'rgba(' + PALETA.ziara + ',0)');
-      ctx.strokeStyle = g;
-      ctx.lineWidth = i < 2 ? 2 : 1.2;
-      ctx.beginPath();
-      ctx.moveTo(W / 2 - Math.cos(u) * d, H / 2 - Math.sin(u) * d);
-      ctx.lineTo(W / 2 + Math.cos(u) * d, H / 2 + Math.sin(u) * d);
-      ctx.stroke();
-    }
-
-    ctx.globalCompositeOperation = 'source-over';
-  };
-
-  /* ── beh ─────────────────────────────────── */
-  const snimka = (teraz) => {
-    beh = 0;
-    if (!vidno) return;
-
-    const delta = posledny ? Math.min((teraz - posledny) / 1000, 0.05) : 0.016;
-    posledny = teraz;
-    cas += delta;
-
-    posunObalku(delta);
-    kresli(cas);
-    beh = requestAnimationFrame(snimka);
-  };
-
-  const spusti = () => {
-    if (beh || !vidno || tichy.matches) return;
-    posledny = 0;
-    beh = requestAnimationFrame(snimka);
-  };
-
-  const zastav = () => {
-    if (beh) cancelAnimationFrame(beh);
-    beh = 0;
-  };
-
-  /* ── obsluha ─────────────────────────────── */
-  addEventListener('resize', () => { rozmer(); if (!beh) kresli(cas); });
-
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((zaznamy) => {
-      vidno = zaznamy.some((z) => z.isIntersecting);
-      vidno ? spusti() : zastav();
-    }, { threshold: 0 }).observe(osc);
-  }
-
-  const start = () => {
-    osc.style.setProperty('--jadro', PALETA.jadro);
-    osc.style.setProperty('--ziara', PALETA.ziara);
-    rozmer();
-
-    if (tichy.matches) {
-      hlasitost = 0.5;
-      for (const v of VLNY) v.a = v.cielA;
-      kresli(0.6);
-      return;
-    }
-    naraz();
-    spusti();
-  };
-
-  if (tichy.addEventListener) {
-    tichy.addEventListener('change', () => { zastav(); start(); });
-  }
-
-  start();
 })();

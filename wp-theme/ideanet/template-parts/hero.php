@@ -7,10 +7,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$video   = ideanet_opt( 'hero_video' );
-$webm    = ideanet_opt( 'hero_webm' );
-$poster  = ideanet_opt( 'hero_poster' );
-$ma_video = ( $video || $webm );
 $marquee = array_filter( array_map( 'trim', explode( ',', ideanet_opt( 'hero_marquee' ) ) ) );
 ?>
 <section class="hero">
@@ -39,24 +35,8 @@ $marquee = array_filter( array_map( 'trim', explode( ',', ideanet_opt( 'hero_mar
 		</div>
 
 		<div class="hero__visual reveal" aria-hidden="true">
-			<?php /* Oscilátor: prstence kreslí plátno v app.js, video je jadrom. */ ?>
-			<div class="osc<?php echo $ma_video ? ' osc--video' : ''; ?>">
-				<canvas class="osc__plocha"></canvas>
-				<span class="osc__jadro">
-					<?php if ( $ma_video ) : ?>
-						<?php /* Ozdoba, nie obsah — preto bez zvuku, bez ovládania a v slučke. */ ?>
-						<video class="osc__video" id="heroVideo" autoplay muted loop playsinline preload="metadata"
-							<?php echo $poster ? 'poster="' . esc_url( $poster ) . '"' : ''; ?>>
-							<?php if ( $video ) : ?>
-								<source src="<?php echo esc_url( $video ); ?>" type="video/mp4">
-							<?php endif; ?>
-							<?php if ( $webm ) : ?>
-								<source src="<?php echo esc_url( $webm ); ?>" type="video/webm">
-							<?php endif; ?>
-						</video>
-					<?php endif; ?>
-				</span>
-			</div>
+			<?php /* Vejár prvých troch reelsov — karty skladá app.js z IDEANET.reels. */ ?>
+			<div class="vejar" id="vejar"></div>
 		</div>
 	</div>
 

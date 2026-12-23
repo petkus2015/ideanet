@@ -51,9 +51,6 @@ function ideanet_customizer_map() {
 				'hero_cta1_url' => array( __( 'Hlavné tlačidlo — odkaz', 'ideanet' ), 'text' ),
 				'hero_cta2'     => array( __( 'Druhé tlačidlo', 'ideanet' ), 'text' ),
 				'hero_cta2_url' => array( __( 'Druhé tlačidlo — odkaz', 'ideanet' ), 'text' ),
-				'hero_video'    => array( __( 'Video v oku (MP4)', 'ideanet' ), 'video', __( 'Beží v dúhovke oka, orezané do kruhu — ideálna je krátka slučka bez zvuku. Prázdne = dúhovka zostane svietiaca. Okno sa otvorí na záložke Nahrať súbory — ak už súbor máte v knižnici, prepnite na Knižnica médií. Po výbere kliknite hore na Zverejniť.', 'ideanet' ) ),
-				'hero_webm'     => array( __( 'Video v oku (WebM) — nepovinné', 'ideanet' ), 'video', __( 'Druhý formát pre staršie prehliadače.', 'ideanet' ) ),
-				'hero_poster'   => array( __( 'Prvý obrázok videa', 'ideanet' ), 'image', __( 'Zobrazí sa, kým sa video načíta, a tiež ľuďom, ktorí majú vypnuté animácie.', 'ideanet' ) ),
 				'hero_marquee'  => array( __( 'Bežiaci pás odborov', 'ideanet' ), 'text', __( 'Oddeľte čiarkami.', 'ideanet' ) ),
 			),
 		),
@@ -533,7 +530,6 @@ function ideanet_edit_map() {
 		'.hero h1'          => array( 'hero_title', 'hero_title_2', 'hero_title_hl' ),
 		'.hero__flow'       => array( 'hero_flow' ),
 		'.hero__cta'        => array( 'hero_cta1', 'hero_cta1_url', 'hero_cta2', 'hero_cta2_url' ),
-		'.hero__visual'     => array( 'hero_video', 'hero_webm', 'hero_poster' ),
 		'.marquee'          => array( 'hero_marquee' ),
 
 		'.incl'             => array( 'vcene_title', 'vcene_note', 'vcene_items' ),

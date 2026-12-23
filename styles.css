@@ -291,7 +291,7 @@ body.is-menu .nav.is-away{transform:none}
   .mobile-menu,.mobile-menu nav a,.mobile-menu__foot{animation:none;opacity:1;transform:none}
   /* Ozdoby v úvode sa hýbu donekonečna — kto si pohyb vypol, nemá ho
      mať ani tu. */
-  .osc,.marquee__track{animation:none}
+  .vejar,.marquee__track{animation:none}
 }
 
 /* ── tlačidlá ────────────────────────────── */
@@ -371,39 +371,40 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 .hero__cta{display:flex;flex-wrap:wrap;gap:.8rem;margin:2rem 0 2.6rem}
 
 .hero__visual{position:relative;display:grid;place-items:center;min-height:min(62vh,540px)}
-/* ── jadro v úvode ────────────────────────
-   Tri prstence v priestore, ktoré sa vlnia, akoby počuli zvuk.
-   Kreslí ich plátno (app.js), tu je len ich miesto, jadro v strede
-   a žiara pod nimi. --hlas dáva app.js podľa hlasitosti. */
-.osc{
-  position:relative;width:min(440px,34vw);aspect-ratio:1;
+/* ── vejár reelsov v úvode ────────────────
+   Tri karty cez seba, predná hrá. Skladá ich app.js z portfólia,
+   tu je len ich miesto, tvar a to, ako si vymieňajú pozície. */
+.vejar{
+  position:relative;width:min(430px,100%);height:clamp(380px,52vh,500px);
   display:grid;place-items:center;
   animation:vznasanie 13s ease-in-out infinite;
 }
-.osc::before{
-  content:"";position:absolute;inset:4%;border-radius:50%;z-index:0;
-  background:radial-gradient(circle,rgba(var(--ziara,255 45 148),.3),rgba(110,60,255,.12) 52%,transparent 74%);
-  filter:blur(34px);transform:scale(var(--hlas,1));
+.vk{
+  position:absolute;height:88%;aspect-ratio:9/16;border-radius:24px;overflow:hidden;
+  border:1px solid var(--line-2);background:#070a1c;box-shadow:0 30px 70px -32px #000;
+  transition:transform .9s cubic-bezier(.2,.8,.3,1),opacity .9s,filter .9s,box-shadow .9s;
 }
-/* Žiara jadra je vlastná vrstva, nie tieň prvku — tieň sa kreslí až
-   za jeho okrajom a na priehľadnom kruhu z neho vznikne tmavý prstenec. */
-.osc::after{
-  content:"";position:absolute;inset:33%;border-radius:50%;z-index:0;
-  background:radial-gradient(circle,rgba(var(--ziara,255 45 148),.95),rgba(var(--ziara,255 45 148),.4) 38%,transparent 70%);
-  filter:blur(20px);transform:scale(var(--hlas,1));
+.vk video{width:100%;height:100%;object-fit:cover;display:block}
+/* Zadné karty sú menšie, bledšie a pootočené — predná tak vystúpi
+   dopredu aj bez toho, aby sa čokoľvek zväčšovalo. */
+.vk.is-vlavo,.vk.is-vpravo{opacity:.68;filter:saturate(.7);z-index:1;border-color:rgba(255,255,255,.16)}
+.vk.is-vlavo {transform:translateX(-45%) rotate(-11deg) scale(.9)}
+.vk.is-vpravo{transform:translateX(45%)  rotate(11deg)  scale(.9)}
+.vk.is-vpredu{
+  transform:none;z-index:3;
+  box-shadow:0 38px 80px -30px rgba(255,45,148,.6),0 0 0 1px rgba(255,255,255,.14);
 }
-.osc__plocha{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none}
+/* Popis patrí len prednej karte, inak by sa tri texty prekrývali. */
+.vk__st{
+  position:absolute;inset:auto 0 0;display:grid;gap:.12rem;
+  padding:2.2rem .95rem .9rem;opacity:0;transition:opacity .5s;
+  background:linear-gradient(transparent,rgba(3,5,14,.94));
+}
+.vk.is-vpredu .vk__st{opacity:1}
+.vk__st b{font-size:.95rem;color:#fff}
+.vk__st i{font-style:normal;font-size:.76rem;letter-spacing:.04em;color:var(--muted)}
+@keyframes vznasanie{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 
-/* Jadro dýcha s prstencami. Keď je v ňom video, orezané je do kruhu. */
-.osc__jadro{
-  position:relative;z-index:2;display:block;width:15%;aspect-ratio:1;border-radius:50%;overflow:hidden;
-  /* Bez videa je to zdroj svetla, nie guľa — preto sa výplň stratí
-     ešte pred okrajom a žiadny ostrý okraj nevznikne. */
-  background:radial-gradient(circle,#fff 0%,rgb(var(--jadro,255 168 214)) 26%,rgba(var(--ziara,236 46 146),.6) 50%,rgba(var(--ziara,236 46 146),.16) 70%,transparent 86%);
-  transform:scale(var(--hlas,1));
-}
-.osc__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-@keyframes vznasanie{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 
 
 .marquee{border-block:1px solid var(--line);overflow:hidden;background:rgba(5,7,20,.5);padding-block:.85rem}
@@ -1501,7 +1502,7 @@ body.is-locked{overflow:hidden}
 @media (max-width:1024px){
   .hero__inner{grid-template-columns:1fr;text-align:left}
   .hero__visual{order:-1;min-height:auto;margin-bottom:1rem}
-  .osc{width:min(330px,64vw)}
+  .vejar{width:min(330px,64vw);height:clamp(330px,46vh,420px)}
   .contact{grid-template-columns:1fr}
 }
 @media (max-width:900px){

@@ -45,9 +45,6 @@ function ideanet_defaults() {
 		'hero_cta1_url'   => '#cennik',
 		'hero_cta2'       => 'Pozrieť tvorbu',
 		'hero_cta2_url'   => '#portfolio',
-		'hero_video'      => '',
-		'hero_webm'       => '',
-		'hero_poster'     => '',
 		'hero_marquee'    => 'Gastro, Fitness, Reality, Beauty, Kliniky, Hotely, Developeri, Eventy, E-shopy',
 
 		/* ── hlavičky sekcií ───────────────────── */

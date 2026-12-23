@@ -8,6 +8,19 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.38.0
+
+- **V úvode je vejár reelsov.** Tri karty cez seba, predná hrá; po pár
+  sekundách sa prestriedajú. Berú sa prvé tri videá z portfólia, takže
+  sa úvod mení sám, keď pridáte novú prácu.
+- Pod prednou kartou je názov videa, pod ním kategória a dĺžka.
+- **Zvyšok videa v úvode je preč.** Polia *Video v oku (MP4)*, *WebM*
+  a *Prvý obrázok videa* sa zrušili — úvod si berie videá z Reels,
+  takže sa už nikde nenastavuje zvlášť. Nahrané súbory zostávajú
+  v knižnici médií, nič sa nemaže.
+- Keď žiadne Reels nemáte, pravý blok sa nevykreslí a úvod zostane
+  jednostĺpcový.
+
 ## 1.37.0
 
 - **Z troch prstencov je reaktorové jadro.** Guľa z tisícky iskier,
