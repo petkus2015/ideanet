@@ -344,17 +344,12 @@
 	/* ── 9) KONTAKTNÝ FORMULÁR ────────────────────────────────── */
 	$$('[data-form]').forEach(function (form) {
 		var tema = $('#ftopic', form);
-		var wrap = $('[data-file-wrap]', form);
 		var vstup = $('#ffile', form);
 		var zoznam = $('[data-file-list]', form);
 		var hint = $('[data-file-hint]', form);
 		var subory = [];
 
-		function prepni() {
-			if (!wrap || !tema) return;
-			wrap.hidden = tema.value !== 'Žiadosť o pomoc';
-		}
-		if (tema) { tema.addEventListener('change', prepni); prepni(); }
+		/* prílohy sa zapínajú v nastavení bloku, nie podľa témy správy */
 
 		if (vstup && zoznam) vstup.addEventListener('change', function () {
 			subory = Array.prototype.map.call(vstup.files, function (f) { return f.name; });

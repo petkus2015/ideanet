@@ -393,7 +393,10 @@ p{margin:0 0 1.1em}
   transition:background .25s, color .25s, border-color .25s, transform .25s, opacity .25s;
 }
 .slider__arrow svg{width:20px}
-.slider__arrow:hover{background:var(--grad);color:#fff;border-color:transparent;transform:translateY(-2px)}
+.slider__arrow{position:relative;isolation:isolate}
+.slider__arrow::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;background:var(--grad);opacity:0;transition:opacity .2s ease;z-index:-1}
+.slider__arrow:hover,.slider__arrow:focus-visible{color:#fff;border-color:transparent;transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(20,112,127,.9)}
+.slider__arrow:hover::after,.slider__arrow:focus-visible::after{opacity:1}
 .slider__arrow[aria-disabled="true"]{opacity:.35;pointer-events:none}
 
 .posts{--gap:clamp(.8rem,1.6vw,1.3rem);--per:4.5;position:relative}
@@ -605,11 +608,21 @@ body.lb-open{overflow:hidden}
 .ci svg{width:22px}
 .socials{display:flex;gap:.7rem}
 .socials a{
+  position:relative;isolation:isolate;
   width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);
-  border:1.5px solid var(--line-2);transition:background .25s, color .25s, transform .25s, border-color .25s;
+  border:1.5px solid var(--line-2);transition:color .2s ease, transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.socials a::after{
+  content:"";position:absolute;inset:-1.5px;border-radius:50%;background:var(--grad);
+  opacity:0;transition:opacity .2s ease;z-index:-1;
 }
 .socials svg{width:20px}
-.socials a:hover{background:var(--grad);color:#fff;border-color:transparent;transform:translateY(-3px)}
+.socials a:hover,.socials a:focus-visible{
+  color:#fff;border-color:transparent;transform:translateY(-3px);
+  box-shadow:0 10px 22px -12px rgba(20,112,127,.9);
+}
+.socials a:hover::after,.socials a:focus-visible::after{opacity:1}
+.socials a:focus-visible{outline:2px solid var(--brand-dk);outline-offset:3px}
 
 .form{
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius-xl);

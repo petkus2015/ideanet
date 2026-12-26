@@ -43,7 +43,6 @@
         <div class="f">
           <label for="ftopic">Čoho sa správa týka</label>
           <select id="ftopic" name="tema">
-            <option>Žiadosť o pomoc</option>
             <option>Chcem darovať</option>
             <option>2 % z dane</option>
             <option>Dobrovoľníctvo</option>
@@ -56,8 +55,8 @@
           <textarea id="fmsg" name="sprava" rows="5" required placeholder="Napíšte nám, ako vám vieme pomôcť alebo ako chcete pomôcť vy."></textarea>
           <em class="err" data-for="fmsg">Napíšte, prosím, krátku správu.</em>
         </div>
-        <div class="f f--file" data-file-wrap hidden>
-          <label for="ffile">Prílohy k žiadosti</label>
+        <div class="f f--file" data-file-wrap<?= ak_f($b, 'prilohy') === '1' ? '' : ' hidden' ?>>
+          <label for="ffile">Prílohy</label>
           <label class="drop" for="ffile">
             <span class="drop__ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>

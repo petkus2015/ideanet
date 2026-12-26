@@ -151,6 +151,7 @@ function ak_block_types(): array {
             'siete' => ['typ' => 'zoznam', 'label' => 'Sociálne siete', 'stlpce' => ['Sieť (facebook/instagram/youtube)', 'Odkaz']],
             'formular' => ['typ' => 'prepinac', 'label' => 'Zobraziť formulár', 'def' => '1'],
             'prijemca' => ['typ' => 'text', 'label' => 'E-mail pre formulár'],
+            'prilohy' => ['typ' => 'prepinac', 'label' => 'Umožniť prílohy k správe', 'help' => 'Pod správou pribudne pole na pripojenie súborov.'],
         ]],
         'stranka' => ['ikona' => 'dokument', 'nazov' => 'Obsah zo Stránok', 'popis' => 'Vloží text stránky z redakčného systému — upravuje sa v Stránkach.', 'polia' => [
             'stranka' => ['typ' => 'stranka', 'label' => 'Stránka', 'help' => 'Vyberte stránku zo Stránok. Jej text sa sem vloží a mení sa priamo v nej.'],
