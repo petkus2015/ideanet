@@ -1,13 +1,20 @@
 <?php
 declare(strict_types=1);
 // Orbita CMS – jadro: konfigurácia, DB, relácia, bezpečnosť, pomocné funkcie.
-const ORBITA_VERSION = '1.1.3';
+const ORBITA_VERSION = '1.2.0';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', getenv('ORBITA_STORAGE') ?: ORBITA_ROOT . '/storage');
 
 function e(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function base_path(): string { return rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/'); }
-function url(string $p = ''): string { return base_path() . '/' . ltrim($p, '/'); }
+function url(string $p = ''): string {
+    $p = ltrim($p, '/');
+    $c = config(); $ap = $c['admin_path'] ?? 'admin';
+    if ($ap !== 'admin' && ($p === 'admin' || str_starts_with($p, 'admin/') || str_starts_with($p, 'admin?'))) $p = $ap . substr($p, 5); // vlastný názov cesty správy
+    $plain = $p === '' || str_starts_with($p, 'uploads/') || preg_match('~\.php(\?|$)~', $p);
+    if (!empty($c['index_urls']) && !$plain) $p = 'index.php/' . $p; // hosting bez prepisovania adries
+    return base_path() . '/' . $p;
+}
 function redirect(string $p): never { header('Location: ' . (str_starts_with($p, 'http') ? $p : url($p))); exit; }
 
 function config(): array {
@@ -258,9 +265,19 @@ function maybe_upgrade(): void {
         run_migrations(db());
         $c['version'] = ORBITA_VERSION; $c['upgraded_at'] = date('Y-m-d H:i:s');
         $f = ORBITA_STORAGE . '/config.php';
-        $tmp = $f . '.tmp'; file_put_contents($tmp, "<?php\nreturn " . var_export($c, true) . ";\n", LOCK_EX); @chmod($tmp, 0600); rename($tmp, $f);
-        if (function_exists('opcache_invalidate')) @opcache_invalidate($f, true);
+        write_php_config($f, $c);
         cache_purge();
     } catch (Throwable $e) { error_log('orbita upgrade: ' . $e->getMessage()); }
     finally { flock($lock, LOCK_UN); fclose($lock); }
+}
+
+/** Zapíše konfiguráciu atomicky (tmp + rename). Bez LOCK_EX, ktorý na sieťových diskoch (NFS) zlyháva. */
+function write_php_config(string $file, array $cfg): void {
+    $code = "<?php\nreturn " . var_export($cfg, true) . ";\n"; $tmp = $file . '.tmp';
+    $ok = @file_put_contents($tmp, $code) !== false && @rename($tmp, $file);
+    if (!$ok) { @unlink($tmp); $ok = @file_put_contents($file, $code) !== false; }
+    if (!$ok) { $e = error_get_last(); throw new RuntimeException('Konfiguráciu sa nepodarilo zapísať do ' . $file . ' (' . ($e['message'] ?? 'neznáma chyba') . '). Nastavte priečinku storage/ práva na zápis (chmod 775).'); }
+    @chmod($file, 0600);
+    if (function_exists('opcache_invalidate')) @opcache_invalidate($file, true);
+    $chk = @include $file; if (!is_array($chk)) throw new RuntimeException('Konfigurácia sa zapísala, ale nedá sa načítať: ' . $file);
 }

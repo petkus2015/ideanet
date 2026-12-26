@@ -10,6 +10,8 @@ $justDone = installed() && (($_SESSION['inst']['step'] ?? 0) === 4) && !empty($_
 if (installed() && !$justDone) { http_response_code(403); exit('Orbita je už nainštalovaná. Inštalátor je zamknutý. Pre novú inštaláciu zmažte storage/config.php.'); }
 
 $I = &$_SESSION['inst']; $I ??= ['step' => 1, 'db' => null, 'log' => []];
+if (($_GET['reset'] ?? '') === '1' && !installed()) { $I = ['step' => 1, 'db' => null, 'log' => []]; redirect('install.php'); }
+if ((int)$I['step'] === 4 && !installed()) { $I = ['step' => 1, 'db' => null, 'log' => []]; } // zostatok z neúspešného pokusu: začať odznova
 $err = ''; $post = $_SERVER['REQUEST_METHOD'] === 'POST' && !$justDone;
 if ($post) check_csrf();
 
@@ -61,6 +63,7 @@ elseif ($post && ($_POST['go'] ?? '') === 'admin') {
     if (!filter_var($em, FILTER_VALIDATE_EMAIL)) $err = 'Zadajte platný e-mail.';
     elseif (mb_strlen($pw) < 10) $err = 'Heslo musí mať aspoň 10 znakov.';
     elseif ($pw !== (string)$_POST['password2']) $err = 'Heslá sa nezhodujú.';
+    elseif (!preg_match('/^[a-z0-9-]{3,30}$/', (string)($_POST['admin_path'] ?? 'admin')) || in_array($_POST['admin_path'], ['src', 'storage', 'uploads', 'plugins', 'install', 'index', 'mcp', 'clanok', 'kategoria'], true)) $err = 'Cesta administrácie: 3 až 30 znakov (malé písmená, číslice, pomlčka) a nie vyhradené slovo.';
     else {
         try {
             $pdo = pdo_connect($I['db']);
@@ -68,10 +71,9 @@ elseif ($post && ($_POST['go'] ?? '') === 'admin') {
             foreach (['site_name' => trim((string)$_POST['site']) ?: 'Orbita', 'tagline' => '', 'cache' => '0'] as $k => $v) insert('settings', ['k' => $k, 'v' => $v], $pdo);
             foreach (['seo', 'mcp'] as $pl) insert('plugins', ['slug' => $pl, 'enabled' => 1], $pdo);
             insert('categories', ['name' => 'Všeobecné', 'slug' => 'vseobecne'], $pdo);
-            $cfg = ['installed' => true, 'app_key' => bin2hex(random_bytes(32)), 'db' => $I['db'], 'version' => ORBITA_VERSION, 'installed_at' => now()];
+            $cfg = ['installed' => true, 'app_key' => bin2hex(random_bytes(32)), 'db' => $I['db'], 'admin_path' => (string)($_POST['admin_path'] ?? 'admin'), 'index_urls' => ($_POST['index_urls'] ?? '0') === '1', 'version' => ORBITA_VERSION, 'installed_at' => now()];
             if (!is_dir(ORBITA_STORAGE) && !mkdir(ORBITA_STORAGE, 0750, true)) throw new RuntimeException('storage/ neexistuje');
-            if (@file_put_contents(ORBITA_STORAGE . '/config.php', "<?php\nreturn " . var_export($cfg, true) . ";\n", LOCK_EX) === false) throw new RuntimeException('Konfiguráciu sa nepodarilo zapísať do ' . ORBITA_STORAGE . '/config.php. Nastavte priečinku storage/ práva na zápis (chmod 775) a skúste znova.');
-            @chmod(ORBITA_STORAGE . '/config.php', 0600);
+            write_php_config(ORBITA_STORAGE . '/config.php', $cfg);
             $I['log'][] = 'Správca vytvorený, konfigurácia zapísaná, inštalátor zamknutý';
             $uid = (int)$pdo->query("SELECT id FROM users WHERE email=" . $pdo->quote($em))->fetchColumn();
             session_regenerate_id(true); $_SESSION['uid'] = $uid; $_SESSION['inst']['step'] = 4;
@@ -120,7 +122,15 @@ header('Content-Type: text/html; charset=utf-8');
   <div class="f"><label for="n">Vaše meno</label><input id="n" type="text" name="name" value="<?= e($_POST['name'] ?? '') ?>"></div>
   <div class="f"><label for="e">E-mail (prihlasovacie meno)</label><input id="e" type="email" name="email" value="<?= e($_POST['email'] ?? '') ?>" required></div>
   <div class="f"><label for="p1">Heslo (min. 10 znakov)</label><input id="p1" type="password" name="password" minlength="10" required autocomplete="new-password"></div>
-  <div class="f"><label for="p2">Heslo znova</label><input id="p2" type="password" name="password2" minlength="10" required autocomplete="new-password"></div></div>
+  <div class="f"><label for="p2">Heslo znova</label><input id="p2" type="password" name="password2" minlength="10" required autocomplete="new-password"></div>
+  <div class="f"><label for="ap">Adresa administrácie</label><input id="ap" type="text" name="admin_path" value="<?= e($_POST['admin_path'] ?? 'admin') ?>" pattern="[a-z0-9-]{3,30}" required></div></div>
+ <input type="hidden" name="index_urls" id="iu" value="0">
+ <p class="wr" id="n1" hidden>Hosting nepodporuje prepisovanie adries. Orbita bude používať adresy v tvare <code>/index.php/…</code> (všetko funguje, len adresy sú dlhšie).</p>
+ <p class="wr" id="n2" hidden>Hosting blokuje adresu /admin, preto je predvolená iná (<code>sprava</code>). Môžete ju zmeniť.</p>
+ <script>
+ fetch('rewrite-check',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){if(t.trim()!=='orbita-ok')throw 0}).catch(function(){document.getElementById('iu').value='1';document.getElementById('n1').hidden=false});
+ fetch('admin/index.php',{redirect:'manual',cache:'no-store'}).then(function(r){if(r.status===509||r.status===403){var a=document.getElementById('ap');if(a.value==='admin')a.value='sprava';document.getElementById('n2').hidden=false}}).catch(function(){});
+ </script>
  <button class="btn p" name="go" value="admin">Dokončiť inštaláciu →</button>
 <?php else: ?>
  <div class="log"><?php foreach ($I['log'] as $l): ?><div><span class="ok">✓</span> <?= e($l) ?></div><?php endforeach; ?></div>

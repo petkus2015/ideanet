@@ -11,7 +11,7 @@ function front_route(array $seg): void {
     $ok = front_render($seg);
     if ($cache) {
         $html = ob_get_clean(); echo $html;
-        if ($ok && http_response_code() === 200) { if (!is_dir(dirname($cf))) mkdir(dirname($cf), 0755, true); file_put_contents($cf, $html, LOCK_EX); }
+        if ($ok && http_response_code() === 200) { if (!is_dir(dirname($cf))) mkdir(dirname($cf), 0755, true); @file_put_contents($cf, $html); }
     }
 }
 

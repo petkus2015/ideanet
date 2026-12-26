@@ -52,3 +52,9 @@ location / { try_files $uri $uri/ /index.php?$query_string; }
 location ~ ^/(src|storage)/ { deny all; }
 location ~ ^/uploads/.*\.php$ { deny all; }
 ```
+
+## Hosting bez prepisovania adries (napr. nginx bez `try_files`)
+Inštalátor to zistí sám a Orbita potom používa adresy `/index.php/…` (administrácia napr. `/index.php/sprava`).
+Ak hosting blokuje adresu `/admin`, inštalátor ponúkne inú (`sprava`); názov možno zadať pri inštalácii.
+Obmedzenie: pripojenie ku Claude (OAuth) potrebuje adresy `/.well-known/…`, tie fungujú len s prepisovaním adries (nginx `try_files`).
+Zaseknutý inštalátor: otvorte `/install.php?reset=1`.
