@@ -22,8 +22,8 @@ function ak_options_def(): array {
         'logo_vyska' => ['typ' => 'cislo', 'label' => 'Výška loga (px)', 'def' => '84'],
         'logo_pata' => ['typ' => 'obrazok', 'label' => 'Logo v pätičke', 'help' => 'Prázdne = použije sa logo z hlavičky.'],
         'favicon' => ['typ' => 'obrazok', 'label' => 'Favicon (ikona v záložke prehliadača)', 'help' => 'Štvorcový PNG, SVG alebo ICO, ideálne 512 × 512 px.'],
-        'menu' => ['typ' => 'zoznam', 'label' => 'Položky menu (záloha)', 'stlpce' => ['Názov', 'Odkaz'],
-            'help' => 'Použijú sa, len kým je v Obsah → Menu prázdno. Podpoložku označte pomlčkou na začiatku názvu, napríklad <code>- Poslanie nadácie</code>.'],
+        'menu_info' => ['typ' => 'info', 'label' => 'Horné menu',
+            'help' => 'Položky horného, rozbaľovacieho aj mobilného menu sa upravujú v <b>Obsah → Menu</b>.', 'odkaz' => 'admin/menus'],
         'cta_text' => ['typ' => 'text', 'label' => 'Tlačidlo v menu – text', 'def' => 'Podporiť'],
         'cta_odkaz' => ['typ' => 'text', 'label' => 'Tlačidlo v menu – odkaz', 'def' => '#podpora'],
         'pata_text' => ['typ' => 'textarea', 'label' => 'Pätička – text'],
@@ -239,8 +239,10 @@ function ak_admin_nastavenia(): void {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         check_csrf();
         if ((string)($_POST['akcia'] ?? '') === 'obnovit') { set_theme_setting('blocks', ''); cache_purge(); flash('Obnovené pôvodné bloky témy.'); redirect('admin/vzhlad'); }
-        foreach (ak_options_def() as $k => $f)
+        foreach (ak_options_def() as $k => $f) {
+            if ($f['typ'] === 'info') continue;
             set_theme_setting('opt_' . $k, $f['typ'] === 'prepinac' ? (empty($_POST['o'][$k]) ? '' : '1') : trim((string)($_POST['o'][$k] ?? '')));
+        }
         cache_purge(); flash('Nastavenia témy uložené.'); redirect('admin/vzhlad-nastavenia');
     }
 
@@ -308,6 +310,9 @@ function ak_field(string $k, array $f, string $val, string $ns = 'p'): string {
     $v = e($val !== '' ? $val : (string)($f['def'] ?? ''));
 
     switch ($f['typ']) {
+        case 'info':
+            return '<div class="f">' . $label . '<div class="ak-help" style="margin-top:0">' . ($f['help'] ?? '')
+                . (!empty($f['odkaz']) ? ' <a href="' . e(url($f['odkaz'])) . '">Otvoriť →</a>' : '') . '</div></div>';
         case 'textarea': case 'html':
             return '<div class="f">' . $label . '<textarea id="' . e($id) . '" name="' . e($name) . '" rows="4">' . $v . '</textarea>' . $hint . '</div>';
         case 'zoznam':

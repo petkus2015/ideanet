@@ -517,27 +517,21 @@ function ak_favicon_tagy(): string {
         . "\n" . '<link rel="apple-touch-icon" href="' . e($url) . '">';
 }
 
-/** Položky menu: najprv z Orbity (Obsah → Menu), inak z nastavení témy. */
-function ak_menu(string $ktore = 'main'): array {
-    if (function_exists('menu_items')) {            // menu spravované v jadre CMS
-        $z = menu_items($ktore);
-        if ($z) return $z;
-    }
-    if ($ktore !== 'main') return [];               // mobilné menu bez položiek = použije sa hlavné
+/** Predvolené menu témy, kým nie je v CMS žiadne. */
+function ak_menu_zaklad(): array {
     $out = [];
-    foreach (preg_split('/\R/', ak_opt('menu')) as $riadok) {
-        if (trim($riadok) === '') continue;
-        $c = array_map('trim', explode('|', $riadok));
-        $nazov = (string)($c[0] ?? ''); $odkaz = (string)($c[1] ?? '#');
-        $pod = (bool)preg_match('/^-{1,2}\s*(.+)$/u', $nazov, $m);
-        if ($pod) $nazov = trim($m[1]);
-        if ($nazov === '') continue;
-        if ($pod && $out) $out[count($out) - 1]['children'][] = ['label' => $nazov, 'url' => $odkaz];
-        else $out[] = ['label' => $nazov, 'url' => $odkaz, 'children' => []];
-    }
-    if (!$out) foreach ([['O nás', '#o-nas'], ['Ako pomáhame', '#pomoc'], ['Žiadosť o pomoc', '#ziadost'], ['Projekty', '#projekty'], ['Galéria', '#galeria'], ['2 % z dane', '#dve-percenta'], ['Kontakt', '#kontakt']] as [$n, $u])
+    foreach ([['O nás', '#o-nas'], ['Ako pomáhame', '#pomoc'], ['Žiadosť o pomoc', '#ziadost'], ['Projekty', '#projekty'], ['Galéria', '#galeria'], ['2 % z dane', '#dve-percenta'], ['Kontakt', '#kontakt']] as [$n, $u])
         $out[] = ['label' => $n, 'url' => $u, 'children' => []];
     return $out;
+}
+
+/** Položky menu z Orbity (Obsah → Menu). Horné menu sa berie odtiaľ, nie z témy. */
+function ak_menu(string $ktore = 'main'): array {
+    if (!function_exists('menu_items')) return $ktore === 'main' ? ak_menu_zaklad() : [];   // staršie jadro bez stránky Menu
+    $z = menu_items($ktore);
+    if ($z || $ktore !== 'main') return $z;
+    ak_menu_seed();                      // prvé zobrazenie: menu témy sa zapíše do CMS a ďalej sa upravuje tam
+    return menu_items('main') ?: ak_menu_zaklad();
 }
 
 /** Vykreslenie menu. Na mobile sú podpoložky hneď pod položkou, na počítači v rozbaľovacom menu. */
