@@ -197,10 +197,47 @@ function menu_css(): string {
         . '.tabbar{display:none}@media(max-width:720px){body.hastab{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;justify-content:space-around;gap:2px;padding:8px 6px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(0,0,0,.12);border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.18);font:500 11px system-ui,sans-serif}.tabbar a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:16px;color:#6b6b6b;text-decoration:none;-webkit-tap-highlight-color:transparent}.tabbar a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tabbar a[aria-current]{color:#111;background:rgba(0,0,0,.06)}}';
 }
 
+/** Položky menu ako strom: [['i' => položka, 'k' => [podpoložky]], …]. */
+function menu_tree(string $loc): array {
+    $t = []; foreach (menu_items($loc) as $x) { if ($x['depth'] === 1 && $t) $t[count($t) - 1]['k'][] = $x; else $t[] = ['i' => $x, 'k' => []]; } return $t;
+}
+/** Odkaz v tvare pre témy s vlastnými miestami pre menu (nav__skupina…, foot__nav). */
+function menu_a(array $x, string $cls = '', string $inner = ''): string {
+    $cur = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+    $none = $x['type'] === 'group' || ($x['nolink'] ?? false) && $inner !== '';
+    $a = menu_is_cur($x['url'], $cur) ? ' is-active aria-current="page"' : '';
+    $c = trim($cls . ($a ? ' is-active' : '')); $a = $a ? ' aria-current="page"' : '';
+    return '<a' . ($c !== '' ? ' class="' . e($c) . '"' : '') . ' href="' . ($none || $x['url'] === '' ? '#' : e($x['url'])) . '"' . ($none || $x['url'] === '' ? ' onclick="return false"' : '') . ($x['new'] ? ' target="_blank" rel="noopener"' : '') . $a . '>' . e($x['label']) . $inner . '</a>';
+}
+function menu_slot_pc(): string {
+    $o = ''; $sip = '<svg class="nav__sip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    foreach (menu_tree('header') as $n) {
+        if (!$n['k']) { $o .= menu_a($n['i']); continue; }
+        $o .= '<span class="nav__sdeti">' . menu_a($n['i'], '', $sip) . '<span class="nav__sub">'; foreach ($n['k'] as $k) $o .= menu_a($k); $o .= '</span></span>';
+    }
+    return $o;
+}
+function menu_slot_mobile(): string {
+    $o = ''; foreach (menu_tree(menu_items('mobile') ? 'mobile' : 'header') as $n) { $o .= menu_a($n['i']); foreach ($n['k'] as $k) $o .= menu_a($k, 'nav__pod'); } return $o;
+}
+function menu_slot_footer(): string {
+    $o = ''; foreach (menu_tree('footer') as $n) { $o .= menu_a($n['i']); foreach ($n['k'] as $k) $o .= menu_a($k); } return $o;
+}
+/** Vyplní prázdne miesta pre menu v téme; vráti upravené HTML a zoznam vyplnených miest. */
+function menu_fill_slots(string $html, array &$done): string {
+    $fill = function (string $cls, callable $gen) use (&$html, &$done) {
+        $re = '~(<(?:span|div|ul|nav)\b[^>]*class="[^"]*\b' . preg_quote($cls, '~') . '\b[^"]*"[^>]*>)(\s*)(</(?:span|div|ul|nav)>)~i';
+        if (preg_match($re, $html)) { $c = $gen(); if ($c !== '') { $html = preg_replace_callback($re, fn($m) => $m[1] . $c . $m[3], $html, 1); $done[] = $cls; } }
+    };
+    $fill('nav__skupina--pc', 'menu_slot_pc'); $fill('nav__skupina--mobil', 'menu_slot_mobile'); $fill('foot__nav', 'menu_slot_footer');
+    return $html;
+}
+
 /** Ak téma s vlastným layout.php menu nevypísala, doplní ho (horné hneď za <body>, pätičku, spodnú lištu pred </body>). */
 function menu_inject(string $html): string {
     if (stripos($html, '</body>') === false) return $html;
-    $h = menu_html('header'); $m = menu_html('mobile') ?: $h; $f = menu_html('footer', 'mfoot'); $t = menu_tabbar_html();
+    $done = []; $html = menu_fill_slots($html, $done);
+    $h = in_array('nav__skupina--pc', $done, true) ? '' : menu_html('header'); $m = menu_html('mobile') ?: $h; $f = in_array('foot__nav', $done, true) ? '' : menu_html('footer', 'mfoot'); $t = menu_tabbar_html();
     $has = fn(string $c) => str_contains($html, 'class="' . $c) || str_contains($html, ' ' . $c . '"');
     $add = ['css' => '', 'top' => '', 'foot' => '', 'tab' => ''];
     if ($h !== '' && !$has('mnav') && !str_contains($html, 'class="mauto"')) $add['top'] = '<div class="mauto"><nav class="mdesk" aria-label="Hlavné menu">' . $h . '</nav><button type="button" class="mburger" id="mburger" aria-expanded="false" aria-controls="mpanel" aria-label="Menu"><span></span><span></span><span></span></button><nav class="mpanel" id="mpanel" aria-label="Mobilné menu" hidden>' . $m . '</nav></div><script data-sc-skip>(function(){var b=document.getElementById("mburger"),p=document.getElementById("mpanel");if(!b)return;b.addEventListener("click",function(){var o=p.hidden;p.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false")});document.addEventListener("click",function(e){var n=e.target.closest(".mnav .nl");if(!n)return;var li=n.parentNode,o=li.classList.toggle("open");n.setAttribute("aria-expanded",o?"true":"false")})})();</script>';
