@@ -561,6 +561,8 @@ function admin_settings(bool $post): void {
         elseif (!$cw && $co) { set_setting('counter', '0'); counter_forget(); }
         set_setting('answer_default', ($_POST['answer_default'] ?? '1') === '0' ? '0' : '1');
         set_setting('noindex', ($_POST['indexing'] ?? 'index') === 'noindex' ? '1' : '0');
+        $iu = ($_POST['urlmode'] ?? '') === 'index'; $cf = config();
+        if ($iu !== !empty($cf['index_urls'])) { $cf['index_urls'] = $iu; if (function_exists('write_php_config')) write_php_config(ORBITA_STORAGE . '/config.php', $cf); else file_put_contents(ORBITA_STORAGE . '/config.php', "<?php\nreturn " . var_export($cf, true) . ";\n"); if (function_exists('opcache_invalidate')) @opcache_invalidate(ORBITA_STORAGE . '/config.php', true); }
         if (!empty($_POST['purge'])) cache_purge();
         cache_purge(); flash('Nastavenia uložené.'); redirect('admin/settings');
     }
@@ -575,6 +577,10 @@ function admin_settings(bool $post): void {
         . '<label class="row" style="gap:10px;margin:6px 0"><input type="radio" name="answer_default" value="1"' . (setting('answer_default', '1') !== '0' ? ' checked' : '') . '><span>Zobrazovať v článkoch</span></label>'
         . '<label class="row" style="gap:10px;margin:6px 0"><input type="radio" name="answer_default" value="0"' . (setting('answer_default', '1') === '0' ? ' checked' : '') . '><span>Nezobrazovať v článkoch</span></label>'
         . '<p class="mut" style="font-size:13px">Pri každom článku sa to dá prepísať. Text sa používa aj ako popis pre vyhľadávače.</p></div>'
+        . '<div class="f"><label>Tvar adries</label>'
+        . '<label class="row" style="gap:10px;align-items:flex-start;margin:6px 0"><input type="radio" name="urlmode" value="clean"' . (empty(config()['index_urls']) ? ' checked' : '') . '><span><b>Pekné adresy</b> <span class="mut">/vyrocne-spravy</span></span></label>'
+        . '<label class="row" style="gap:10px;align-items:flex-start;margin:6px 0"><input type="radio" name="urlmode" value="index"' . (!empty(config()['index_urls']) ? ' checked' : '') . '><span><b>S index.php</b> <span class="mut">/index.php/vyrocne-spravy (pre hosting bez prepisovania adries)</span></span></label>'
+        . '<p class="mut" id="rwn" style="font-size:13px;margin:4px 0 0">Kontrolujem, či hosting podporuje pekné adresy…</p><script>fetch(' . json_encode(base_path() . '/rewrite-check') . ',{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var ok=t.trim()==="orbita-ok";document.getElementById("rwn").textContent=ok?"✓ Hosting podporuje pekné adresy.":"⚠ Pekné adresy tu zrejme nefungujú, ponechajte index.php."}).catch(function(){document.getElementById("rwn").textContent="⚠ Pekné adresy tu zrejme nefungujú, ponechajte index.php."})</script></div>'
         . '<div class="f"><label>Indexovanie vyhľadávačmi</label>'
         . '<label class="row" style="gap:10px;align-items:flex-start;margin:6px 0"><input type="radio" name="indexing" value="index"' . (setting('noindex') !== '1' ? ' checked' : '') . ' style="margin-top:4px"><span><b>Indexovať web</b><br><span class="mut" style="font-size:13px">Vyhľadávače môžu zobrazovať stránky vo výsledkoch. Jednotlivé stránky môžete vylúčiť v ich editore.</span></span></label>'
         . '<label class="row" style="gap:10px;align-items:flex-start;margin:6px 0"><input type="radio" name="indexing" value="noindex"' . (setting('noindex') === '1' ? ' checked' : '') . ' style="margin-top:4px"><span><b>Neindexovať web</b><br><span class="mut" style="font-size:13px">Celý web sa skryje pred vyhľadávačmi (meta robots, hlavička X-Robots-Tag a robots.txt). Hodí sa pri vývoji. Vyhľadávače sa tým riadia dobrovoľne, nie je to ochrana heslom.</span></span></label>'

@@ -133,3 +133,5 @@ Obsah → Menu: horné menu (s podpoložkami), pätička, mobilné menu (tlačid
 Editor menu (od 1.17.0): položky sa dajú ťahať myšou (uchopiť ⋮⋮, pustením doprava vznikne podpoložka), presúvať šípkami, odstrániť, pridať vlastný odkaz s vlastnou adresou a pridať **rozbaľovaciu položku** bez odkazu. Položke s podpoložkami možno odškrtnúť „klikateľné“ – potom sa len rozbalí.
 
 Kotvy (od 1.18.0): v editore článku/stránky tlačidlo s kotvou vloží cieľ odkazu (`<a id="cennik"></a>`); kotvou môže byť aj `id` nadpisu H2–H4. V Obsah → Menu je panel „Kotva na stránke“: vyberiete stránku alebo článok, kotvu (ponúkne tie, ktoré v texte nájde) a pridá sa položka s adresou `/stranka#kotva`. Kotvu na aktuálnej stránke možno pridať aj ako vlastný odkaz `#kotva`.
+
+Tvar adries (od 1.18.1): Nastavenia → Tvar adries prepína medzi pekným tvarom `/stranka` a `/index.php/stranka`; stránka sama overí, či hosting prepisovanie adries podporuje. Zmena sa prejaví aj v menu a odkazoch.
