@@ -153,3 +153,5 @@ Svetlý režim (od 1.21.0): teplá biela a hnedá paleta ako v moderných dashbo
 Menu v cudzích témach (od 1.22.0): ak téma s vlastným `layout.php` menu nevypíše (nepoužije `$menuHeader`, `$menuFooter`, `$menuMobile`, `$menuTabbar`), Orbita ho doplní sama: horné menu hneď za `<body>`, pätičku do `<footer>` a spodnú lištu pred `</body>`. Ak téma menu vypíše sama, nič sa nezdvojí.
 
 Miesta pre menu v téme (od 1.22.1): ak má téma prázdne prvky `nav__skupina--pc`, `nav__skupina--mobil` alebo `foot__nav`, Orbita ich naplní menu v tvare, ktorý téma očakáva (`nav__sdeti` / `nav__sub` / `nav__pod`, aktívna položka má `is-active`). Až keď takéto miesta chýbajú, použije sa všeobecné doplnenie z 1.22.0.
+
+Prihlásenie (od 1.23.0): v pozadí je jemný 3D kruh v štýle HUD (štyri rotujúce prstence v rôznych rovinách, žiara v strede, mierny sklon podľa myši). Preberá farby tmavého aj svetlého režimu a pri `prefers-reduced-motion` sa nehýbe.
