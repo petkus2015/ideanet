@@ -219,7 +219,7 @@ function admin_pkg_upload(string $kind): void {
 }
 function pkg_upload_form(string $kind): string {
     $zip = class_exists('ZipArchive');
-    return '<form class="card" method="post" enctype="multipart/form-data" style="margin-top:20px">' . csrf_field() . '<h3 style="margin-bottom:12px">' . ($kind === 'theme' ? 'Nainštalovať tému' : 'Nainštalovať plugin') . '</h3>'
+    return '<form class="card" method="post" enctype="multipart/form-data" style="margin-bottom:20px">' . csrf_field() . '<h3 style="margin-bottom:12px">' . ($kind === 'theme' ? 'Nainštalovať tému' : 'Nainštalovať plugin') . '</h3>'
         . ($zip ? '<div class="row"><div style="flex:1;min-width:240px"><label for="pk">Balík (.zip)</label><input id="pk" type="file" name="pkg" accept=".zip" required></div><button class="btn p" name="do" value="upload">Nahrať a nainštalovať</button></div>'
             : '<p class="bad">Na serveri chýba PHP rozšírenie zip, inštalácia z archívu nie je možná. Súbory môžete nahrať ručne cez FTP do priečinka <code>' . ($kind === 'theme' ? 'themes' : 'plugins') . '/</code>.</p>')
         . '<p class="wr" style="font-size:13px;margin:12px 0 0">Inštalujte len balíky od autorov, ktorým dôverujete: ' . ($kind === 'theme' ? 'téma môže obsahovať PHP kód (layout.php)' : 'plugin je PHP kód') . ' a beží s plnými právami aplikácie. Archív musí obsahovať <code>' . ($kind === 'theme' ? 'theme.json' : 'plugin.json') . '</code> a ' . ($kind === 'theme' ? '<code>style.css</code> alebo <code>layout.php</code>' : '<code>plugin.php</code>') . '. Limit nahrávania: ' . e(ini_get('upload_max_filesize')) . '.</p></form>';
@@ -234,13 +234,13 @@ function admin_plugins(bool $post): void {
         redirect('admin/plugins');
     }
     $en = array_column(rows('SELECT slug, enabled FROM plugins'), 'enabled', 'slug');
-    $o = '<div class="top"><div><div class="mono">Systém</div><h1>Pluginy</h1></div></div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">';
+    $o = '<div class="top"><div><div class="mono">Systém</div><h1>Pluginy</h1></div></div>' . pkg_upload_form('plugin') . '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">';
     foreach (plugins_available() as $s => $m) {
         $on = !empty($en[$s]); $core = in_array($s, PKG_CORE['plugin'], true);
         $o .= '<div class="card"><div class="row" style="justify-content:space-between"><h3>' . e($m['name']) . '</h3><span class="mono">' . e($m['version']) . '</span></div><p class="mut" style="font-size:14px">' . e($m['description']) . '</p><p>' . implode(' ', array_map(fn($t) => '<span class="tag">' . e($t) . '</span>', (array)$m['permissions'])) . '</p><form method="post" class="row" style="gap:8px">' . csrf_field() . '<input type="hidden" name="slug" value="' . e($s) . '"><button class="btn s ' . ($on ? '' : 'p') . '" name="on" value="' . ($on ? '' : '1') . '">' . ($on ? 'Vypnúť' : 'Zapnúť') . '</button> <span class="' . ($on ? 'ok' : 'mut') . '">' . ($on ? '● zapnuté' : 'vypnuté') . '</span>'
             . ($core ? '<span class="mut" style="margin-left:auto;font-size:12px">súčasť systému</span>' : '<button class="btn s d" name="do" value="delete" style="margin-left:auto" onclick="return confirm(\'Odstrániť plugin „' . e($m['name']) . '“ aj so súbormi?\')">Odstrániť</button>') . '</form></div>';
     }
-    admin_layout('Pluginy', 'plugins', $o . '</div>' . pkg_upload_form('plugin'));
+    admin_layout('Pluginy', 'plugins', $o . '</div>');
 }
 
 function admin_themes(bool $post): void {
@@ -252,14 +252,14 @@ function admin_themes(bool $post): void {
         redirect('admin/themes');
     }
     $act = active_theme();
-    $o = '<div class="top"><div><div class="mono">Systém</div><h1>Témy</h1><p class="mut">Téma mení vzhľad verejného webu. Administrácia ostáva rovnaká.</p></div><a class="btn" target="_blank" rel="noopener" href="' . e(url('')) . '">Zobraziť web ↗</a></div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">';
+    $o = '<div class="top"><div><div class="mono">Systém</div><h1>Témy</h1><p class="mut">Téma mení vzhľad verejného webu. Administrácia ostáva rovnaká.</p></div><a class="btn" target="_blank" rel="noopener" href="' . e(url('')) . '">Zobraziť web ↗</a></div>' . pkg_upload_form('theme') . '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">';
     foreach (themes_available() as $s => $m) {
         $on = $s === $act; $core = in_array($s, PKG_CORE['theme'], true);
         $o .= '<div class="card" style="' . ($on ? 'border-color:var(--acc)' : '') . '"><div class="row" style="justify-content:space-between"><h3>' . e($m['name']) . '</h3><span class="mono">' . e($m['version']) . '</span></div><p class="mut" style="font-size:14px">' . e($m['description']) . '</p><p class="mut" style="font-size:12px">' . ($m['author'] ? 'Autor: ' . e($m['author']) : '') . '</p>'
             . '<form method="post" class="row" style="gap:8px">' . csrf_field() . '<input type="hidden" name="slug" value="' . e($s) . '">' . ($on ? '<span class="ok">● aktívna</span>' : '<button class="btn s p" name="do" value="activate">Aktivovať</button>')
             . (($core || $on) ? '' : '<button class="btn s d" name="do" value="delete" style="margin-left:auto" onclick="return confirm(\'Odstrániť tému „' . e($m['name']) . '“?\')">Odstrániť</button>') . '</form></div>';
     }
-    admin_layout('Témy', 'themes', $o . '</div>' . pkg_upload_form('theme'));
+    admin_layout('Témy', 'themes', $o . '</div>');
 }
 
 function admin_import(bool $post): void {
