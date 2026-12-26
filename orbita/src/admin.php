@@ -160,7 +160,6 @@ function seo_card(array $p, string $type, callable $opt): string {
         . '<div class="f"><label for="seot">SEO titulok <span class="cc" id="cct"></span></label><input id="seot" type="text" name="seo_title" maxlength="250" value="' . e($p['seo_title'] ?? '') . '" placeholder="predvolene nadpis"></div>'
         . '<div class="f"><label for="seod">Meta popis <span class="cc" id="ccd"></span></label><textarea id="seod" name="seo_desc" rows="3" maxlength="400" placeholder="predvolene odpoveď v skratke alebo začiatok textu">' . e($p['seo_desc'] ?? '') . '</textarea></div>'
         . '<div class="f"><label for="seof">Hlavné kľúčové slovo</label><input id="seof" type="text" name="seo_focus" maxlength="120" value="' . e($p['seo_focus'] ?? '') . '"></div>'
-        . '<div class="f"><label for="seoc">Kanonická adresa (voliteľné)</label><input id="seoc" type="text" inputmode="url" name="seo_canonical" value="' . e($p['seo_canonical'] ?? '') . '" placeholder="https://…"></div>'
         . media_field('seo_image', 'Obrázok pre sociálne siete', (string)($p['seo_image'] ?? ''), 'Predvolene titulný obrázok');
     $o .= '<h4 style="margin:14px 0 4px">GEO: časté otázky (FAQ)</h4><p class="mut" style="font-size:12px;margin:0 0 8px">Zobrazia sa pod textom a pridajú sa ako štruktúrované dáta FAQPage, z ktorých čerpajú AI vyhľadávače a odpovede Googlu.</p><div id="faqs">';
     foreach ($faq as $x) $o .= $row($x['q'] ?? '', $x['a'] ?? '');
@@ -247,7 +246,8 @@ function edit_post(string $type, int $id): void {
         . '<div class="top"><div><div class="mono">' . ($type === 'page' ? 'Stránka' : 'Článok') . ' · ' . e($p['status']) . ' <span id="saved"></span></div></div><div class="row">';
     if ($id && $p['status'] === 'published') $o .= '<a class="btn" target="_blank" rel="noopener" href="' . e(url(($type === 'page' ? '' : 'clanok/') . $p['slug'])) . '">Zobraziť</a>';
     $o .= '<button class="btn p">Uložiť</button></div></div><div class="edit"><div>'
-        . '<div class="f"><label for="title">Nadpis</label><input id="title" type="text" name="title" value="' . e($p['title']) . '" style="font:200 34px Outfit,sans-serif;min-height:64px"></div>';
+        . '<div class="f"><label for="title">Nadpis</label><input id="title" type="text" name="title" value="' . e($p['title']) . '" style="font:200 34px Outfit,sans-serif;min-height:64px"></div>'
+        . '<div class="f"><label for="seoc">Kanonická adresa (voliteľné)</label><input id="seoc" type="text" inputmode="url" name="seo_canonical" value="' . e($p['seo_canonical'] ?? '') . '" placeholder="' . e((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url(($type === 'page' ? '' : 'clanok/') . ($p['slug'] ?: 'adresa-z-nadpisu'))) . '" style="min-height:44px"><div class="mut" style="font-size:12px;margin-top:4px">Nechajte prázdne, ak sa má použiť adresa tejto stránky. Vyplňte, len ak je pôvodný obsah inde.</div></div>';
     if ($type === 'article') $o .= '<div class="f"><label for="excerpt">Odpoveď v skratke</label><textarea id="excerpt" name="excerpt" maxlength="400">' . e($p['excerpt']) . '</textarea></div>';
     $ti = fn($d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
     $tbtn = fn($c, $label, $inner, $v = '') => '<button type="button" data-c="' . $c . '"' . ($v !== '' ? ' data-v="' . $v . '"' : '') . ' title="' . $label . '" aria-label="' . $label . '">' . $inner . '</button>';
