@@ -129,3 +129,5 @@ Každý obrázok má tlačidlá Kopírovať (adresa do schránky), Upraviť a Zm
 
 ## Menu webu (od 1.16.0)
 Obsah → Menu: horné menu (s podpoložkami), pätička, mobilné menu (tlačidlo s výsuvným panelom) a spodná lišta pre mobil ako v aplikáciách (ikona + text, max. 5 položiek, pevne dole). Položky: Domov, stránky, kategórie, články a vlastné odkazy; poradie sa mení šípkami. Vlastná téma s `layout.php` dostane premenné `$menuHeader`, `$menuFooter`, `$menuMobile` a `$menuTabbar` (hotové HTML), alebo môže volať `menu_items('header')`.
+
+Editor menu (od 1.17.0): položky sa dajú ťahať myšou (uchopiť ⋮⋮, pustením doprava vznikne podpoložka), presúvať šípkami, odstrániť, pridať vlastný odkaz s vlastnou adresou a pridať **rozbaľovaciu položku** bez odkazu. Položke s podpoložkami možno odškrtnúť „klikateľné“ – potom sa len rozbalí.

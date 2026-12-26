@@ -29,11 +29,12 @@ function menu_clean(array $in): array {
         elseif ($t === 'article' && val("SELECT COUNT(*) FROM posts WHERE type='article' AND slug=?", [$k])) {}
         elseif ($t === 'category' && val('SELECT COUNT(*) FROM categories WHERE slug=?', [$k])) {}
         elseif ($t === 'home') { $k = ''; }
+        elseif ($t === 'group' && $l !== '') { $k = ''; }
         elseif ($t === 'custom' && preg_match('~^(https?://[^\s"<>]+|mailto:[^\s"<>]+|tel:[+0-9 ()-]+|/[^\s"<>]*|#[^\s"<>]*)$~i', $u)) { $k = ''; }
         else continue;
         if ($t === 'custom' && $l === '') $l = $u;
         $ic = isset(MENU_ICONS[(string)($i['i'] ?? '')]) ? (string)$i['i'] : '';
-        $out[] = ['t' => $t, 'k' => $k, 'l' => $l, 'u' => $t === 'custom' ? $u : '', 'n' => !empty($i['n']) ? 1 : 0, 'd' => $d, 'i' => $ic];
+        $out[] = ['t' => $t, 'k' => $k, 'l' => $l, 'u' => $t === 'custom' ? $u : '', 'n' => $t === 'group' ? 0 : (!empty($i['n']) ? 1 : 0), 'd' => $d, 'i' => $ic, 'c' => $t === 'group' || !empty($i['c']) ? 1 : 0];
     }
     return $out;
 }
@@ -46,6 +47,7 @@ function menu_items(string $loc): array {
         switch ($i['t']) {
             case 'home': $u = url(''); $l = $l ?: 'Domov'; break;
             case 'custom': $u = (string)$i['u']; break;
+            case 'group': $u = ''; break;
             case 'page': case 'article':
                 $p = row("SELECT title, slug FROM posts WHERE type=? AND slug=? AND " . published_where(), [$i['t'], $i['k']]);
                 if (!$p) continue 2; $u = url(($i['t'] === 'page' ? '' : 'clanok/') . $p['slug']); $l = $l ?: $p['title']; break;
@@ -54,21 +56,25 @@ function menu_items(string $loc): array {
             default: continue 2;
         }
         $def = ['home' => 'home', 'page' => 'file', 'article' => 'doc', 'category' => 'grid', 'custom' => 'link'][$i['t']] ?? 'link';
-        $res[] = ['label' => $l, 'url' => $u, 'new' => !empty($i['n']), 'depth' => (int)$i['d'], 'type' => $i['t'], 'key' => $i['k'], 'icon' => ($i['i'] ?? '') ?: $def];
+        $res[] = ['label' => $l, 'url' => $u, 'new' => !empty($i['n']), 'depth' => (int)$i['d'], 'type' => $i['t'], 'key' => $i['k'], 'icon' => ($i['i'] ?? '') ?: $def, 'nolink' => !empty($i['c'])];
     }
     return $res;
 }
+
+function menu_is_cur(string $u, string $cur): bool { if ($u === '' || preg_match('~^([a-z]+:|#)~i', $u)) return false; return rtrim((string)parse_url($u, PHP_URL_PATH), '/') === rtrim($cur, '/'); }
 
 /** HTML zoznam <ul> (jedna úroveň podpoložiek). */
 function menu_html(string $loc, string $cls = 'mnav'): string {
     $it = menu_items($loc); if (!$it) return '';
     $cur = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
-    $a = function (array $x) use ($cur) { $act = rtrim((string)parse_url($x['url'], PHP_URL_PATH), '/') === rtrim($cur, '/') ? ' aria-current="page"' : ''; return '<a href="' . e($x['url']) . '"' . $act . ($x['new'] ? ' target="_blank" rel="noopener"' : '') . '>' . e($x['label']) . '</a>'; };
+    $a = function (array $x, bool $kids = false) use ($cur) {
+        if ($x['type'] === 'group' || ($x['nolink'] && $kids)) return '<button type="button" class="nl" aria-haspopup="true" aria-expanded="false">' . e($x['label']) . '</button>';
+        $act = menu_is_cur($x['url'], $cur) ? ' aria-current="page"' : ''; return '<a href="' . e($x['url']) . '"' . $act . ($x['new'] ? ' target="_blank" rel="noopener"' : '') . '>' . e($x['label']) . '</a>'; };
     $o = '<ul class="' . e($cls) . '">'; $n = count($it);
     for ($i = 0; $i < $n; $i++) {
         if ($it[$i]['depth'] === 1) continue;
         $kids = []; for ($j = $i + 1; $j < $n && $it[$j]['depth'] === 1; $j++) $kids[] = $it[$j];
-        $o .= '<li' . ($kids ? ' class="has-sub"' : '') . '>' . $a($it[$i]);
+        $o .= '<li' . ($kids ? ' class="has-sub"' : '') . '>' . $a($it[$i], (bool)$kids);
         if ($kids) { $o .= '<ul class="sub">'; foreach ($kids as $k) $o .= '<li>' . $a($k) . '</li>'; $o .= '</ul>'; }
         $o .= '</li>';
     }
@@ -77,10 +83,10 @@ function menu_html(string $loc, string $cls = 'mnav'): string {
 
 /** Spodná lišta pre mobil (ako v aplikáciách): ikona + text, max. 5 položiek. */
 function menu_tabbar_html(): string {
-    $it = array_slice(array_values(array_filter(menu_items('tabbar'), fn($x) => $x['depth'] === 0)), 0, MENU_TAB_MAX); if (!$it) return '';
+    $it = array_slice(array_values(array_filter(menu_items('tabbar'), fn($x) => $x['depth'] === 0 && $x['type'] !== 'group')), 0, MENU_TAB_MAX); if (!$it) return '';
     $cur = rtrim('/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/'), '/');
     $o = '<nav class="tabbar" aria-label="Spodné menu">';
-    foreach ($it as $x) { $act = rtrim((string)parse_url($x['url'], PHP_URL_PATH), '/') === $cur ? ' aria-current="page"' : ''; $o .= '<a href="' . e($x['url']) . '"' . $act . ($x['new'] ? ' target="_blank" rel="noopener"' : '') . '>' . menu_icon($x['icon']) . '<span>' . e(mb_strimwidth($x['label'], 0, 14, '…')) . '</span></a>'; }
+    foreach ($it as $x) { $act = menu_is_cur($x['url'], $cur) ? ' aria-current="page"' : ''; $o .= '<a href="' . e($x['url']) . '"' . $act . ($x['new'] ? ' target="_blank" rel="noopener"' : '') . '>' . menu_icon($x['icon']) . '<span>' . e(mb_strimwidth($x['label'], 0, 14, '…')) . '</span></a>'; }
     return $o . '</nav>';
 }
 
@@ -88,7 +94,7 @@ function admin_menus(bool $post): void {
     $loc = isset(MENU_LOCS[$_GET['loc'] ?? '']) ? $_GET['loc'] : 'header';
     if ($post) {
         $loc = isset(MENU_LOCS[$_POST['loc'] ?? '']) ? $_POST['loc'] : 'header';
-        $all = menu_all(); $all[$loc] = menu_clean(json_decode((string)($_POST['items'] ?? '[]'), true) ?: []); if ($loc === 'tabbar') $all[$loc] = array_slice(array_values(array_filter($all[$loc], fn($x) => $x['d'] === 0)), 0, MENU_TAB_MAX);
+        $all = menu_all(); $all[$loc] = menu_clean(json_decode((string)($_POST['items'] ?? '[]'), true) ?: []); if ($loc === 'tabbar') $all[$loc] = array_slice(array_values(array_filter($all[$loc], fn($x) => $x['d'] === 0 && $x['t'] !== 'group')), 0, MENU_TAB_MAX);
         set_setting('menus', json_encode($all, JSON_UNESCAPED_UNICODE)); cache_purge(); flash(MENU_LOCS[$loc] . ' uložené.'); redirect('admin/menus?loc=' . $loc);
     }
     $pages = rows("SELECT title, slug FROM posts WHERE type='page' AND " . published_where() . ' ORDER BY title LIMIT 300');
@@ -105,32 +111,58 @@ function admin_menus(bool $post): void {
         . '<details class="mg"><summary>Stránky (' . count($pages) . ')</summary><div class="mpl" id="mp-page"></div><button type="button" class="btn s" data-add="page">Pridať vybrané</button></details>'
         . '<details class="mg"><summary>Kategórie (' . count($cats) . ')</summary><div class="mpl" id="mp-category"></div><button type="button" class="btn s" data-add="category">Pridať vybrané</button></details>'
         . '<details class="mg"><summary>Články (' . count($arts) . ')</summary><div class="mpl" id="mp-article"></div><button type="button" class="btn s" data-add="article">Pridať vybrané</button></details>'
-        . '<details class="mg"><summary>Vlastný odkaz</summary><div class="f"><label for="cl">Text</label><input id="cl" type="text"></div><div class="f"><label for="cu">Adresa (https://…, /cesta, mailto:, tel:)</label><input id="cu" type="text"></div><button type="button" class="btn s" id="madd-custom">Pridať odkaz</button></details></div></div></form>'
+        . ($loc !== 'tabbar' ? '<details class="mg"><summary>Rozbaľovacia položka (bez odkazu)</summary><p class="mut" style="font-size:13px;margin:0 0 8px">Len názov, ktorý rozbalí podpoložky. Podpoložky pridáte potiahnutím doprava alebo tlačidlom ⇥.</p><div class="f"><label for="gl">Názov</label><input id="gl" type="text"></div><button type="button" class="btn s" id="madd-group">Pridať rozbaľovaciu položku</button></details>' : '') . '<details class="mg"><summary>Vlastný odkaz</summary><div class="f"><label for="cl">Text</label><input id="cl" type="text"></div><div class="f"><label for="cu">Adresa (https://…, /cesta, mailto:, tel:)</label><input id="cu" type="text"></div><button type="button" class="btn s" id="madd-custom">Pridať odkaz</button></details></div></div></form>'
         . '<script type="application/json" id="mcfg">' . json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
     $o .= <<<'JS'
 <script>
-(function(){var C=JSON.parse(document.getElementById('mcfg').textContent),items=C.items.slice(),L=document.getElementById('mlist'),E=document.getElementById('mempty');
+(function(){var C=JSON.parse(document.getElementById('mcfg').textContent),items=C.items.slice(),L=document.getElementById('mlist'),E=document.getElementById('mempty'),TAB=C.loc==='tabbar',NEST=!TAB&&C.loc!=='footer';
 function nm(i){if(i.l)return i.l;if(i.t==='home')return'Domov';if(i.t==='custom')return i.u;var s=i.t==='page'?C.pages:i.t==='article'?C.arts:C.cats;for(var k=0;k<s.length;k++)if(s[k].slug===i.k)return s[k].title||s[k].name;return i.k}
-var TL={home:'Domov',page:'Stránka',article:'Článok',category:'Kategória',custom:'Odkaz'};
+var TL={home:'Domov',page:'Stránka',article:'Článok',category:'Kategória',custom:'Odkaz',group:'Rozbaľovacie'};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function btn(txt,title,fn,dis){var b=el('button','ib sm',txt);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.disabled=!!dis;if(dis)b.style.opacity='.35';b.onclick=fn;return b}
-function render(){L.innerHTML='';E.style.display=items.length?'none':'block';
- items.forEach(function(it,i){var r=el('div','mrow'+(it.d?' sub':''));var inp=el('input');inp.type='text';inp.value=it.l||'';inp.placeholder=nm({t:it.t,k:it.k,u:it.u,l:''});inp.setAttribute('aria-label','Text položky');inp.oninput=function(){it.l=inp.value};
-  var tg=el('span','tag',TL[it.t]);var nt=el('label','mnt');var cb=el('input');cb.type='checkbox';cb.checked=!!it.n;cb.onchange=function(){it.n=cb.checked?1:0};nt.appendChild(cb);nt.appendChild(document.createTextNode(' nové okno'));
-  var ac=el('div','macs');ac.appendChild(btn('↑','Posunúť hore',function(){mv(i,-1)},i===0));ac.appendChild(btn('↓','Posunúť dole',function(){mv(i,1)},i===items.length-1));
-  if(C.loc!=='tabbar'&&C.loc!=='footer')ac.appendChild(btn(it.d?'⇤':'⇥',it.d?'Presunúť na hlavnú úroveň':'Urobiť podpoložku',function(){it.d=it.d?0:1;render()},i===0));ac.appendChild(btn('✕','Odstrániť',function(){items.splice(i,1);render()}));
-  if(C.loc==='tabbar'){var ic=el('select','mic');ic.setAttribute('aria-label','Ikona');var o0=el('option','','Ikona podľa typu');o0.value='';ic.appendChild(o0);Object.keys(C.icons).forEach(function(k){var o=el('option','',C.icons[k].n);o.value=k;if(it.i===k)o.selected=true;ic.appendChild(o)});ic.onchange=function(){it.i=ic.value;render()};
-   var pv=el('span','mpv');var key=it.i||{home:'home',page:'file',article:'doc',category:'grid',custom:'link'}[it.t];pv.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+C.icons[key].d+'</svg>';r.appendChild(pv);r.appendChild(inp);r.appendChild(ic);r.appendChild(tg);r.appendChild(ac);L.appendChild(r);return}
-  r.appendChild(inp);r.appendChild(tg);r.appendChild(nt);r.appendChild(ac);L.appendChild(r)})}
-function mv(i,d){var j=i+d;if(j<0||j>=items.length)return;var t=items[i];items[i]=items[j];items[j]=t;if(items[0])items[0].d=0;render()}
+function kids(i){var n=0;while(items[i+1+n]&&items[i+1+n].d===1&&items[i].d===0)n++;return n}
 function lim(){return C.max&&items.length>=C.max}
+function norm(){if(items[0])items[0].d=0;if(!NEST)items.forEach(function(x){x.d=0})}
+function mv(i,dir){var it=items[i];if(it.d===0){var n=1+kids(i),blk=items.splice(i,n),j=i;
+  if(dir<0){j=i-1;while(j>0&&items[j].d===1)j--;if(i===0){items.splice(i,0,...blk);return}}else{j=i;if(items[j]){j+=1+kids(j)}else{items.splice(i,0,...blk);return}}
+  items.splice(j,0,...blk)}else{var j=i+dir;if(!items[j]||items[j].d!==1)return;var t=items[i];items[i]=items[j];items[j]=t}norm();render()}
+function render(){norm();L.innerHTML='';E.style.display=items.length?'none':'block';
+ items.forEach(function(it,i){var r=el('div','mrow'+(it.d?' sub':'')+(it.t==='group'?' grp':''));r.dataset.i=i;
+  var h=el('span','mdrag','⋮⋮');h.title='Potiahnuť (doprava = podpoložka)';h.setAttribute('aria-hidden','true');
+  h.onmousedown=function(){r.draggable=true};h.ontouchstart=null;r.ondragend=function(){r.draggable=false;r.classList.remove('dragging');ind.style.display='none'};
+  r.ondragstart=function(e){drag=i;r.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(i))}catch(x){}};
+  var inp=el('input');inp.type='text';inp.value=it.l||'';inp.placeholder=nm({t:it.t,k:it.k,u:it.u,l:''});inp.setAttribute('aria-label','Text položky');inp.oninput=function(){it.l=inp.value};
+  var tg=el('span','tag',TL[it.t]);
+  if(TAB){var ic=el('select','mic');ic.setAttribute('aria-label','Ikona');var o0=el('option','','Ikona podľa typu');o0.value='';ic.appendChild(o0);Object.keys(C.icons).forEach(function(k){var o=el('option','',C.icons[k].n);o.value=k;if(it.i===k)o.selected=true;ic.appendChild(o)});ic.onchange=function(){it.i=ic.value;render()};
+   var pv=el('span','mpv');var key=it.i||{home:'home',page:'file',article:'doc',category:'grid',custom:'link'}[it.t];pv.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+C.icons[key].d+'</svg>';r.appendChild(h);r.appendChild(pv);r.appendChild(inp);r.appendChild(ic);r.appendChild(tg)}
+  else{r.appendChild(h);r.appendChild(inp);
+   if(it.t==='custom'){var u=el('input','murl');u.type='text';u.value=it.u||'';u.placeholder='https://…';u.setAttribute('aria-label','Adresa odkazu');u.oninput=function(){it.u=u.value};r.appendChild(u)}
+   r.appendChild(tg);
+   if(it.t!=='group'&&NEST&&kids(i)){var cl=el('label','mnt');var c=el('input');c.type='checkbox';c.checked=!it.c;c.onchange=function(){it.c=c.checked?0:1};cl.appendChild(c);cl.appendChild(document.createTextNode(' klikateľné'));cl.title='Odškrtnuté = položka sa len rozbalí a nevedie na stránku';r.appendChild(cl)}
+   if(it.t!=='group'){var nt=el('label','mnt');var cb=el('input');cb.type='checkbox';cb.checked=!!it.n;cb.onchange=function(){it.n=cb.checked?1:0};nt.appendChild(cb);nt.appendChild(document.createTextNode(' nové okno'));r.appendChild(nt)}}
+  var ac=el('div','macs');ac.appendChild(btn('↑','Posunúť hore',function(){mv(i,-1)},i===0));ac.appendChild(btn('↓','Posunúť dole',function(){mv(i,1)},i===items.length-1));
+  if(NEST)ac.appendChild(btn(it.d?'⇤':'⇥',it.d?'Presunúť na hlavnú úroveň':'Urobiť podpoložku',function(){var n=kids(i);if(!it.d&&n){alert('Položka s podpoložkami sa nedá vnoriť. Najprv presuňte jej podpoložky.');return}it.d=it.d?0:1;render()},i===0));
+  ac.appendChild(btn('✕','Odstrániť'+(NEST&&kids(i)?' (aj s podpoložkami)':''),function(){var n=it.d?0:kids(i);if(n&&!confirm('Odstrániť aj '+n+' podpoložiek?'))return;items.splice(i,1+n);render()}));
+  r.appendChild(ac);L.appendChild(r)})}
+var drag=-1,ind=el('div','mind');ind.style.display='none';
+function place(e){var rows=[].slice.call(L.querySelectorAll('.mrow')),idx=rows.length,top=0;
+ for(var k=0;k<rows.length;k++){var b=rows[k].getBoundingClientRect();if(e.clientY<b.top+b.height/2){idx=k;break}}
+ var lb=L.getBoundingClientRect(),dep=NEST&&idx>0&&(e.clientX-lb.left)>110?1:0;
+ var y=idx<rows.length?rows[idx].offsetTop:(rows.length?rows[rows.length-1].offsetTop+rows[rows.length-1].offsetHeight:0);
+ return{idx:idx,dep:dep,y:y}}
+L.style.position='relative';L.appendChild(ind);
+L.addEventListener('dragover',function(e){if(drag<0)return;e.preventDefault();var p=place(e);ind.style.display='block';ind.style.top=p.y+'px';ind.style.marginLeft=(p.dep?28:0)+'px'});
+L.addEventListener('drop',function(e){if(drag<0)return;e.preventDefault();var p=place(e),from=drag;drag=-1;var it=items[from],n=it.d===0?1+kids(from):1;
+ if(p.idx>from&&p.idx<from+n+0&&false)return;if(p.idx>=from&&p.idx<=from+n)return render();
+ var blk=items.splice(from,n),to=p.idx>from?p.idx-n:p.idx;items.splice(to,0,...blk);blk[0].d=(n>1||!NEST)?0:p.dep;render()});
 function fill(t){var s=t==='page'?C.pages:t==='article'?C.arts:C.cats,b=document.getElementById('mp-'+t);s.forEach(function(x){var l=el('label','row');l.style.margin='4px 0';var c=el('input');c.type='checkbox';c.value=x.slug;l.appendChild(c);l.appendChild(el('span','',x.title||x.name));b.appendChild(l)});if(!s.length)b.appendChild(el('p','mut','Nič tu zatiaľ nie je.'))}
 ['page','article','category'].forEach(fill);
-document.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var t=b.dataset.add;document.querySelectorAll('#mp-'+t+' input:checked').forEach(function(c){if(lim()){c.checked=false;return}items.push({t:t,k:c.value,l:'',u:'',n:0,d:0,i:''});c.checked=false});if(C.max&&items.length>=C.max)alert('Spodné menu môže mať najviac '+C.max+' položiek.');render()}});
-document.getElementById('madd-home').onclick=function(){if(lim())return;items.push({t:'home',k:'',l:'Domov',u:'',n:0,d:0,i:''});render()};
-document.getElementById('madd-custom').onclick=function(){var u=document.getElementById('cu').value.trim(),l=document.getElementById('cl').value.trim();if(!u)return;if(lim())return;items.push({t:'custom',k:'',l:l,u:u,n:/^https?:/i.test(u)?1:0,d:0,i:''});document.getElementById('cu').value='';document.getElementById('cl').value='';render()};
-var f=document.getElementById('mfill');if(f)f.onclick=function(){if(items.length&&!confirm('Nahradiť súčasné položky Domovom a všetkými stránkami?'))return;items=[{t:'home',k:'',l:'Domov',u:'',n:0,d:0}].concat(C.pages.map(function(p){return{t:'page',k:p.slug,l:'',u:'',n:0,d:0}}));render()};
-document.getElementById('mform').addEventListener('submit',function(){document.getElementById('mitems').value=JSON.stringify(items)});render()})();
+document.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var t=b.dataset.add;document.querySelectorAll('#mp-'+t+' input:checked').forEach(function(c){if(lim()){c.checked=false;return}items.push({t:t,k:c.value,l:'',u:'',n:0,d:0,i:'',c:0});c.checked=false});if(C.max&&items.length>=C.max)alert('Spodné menu môže mať najviac '+C.max+' položiek.');render()}});
+document.getElementById('madd-home').onclick=function(){if(lim())return;items.push({t:'home',k:'',l:'Domov',u:'',n:0,d:0,i:'',c:0});render()};
+document.getElementById('madd-custom').onclick=function(){var u=document.getElementById('cu').value.trim(),l=document.getElementById('cl').value.trim();if(!u)return;if(lim())return;items.push({t:'custom',k:'',l:l,u:u,n:/^https?:/i.test(u)?1:0,d:0,i:'',c:0});document.getElementById('cu').value='';document.getElementById('cl').value='';render()};
+var g=document.getElementById('madd-group');if(g)g.onclick=function(){var l=document.getElementById('gl').value.trim();if(!l){document.getElementById('gl').focus();return}items.push({t:'group',k:'',l:l,u:'',n:0,d:0,i:'',c:1});document.getElementById('gl').value='';render()};
+var f=document.getElementById('mfill');if(f)f.onclick=function(){if(items.length&&!confirm('Nahradiť súčasné položky Domovom a všetkými stránkami?'))return;items=[{t:'home',k:'',l:'Domov',u:'',n:0,d:0,i:'',c:0}].concat(C.pages.map(function(p){return{t:'page',k:p.slug,l:'',u:'',n:0,d:0,i:'',c:0}}));render()};
+document.getElementById('mform').addEventListener('submit',function(e){var bad=items.filter(function(x){return x.t==='custom'&&!/^(https?:\/\/|mailto:|tel:|\/|#)/i.test((x.u||'').trim())});if(bad.length){e.preventDefault();alert('Vlastný odkaz musí začínať https://, /, mailto:, tel: alebo #. Skontrolujte: '+(bad[0].l||bad[0].u||'(prázdny)'));return}document.getElementById('mitems').value=JSON.stringify(items)});render()})();
 </script>
 JS;
     admin_layout('Menu', 'menus', $o);
