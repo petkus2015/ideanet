@@ -162,7 +162,8 @@ function ak_admin_post(array $blocks, array $types): void {
     }
     if ($akcia === 'stranky-o-nas') {
         [$n, $p] = ak_vytvor_stranky_o_nas((int)(user()['id'] ?? 1));
-        ak_hotovo($n ? "Vytvorených stránok: $n." . ($p ? " Už existovali: $p." : '') : 'Tieto stránky už v Stránkach sú.', 'admin/pages', $n ? 'ok' : 'err');
+        $uz = $p ? ' Už existovali a nechal som ich tak: ' . implode(', ', $p) . '.' : '';
+        ak_hotovo($n ? "Vytvorených stránok: $n." . $uz : 'Tieto stránky už v Stránkach sú.', 'admin/pages', $n ? 'ok' : 'err');
     }
     if ($akcia === 'obnovit') { set_theme_setting('blocks', ''); cache_purge(); ak_hotovo('Obnovené pôvodné bloky témy.', 'admin/vzhlad'); }
     ak_hotovo('', 'admin/vzhlad');
