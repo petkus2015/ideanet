@@ -80,7 +80,7 @@ function admin_dashboard(): void {
     $cards = [['Články', $n("type='article'"), 'publikovaných ' . $n("type='article' AND status='published'")], ['Stránky', $n("type='page'"), ''], ['Médiá', (int)val('SELECT COUNT(*) FROM media'), ''], ['Používatelia', (int)val('SELECT COUNT(*) FROM users'), '']];
     $o = '<div class="top"><div><div class="mono">Riadiace centrum · ' . e(setting('site_name')) . '</div><h1 style="margin-top:12px">' . $greet . ', ' . e(explode(' ', user()['name'])[0]) . '.</h1><p class="mut">' . ($review ? "$review čl. čaká na schválenie." : 'Nič nečaká na schválenie.') . '</p></div><a class="btn p" href="' . e(url('admin/articles/new')) . '">Nový článok +</a></div><div class="grid g4" style="margin-bottom:16px">';
     foreach ($cards as $c) $o .= '<div class="card"><div class="mono">' . e($c[0]) . '</div><div class="big">' . $c[1] . '</div><div class="mut" style="font-size:13px">' . e($c[2]) . '</div></div>';
-    $o .= '</div>' . dashboard_cache_card() . stats_card() . '<div class="grid g2"><div class="card"><h3 style="margin-bottom:10px">Nedávne články</h3><table>';
+    $o .= '</div>' . (!empty(config()['index_urls']) ? '<div class="card" id="prettyc" hidden style="margin-bottom:16px;display:none;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>Adresy majú v sebe index.php</b><div class="mut" style="font-size:13px">Váš hosting podporuje pekné adresy (napr. /aktivity-nadacie). Zapnite ich jedným kliknutím.</div></div><form method="post" action="' . e(url('admin/settings')) . '">' . csrf_field() . '<button class="btn p" name="prettyurls" value="1">Zapnúť pekné adresy</button></form></div><script>fetch(' . json_encode(base_path() . '/rewrite-check') . ',{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){if(t.trim()==="orbita-ok"){var c=document.getElementById("prettyc");c.hidden=false;c.style.display="flex"}}).catch(function(){})</script>' : '') . dashboard_cache_card() . stats_card() . '<div class="grid g2"><div class="card"><h3 style="margin-bottom:10px">Nedávne články</h3><table>';
     foreach ($recent as $r) $o .= '<tr><td><a href="' . e(url('admin/articles/' . $r['id'])) . '">' . e($r['title']) . '</a><div class="mut" style="font-size:12px">' . e($r['updated_at']) . '</div></td><td style="text-align:right">' . status_tag($r['status']) . '</td></tr>';
     $o .= $recent ? '' : '<tr><td class="mut">Zatiaľ žiadne články. Napíšte prvý alebo importujte z WordPressu.</td></tr>';
     $cacheOn = function_exists('sc_status') ? sc_status()['on'] : setting('cache') === '1';
@@ -551,6 +551,12 @@ function admin_users(bool $post): void {
 }
 
 function admin_settings(bool $post): void {
+    if ($post && !empty($_POST['prettyurls'])) {
+        $cf = config(); $cf['index_urls'] = false; $cf['urls_manual'] = true;
+        try { write_php_config(ORBITA_STORAGE . '/config.php', $cf); cache_purge(); flash('Pekné adresy sú zapnuté. Odkazy už nemajú index.php. Vymažte aj cache v prehliadači alebo na hostingu.'); }
+        catch (Throwable $e) { flash('Nepodarilo sa zapísať konfiguráciu: ' . $e->getMessage(), 'err'); }
+        redirect('admin');
+    }
     if ($post) {
         set_setting('site_name', mb_substr(trim((string)$_POST['site_name']), 0, 80) ?: 'Orbita');
         set_setting('tagline', mb_substr(trim((string)$_POST['tagline']), 0, 160));
