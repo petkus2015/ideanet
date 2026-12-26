@@ -28,13 +28,14 @@ function menu_clean(array $in): array {
         if ($t === 'page' && val("SELECT COUNT(*) FROM posts WHERE type='page' AND slug=?", [$k])) {}
         elseif ($t === 'article' && val("SELECT COUNT(*) FROM posts WHERE type='article' AND slug=?", [$k])) {}
         elseif ($t === 'category' && val('SELECT COUNT(*) FROM categories WHERE slug=?', [$k])) {}
+        elseif ($t === 'anchor' && preg_match('~^(page|article):([^:]+)$~', $k, $km) && val('SELECT COUNT(*) FROM posts WHERE type=? AND slug=?', [$km[1], $km[2]]) && preg_match('~^[A-Za-z][A-Za-z0-9_-]{0,59}$~', $u)) {}
         elseif ($t === 'home') { $k = ''; }
         elseif ($t === 'group' && $l !== '') { $k = ''; }
         elseif ($t === 'custom' && preg_match('~^(https?://[^\s"<>]+|mailto:[^\s"<>]+|tel:[+0-9 ()-]+|/[^\s"<>]*|#[^\s"<>]*)$~i', $u)) { $k = ''; }
         else continue;
         if ($t === 'custom' && $l === '') $l = $u;
         $ic = isset(MENU_ICONS[(string)($i['i'] ?? '')]) ? (string)$i['i'] : '';
-        $out[] = ['t' => $t, 'k' => $k, 'l' => $l, 'u' => $t === 'custom' ? $u : '', 'n' => $t === 'group' ? 0 : (!empty($i['n']) ? 1 : 0), 'd' => $d, 'i' => $ic, 'c' => $t === 'group' || !empty($i['c']) ? 1 : 0];
+        $out[] = ['t' => $t, 'k' => $k, 'l' => $l, 'u' => in_array($t, ['custom', 'anchor'], true) ? $u : '', 'n' => $t === 'group' ? 0 : (!empty($i['n']) ? 1 : 0), 'd' => $d, 'i' => $ic, 'c' => $t === 'group' || !empty($i['c']) ? 1 : 0];
     }
     return $out;
 }
@@ -48,6 +49,9 @@ function menu_items(string $loc): array {
             case 'home': $u = url(''); $l = $l ?: 'Domov'; break;
             case 'custom': $u = (string)$i['u']; break;
             case 'group': $u = ''; break;
+            case 'anchor':
+                [$pt, $ps] = explode(':', $i['k'], 2); $p = row('SELECT slug FROM posts WHERE type=? AND slug=? AND ' . published_where(), [$pt, $ps]); if (!$p) continue 2;
+                $u = url(($pt === 'page' ? '' : 'clanok/') . $p['slug']) . '#' . $i['u']; $l = $l ?: $i['u']; break;
             case 'page': case 'article':
                 $p = row("SELECT title, slug FROM posts WHERE type=? AND slug=? AND " . published_where(), [$i['t'], $i['k']]);
                 if (!$p) continue 2; $u = url(($i['t'] === 'page' ? '' : 'clanok/') . $p['slug']); $l = $l ?: $p['title']; break;
@@ -55,7 +59,7 @@ function menu_items(string $loc): array {
                 $c = row('SELECT name, slug FROM categories WHERE slug=?', [$i['k']]); if (!$c) continue 2; $u = url('kategoria/' . $c['slug']); $l = $l ?: $c['name']; break;
             default: continue 2;
         }
-        $def = ['home' => 'home', 'page' => 'file', 'article' => 'doc', 'category' => 'grid', 'custom' => 'link'][$i['t']] ?? 'link';
+        $def = ['home' => 'home', 'page' => 'file', 'article' => 'doc', 'category' => 'grid', 'custom' => 'link', 'anchor' => 'link'][$i['t']] ?? 'link';
         $res[] = ['label' => $l, 'url' => $u, 'new' => !empty($i['n']), 'depth' => (int)$i['d'], 'type' => $i['t'], 'key' => $i['k'], 'icon' => ($i['i'] ?? '') ?: $def, 'nolink' => !empty($i['c'])];
     }
     return $res;
@@ -100,7 +104,8 @@ function admin_menus(bool $post): void {
     $pages = rows("SELECT title, slug FROM posts WHERE type='page' AND " . published_where() . ' ORDER BY title LIMIT 300');
     $arts = rows("SELECT title, slug FROM posts WHERE type='article' AND " . published_where() . ' ORDER BY published_at DESC LIMIT 200');
     $cats = rows('SELECT name, slug FROM categories ORDER BY name');
-    $cfg = ['items' => menu_raw($loc), 'pages' => $pages, 'arts' => $arts, 'cats' => $cats, 'loc' => $loc, 'icons' => array_map(fn($x) => ['n' => $x[0], 'd' => $x[1]], MENU_ICONS), 'max' => $loc === 'tabbar' ? MENU_TAB_MAX : 0];
+    $anch = []; foreach (array_merge(array_map(fn($x) => $x + ['ty' => 'page'], $pages), array_map(fn($x) => $x + ['ty' => 'article'], $arts)) as $x) { $b = (string)val('SELECT body FROM posts WHERE type=? AND slug=?', [$x['ty'], $x['slug']]); preg_match_all('~<(?:a|h[2-4])\b[^>]*\bid="([A-Za-z][A-Za-z0-9_-]*)"~', $b, $mm); $anch[] = ['k' => $x['ty'] . ':' . $x['slug'], 't' => ($x['ty'] === 'page' ? 'Stránka: ' : 'Článok: ') . $x['title'], 'a' => array_values(array_unique($mm[1]))]; }
+    $cfg = ['anch' => $anch, 'items' => menu_raw($loc), 'pages' => $pages, 'arts' => $arts, 'cats' => $cats, 'loc' => $loc, 'icons' => array_map(fn($x) => ['n' => $x[0], 'd' => $x[1]], MENU_ICONS), 'max' => $loc === 'tabbar' ? MENU_TAB_MAX : 0];
     $o = '<div class="top"><div><div class="mono">Obsah</div><h1>Menu</h1></div></div><div class="row" style="margin-bottom:16px">';
     foreach (MENU_LOCS as $k => $l) $o .= '<a class="btn s' . ($k === $loc ? ' p' : '') . '" href="?loc=' . $k . '">' . e($l) . ' <span class="mut" style="font-size:11px">' . count(menu_raw($k)) . '</span></a>';
     $o .= '</div>' . ($loc === 'mobile' ? '<p class="mut" style="margin:-4px 0 14px">Ak je mobilné menu prázdne, na mobile sa použije horné menu.</p>' : ($loc === 'tabbar' ? '<p class="mut" style="margin:-4px 0 14px">Pevná lišta dole na mobile ako v aplikáciách: ikona a krátky text, najviac ' . MENU_TAB_MAX . ' položiek. Prázdna lišta sa nezobrazí.</p>' : '')) . '<form method="post" id="mform">' . csrf_field() . '<input type="hidden" name="loc" value="' . e($loc) . '"><input type="hidden" name="items" id="mitems">'
@@ -111,13 +116,13 @@ function admin_menus(bool $post): void {
         . '<details class="mg"><summary>Stránky (' . count($pages) . ')</summary><div class="mpl" id="mp-page"></div><button type="button" class="btn s" data-add="page">Pridať vybrané</button></details>'
         . '<details class="mg"><summary>Kategórie (' . count($cats) . ')</summary><div class="mpl" id="mp-category"></div><button type="button" class="btn s" data-add="category">Pridať vybrané</button></details>'
         . '<details class="mg"><summary>Články (' . count($arts) . ')</summary><div class="mpl" id="mp-article"></div><button type="button" class="btn s" data-add="article">Pridať vybrané</button></details>'
-        . ($loc !== 'tabbar' ? '<details class="mg"><summary>Rozbaľovacia položka (bez odkazu)</summary><p class="mut" style="font-size:13px;margin:0 0 8px">Len názov, ktorý rozbalí podpoložky. Podpoložky pridáte potiahnutím doprava alebo tlačidlom ⇥.</p><div class="f"><label for="gl">Názov</label><input id="gl" type="text"></div><button type="button" class="btn s" id="madd-group">Pridať rozbaľovaciu položku</button></details>' : '') . '<details class="mg"><summary>Vlastný odkaz</summary><div class="f"><label for="cl">Text</label><input id="cl" type="text"></div><div class="f"><label for="cu">Adresa (https://…, /cesta, mailto:, tel:)</label><input id="cu" type="text"></div><button type="button" class="btn s" id="madd-custom">Pridať odkaz</button></details></div></div></form>'
+        . '<details class="mg"><summary>Kotva na stránke</summary><p class="mut" style="font-size:13px;margin:0 0 8px">Odkaz na miesto v texte (napr. Cenník). Kotvu vložíte v editore tlačidlom s kotvou.</p><div class="f"><label for="ap">Stránka alebo článok</label><select id="ap"></select></div><div class="f"><label for="an">Kotva</label><input id="an" type="text" list="anl" autocomplete="off"><datalist id="anl"></datalist></div><div class="f"><label for="al">Text v menu (voliteľné)</label><input id="al" type="text"></div><button type="button" class="btn s" id="madd-anchor">Pridať kotvu</button></details>' . ($loc !== 'tabbar' ? '<details class="mg"><summary>Rozbaľovacia položka (bez odkazu)</summary><p class="mut" style="font-size:13px;margin:0 0 8px">Len názov, ktorý rozbalí podpoložky. Podpoložky pridáte potiahnutím doprava alebo tlačidlom ⇥.</p><div class="f"><label for="gl">Názov</label><input id="gl" type="text"></div><button type="button" class="btn s" id="madd-group">Pridať rozbaľovaciu položku</button></details>' : '') . '<details class="mg"><summary>Vlastný odkaz</summary><div class="f"><label for="cl">Text</label><input id="cl" type="text"></div><div class="f"><label for="cu">Adresa (https://…, /cesta, mailto:, tel:)</label><input id="cu" type="text"></div><button type="button" class="btn s" id="madd-custom">Pridať odkaz</button></details></div></div></form>'
         . '<script type="application/json" id="mcfg">' . json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
     $o .= <<<'JS'
 <script>
 (function(){var C=JSON.parse(document.getElementById('mcfg').textContent),items=C.items.slice(),L=document.getElementById('mlist'),E=document.getElementById('mempty'),TAB=C.loc==='tabbar',NEST=!TAB&&C.loc!=='footer';
-function nm(i){if(i.l)return i.l;if(i.t==='home')return'Domov';if(i.t==='custom')return i.u;var s=i.t==='page'?C.pages:i.t==='article'?C.arts:C.cats;for(var k=0;k<s.length;k++)if(s[k].slug===i.k)return s[k].title||s[k].name;return i.k}
-var TL={home:'Domov',page:'Stránka',article:'Článok',category:'Kategória',custom:'Odkaz',group:'Rozbaľovacie'};
+function nm(i){if(i.l)return i.l;if(i.t==='home')return'Domov';if(i.t==='custom'||i.t==='anchor')return i.u;var s=i.t==='page'?C.pages:i.t==='article'?C.arts:C.cats;for(var k=0;k<s.length;k++)if(s[k].slug===i.k)return s[k].title||s[k].name;return i.k}
+var TL={home:'Domov',page:'Stránka',article:'Článok',category:'Kategória',custom:'Odkaz',anchor:'Kotva',group:'Rozbaľovacie'};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function btn(txt,title,fn,dis){var b=el('button','ib sm',txt);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.disabled=!!dis;if(dis)b.style.opacity='.35';b.onclick=fn;return b}
 function kids(i){var n=0;while(items[i+1+n]&&items[i+1+n].d===1&&items[i].d===0)n++;return n}
@@ -134,7 +139,7 @@ function render(){norm();L.innerHTML='';E.style.display=items.length?'none':'blo
   var inp=el('input');inp.type='text';inp.value=it.l||'';inp.placeholder=nm({t:it.t,k:it.k,u:it.u,l:''});inp.setAttribute('aria-label','Text položky');inp.oninput=function(){it.l=inp.value};
   var tg=el('span','tag',TL[it.t]);
   if(TAB){var ic=el('select','mic');ic.setAttribute('aria-label','Ikona');var o0=el('option','','Ikona podľa typu');o0.value='';ic.appendChild(o0);Object.keys(C.icons).forEach(function(k){var o=el('option','',C.icons[k].n);o.value=k;if(it.i===k)o.selected=true;ic.appendChild(o)});ic.onchange=function(){it.i=ic.value;render()};
-   var pv=el('span','mpv');var key=it.i||{home:'home',page:'file',article:'doc',category:'grid',custom:'link'}[it.t];pv.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+C.icons[key].d+'</svg>';r.appendChild(h);r.appendChild(pv);r.appendChild(inp);r.appendChild(ic);r.appendChild(tg)}
+   var pv=el('span','mpv');var key=it.i||{home:'home',page:'file',article:'doc',category:'grid',custom:'link',anchor:'link'}[it.t];pv.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+C.icons[key].d+'</svg>';r.appendChild(h);r.appendChild(pv);r.appendChild(inp);r.appendChild(ic);r.appendChild(tg)}
   else{r.appendChild(h);r.appendChild(inp);
    if(it.t==='custom'){var u=el('input','murl');u.type='text';u.value=it.u||'';u.placeholder='https://…';u.setAttribute('aria-label','Adresa odkazu');u.oninput=function(){it.u=u.value};r.appendChild(u)}
    r.appendChild(tg);
@@ -160,6 +165,8 @@ function fill(t){var s=t==='page'?C.pages:t==='article'?C.arts:C.cats,b=document
 document.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var t=b.dataset.add;document.querySelectorAll('#mp-'+t+' input:checked').forEach(function(c){if(lim()){c.checked=false;return}items.push({t:t,k:c.value,l:'',u:'',n:0,d:0,i:'',c:0});c.checked=false});if(C.max&&items.length>=C.max)alert('Spodné menu môže mať najviac '+C.max+' položiek.');render()}});
 document.getElementById('madd-home').onclick=function(){if(lim())return;items.push({t:'home',k:'',l:'Domov',u:'',n:0,d:0,i:'',c:0});render()};
 document.getElementById('madd-custom').onclick=function(){var u=document.getElementById('cu').value.trim(),l=document.getElementById('cl').value.trim();if(!u)return;if(lim())return;items.push({t:'custom',k:'',l:l,u:u,n:/^https?:/i.test(u)?1:0,d:0,i:'',c:0});document.getElementById('cu').value='';document.getElementById('cl').value='';render()};
+(function(){var s=document.getElementById('ap'),dl=document.getElementById('anl');C.anch.forEach(function(x){var o=el('option','',x.t+(x.a.length?' ('+x.a.length+')':''));o.value=x.k;s.appendChild(o)});function up(){dl.innerHTML='';var x=C.anch.filter(function(y){return y.k===s.value})[0];if(x)x.a.forEach(function(a){var o=el('option');o.value=a;dl.appendChild(o)})}s.onchange=up;up();
+ document.getElementById('madd-anchor').onclick=function(){var a=document.getElementById('an').value.trim().replace(/^#/,'');if(!s.value||!/^[A-Za-z][A-Za-z0-9_-]*$/.test(a)){alert('Zadajte kotvu: písmená, čísla, pomlčky, začína písmenom.');return}if(lim())return;items.push({t:'anchor',k:s.value,l:document.getElementById('al').value.trim(),u:a,n:0,d:0,i:'',c:0});document.getElementById('an').value='';document.getElementById('al').value='';render()}})();
 var g=document.getElementById('madd-group');if(g)g.onclick=function(){var l=document.getElementById('gl').value.trim();if(!l){document.getElementById('gl').focus();return}items.push({t:'group',k:'',l:l,u:'',n:0,d:0,i:'',c:1});document.getElementById('gl').value='';render()};
 var f=document.getElementById('mfill');if(f)f.onclick=function(){if(items.length&&!confirm('Nahradiť súčasné položky Domovom a všetkými stránkami?'))return;items=[{t:'home',k:'',l:'Domov',u:'',n:0,d:0,i:'',c:0}].concat(C.pages.map(function(p){return{t:'page',k:p.slug,l:'',u:'',n:0,d:0,i:'',c:0}}));render()};
 document.getElementById('mform').addEventListener('submit',function(e){var bad=items.filter(function(x){return x.t==='custom'&&!/^(https?:\/\/|mailto:|tel:|\/|#)/i.test((x.u||'').trim())});if(bad.length){e.preventDefault();alert('Vlastný odkaz musí začínať https://, /, mailto:, tel: alebo #. Skontrolujte: '+(bad[0].l||bad[0].u||'(prázdny)'));return}document.getElementById('mitems').value=JSON.stringify(items)});render()})();

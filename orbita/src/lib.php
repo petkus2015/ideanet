@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Orbita CMS – jadro: konfigurácia, DB, relácia, bezpečnosť, pomocné funkcie.
-const ORBITA_VERSION = '1.17.0';
+const ORBITA_VERSION = '1.18.0';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', getenv('ORBITA_STORAGE') ?: ORBITA_ROOT . '/storage');
 
@@ -158,6 +158,7 @@ function unique_slug(string $table, string $base, int $skip = 0): string {
     return $s;
 }
 function clean_html(string $h): string {
+    $h = str_replace("\u{200B}", '', $h);
     if (trim($h) === '') return '';
     $ok = ['p','h2','h3','h4','strong','b','em','i','a','ul','ol','li','blockquote','br','img','table','thead','tbody','tr','th','td','code','pre','hr','figure','figcaption','u','s','strike','del','sub','sup'];
     $drop = ['script','style','iframe','object','embed','form','input','button','svg','math','link','meta','textarea','select'];
@@ -174,10 +175,11 @@ function clean_html(string $h): string {
             while ($n->firstChild) $n->parentNode->insertBefore($n->firstChild, $n);
             $n->parentNode->removeChild($n); continue;
         }
-        $keep = $t === 'a' ? ['href', 'title'] : ($t === 'img' ? ['src', 'alt'] : (in_array($t, ['p','h2','h3','h4','li','blockquote','td','th'], true) ? ['style'] : []));
+        $keep = $t === 'a' ? ['href', 'title', 'id'] : ($t === 'img' ? ['src', 'alt'] : (in_array($t, ['p','h2','h3','h4','li','blockquote','td','th'], true) ? (in_array($t, ['h2','h3','h4'], true) ? ['style', 'id'] : ['style']) : []));
         foreach (iterator_to_array($n->attributes) as $a) {
             $name = strtolower($a->name);
             if ($name === 'style') { $m = preg_match('~(?:^|;)\s*text-align\s*:\s*(left|center|right|justify)\s*(?:;|$)~i', $a->value, $mm) ? strtolower($mm[1]) : ''; if ($m) $n->setAttribute('style', 'text-align:' . $m); else $n->removeAttribute('style'); continue; }
+            if ($name === 'id' && in_array($name, $keep, true) && !preg_match('~^[A-Za-z][A-Za-z0-9_-]{0,59}$~', $a->value)) { $n->removeAttribute($a->name); continue; }
             if (!in_array($name, $keep, true) || (in_array($name, ['href', 'src'], true) && !preg_match('~^(https?:|mailto:|/|#)~i', trim($a->value)))) $n->removeAttribute($a->name);
         }
         if ($t === 'a' && $n->hasAttribute('href') && preg_match('~^https?:~i', $n->getAttribute('href'))) $n->setAttribute('rel', 'noopener nofollow');
