@@ -15,7 +15,7 @@ function upd_check(): array {
     $url = upd_url();
     if (!str_starts_with($url, 'https://')) $r['error'] = 'Adresa aktualizácií musí začínať https://';
     else {
-        $raw = wp_safe_download($url, 200000, true); $d = $raw ? json_decode($raw, true) : null;
+        $raw = wp_safe_download($url . (str_contains($url, '?') ? '&' : '?') . '_=' . time(), 200000, true); // parameter obchádza cache hostingu/CDN $d = $raw ? json_decode($raw, true) : null;
         if (!is_array($d)) $r['error'] = 'Server aktualizácií neodpovedá alebo vrátil neplatné dáta.';
         elseif (!preg_match('/^\d+\.\d+\.\d+$/', (string)($d['version'] ?? '')) || !preg_match('~^https://~', (string)($d['zip'] ?? '')) || !preg_match('/^[a-f0-9]{64}$/i', (string)($d['sha256'] ?? ''))) $r['error'] = 'Manifest aktualizácie je neúplný (potrebuje version, zip na https a sha256).';
         else $r = ['ok' => true, 'error' => '', 'version' => $d['version'], 'zip' => $d['zip'], 'sha256' => strtolower($d['sha256']), 'notes' => mb_substr((string)($d['notes'] ?? ''), 0, 2000)] + $r;
@@ -114,7 +114,7 @@ function admin_update(bool $post): void {
     if ($post) {
         $do = (string)($_POST['do'] ?? '');
         try {
-            if ($do === 'check') { $r = upd_check(); flash($r['ok'] ? (upd_available() ? 'Je dostupná verzia ' . $r['version'] . '.' : 'Používate najnovšiu verziu.') : $r['error'], $r['ok'] ? 'ok' : 'err'); }
+            if ($do === 'check') { $r = upd_check(); flash($r['ok'] ? (upd_available() ? 'Je dostupná novšia verzia ' . $r['version'] . ' (máte ' . ORBITA_VERSION . ').' : 'Používate najnovšiu verziu. Server aktualizácií ponúka ' . $r['version'] . ', nainštalovaná je ' . ORBITA_VERSION . '.') : $r['error'], $r['ok'] ? 'ok' : 'err'); }
             elseif ($do === 'settings') {
                 $u = trim((string)($_POST['update_url'] ?? '')); if ($u !== '' && !preg_match('~^https://[^\s]+$~', $u)) throw new RuntimeException('Adresa musí začínať https://');
                 set_setting('update_url', $u); set_setting('update_auto', empty($_POST['auto']) ? '0' : '1'); set_setting('update_info', ''); flash('Nastavenia uložené.');
@@ -132,10 +132,10 @@ function admin_update(bool $post): void {
         redirect('admin/update');
     }
     $av = upd_available(); $auto = setting('update_auto', '1') === '1';
-    $o = '<div class="top"><div><div class="mono">Systém</div><h1>Aktualizácie</h1></div><form method="post">' . csrf_field() . '<button class="btn" name="do" value="check">Skontrolovať aktualizácie</button></form></div>';
+    $o = '<div class="top"><div><div class="mono">Systém</div><h1>Aktualizácie</h1></div><form method="post">' . csrf_field() . '<button class="btn ' . ($av ? 'bad' : ($info && !empty($info['ok']) ? 'good' : '')) . '" name="do" value="check">' . ($av ? 'Dostupná aktualizácia ' . e($av['version']) : ($info && !empty($info['ok']) ? '✓ Aktuálna verzia, skontrolovať znova' : 'Skontrolovať aktualizácie')) . '</button></form></div>';
     $o .= '<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div><div class="mono">Nainštalovaná verzia</div><h2 style="margin:4px 0 0;font:300 28px Outfit,sans-serif">Orbita ' . e(ORBITA_VERSION) . '</h2></div>'
-        . ($av ? '<span class="tag">Dostupná ' . e($av['version']) . '</span>' : ($info && !empty($info['ok']) ? '<span class="ok">● Najnovšia verzia</span>' : '')) . '</div>';
-    if ($av) $o .= ($av['notes'] ? '<p class="mut" style="white-space:pre-wrap">' . e($av['notes']) . '</p>' : '') . '<form method="post" style="margin-top:12px">' . csrf_field() . '<button class="btn p" name="do" value="install" onclick="return confirm(\'Aktualizovať Orbitu na ' . e($av['version']) . '? Pred zmenou sa vytvorí záloha kódu.\')">Aktualizovať na ' . e($av['version']) . '</button> <span class="mut" style="font-size:13px">Pred zmenou sa vytvorí záloha kódu v storage/backup (databáza a nahraté súbory sa nemenia).</span></form>';
+        . ($av ? '<span class="tag">Dostupná ' . e($av['version']) . '</span>' : ($info && !empty($info['ok']) ? '<span class="ok">● Najnovšia verzia (server ponúka ' . e($info['version']) . ')</span>' : '')) . '</div>';
+    if ($av) $o .= ($av['notes'] ? '<p class="mut" style="white-space:pre-wrap">' . e($av['notes']) . '</p>' : '') . '<form method="post" style="margin-top:12px">' . csrf_field() . '<button class="btn bad" name="do" value="install" onclick="return confirm(\'Aktualizovať Orbitu na ' . e($av['version']) . '? Pred zmenou sa vytvorí záloha kódu.\')">Aktualizovať na ' . e($av['version']) . '</button> <span class="mut" style="font-size:13px">Pred zmenou sa vytvorí záloha kódu v storage/backup (databáza a nahraté súbory sa nemenia).</span></form>';
     elseif ($info && empty($info['ok']) && !empty($info['error'])) $o .= '<p class="bad">' . e($info['error']) . '</p>';
     elseif (!$info) $o .= '<p class="mut">Dostupnosť novej verzie ešte nebola overená.</p>';
     if ($info) $o .= '<p class="mut" style="font-size:12px;margin:10px 0 0">Naposledy skontrolované: ' . e(date('j. n. Y H:i', (int)$info['at'])) . '</p>';

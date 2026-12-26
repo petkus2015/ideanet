@@ -1,1 +1,1 @@
-{"version":"1.11.0","zip":"https://ideanet.sk/orbita/orbita-update-1.11.0.zip","sha256":"0d51e382e260a5d6891187361d840b6bd5bbdf57218aa9f98926aef141026330","notes":"Odpoveď v skratke sa dá zapnúť alebo vypnúť pre článok aj predvolene pre celý web."}
+{"version":"1.11.1","zip":"https://ideanet.sk/orbita/orbita-update-1.11.1.zip","sha256":"03adfc5394a831bf1cb23c98718f9f0788847941d8a5e9de747637e60366557d","notes":"Tlačidlo aktualizácie svieti červeno (dostupná novšia verzia) alebo zeleno (aktuálna). Kontrola obchádza cache."}
