@@ -1,5 +1,6 @@
 # Apache: všetky požiadavky ide cez index.php, citlivé priečinky sú zamknuté.
 Options -Indexes
+DirectoryIndex index.php
 RewriteEngine On
 RewriteRule ^(src|storage)/ - [F,L]
 RewriteRule ^plugins/[^/]+/plugin\.php$ - [F,L]

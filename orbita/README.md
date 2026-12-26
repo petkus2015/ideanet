@@ -41,3 +41,14 @@ Ak by bol WebP väčší než pôvodný súbor, ostane originál. GIF, WebP a AV
    Aktuálnu verziu vidno v administrácii (Prehľad → Systém).
 4. Ak máte vlastné pluginy, ostanú nedotknuté (prepíšu sa len `plugins/seo` a `plugins/mcp`).
 Pri MariaDB/MySQL/PostgreSQL urobte pred aktualizáciou export databázy.
+
+## Adresa /admin
+Administrácia je na `https://vasa-domena/admin`. Vstup `admin/index.php` funguje na každom hostingu.
+Podstránky (`/admin/articles`, `/admin/media` …) potrebujú prepisovanie adries:
+- **Apache:** zapnuté `mod_rewrite` a `AllowOverride All` (súbor `.htaccess` je priložený).
+- **nginx:** pridajte do `server { … }`:
+```
+location / { try_files $uri $uri/ /index.php?$query_string; }
+location ~ ^/(src|storage)/ { deny all; }
+location ~ ^/uploads/.*\.php$ { deny all; }
+```
