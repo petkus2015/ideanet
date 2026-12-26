@@ -51,10 +51,10 @@ function menu_items(string $loc): array {
             case 'group': $u = ''; break;
             case 'anchor':
                 [$pt, $ps] = explode(':', $i['k'], 2); $p = row('SELECT slug FROM posts WHERE type=? AND slug=? AND ' . published_where(), [$pt, $ps]); if (!$p) continue 2;
-                $u = url(($pt === 'page' ? '' : 'clanok/') . $p['slug']) . '#' . $i['u']; $l = $l ?: $i['u']; break;
+                $u = post_url(['type' => $pt, 'slug' => $p['slug']]) . '#' . $i['u']; $l = $l ?: $i['u']; break;
             case 'page': case 'article':
                 $p = row("SELECT title, slug FROM posts WHERE type=? AND slug=? AND " . published_where(), [$i['t'], $i['k']]);
-                if (!$p) continue 2; $u = url(($i['t'] === 'page' ? '' : 'clanok/') . $p['slug']); $l = $l ?: $p['title']; break;
+                if (!$p) continue 2; $u = post_url(['type' => $i['t'], 'slug' => $p['slug']]); $l = $l ?: $p['title']; break;
             case 'category':
                 $c = row('SELECT name, slug FROM categories WHERE slug=?', [$i['k']]); if (!$c) continue 2; $u = url('kategoria/' . $c['slug']); $l = $l ?: $c['name']; break;
             default: continue 2;

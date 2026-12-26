@@ -118,7 +118,7 @@ function admin_posts(string $type, array $seg, bool $post): void {
         . '<div class="card"><table><tr><th style="width:36px"><input type="checkbox" id="ball" aria-label="Označiť všetko"></th><th>Názov</th><th>' . ($type === 'article' ? 'Kategória' : 'Adresa') . '</th><th>Autor</th><th>Zmenené</th><th>Stav</th><th style="width:150px">Akcie</th></tr>';
     foreach ($rs as $r) {
         $own = $r['author_id'] == user()['id'] || can('others');
-        $view = $r['status'] === 'published' ? '<a class="ib sm" target="_blank" rel="noopener" title="Zobraziť na webe" aria-label="Zobraziť na webe" href="' . e(url(($type === 'page' ? '' : 'clanok/') . $r['slug'])) . '">' . $svg('eye') . '</a>' : '';
+        $view = $r['status'] === 'published' ? '<a class="ib sm" target="_blank" rel="noopener" title="Zobraziť na webe" aria-label="Zobraziť na webe" href="' . e(post_url($r + ['type' => $type])) . '">' . $svg('eye') . '</a>' : '';
         $o .= '<tr><td>' . ($own ? '<input type="checkbox" class="bsel" name="ids[]" value="' . (int)$r['id'] . '" aria-label="Označiť ' . e($r['title']) . '">' : '') . '</td><td><a href="' . e(url("admin/$base/" . $r['id'])) . '"><b>' . e($r['title']) . '</b></a></td><td class="mut">' . e($type === 'article' ? ($r['cn'] ?? '—') : '/' . $r['slug']) . '</td><td class="mut">' . e($r['an'] ?? '') . '</td><td class="mut">' . e(substr($r['updated_at'], 0, 16)) . '</td><td>' . status_tag($r['status']) . '</td>'
             . '<td><div class="acts"><a class="ib sm" title="Upraviť" aria-label="Upraviť" href="' . e(url("admin/$base/" . $r['id'])) . '">' . $svg('edit') . '</a>' . $view
             . '<button class="ib sm" type="submit" form="dup' . (int)$r['id'] . '" title="Duplikovať" aria-label="Duplikovať">' . $svg('copy') . '</button>'
@@ -153,7 +153,7 @@ function media_field(string $name, string $label, string $cur, string $empty): s
 function seo_card(array $p, string $type, callable $opt): string {
     $faq = json_decode((string)($p['faq'] ?? ''), true) ?: [];
     $host = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
-    $prefix = $host . url($type === 'page' ? '' : 'clanok/');
+    $prefix = $host . url(permalink_prefix($type, $p));
     $row = fn($q, $a) => '<div class="faqr"><input type="text" name="faq_q[]" value="' . e($q) . '" placeholder="Otázka" aria-label="Otázka"><textarea name="faq_a[]" rows="2" placeholder="Stručná odpoveď" aria-label="Odpoveď">' . e($a) . '</textarea><button type="button" class="btn s faqx">Odstrániť</button></div>';
     $o = '<div class="card" id="seocard"><h3 style="margin-bottom:12px">SEO a GEO</h3>'
         . '<div class="serp" id="serp" aria-label="Náhľad vo výsledkoch vyhľadávania"><div class="serp-u" id="serpu"></div><div class="serp-t" id="serpt"></div><div class="serp-d" id="serpd"></div></div>'
@@ -244,10 +244,10 @@ function edit_post(string $type, int $id): void {
     $opt = fn($v, $l, $cur) => '<option value="' . e((string)$v) . '"' . ((string)$v === (string)$cur ? ' selected' : '') . '>' . e($l) . '</option>';
     $o = '<form method="post" action="' . e(url("admin/$base/save")) . '" id="pf">' . csrf_field() . '<input type="hidden" name="id" id="pid" value="' . $id . '"><input type="hidden" name="body" id="body">'
         . '<div class="top"><div><div class="mono">' . ($type === 'page' ? 'Stránka' : 'Článok') . ' · ' . e($p['status']) . ' <span id="saved"></span></div></div><div class="row">';
-    if ($id && $p['status'] === 'published') $o .= '<a class="btn" target="_blank" rel="noopener" href="' . e(url(($type === 'page' ? '' : 'clanok/') . $p['slug'])) . '">Zobraziť</a>';
+    if ($id && $p['status'] === 'published') $o .= '<a class="btn" target="_blank" rel="noopener" href="' . e(post_url($p + ['type' => $type])) . '">Zobraziť</a>';
     $o .= '<button class="btn p">Uložiť</button></div></div><div class="edit"><div>'
         . '<div class="f"><label for="title">Nadpis</label><input id="title" type="text" name="title" value="' . e($p['title']) . '" style="font:200 34px Outfit,sans-serif;min-height:64px"></div>'
-        . '<div class="f"><label for="seoc">Kanonická adresa (voliteľné)</label><input id="seoc" type="text" inputmode="url" name="seo_canonical" value="' . e($p['seo_canonical'] ?? '') . '" placeholder="' . e((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url(($type === 'page' ? '' : 'clanok/') . ($p['slug'] ?: 'adresa-z-nadpisu'))) . '" style="min-height:44px"><div class="mut" style="font-size:12px;margin-top:4px">Nechajte prázdne, ak sa má použiť adresa tejto stránky. Vyplňte, len ak je pôvodný obsah inde.</div></div>';
+        . '<div class="f"><label for="seoc">Kanonická adresa (voliteľné)</label><input id="seoc" type="text" inputmode="url" name="seo_canonical" value="' . e($p['seo_canonical'] ?? '') . '" placeholder="' . e((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url(post_path(['type' => $type, 'slug' => $p['slug'] ?: 'adresa-z-nadpisu'] + $p))) . '" style="min-height:44px"><div class="mut" style="font-size:12px;margin-top:4px">Nechajte prázdne, ak sa má použiť adresa tejto stránky. Vyplňte, len ak je pôvodný obsah inde.</div></div>';
     if ($type === 'article') $o .= '<div class="f"><label for="excerpt">Odpoveď v skratke</label><textarea id="excerpt" name="excerpt" maxlength="400">' . e($p['excerpt']) . '</textarea></div>';
     $ti = fn($d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
     $tbtn = fn($c, $label, $inner, $v = '') => '<button type="button" data-c="' . $c . '"' . ($v !== '' ? ' data-v="' . $v . '"' : '') . ' title="' . $label . '" aria-label="' . $label . '">' . $inner . '</button>';
@@ -562,6 +562,12 @@ function admin_settings(bool $post): void {
         set_setting('answer_default', ($_POST['answer_default'] ?? '1') === '0' ? '0' : '1');
         set_setting('noindex', ($_POST['indexing'] ?? 'index') === 'noindex' ? '1' : '0');
         if (!empty($_POST['mkhtaccess'])) { $hf = dirname(__DIR__) . '/.htaccess'; $r = @file_put_contents($hf, "# Apache: všetky požiadavky ide cez index.php, citlivé priečinky sú zamknuté.\nOptions -Indexes\nDirectoryIndex index.php\nRewriteEngine On\nRewriteRule ^(src|storage)/ - [F,L]\nRewriteRule ^(plugins|themes)/.+\\.php$ - [F,L]\nRewriteCond %{REQUEST_FILENAME} !-f\nRewriteCond %{REQUEST_FILENAME} !-d\nRewriteRule ^ index.php [L]\n"); flash($r ? 'Súbor .htaccess bol vytvorený. Skontrolujte, či teraz fungujú pekné adresy.' : 'Súbor .htaccess sa nepodarilo vytvoriť (nemám právo zápisu). Nahrajte ho ručne z balíka.', $r ? 'ok' : 'err'); redirect('admin/settings'); }
+        foreach (['article', 'page'] as $pt) {
+            $raw = (string)($_POST['pl_' . $pt . '_custom'] ?? '') !== '' ? (string)$_POST['pl_' . $pt . '_custom'] : (string)($_POST['pl_' . $pt] ?? '');
+            $cl = permalink_clean($raw, $pt);
+            if ($raw !== '' && $raw !== 'custom' && $cl === '') flash('Štruktúra adries pre ' . ($pt === 'page' ? 'stránky' : 'články') . ' je neplatná. Musí obsahovať %postname% a len povolené značky.', 'err');
+            elseif ($cl !== '') set_setting($pt === 'page' ? 'permalink_page' : 'permalink_article', $cl);
+        }
         $iu = ($_POST['urlmode'] ?? '') === 'index'; $cf = config();
         if ($iu !== !empty($cf['index_urls'])) { $cf['index_urls'] = $iu; if (function_exists('write_php_config')) write_php_config(ORBITA_STORAGE . '/config.php', $cf); else file_put_contents(ORBITA_STORAGE . '/config.php', "<?php\nreturn " . var_export($cf, true) . ";\n"); if (function_exists('opcache_invalidate')) @opcache_invalidate(ORBITA_STORAGE . '/config.php', true); }
         if (!empty($_POST['purge'])) cache_purge();
@@ -578,6 +584,13 @@ function admin_settings(bool $post): void {
         . '<label class="row" style="gap:10px;margin:6px 0"><input type="radio" name="answer_default" value="1"' . (setting('answer_default', '1') !== '0' ? ' checked' : '') . '><span>Zobrazovať v článkoch</span></label>'
         . '<label class="row" style="gap:10px;margin:6px 0"><input type="radio" name="answer_default" value="0"' . (setting('answer_default', '1') === '0' ? ' checked' : '') . '><span>Nezobrazovať v článkoch</span></label>'
         . '<p class="mut" style="font-size:13px">Pri každom článku sa to dá prepísať. Text sa používa aj ako popis pre vyhľadávače.</p></div>'
+        . '<div class="f"><label>Štruktúra adries (trvalé odkazy)</label><p class="mut" style="font-size:13px;margin:0 0 6px">Značky: <code>%postname%</code> <code>%category%</code> <code>%year%</code> <code>%month%</code> <code>%day%</code>. Pri zmene sa staré adresy presmerujú (301) na nové.</p>'
+        . (function () { $h = ''; foreach (['article' => 'Články', 'page' => 'Stránky'] as $pt => $lb) {
+            $cur = permalink_structure($pt); $pre = permalink_presets($pt); $h .= '<div style="margin:10px 0"><b>' . $lb . '</b>';
+            foreach ($pre as $v => $l) $h .= '<label class="row" style="gap:10px;align-items:flex-start;margin:6px 0"><input type="radio" name="pl_' . $pt . '" value="' . e($v) . '"' . ($cur === $v ? ' checked' : '') . '><span>' . e($l) . ' <span class="mut mono" style="font-size:12px;text-transform:none;letter-spacing:0">/' . e(permalink_example($v, $pt)) . '</span></span></label>';
+            $h .= '<label class="row" style="gap:10px;align-items:center;margin:6px 0"><input type="radio" name="pl_' . $pt . '" value="custom"' . (isset($pre[$cur]) ? '' : ' checked') . '><span>Vlastná štruktúra</span><input type="text" name="pl_' . $pt . '_custom" value="' . (isset($pre[$cur]) ? '' : e($cur)) . '" placeholder="' . e(permalink_default($pt)) . '" style="max-width:320px;min-height:38px" aria-label="Vlastná štruktúra"></label></div>'; }
+            return $h; })()
+        . '</div>'
         . '<div class="f"><label>Tvar adries</label>'
         . '<label class="row" style="gap:10px;align-items:flex-start;margin:6px 0"><input type="radio" name="urlmode" value="clean"' . (empty(config()['index_urls']) ? ' checked' : '') . '><span><b>Pekné adresy</b> <span class="mut">/vyrocne-spravy</span></span></label>'
         . '<label class="row" style="gap:10px;align-items:flex-start;margin:6px 0"><input type="radio" name="urlmode" value="index"' . (!empty(config()['index_urls']) ? ' checked' : '') . '><span><b>S index.php</b> <span class="mut">/index.php/vyrocne-spravy (pre hosting bez prepisovania adries)</span></span></label>'

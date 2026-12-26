@@ -292,7 +292,7 @@ function sc_cleanup(): array {
 function sc_preload(int $max = 60): int {
     require_once ORBITA_ROOT . '/src/front.php';
     $urls = ['']; foreach (rows('SELECT slug FROM categories') as $c) $urls[] = 'kategoria/' . $c['slug'];
-    foreach (rows('SELECT type, slug FROM posts WHERE ' . published_where() . ' ORDER BY id DESC LIMIT 200') as $p) $urls[] = ($p['type'] === 'page' ? '' : 'clanok/') . $p['slug'];
+    foreach (rows('SELECT type, slug, category_id, published_at, created_at FROM posts WHERE ' . published_where() . ' ORDER BY id DESC LIMIT 200') as $p) $urls[] = post_path($p);
     $origin = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . sc_host(); $t0 = time(); $n = 0;
     if (!function_exists('curl_init') || !preg_match('/^[a-z0-9.-]+(:\d+)?$/', sc_host())) return 0;
     foreach (array_slice($urls, 0, $max) as $u) {

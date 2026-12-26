@@ -27,7 +27,7 @@ function front_render(array $seg): bool {
         header('Content-Type: application/xml; charset=utf-8');
         $host = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
         echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' . e($host . url('')) . '</loc></url>';
-        foreach (setting('noindex') === '1' ? [] : rows('SELECT type, slug, updated_at FROM posts WHERE noindex=0 AND ' . published_where()) as $p) echo '<url><loc>' . e($host . url(($p['type'] === 'page' ? '' : 'clanok/') . $p['slug'])) . '</loc><lastmod>' . e(substr($p['updated_at'], 0, 10)) . '</lastmod></url>';
+        foreach (setting('noindex') === '1' ? [] : rows('SELECT type, slug, category_id, published_at, created_at, updated_at FROM posts WHERE noindex=0 AND ' . published_where()) as $p) echo '<url><loc>' . e($host . post_url($p)) . '</loc><lastmod>' . e(substr($p['updated_at'], 0, 10)) . '</lastmod></url>';
         echo '</urlset>'; return false;
     }
     if ($first === '' || $first === 'kategoria') {
@@ -41,14 +41,17 @@ function front_render(array $seg): bool {
         $total = (int)val("SELECT COUNT(*) FROM posts WHERE $where", $args);
         $list = rows("SELECT p.*, c.name AS cn FROM posts p LEFT JOIN categories c ON c.id=p.category_id WHERE $where ORDER BY published_at DESC LIMIT $per OFFSET " . (($page - 1) * $per), $args);
         $o = '<main class="pub"><h1>' . e($h) . '</h1>' . ($first === '' ? '<p class="mut">' . e(setting('tagline')) . '</p>' : '');
-        foreach ($list as $p) $o .= '<article style="padding:22px 0;border-top:1px solid var(--line)"><div class="mono">' . e($p['cn'] ?? '') . ' · ' . e(substr((string)$p['published_at'], 0, 10)) . '</div><h2 style="font-size:28px;margin:6px 0"><a href="' . e(url('clanok/' . $p['slug'])) . '">' . e($p['title']) . '</a></h2><p class="mut">' . e($p['excerpt']) . '</p></article>';
+        foreach ($list as $p) $o .= '<article style="padding:22px 0;border-top:1px solid var(--line)"><div class="mono">' . e($p['cn'] ?? '') . ' · ' . e(substr((string)$p['published_at'], 0, 10)) . '</div><h2 style="font-size:28px;margin:6px 0"><a href="' . e(post_url($p + ['type' => 'article'])) . '">' . e($p['title']) . '</a></h2><p class="mut">' . e($p['excerpt']) . '</p></article>';
         if (!$list) $o .= '<p class="mut">Zatiaľ tu nie je žiadny článok.</p>';
         if ($total > $page * $per) $o .= '<p><a class="btn" href="?p=' . ($page + 1) . '">Staršie články →</a></p>';
         front_layout($title, $o . '</main>', setting('tagline')); return true;
     }
-    if ($first === 'clanok' && isset($seg[1])) { $p = row('SELECT p.*, c.name AS cn, c.slug AS cs, u.name AS an FROM posts p LEFT JOIN categories c ON c.id=p.category_id LEFT JOIN users u ON u.id=p.author_id WHERE p.slug=? AND p.type=\'article\' AND ' . str_replace('status', 'p.status', str_replace('published_at', 'p.published_at', published_where())), [$seg[1]]); }
-    else { $p = row("SELECT p.*, NULL AS cn, NULL AS cs, u.name AS an FROM posts p LEFT JOIN users u ON u.id=p.author_id WHERE p.slug=? AND p.type='page' AND " . str_replace('status', 'p.status', str_replace('published_at', 'p.published_at', published_where())), [$first]); }
+    $pw = str_replace('status', 'p.status', str_replace('published_at', 'p.published_at', published_where())); $p = null;
+    $sl = permalink_match('article', $seg) ?? (($seg[0] ?? '') === 'clanok' && count($seg) === 2 ? $seg[1] : null);
+    if ($sl !== null) $p = row('SELECT p.*, c.name AS cn, c.slug AS cs, u.name AS an FROM posts p LEFT JOIN categories c ON c.id=p.category_id LEFT JOIN users u ON u.id=p.author_id WHERE p.slug=? AND p.type=\'article\' AND ' . $pw, [$sl]);
+    if (empty($p)) { $sl = permalink_match('page', $seg) ?? (count($seg) === 1 ? $seg[0] : null); if ($sl !== null) $p = row("SELECT p.*, NULL AS cn, NULL AS cs, u.name AS an FROM posts p LEFT JOIN users u ON u.id=p.author_id WHERE p.slug=? AND p.type='page' AND " . $pw, [$sl]); }
     if (empty($p)) return not_found();
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && implode('/', $seg) !== post_path($p)) { header('Location: ' . post_url($p) . (!empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : ''), true, 301); exit; } // starý alebo nesprávny tvar adresy → kanonická
     $GLOBALS['orbita_current'] = $p;
     $o = '<main class="pub"><article>' . ($p['cn'] ? '<div class="mono"><a href="' . e(url('kategoria/' . $p['cs'])) . '" style="color:var(--acc)">' . e($p['cn']) . '</a></div>' : '') . '<h1 style="margin:10px 0">' . e($p['title']) . '</h1>';
     if ($p['type'] === 'article') $o .= '<div class="mut">' . e($p['an'] ?? '') . ' · ' . e(substr((string)$p['published_at'], 0, 10)) . '</div>' . (($p['excerpt'] && show_answer($p)) ? '<div class="answer"><div class="mono" style="color:var(--acc)">Odpoveď v skratke</div><p style="margin:6px 0 0">' . e($p['excerpt']) . '</p></div>' : '');

@@ -89,7 +89,7 @@ function mcp_tools(): array {
 
 function mcp_can(array $tok, string $p): bool { return in_array($tok['role'], PERMS[$p] ?? [], true); }
 function mcp_article(array $r, bool $full = false): array {
-    $o = ['id' => (int)$r['id'], 'title' => $r['title'], 'slug' => $r['slug'], 'status' => $r['status'], 'category' => $r['cn'] ?? null, 'published_at' => $r['published_at'], 'updated_at' => $r['updated_at'], 'url' => mcp_origin() . url('clanok/' . $r['slug'])];
+    $o = ['id' => (int)$r['id'], 'title' => $r['title'], 'slug' => $r['slug'], 'status' => $r['status'], 'category' => $r['cn'] ?? null, 'published_at' => $r['published_at'], 'updated_at' => $r['updated_at'], 'url' => mcp_origin() . post_url($r + ['type' => 'article'])];
     if ($full) $o += ['excerpt' => $r['excerpt'], 'body' => $r['body'], 'cover' => $r['cover'], 'tags' => array_column(rows('SELECT tag FROM tags WHERE post_id=?', [$r['id']]), 'tag')];
     return $o;
 }

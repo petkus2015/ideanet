@@ -137,3 +137,6 @@ Kotvy (od 1.18.0): v editore článku/stránky tlačidlo s kotvou vloží cieľ 
 Tvar adries (od 1.18.1): Nastavenia → Tvar adries prepína medzi pekným tvarom `/stranka` a `/index.php/stranka`; stránka sama overí, či hosting prepisovanie adries podporuje. Zmena sa prejaví aj v menu a odkazoch.
 
 Pekné adresy (od 1.18.2): ak v priečinku Orbity chýba skrytý súbor `.htaccess` (pri nahrávaní sa často vynechá), Nastavenia ponúknu tlačidlo „Vytvoriť .htaccess“. Pre nginx je v Nastaveniach hotové pravidlo `try_files`.
+
+## Štruktúra adries (od 1.19.0)
+Nastavenia → Štruktúra adries: ako vo WordPresse sa dá zvoliť tvar adries článkov (`clanok/%postname%`, `%postname%`, `%category%/%postname%`, `%year%/%month%/%postname%`, dátum, predpona alebo vlastná štruktúra so značkami `%postname% %category% %year% %month% %day%`) a stránok (`%postname%` alebo predpona). Zmena sa premietne do menu, sitemap, canonical aj SEO. Staré adresy sa presmerujú (301) na nové.
