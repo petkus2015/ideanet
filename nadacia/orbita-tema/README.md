@@ -21,8 +21,11 @@ orbita-tema/
 2. **Administrácia → Pluginy → Nahrať** a vyberte `anjelske-kridla-bloky-1.3.0.zip`,
    potom plugin **Zapnite**.
 3. V ľavom menu pribudnú dve položky: **Stránky → Úvodná stránka** (skladanie úvodu z blokov)
-   a **Témy → Nastavenia témy** (logo, menu, pätička). Podmenu vyžaduje záplatu jadra
-   z `nadacia/orbita-jadro/`; bez nej sú obe položky dole v časti Systém.
+   a **Témy → Nastavenia témy** (logo, menu, pätička).
+
+> Zobrazenie ako podmenu vyžaduje Orbitu s podporou kľúča `parent` v `add_admin_page()`
+> (úprava jadra, ktorá patrí do repozitára Orbity, nie sem). Na jadre bez nej téma
+> funguje rovnako, len sú obe položky dole v časti Systém a bez ikon.
 
 Prečo dve časti: jadro Orbity načítava z témy iba `layout.php`, takže téma sama si
 stránku do administrácie pridať nevie. Plugin je krátky — načíta `functions.php`
