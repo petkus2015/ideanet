@@ -26,6 +26,12 @@ if (!function_exists('set_theme_setting')) {
     function set_theme_setting(string $k, string $v): void { set_setting('theme_' . ak_slug() . '_' . $k, $v); }
 }
 
+/** Beží stránka v náhľade stavidla? Len pre prihláseného správcu. */
+function ak_je_stavitel(): bool {
+    if (!isset($_GET['ak_stavitel'])) return false;
+    return function_exists('user') && user() && (!function_exists('can') || can('system'));
+}
+
 /** Obsah stránky: úvod sa skladá z blokov, ostatné stránky majú vlastné šablóny. */
 function ak_telo(string $content): string {
     $path = trim((string)($GLOBALS['orbita_path'] ?? ''), '/');
@@ -44,7 +50,7 @@ function ak_block_types(): array {
     return [
         'hero' => ['ikona' => 'srdce', 'nazov' => 'Úvodný panel (hero)', 'popis' => 'Vľavo text a tlačidlá, vpravo posuvač fotiek 4:5.', 'polia' => [
             'snimky' => ['typ' => 'zoznam', 'label' => 'Snímky', 'stlpce' => ['Nadpisík', 'Nadpis', 'Veta', 'Tlačidlo 1', 'Odkaz 1', 'Tlačidlo 2', 'Odkaz 2', 'Obrázok'], 'help' => 'Snímky sa prepínajú automaticky. Poradie zmeníte šípkami pri položke.'],
-            'rychlost' => ['typ' => 'cislo', 'label' => 'Rýchlosť prepínania (ms)', 'def' => '6500'],
+            'rychlost' => ['typ' => 'cislo', 'label' => 'Rýchlosť prepínania (ms)', 'def' => '5000', 'help' => '5000 = 5 sekúnd na snímku.'],
         ]],
         'cisla' => ['ikona' => 'stit', 'nazov' => 'Čísla v páse', 'popis' => 'Štyri údaje cez celú šírku.', 'polia' => [
             'polozky' => ['typ' => 'zoznam', 'label' => 'Položky', 'stlpce' => ['Hodnota', 'Popis']],
@@ -88,7 +94,7 @@ function ak_block_types(): array {
             'pocet' => ['typ' => 'cislo', 'label' => 'Počet článkov', 'def' => '8'],
             'kategoria' => ['typ' => 'text', 'label' => 'Len z kategórie (slug)', 'help' => 'Prázdne = zo všetkých kategórií.'],
         ]],
-        'aktivity' => ['ikona' => 'srdce', 'nazov' => 'Aktivity z článkov', 'popis' => 'Mriežka kariet (3 a 3) s poslednými článkami — rovnaký vzhľad ako Projekty.', 'polia' => [
+        'aktivity' => ['ikona' => 'srdce', 'nazov' => 'Aktivity z článkov', 'popis' => 'Mriežka kariet (3 a 3) s poslednými článkami — rovnaký vzhľad ako Projekty. Príznak na karte je prvý štítok článku.', 'polia' => [
             'nadpisik' => ['typ' => 'text', 'label' => 'Nadpisík', 'def' => 'Aktivity'],
             'nadpis' => ['typ' => 'text', 'label' => 'Nadpis', 'def' => 'Naše aktivity a nezištná pomoc'],
             'podnadpis' => ['typ' => 'text', 'label' => 'Veta pod nadpisom'],
@@ -224,6 +230,9 @@ function ak_icon(string $name): string {
         'miesto' => '<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
         'banka' => '<path d="M3 10l9-6 9 6"/><path d="M5 10v9M19 10v9M9 10v9M15 10v9"/><path d="M3 20h18"/>',
         'stiahnut' => '<path d="M12 3v12"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 20h16"/>',
+        'nastavenia' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9 2 2 0 1 1-2.8 2.8 1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5 2 2 0 1 1-4 0 1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3 2 2 0 1 1-2.8-2.8 1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1 2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9 2 2 0 1 1 2.8-2.8 1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5 2 2 0 1 1 4 0 1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3 2 2 0 1 1 2.8 2.8 1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1 2 2 0 1 1 0 4 1.7 1.7 0 0 0-1.5 1z"/>',
+        'aktivity' => '<rect x="3" y="4" width="7" height="7" rx="1.6"/><rect x="14" y="4" width="7" height="7" rx="1.6"/><rect x="3" y="13" width="7" height="7" rx="1.6"/><rect x="14" y="13" width="7" height="7" rx="1.6"/>',
+        'plus' => '<path d="M12 5v14M5 12h14"/>',
     ][$name] ?? '';
     return $i === '' ? '' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $i . '</svg>';
 }
@@ -232,7 +241,7 @@ function ak_icon(string $name): string {
 function ak_default_blocks(): array {
     $b = fn(string $typ, array $data) => ['id' => substr(md5($typ . serialize($data)), 0, 8), 'typ' => $typ, 'on' => 1, 'data' => $data];
     return [
-        $b('hero', ['rychlost' => '6500', 'snimky' => implode("\n", [
+        $b('hero', ['rychlost' => '5000', 'snimky' => implode("\n", [
             'Nadácia Anjelské krídla | Naše krídla sú aj vašimi krídlami | Pomáhame vážne chorým deťom, ich rodinám a všetkým, ktorým sa život zrazu obrátil naruby. | Chcem pomôcť | #podpora | Ako pomáhame | #pomoc | theme:hero-1.svg',
             'Od roku 2016 | Nikto nemá ostať na to sám | Podporujeme mamy, ktoré sa o choré deti starajú samy, rodiny v núdzi aj krízové centrá. | Príbeh nadácie | #o-nas | Napíšte nám | #kontakt | theme:hero-2.svg',
             '2 % z dane | Dve percentá, ktoré vás nič nestoja | Nadácia nedostáva štátne dotácie. Vaše 2 % zo zaplatenej dane menia konkrétne rodiny. | Údaje pre vyhlásenie | #dve-percenta | Podporiť darom | #podpora | theme:hero-3.svg',
@@ -463,7 +472,7 @@ function ak_vytvor_vzorove_clanky(int $autor): array {
             'category_id' => $kat, 'status' => 'published', 'author_id' => $autor,
             'published_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
-        insert('tags', ['post_id' => (int)val('SELECT id FROM posts WHERE slug=?', [$slug]), 'tag' => mb_strtolower($stitok)]);
+        insert('tags', ['post_id' => (int)val('SELECT id FROM posts WHERE slug=?', [$slug]), 'tag' => $stitok]);
         $nove++;
     }
     cache_purge();

@@ -3,6 +3,16 @@ declare(strict_types=1);
 // Téma Anjelské krídla – skladanie úvodnej stránky z blokov (panel ako v stavačoch stránok).
 
 add_admin_page('vzhlad', 'Úvodná stránka', 'ak_admin_page', ['parent' => 'pages', 'icon' => 'home']);
+
+// Úvodná stránka ako riadok priamo v zozname Stránok (jadro od 1.7.1; staršie ju majú len v menu).
+if (function_exists('add_hook')) add_hook('admin_list_rows', function (string $typ): string {
+    if ($typ !== 'page') return '';
+    $pocet = count(array_filter(ak_blocks(), fn($b) => !empty($b['on'])));
+    return '<tr><td><a href="' . e(url('admin/vzhlad')) . '"><b>Úvodná stránka</b></a></td>'
+        . '<td class="mut">/</td><td class="mut">téma</td>'
+        . '<td class="mut">' . $pocet . ' blokov</td>'
+        . '<td><span class="tag ok">skladá sa z blokov</span></td></tr>';
+});
 add_admin_page('vzhlad-nastavenia', 'Nastavenia témy', 'ak_admin_nastavenia', ['parent' => 'themes', 'icon' => 'settings']);
 
 /** Nastavenia témy platné pre celý web. */
@@ -36,17 +46,71 @@ function ak_admin_page(): void {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') { ak_admin_post($blocks, $types); return; }
 
+    $bid = (string)($_GET['b'] ?? '');
+    $i = $bid !== '' ? ak_find($blocks, $bid) : null;
+
+    // časti panela pre stavidlo (načítava ich prehliadač cez fetch)
+    if (isset($_GET['cast'])) {
+        header('Content-Type: text/html; charset=utf-8');
+        echo match ((string)$_GET['cast']) {
+            'blok' => $i !== null ? ak_admin_form($blocks, $i, $types) : '',
+            'pridat' => ak_admin_pridat($types),
+            default => ak_admin_zoznam($blocks, $types),
+        };
+        exit;
+    }
+
     $hlava = '<link rel="stylesheet" href="' . e(theme_url('assets/css/admin.css')) . '">';
     $pata = '<script src="' . e(theme_url('assets/js/admin.js')) . '" defer></script>' . ak_media_datalist();
 
-    if (($bid = (string)($_GET['b'] ?? '')) !== '' && ($i = ak_find($blocks, $bid)) !== null) {
+    // bez JavaScriptu ostáva pôvodná úprava bloku na vlastnej stránke
+    if ($i !== null && isset($_GET['samostatne'])) {
         admin_layout('Úprava bloku', 'vzhlad', $hlava . ak_admin_edit($blocks, $i, $types) . $pata);
         return;
     }
-    admin_layout('Vzhľad webu', 'vzhlad', $hlava . ak_admin_list($blocks, $types) . $pata);
+    admin_layout('Úvodná stránka', 'vzhlad', $hlava . ak_admin_build($blocks, $types, $bid) . $pata);
 }
 
-/** Spracovanie všetkých akcií panela. */
+/** Stavidlo úvodnej stránky: vľavo bloky, vpravo živý náhľad webu. */
+function ak_admin_build(array $blocks, array $types, string $bid = ''): string {
+    $nahlad = url('') . (str_contains(url(''), '?') ? '&' : '?') . 'ak_stavitel=1';
+    $o = '<div class="ak-build" id="ak-build" data-zaklad="' . e(url('admin/vzhlad')) . '" data-blok="' . e($bid) . '">'
+       . '<aside class="ak-panel">'
+       . '<div class="ak-panel__hd"><div><div class="mono">Téma · ' . e(ak_nazov_temy()) . '</div><b>Úvodná stránka</b></div>'
+       . '<a class="ak-ib" href="' . e(url('admin/vzhlad-nastavenia')) . '" title="Nastavenia témy">' . ak_icon('nastavenia') . '</a></div>'
+       . '<div class="ak-panel__body" id="ak-panel">' . ak_admin_zoznam($blocks, $types) . '</div>'
+       . '</aside>'
+       . '<div class="ak-stage">'
+       . '<div class="ak-stage__bar">'
+       . '<div class="ak-zar" role="group" aria-label="Šírka náhľadu">'
+       . '<button type="button" class="on" data-sirka="" title="Počítač">Počítač</button>'
+       . '<button type="button" data-sirka="820" title="Tablet">Tablet</button>'
+       . '<button type="button" data-sirka="390" title="Mobil">Mobil</button></div>'
+       . '<div class="row"><span class="ak-stav" id="ak-stav" role="status"></span>'
+       . '<button type="button" class="btn s" id="ak-obnovit">Obnoviť náhľad</button>'
+       . '<a class="btn s" href="' . e(url('')) . '" target="_blank" rel="noopener">Web ↗</a></div></div>'
+       . '<div class="ak-ramec-wrap"><iframe class="ak-ramec" id="ak-ramec" title="Náhľad úvodnej stránky" src="' . e($nahlad) . '"></iframe></div>'
+       . '</div></div>'
+       . '<noscript><p class="mut" style="margin-top:14px">Stavidlo potrebuje JavaScript. Bloky upravíte aj bez neho — '
+       . '<a href="' . e(url('admin/vzhlad?samostatne=1&b=' . ($blocks[0]['id'] ?? ''))) . '">otvorte prvý blok</a>.</p></noscript>';
+    return $o;
+}
+
+function ak_nazov_temy(): string {
+    return function_exists('themes_available') ? (themes_available()[ak_slug()]['name'] ?? 'Anjelské krídla') : 'Anjelské krídla';
+}
+
+/** Ponuka typov blokov na pridanie (panel stavidla). */
+function ak_admin_pridat(array $types): string {
+    $o = '<div class="ak-panel__sec"><div class="ak-panel__nav"><button type="button" class="btn s" data-spat>← Späť</button></div>'
+       . '<h3>Pridať blok</h3><p class="mut">Nový blok sa pridá na koniec stránky, potom ho presuniete.</p><div class="ak-add">';
+    foreach ($types as $slug => $t)
+        $o .= '<form method="post" data-ak>' . csrf_field() . '<input type="hidden" name="akcia" value="pridat"><input type="hidden" name="typ" value="' . e($slug) . '">'
+            . '<button><span class="ak-ico">' . ak_icon($t['ikona'] ?? 'dokument') . '</span><span><b>' . e($t['nazov']) . '</b><span>' . e($t['popis']) . '</span></span></button></form>';
+    return $o . '</div></div>';
+}
+
+/** Spracovanie všetkých akcií panela. Stavidlo volá to isté cez fetch. */
 function ak_admin_post(array $blocks, array $types): void {
     $akcia = (string)($_POST['akcia'] ?? '');
     $id = (string)($_POST['id'] ?? '');
@@ -55,107 +119,105 @@ function ak_admin_post(array $blocks, array $types): void {
 
     if ($akcia === 'pridat' && isset($types[$t = (string)($_POST['typ'] ?? '')])) {
         $b = $novy($t); $blocks[] = $b; ak_save_blocks($blocks);
-        flash('Blok „' . $types[$t]['nazov'] . '“ pridaný.');
-        redirect('admin/vzhlad?b=' . $b['id']);
+        ak_hotovo('Blok „' . $types[$t]['nazov'] . '" pridaný.', 'admin/vzhlad?b=' . $b['id'], 'ok', $b['id']);
     }
     if ($akcia === 'poradie') {
         $poradie = array_filter(explode(',', (string)($_POST['poradie'] ?? '')));
         $map = []; foreach ($blocks as $b) $map[$b['id']] = $b;
         $out = []; foreach ($poradie as $pid) if (isset($map[$pid])) { $out[] = $map[$pid]; unset($map[$pid]); }
         foreach ($map as $b) $out[] = $b;
-        if ($out) { ak_save_blocks($out); flash('Poradie blokov uložené.'); }
-        redirect('admin/vzhlad');
+        if ($out) ak_save_blocks($out);
+        ak_hotovo('Poradie uložené.', 'admin/vzhlad');
     }
     if ($i !== null) {
         switch ($akcia) {
             case 'zmazat':
                 $n = $types[$blocks[$i]['typ']]['nazov'] ?? ''; array_splice($blocks, $i, 1);
-                ak_save_blocks($blocks); flash('Blok „' . $n . '“ zmazaný.'); redirect('admin/vzhlad');
+                ak_save_blocks($blocks); ak_hotovo('Blok „' . $n . '" zmazaný.', 'admin/vzhlad');
             case 'kopia':
                 $k = $blocks[$i]; $k['id'] = bin2hex(random_bytes(4));
                 array_splice($blocks, $i + 1, 0, [$k]); ak_save_blocks($blocks);
-                flash('Blok zduplikovaný.'); redirect('admin/vzhlad?b=' . $k['id']);
+                ak_hotovo('Blok zduplikovaný.', 'admin/vzhlad?b=' . $k['id'], 'ok', $k['id']);
             case 'skryt':
                 $blocks[$i]['on'] = empty($blocks[$i]['on']) ? 1 : 0; ak_save_blocks($blocks);
-                flash(empty($blocks[$i]['on']) ? 'Blok je skrytý.' : 'Blok je zobrazený.'); redirect('admin/vzhlad');
+                ak_hotovo(empty($blocks[$i]['on']) ? 'Blok je skrytý.' : 'Blok je zobrazený.', 'admin/vzhlad');
             case 'hore': case 'dole':
                 $j = $akcia === 'hore' ? $i - 1 : $i + 1;
                 if (isset($blocks[$j])) { [$blocks[$i], $blocks[$j]] = [$blocks[$j], $blocks[$i]]; ak_save_blocks($blocks); }
-                redirect('admin/vzhlad');
+                ak_hotovo('Poradie uložené.', 'admin/vzhlad');
             case 'ulozit':
                 $data = [];
                 foreach ($types[$blocks[$i]['typ']]['polia'] as $k => $f)
                     $data[$k] = $f['typ'] === 'prepinac' ? (empty($_POST['p'][$k]) ? '' : '1') : trim((string)($_POST['p'][$k] ?? ''));
                 $styl = [];
-                foreach (ak_style_def() as $k => $s) $styl[$k] = (string)($_POST['s'][$k] ?? '');
+                foreach (ak_style_def() as $k => $st) $styl[$k] = (string)($_POST['s'][$k] ?? '');
                 $blocks[$i]['data'] = $data; $blocks[$i]['styl'] = $styl;
-                ak_save_blocks($blocks); flash('Blok uložený.');
-                redirect(isset($_POST['zostat']) ? 'admin/vzhlad?b=' . $id : 'admin/vzhlad');
+                ak_save_blocks($blocks);
+                ak_hotovo('Blok uložený.', isset($_POST['zostat']) ? 'admin/vzhlad?samostatne=1&b=' . $id : 'admin/vzhlad', 'ok', $id);
         }
     }
     if ($akcia === 'vzorove-clanky') {
         [$n, $p] = ak_vytvor_vzorove_clanky((int)(user()['id'] ?? 1));
-        flash($n ? "Vytvorených vzorových článkov: $n." . ($p ? " Už existovali: $p." : '') : 'Vzorové články už v Článkoch sú.', $n ? 'ok' : 'err');
-        redirect('admin/vzhlad');
+        ak_hotovo($n ? "Vytvorených vzorových článkov: $n." . ($p ? " Už existovali: $p." : '') : 'Vzorové články už v Článkoch sú.', 'admin/vzhlad', $n ? 'ok' : 'err');
     }
     if ($akcia === 'stranky-o-nas') {
         [$n, $p] = ak_vytvor_stranky_o_nas((int)(user()['id'] ?? 1));
-        flash($n ? "Vytvorených stránok: $n." . ($p ? " Už existovali: $p." : '') : 'Tieto stránky už v Stránkach sú.', $n ? 'ok' : 'err');
-        redirect('admin/pages');
+        ak_hotovo($n ? "Vytvorených stránok: $n." . ($p ? " Už existovali: $p." : '') : 'Tieto stránky už v Stránkach sú.', 'admin/pages', $n ? 'ok' : 'err');
     }
-    if ($akcia === 'obnovit') { set_theme_setting('blocks', ''); cache_purge(); flash('Obnovené pôvodné bloky témy.'); redirect('admin/vzhlad'); }
-    redirect('admin/vzhlad');
+    if ($akcia === 'obnovit') { set_theme_setting('blocks', ''); cache_purge(); ak_hotovo('Obnovené pôvodné bloky témy.', 'admin/vzhlad'); }
+    ak_hotovo('', 'admin/vzhlad');
 }
 
-/** Zoznam blokov s presúvaním, duplikovaním a skrývaním. */
-function ak_admin_list(array $blocks, array $types): string {
-    $o = '<div class="top"><div><div class="mono">Téma · ' . e(function_exists('themes_available') ? (themes_available()[ak_slug()]['name'] ?? 'Anjelské krídla') : 'Anjelské krídla') . '</div><h1>Úvodná stránka</h1>'
-        . '<p class="mut" style="margin:6px 0 0;max-width:72ch">Úvodnú stránku neskladá redakčný systém, ale téma — preto nie je medzi Stránkami a upravuje sa tu. Chytením za bodky bloky presuniete, ikonami upravíte, zduplikujete, skryjete alebo zmažete. Text písaný v Stránkach sem vložíte blokom <b>Obsah zo Stránok</b>.</p></div>'
-        . '<a class="btn" href="' . e(url('')) . '" target="_blank" rel="noopener">Zobraziť web ↗</a></div><div class="ak-wrap">';
+/** Odpoveď na akciu: stavidlu JSON, bežnému formuláru presmerovanie s hláškou. */
+function ak_hotovo(string $sprava, string $cesta, string $stav = 'ok', string $blok = ''): void {
+    if (($_SERVER['HTTP_X_AK'] ?? '') === '1') {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => $stav === 'ok', 'sprava' => $sprava, 'blok' => $blok], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    if ($sprava !== '') flash($sprava, $stav);
+    redirect($cesta);
+}
 
-    $o .= '<form method="post" id="ak-order" style="display:none">' . csrf_field() . '<input type="hidden" name="akcia" value="poradie"><input type="hidden" name="poradie" value=""></form>';
-    $o .= '<div class="ak-blocks" id="ak-blocks">';
-    if (!$blocks) $o .= '<div class="card mut">Zatiaľ tu nie je žiadny blok. Pridajte prvý nižšie.</div>';
-    foreach ($blocks as $n => $b) {
+/** Zoznam blokov v paneli stavidla: presúvanie, skrývanie, kópia, mazanie. */
+function ak_admin_zoznam(array $blocks, array $types): string {
+    $o = '<div class="ak-panel__sec">'
+       . '<form method="post" id="ak-order" data-ak hidden>' . csrf_field() . '<input type="hidden" name="akcia" value="poradie"><input type="hidden" name="poradie" value=""></form>'
+       . '<div class="ak-blocks" id="ak-blocks">';
+    if (!$blocks) $o .= '<p class="mut">Zatiaľ tu nie je žiadny blok. Pridajte prvý nižšie.</p>';
+    foreach ($blocks as $b) {
         $t = $types[$b['typ']] ?? ['nazov' => $b['typ'], 'popis' => 'Neznámy typ bloku — zrejme z inej verzie témy.', 'ikona' => 'dokument'];
         $nahlad = trim((string)($b['data']['nadpis'] ?? '')) ?: trim((string)($b['data']['nadpisik'] ?? '')) ?: $t['popis'];
-        $tl = fn(string $a, string $zn, string $titul, string $cls = 'ak-ib') => '<form method="post">' . csrf_field()
+        $tl = fn(string $a, string $zn, string $titul, string $cls = 'ak-ib') => '<form method="post" data-ak>' . csrf_field()
             . '<input type="hidden" name="akcia" value="' . $a . '"><input type="hidden" name="id" value="' . e($b['id']) . '">'
-            . '<button class="' . $cls . '" title="' . e($titul) . '"' . ($a === 'zmazat' ? ' onclick="return confirm(\'Naozaj zmazať tento blok?\')"' : '') . '>' . $zn . '</button></form>';
+            . '<button class="' . $cls . '" title="' . e($titul) . '"' . ($a === 'zmazat' ? ' data-potvrd="Naozaj zmazať tento blok?"' : '') . '>' . $zn . '</button></form>';
         $o .= '<div class="ak-block' . (empty($b['on']) ? ' off' : '') . '" draggable="true" data-id="' . e($b['id']) . '">'
-            . '<div style="display:flex;align-items:center;gap:10px"><span class="ak-grip" title="Presunúť">⠿</span>'
-            . '<span class="ak-ico">' . ak_icon($t['ikona'] ?? 'dokument') . '</span></div>'
-            . '<div class="ak-main"><b>' . e($t['nazov']) . '</b><span>' . e(mb_substr($nahlad, 0, 90)) . '</span></div>'
-            . '<div class="ak-acts"><a class="btn s" href="' . e(url('admin/vzhlad?b=' . $b['id'])) . '">Upraviť</a>'
-            . ($n > 0 ? $tl('hore', '↑', 'Posunúť vyššie') : '') . ($n < count($blocks) - 1 ? $tl('dole', '↓', 'Posunúť nižšie') : '')
-            . $tl('kopia', '⧉', 'Zduplikovať') . $tl('skryt', empty($b['on']) ? '○' : '●', empty($b['on']) ? 'Zobraziť' : 'Skryť')
+            . '<span class="ak-grip" title="Presunúť">⠿</span>'
+            . '<button type="button" class="ak-block__open" data-otvor="' . e($b['id']) . '">'
+            . '<span class="ak-ico">' . ak_icon($t['ikona'] ?? 'dokument') . '</span>'
+            . '<span class="ak-main"><b>' . e($t['nazov']) . '</b><span>' . e(mb_substr($nahlad, 0, 60)) . '</span></span></button>'
+            . '<div class="ak-acts">' . $tl('kopia', '⧉', 'Zduplikovať')
+            . $tl('skryt', empty($b['on']) ? '○' : '●', empty($b['on']) ? 'Zobraziť' : 'Skryť')
             . $tl('zmazat', '✕', 'Zmazať', 'ak-ib d') . '</div></div>';
     }
-    $o .= '</div>';
-
-    $o .= '<div class="card"><h3 style="margin-bottom:4px">Pridať blok</h3><p class="mut" style="margin:0 0 14px">Nový blok sa pridá na koniec stránky, potom ho môžete presunúť.</p><div class="ak-add">';
-    foreach ($types as $slug => $t)
-        $o .= '<form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="pridat"><input type="hidden" name="typ" value="' . e($slug) . '">'
-            . '<button><span class="ak-ico">' . ak_icon($t['ikona'] ?? 'dokument') . '</span><span><b>' . e($t['nazov']) . '</b><span>' . e($t['popis']) . '</span></span></button></form>';
-    $o .= '</div></div>';
+    $o .= '</div><button type="button" class="ak-pridat" data-pridat>' . ak_icon('plus') . ' Pridať blok</button>';
 
     $pocetClankov = (int)val("SELECT COUNT(*) FROM posts WHERE type='article' AND status='published'");
     $stranky = ak_stranky_o_nas();
     $chybaju = 0;
     foreach ($stranky as $st) if (!val('SELECT COUNT(*) FROM posts WHERE slug=?', [$st[1]])) $chybaju++;
-
-    $o .= '<div class="card"><h3 style="margin-bottom:6px">Pripravený obsah</h3>'
-        . '<p class="mut" style="margin:0 0 16px;max-width:72ch">Téma vie vytvoriť vzorové články a podstránky o nadácii. Vytvorí ich ako bežný obsah, takže ich potom upravíte v Článkoch a Stránkach. Čo už existuje, nechá tak — nič neprepisuje.</p>'
-        . '<div class="ak-styl">'
-        . '<div><form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="vzorove-clanky">'
-        . '<b>Vzorové články pre sekciu Aktivity</b><p class="mut" style="margin:4px 0 12px;font-size:14px">Šesť článkov, ktoré sa hneď zobrazia v bloku „Aktivity z článkov". Publikovaných článkov teraz: ' . $pocetClankov . '.</p>'
-        . '<button class="btn s p">Vytvoriť vzorové články</button></form></div>'
-        . '<div><form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="stranky-o-nas">'
-        . '<b>Stránky pod „O nás"</b><p class="mut" style="margin:4px 0 12px;font-size:14px">' . e(implode(', ', array_column($stranky, 0))) . '. Chýbajú: ' . $chybaju . ' z ' . count($stranky) . '.</p>'
-        . '<button class="btn s p"' . ($chybaju ? '' : ' disabled') . '>Vytvoriť stránky</button></form></div>'
-        . '</div></div>';
-
-    $o .= '<p class="mut" style="margin-top:22px">Logo, menu a pätička sa nastavujú v <a href="' . e(url('admin/vzhlad-nastavenia')) . '">Témy → Nastavenia témy</a>.</p></div>';
+    $o .= '<details class="ak-det"><summary>Pripravený obsah</summary>'
+        . '<p class="mut">Téma vie vytvoriť vzorové články a podstránky o nadácii. Vytvorí ich ako bežný obsah na úpravu v Článkoch a Stránkach; čo už existuje, nechá tak.</p>'
+        . '<form method="post" data-ak>' . csrf_field() . '<input type="hidden" name="akcia" value="vzorove-clanky">'
+        . '<button class="btn s" style="width:100%">Vytvoriť vzorové články (' . $pocetClankov . ' článkov na webe)</button></form>'
+        . '<form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="stranky-o-nas">'
+        . '<button class="btn s" style="width:100%;margin-top:8px"' . ($chybaju ? '' : ' disabled') . '>Vytvoriť stránky pod „O nás" (chýba ' . $chybaju . ' z ' . count($stranky) . ')</button></form>'
+        . '</details>'
+        . '<details class="ak-det"><summary>Pôvodné bloky</summary>'
+        . '<p class="mut">Vráti úvodnú stránku do podoby, v akej téma prišla. Vaše úpravy blokov sa stratia.</p>'
+        . '<form method="post" data-ak>' . csrf_field() . '<input type="hidden" name="akcia" value="obnovit">'
+        . '<button class="btn s d" style="width:100%" data-potvrd="Naozaj obnoviť pôvodné bloky? Vaše úpravy sa stratia.">Obnoviť pôvodné bloky</button></form></details>'
+        . '</div>';
     return $o;
 }
 
@@ -186,30 +248,38 @@ function ak_admin_nastavenia(): void {
         . '<script src="' . e(theme_url('assets/js/admin.js')) . '" defer></script>' . ak_media_datalist());
 }
 
-/** Úprava jedného bloku – záložky Obsah a Štýl. */
-function ak_admin_edit(array $blocks, int $i, array $types): string {
+/** Úprava jedného bloku v paneli stavidla – záložky Obsah a Štýl. */
+function ak_admin_form(array $blocks, int $i, array $types): string {
     $b = $blocks[$i];
     $t = $types[$b['typ']] ?? null;
-    if (!$t) { flash('Neznámy typ bloku.', 'err'); redirect('admin/vzhlad'); }
+    if (!$t) return '<div class="ak-panel__sec"><p class="mut">Neznámy typ bloku.</p></div>';
 
-    $o = '<div class="top"><div><div class="mono">Blok ' . ($i + 1) . ' z ' . count($blocks) . '</div><h1>' . e($t['nazov']) . '</h1>'
-        . '<p class="mut" style="margin:6px 0 0;max-width:62ch">' . e($t['popis']) . '</p></div>'
-        . '<div class="row"><a class="btn" href="' . e(url('admin/vzhlad')) . '">← Späť na bloky</a><a class="btn" href="' . e(url('')) . '" target="_blank" rel="noopener">Zobraziť web ↗</a></div></div>'
-        . '<form method="post" class="card" style="max-width:900px">' . csrf_field()
-        . '<input type="hidden" name="akcia" value="ulozit"><input type="hidden" name="id" value="' . e($b['id']) . '">'
-        . '<div class="ak-tabs"><button type="button" data-tab="obsah" class="on">Obsah</button><button type="button" data-tab="styl">Štýl</button></div>'
-        . '<div class="ak-pane" data-pane="obsah">';
+    $o = '<div class="ak-panel__sec" data-upravuje="' . e($b['id']) . '">'
+       . '<div class="ak-panel__nav"><button type="button" class="btn s" data-spat>← Bloky</button>'
+       . '<span class="mono">Blok ' . ($i + 1) . ' z ' . count($blocks) . '</span></div>'
+       . '<h3>' . e($t['nazov']) . '</h3><p class="mut">' . e($t['popis']) . '</p>'
+       . '<form method="post" data-ak data-ulozit>' . csrf_field()
+       . '<input type="hidden" name="akcia" value="ulozit"><input type="hidden" name="id" value="' . e($b['id']) . '"><input type="hidden" name="zostat" value="1">'
+       . '<div class="ak-tabs"><button type="button" data-tab="obsah" class="on">Obsah</button><button type="button" data-tab="styl">Štýl</button></div>'
+       . '<div class="ak-pane" data-pane="obsah">';
     foreach ($t['polia'] as $k => $f) $o .= ak_field($k, $f, (string)($b['data'][$k] ?? ''));
     $o .= '</div><div class="ak-pane" data-pane="styl" hidden><div class="ak-styl">';
-    foreach (ak_style_def() as $k => $s) {
+    foreach (ak_style_def() as $k => $st) {
         $cur = (string)($b['styl'][$k] ?? '');
-        $o .= '<div class="f"><label>' . e($s['label']) . '</label><div class="ak-seg">';
-        foreach ($s['moznosti'] as $v => $popis)
+        $o .= '<div class="f"><label>' . e($st['label']) . '</label><div class="ak-seg">';
+        foreach ($st['moznosti'] as $v => $popis)
             $o .= '<label><input type="radio" name="s[' . e($k) . ']" value="' . e($v) . '"' . ($cur === $v ? ' checked' : '') . '>' . e($popis) . '</label>';
         $o .= '</div></div>';
     }
-    $o .= '</div></div><div class="row" style="margin-top:8px"><button class="btn p">Uložiť a späť</button><button class="btn" name="zostat" value="1">Uložiť a pokračovať</button></div></form>';
+    $o .= '</div></div><div class="ak-ulozit"><button class="btn p" style="width:100%">Uložiť blok</button></div></form></div>';
     return $o;
+}
+
+/** Úprava bloku na samostatnej stránke – záloha pre prehliadač bez JavaScriptu. */
+function ak_admin_edit(array $blocks, int $i, array $types): string {
+    return '<div class="top"><div><h1>Úprava bloku</h1></div>'
+        . '<a class="btn" href="' . e(url('admin/vzhlad')) . '">← Späť na stavidlo</a></div>'
+        . '<div class="ak-wrap"><div class="card" style="max-width:900px">' . ak_admin_form($blocks, $i, $types) . '</div></div>';
 }
 
 function ak_find(array $blocks, string $id): ?int {

@@ -1,5 +1,5 @@
 <?php /** @var array $b */ $snimky = ak_rows($b, 'snimky'); if (!$snimky) return; ?>
-<section class="hero" id="<?= e(ak_anchor($b)) ?>" aria-roledescription="carousel" aria-label="Predstavenie nadácie" data-dur="<?= max(2000, (int)ak_f($b, 'rychlost', '6500')) ?>">
+<section class="hero" id="<?= e(ak_anchor($b)) ?>" aria-roledescription="carousel" aria-label="Predstavenie nadácie" data-dur="<?= max(2000, (int)ak_f($b, 'rychlost', '5000')) ?>">
   <div class="wrap hero__grid">
     <div class="hero__side">
       <div class="hero__copy" data-hero-copy aria-live="polite">

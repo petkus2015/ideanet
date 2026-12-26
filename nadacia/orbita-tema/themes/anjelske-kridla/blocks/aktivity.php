@@ -5,13 +5,14 @@ $kat = trim(ak_f($b, 'kategoria'));
 $kde = "p.status='published' AND (p.published_at IS NULL OR p.published_at <= '" . now() . "') AND p.type='article'";
 $args = [];
 if ($kat !== '') { $kde .= ' AND c.slug=?'; $args[] = $kat; }
-$clanky = rows("SELECT p.*, c.name AS cn FROM posts p LEFT JOIN categories c ON c.id=p.category_id WHERE $kde ORDER BY p.published_at DESC, p.id DESC LIMIT $pocet", $args);
+$clanky = rows("SELECT p.*, (SELECT t.tag FROM tags t WHERE t.post_id=p.id ORDER BY t.id LIMIT 1) AS stitok
+    FROM posts p LEFT JOIN categories c ON c.id=p.category_id WHERE $kde ORDER BY p.published_at DESC, p.id DESC LIMIT $pocet", $args);
 
 $karty = [];
 foreach ($clanky as $c) {
     $karty[] = [
         'obr' => !empty($c['cover']) ? url('uploads/' . $c['cover']) : theme_url('assets/img/card-1.svg'),
-        'stitok' => (string)($c['cn'] ?? ''),
+        'stitok' => (string)($c['stitok'] ?? ''),   // štítok článku; bez štítku je karta bez príznaku
         'nadpis' => (string)$c['title'],
         'text' => (string)($c['excerpt'] ?: mb_substr(trim(strip_tags((string)$c['body'])), 0, 150)),
         'odkaz' => url('clanok/' . $c['slug']),

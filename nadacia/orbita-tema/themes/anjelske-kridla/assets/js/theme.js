@@ -109,8 +109,13 @@
 		function prstenec(odznova) {   // prstenec ukazuje, koľko ostáva do ďalšej snímky
 			if (!play) return;
 			if (odznova && ring) { ring.style.animation = 'none'; void ring.offsetWidth; ring.style.animation = ''; }
-			play.classList.toggle('is-running', !!timer);
+			play.classList.toggle('is-running', bezi && !!timer);
 		}
+
+		/* Prstenec a prepnutie snímky majú jedny hodiny: keď prstenec dobehne,
+		   posunie sa snímka. Keď prehliadač animácie nekreslí, slúži záložný časovač. */
+		var pouzijPrstenec = !!ring && !reduce && typeof ring.getAnimations === 'function';
+		if (ring) ring.addEventListener('animationiteration', function () { if (bezi && timer) zobraz(cur + 1); });
 
 		function zobraz(i) {
 			i = (i + slides.length) % slides.length;
@@ -130,10 +135,13 @@
 		}
 		function spusti() {
 			zastav();
-			if (bezi && slides.length > 1) timer = setInterval(function () { zobraz(cur + 1); prstenec(true); }, dur);
+			if (!bezi || slides.length < 2) { prstenec(false); return; }
+			timer = pouzijPrstenec
+				? true                                   // snímku posúva prstenec cez animationiteration
+				: setInterval(function () { zobraz(cur + 1); prstenec(true); }, dur);
 			prstenec(true);
 		}
-		function zastav() { if (timer) { clearInterval(timer); timer = null; } prstenec(false); }
+		function zastav() { if (timer && timer !== true) clearInterval(timer); timer = null; prstenec(false); }
 		function stav() {
 			if (!play) return;
 			play.classList.toggle('is-paused', !bezi);

@@ -9,6 +9,13 @@ $pageTitle = $pageTitle ?? ($title === $site ? $site : "$title – $site");
 $themeCss  = $themeCss  ?? '<link rel="stylesheet" href="' . e(theme_url('style.css')) . '">';
 $bodyStart = $bodyStart ?? '';
 $bodyEnd   = $bodyEnd   ?? '';
+$stavitel  = ak_je_stavitel();
+if ($stavitel) {            // náhľad v stavidle beží v ráme administrácie na tej istej adrese
+    header('X-Frame-Options: SAMEORIGIN');
+    foreach (headers_list() as $hlavicka)
+        if (stripos($hlavicka, 'Content-Security-Policy:') === 0)
+            header(str_ireplace("frame-ancestors 'none'", "frame-ancestors 'self'", $hlavicka), true);
+}
 $telo      = ak_telo($content);
 $logo = ak_opt('logo');
 $logoPata = ak_opt('logo_pata') !== '' ? ak_opt('logo_pata') : $logo;
@@ -38,6 +45,7 @@ $domov = url('');
 <?= ak_favicon_tagy() ?>
 <?php if (!empty($GLOBALS['ak_zakladne_css']) && !empty($css)): ?><style><?= $css ?></style><?php endif; ?>
 <?= $themeCss ?>
+<?php if ($stavitel): ?><link rel="stylesheet" href="<?= e(theme_url('assets/css/stavitel.css')) ?>"><?php endif; ?>
 <?= $head ?>
 </head>
 <body>
@@ -116,5 +124,6 @@ $domov = url('');
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="<?= e(theme_url('assets/js/theme.js')) ?>" defer></script>
 <?= $bodyEnd ?>
+<?php if ($stavitel): ?><script src="<?= e(theme_url('assets/js/stavitel.js')) ?>" defer></script><?php endif; ?>
 </body>
 </html>

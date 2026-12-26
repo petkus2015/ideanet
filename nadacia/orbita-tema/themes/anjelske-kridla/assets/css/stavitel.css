@@ -1,0 +1,20 @@
+/* Náhľad úvodnej stránky v stavidle: rámčeky okolo blokov a ich názvy. */
+.ak-bb{position:relative}
+.ak-bb::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:40;
+  outline:2px dashed rgba(20,112,127,.35);outline-offset:-2px;opacity:0;transition:opacity .15s;
+}
+.ak-bb:hover::after{opacity:1}
+.ak-bb.is-vybrany::after{opacity:1;outline:2px solid #14707f;background:rgba(40,175,195,.06)}
+.ak-bb__stitok{
+  position:absolute;left:0;top:0;z-index:41;display:none;align-items:center;gap:8px;
+  background:#14707f;color:#fff;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;
+  padding:7px 10px;border-radius:0 0 10px 0;pointer-events:auto;
+}
+.ak-bb:hover > .ak-bb__stitok,.ak-bb.is-vybrany > .ak-bb__stitok{display:inline-flex}
+.ak-bb__stitok button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:6px;padding:3px 7px;font:600 11px Inter,sans-serif;cursor:pointer}
+.ak-bb__stitok button:hover{background:rgba(255,255,255,.34)}
+.ak-bb--off{opacity:.45}
+.ak-bb--off::after{outline-style:dotted}
+html.ak-stavitel{cursor:default}
+html.ak-stavitel .nav{position:static}
