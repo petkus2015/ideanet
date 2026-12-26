@@ -278,18 +278,46 @@ function admin_themes(bool $post): void {
 }
 
 function admin_import(bool $post): void {
-    $res = '';
+    $res = ''; $tmpDir = ORBITA_STORAGE . '/tmp'; $scan = null; $token = '';
     if ($post) {
-        $f = $_FILES['wxr'] ?? null;
-        if (!$f || $f['error'] !== UPLOAD_ERR_OK) flash('Súbor sa nenahral (' . ($f['error'] ?? '?') . '). Skontrolujte limit upload_max_filesize v PHP.', 'err');
-        else {
-            $s = wp_import($f['tmp_name'], (int)user()['id'], !empty($_POST['media']));
-            $res = '<div class="card" style="margin-bottom:16px"><h3>Import dokončený</h3><p>Články: <b>' . $s['articles'] . '</b> · Stránky: <b>' . $s['pages'] . '</b> · Médiá: <b>' . $s['media'] . '</b> · Nové kategórie: <b>' . $s['categories'] . '</b> · Preskočené (už existujú): <b>' . $s['skipped'] . '</b>' . ($s['media_failed'] ? ' · <span class="wr">Médiá, ktoré sa nepodarilo stiahnuť: ' . $s['media_failed'] . '</span>' : '') . '</p>' . ($s['errors'] ? '<p class="bad">' . implode('<br>', array_map('e', array_slice($s['errors'], 0, 10))) . '</p>' : '') . '</div>';
+        $step = (string)($_POST['step'] ?? 'scan');
+        if ($step === 'run') {
+            $token = (string)($_POST['token'] ?? ''); $f = $tmpDir . '/import-' . $token . '.xml';
+            if (!preg_match('/^[a-f0-9]{16}$/', $token) || !is_file($f)) flash('Súbor importu vypršal. Nahrajte export znova.', 'err');
+            else {
+                $types = ['articles' => !empty($_POST['articles']), 'pages' => !empty($_POST['pages'])]; $media = !empty($_POST['media']);
+                if (!$types['articles'] && !$types['pages'] && !$media) flash('Vyberte, čo chcete importovať.', 'err');
+                else {
+                    $s = wp_import($f, (int)user()['id'], $media, $types); @unlink($f); $token = '';
+                    $res = '<div class="card" style="margin-bottom:16px;border-color:var(--acc)"><h3>Import dokončený</h3><p>Články: <b>' . $s['articles'] . '</b> · Stránky: <b>' . $s['pages'] . '</b> · Médiá: <b>' . $s['media'] . '</b>' . ($s['media_failed'] ? ' (nepodarilo sa: ' . $s['media_failed'] . ')' : '') . ' · Nové kategórie: <b>' . $s['categories'] . '</b> · Preskočené (už existujú): <b>' . $s['skipped'] . '</b></p>'
+                        . ($s['errors'] ? '<p class="bad">' . implode('<br>', array_map('e', array_slice($s['errors'], 0, 8))) . '</p>' : '') . '</div>';
+                }
+            }
+            if ($token !== '' && is_file($tmpDir . '/import-' . $token . '.xml')) $scan = wp_scan($tmpDir . '/import-' . $token . '.xml');
+        } else {
+            $f = $_FILES['wxr'] ?? null;
+            if (!$f || $f['error'] !== UPLOAD_ERR_OK) flash('Súbor sa nenahral (' . ($f['error'] ?? '?') . '). Skontrolujte limit upload_max_filesize v PHP (teraz ' . ini_get('upload_max_filesize') . ').', 'err');
+            else {
+                if (!is_dir($tmpDir)) @mkdir($tmpDir, 0750, true);
+                foreach (glob($tmpDir . '/import-*.xml') ?: [] as $old) if (filemtime($old) < time() - 7200) @unlink($old);
+                $token = bin2hex(random_bytes(8)); $dest = $tmpDir . '/import-' . $token . '.xml';
+                if (!@move_uploaded_file($f['tmp_name'], $dest)) { flash('Súbor sa nepodarilo uložiť do storage/tmp (práva).', 'err'); $token = ''; }
+                elseif (!($scan = wp_scan($dest))) { @unlink($dest); $token = ''; flash('Súbor nie je platný export WordPressu (WXR/XML).', 'err'); }
+            }
         }
     }
-    $o = '<div class="top"><div><div class="mono">Systém</div><h1>Import z WordPressu</h1></div></div>' . $res
-        . '<div class="card"><ol class="mut" style="line-height:1.9;margin-top:0"><li>Vo WordPresse: <b>Nástroje → Exportovať → Všetok obsah</b> a stiahnite súbor <code>.xml</code>.</li><li>Nahrajte ho sem. Importuje sa: články, stránky, médiá, kategórie, štítky, titulné obrázky a alt texty.</li><li>Obrázky v texte sa prepíšu na nové adresy. Opakovaný import duplicity nevytvorí.</li></ol>'
-        . '<form method="post" enctype="multipart/form-data">' . csrf_field() . '<div class="f"><label for="x">Súbor exportu (WXR / XML)</label><input id="x" type="file" name="wxr" accept=".xml,text/xml" required></div><label style="text-transform:none;letter-spacing:0;font:14px Inter,sans-serif;color:var(--txt)"><input type="checkbox" name="media" value="1" checked> Stiahnuť médiá z pôvodného webu (pôvodný web musí byť dostupný)</label><p class="mut" style="font-size:13px">Veľký export môže trvať niekoľko minút. Limit nahrávania v PHP teraz: ' . e(ini_get('upload_max_filesize')) . '.</p><button class="btn p">Spustiť import →</button></form></div>';
+    $o = '<div class="top"><div><div class="mono">Systém</div><h1>Import z WordPressu</h1></div></div>' . $res;
+    if ($scan && $token !== '') {
+        $chk = fn($k, $n, $label, $hint) => '<label class="row" style="gap:10px;align-items:flex-start;margin:0 0 12px"><input type="checkbox" name="' . $k . '" value="1"' . ($n > 0 ? ' checked' : ' disabled') . ' style="margin-top:4px"><span><b>' . $label . ' (' . $n . ')</b><br><span class="mut" style="font-size:13px">' . $hint . '</span></span></label>';
+        $o .= '<form class="card" method="post">' . csrf_field() . '<input type="hidden" name="step" value="run"><input type="hidden" name="token" value="' . e($token) . '"><h3 style="margin-bottom:4px">Čo importovať?</h3><p class="mut" style="margin-top:0">Export webu „' . e($scan['title']) . '“'. ($scan['drafts'] ? ', z toho ' . $scan['drafts'] . ' konceptov a čakajúcich' : '') . '.</p>'
+            . $chk('articles', $scan['articles'], 'Články', 'Vrátane kategórií, štítkov a titulného obrázka.')
+            . $chk('pages', $scan['pages'], 'Stránky', 'Statické stránky ako O nás alebo Kontakt.')
+            . $chk('media', $scan['media'], 'Médiá', 'Obrázky sa stiahnu z pôvodného webu (musí byť dostupný), prevedú sa na WebP a odkazy v obsahu sa prepíšu. Médiá, ktoré už máte v knižnici, sa preskočia.')
+            . '<p class="mut" style="font-size:13px">Už importovaný obsah sa preskočí. Veľký export môže trvať niekoľko minút, stránku nezatvárajte.</p><button class="btn p">Importovať vybrané →</button> <a class="btn s" href="' . e(url('admin/import')) . '">Zrušiť</a></form>';
+    } else {
+        $o .= '<div class="card"><ol class="mut" style="line-height:1.9;margin-top:0"><li>Vo WordPresse: <b>Nástroje → Exportovať → Všetok obsah</b> a stiahnite súbor <code>.xml</code>.</li><li>Nahrajte ho sem. Uvidíte, koľko článkov, stránok a médií obsahuje, a vyberiete, čo sa importuje.</li><li>Importované články sa uložia ako koncepty, ak boli koncepty aj vo WordPresse.</li></ol>'
+            . '<form method="post" enctype="multipart/form-data">' . csrf_field() . '<input type="hidden" name="step" value="scan"><div class="f"><label for="x">Súbor exportu (WXR / XML)</label><input id="x" type="file" name="wxr" accept=".xml,text/xml" required></div><p class="mut" style="font-size:13px">Limit nahrávania v PHP teraz: ' . e(ini_get('upload_max_filesize')) . '.</p><button class="btn p">Nahrať a skontrolovať →</button></form></div>';
+    }
     admin_layout('Import', 'import', $o);
 }
 

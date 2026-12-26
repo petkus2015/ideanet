@@ -40,7 +40,23 @@ function wp_autop(string $h): string {
     return $h;
 }
 
-function wp_import(string $file, int $authorId, bool $downloadMedia): array {
+/** Prečíta export a spočíta, čo sa dá importovať (bez zápisu do databázy). */
+function wp_scan(string $file): ?array {
+    $prev = libxml_use_internal_errors(true);
+    $xml = simplexml_load_file($file, 'SimpleXMLElement', LIBXML_NONET | LIBXML_COMPACT);
+    libxml_use_internal_errors($prev);
+    if (!$xml || !isset($xml->channel)) return null;
+    $c = ['articles' => 0, 'pages' => 0, 'media' => 0, 'drafts' => 0, 'title' => (string)$xml->channel->title];
+    foreach ($xml->channel->item as $it) {
+        $wp = $it->children('http://wordpress.org/export/1.2/'); $t = (string)$wp->post_type; $stt = (string)$wp->status;
+        if ($t === 'attachment') { if ((string)$wp->attachment_url !== '') $c['media']++; continue; }
+        if (!in_array($t, ['post', 'page'], true) || !in_array($stt, ['publish', 'future', 'draft', 'pending', 'private'], true) || trim((string)$it->title) === '') continue;
+        $c[$t === 'page' ? 'pages' : 'articles']++; if ($stt !== 'publish' && $stt !== 'future') $c['drafts']++;
+    }
+    return $c;
+}
+
+function wp_import(string $file, int $authorId, bool $downloadMedia, array $types = ['articles' => true, 'pages' => true]): array {
     @set_time_limit(0);
     $st = ['articles' => 0, 'pages' => 0, 'media' => 0, 'media_failed' => 0, 'skipped' => 0, 'categories' => 0, 'errors' => []];
     $prev = libxml_use_internal_errors(true);
@@ -70,6 +86,8 @@ function wp_import(string $file, int $authorId, bool $downloadMedia): array {
     $urlMap = []; $idMap = [];
     foreach ($items as $i) {
         if ($i['type'] !== 'attachment' || $i['att'] === '') continue;
+        if (!$downloadMedia) continue;
+        if (val('SELECT COUNT(*) FROM media WHERE original=?', [basename($i['att'])])) { $st['skipped']++; continue; } // médium už je v knižnici
         $stored = null;
         if ($downloadMedia && ($bytes = wp_safe_download($i['att']))) $stored = wp_store_image($bytes, basename(parse_url($i['att'], PHP_URL_PATH) ?: 'obrazok'));
         if (!$stored) { $st['media_failed']++; continue; }
@@ -89,6 +107,7 @@ function wp_import(string $file, int $authorId, bool $downloadMedia): array {
     foreach ($items as $i) {
         if (!in_array($i['type'], ['post', 'page'], true) || !isset($statusMap[$i['status']]) || $i['title'] === '') continue;
         $type = $i['type'] === 'page' ? 'page' : 'article';
+        if (empty($types[$type === 'page' ? 'pages' : 'articles'])) continue;
         $slug = slugify($i['slug'] !== '' ? $i['slug'] : $i['title']);
         if (val('SELECT COUNT(*) FROM posts WHERE slug=? AND title=?', [$slug, $i['title']])) { $st['skipped']++; continue; } // opakovaný import
         $catId = null;

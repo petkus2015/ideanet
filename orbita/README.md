@@ -96,3 +96,6 @@ Administrácia → **Aktualizácie**. Orbita si raz za 12 hodín (pri otvorení 
 - `storage/` a `uploads/` sa nikdy neprepisujú, vaše vlastné pluginy a témy ostávajú. Databáza sa doplní pri ďalšom načítaní.
 - Ručne: v tej istej sekcii nahrajte `orbita-update-X.Y.Z.zip` (len novšia verzia).
 - Vydanie: nahrajte `orbita-update-X.Y.Z.zip` a `update.json` (súbor v `orbita-dist/`) na server aktualizácií.
+
+## Import z WordPressu: výber obsahu (od 1.7.0)
+Po nahratí exportu Orbita ukáže, koľko článkov, stránok a médií súbor obsahuje, a môžete zvoliť, čo sa importuje (články, stránky, médiá). Už importované položky sa preskočia, médiá s rovnakým názvom súboru tiež.
