@@ -212,7 +212,7 @@ function load_plugins(): void {
 // ---- rozšírenia pre pluginy: vlastné trasy a stránky v administrácii ----
 $GLOBALS['orbita_routes'] = []; $GLOBALS['orbita_admin_pages'] = [];
 function add_route(string $path, callable $f): void { $GLOBALS['orbita_routes'][trim($path, '/')] = $f; }
-function add_admin_page(string $slug, string $label, callable $f): void { $GLOBALS['orbita_admin_pages'][$slug] = [$label, $f]; }
+function add_admin_page(string $slug, string $label, callable $f, array $opts = []): void { $GLOBALS['orbita_admin_pages'][$slug] = [$label, $f, $opts]; } // $opts: parent '<slug položky menu>', icon '<názov ikony>'
 
 // ---- cache stránok ----
 function cache_purge(): void { foreach (glob(ORBITA_STORAGE . '/cache/*.html') ?: [] as $f) @unlink($f); run_hook('cache_purge'); }
