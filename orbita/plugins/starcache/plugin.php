@@ -324,7 +324,7 @@ add_admin_page('starcache', 'StarCache', function () {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $do = (string)($_POST['do'] ?? '');
         if ($do === 'purge') flash('Cache vymazaná (' . sc_purge() . ' súborov).');
-        elseif ($do === 'preload') { sc_purge(); flash('Predhriatych stránok: ' . sc_preload() . '.'); }
+        elseif ($do === 'preload') { sc_purge(); flash('Preload hotový, stránok v cache: ' . sc_preload() . '.'); }
         elseif ($do === 'cleanup') { $r = sc_cleanup(); flash('Vyčistené: ' . implode(', ', array_map(fn($k, $v) => "$k $v", array_keys($r), $r)) . '.'); }
         elseif ($do === 'save') {
             $b = fn($k) => empty($_POST[$k]) ? 0 : 1; $cdn = rtrim(trim((string)($_POST['cdn'] ?? '')), '/');
@@ -339,19 +339,19 @@ add_admin_page('starcache', 'StarCache', function () {
     $files = glob(sc_dir() . '/*.html') ?: []; $size = 0; foreach (glob(sc_dir() . '/*') ?: [] as $f) $size += (int)@filesize($f);
     $chk = fn($k, $label, $hint = '') => '<label class="row" style="gap:10px;align-items:flex-start;margin:0 0 10px"><input type="checkbox" name="' . $k . '" value="1"' . (!empty($c[$k]) ? ' checked' : '') . ' style="margin-top:4px"><span><b>' . $label . '</b>' . ($hint ? '<br><span class="mut" style="font-size:13px">' . $hint . '</span>' : '') . '</span></label>';
     $o = '<div class="top"><div><div class="mono">Systém · plugin</div><h1>StarCache</h1><p class="mut">Rýchlejší web zadarmo. Všetky funkcie sú zapnuté bez licencie.</p></div>'
-        . '<form method="post" class="row" style="gap:8px">' . csrf_field() . '<button class="btn" name="do" value="preload">Predhriať cache</button><button class="btn p" name="do" value="purge">Vymazať cache</button></form></div>'
+        . '<form method="post" class="row" style="gap:8px">' . csrf_field() . '<button class="btn" name="do" value="preload">Preload cache</button><button class="btn p" name="do" value="purge">Vymazať cache</button></form></div>'
         . '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:20px"><div class="card"><div class="mono">Stav</div><h3 class="' . (!empty($c['cache']) ? 'ok' : 'mut') . '">' . (!empty($c['cache']) ? '● zapnutá' : 'vypnutá') . '</h3></div><div class="card"><div class="mono">Stránok v cache</div><h3>' . count($files) . '</h3></div><div class="card"><div class="mono">Veľkosť</div><h3>' . ($size > 1048576 ? round($size / 1048576, 1) . ' MB' : round($size / 1024) . ' kB') . '</h3></div></div>'
         . '<form class="card" method="post">' . csrf_field() . '<input type="hidden" name="do" value="save"><h3 style="margin-bottom:14px">Nastavenia</h3>'
         . $chk('cache', 'Statická cache stránok', 'Hotové HTML sa podáva bez dotazov do databázy. Prihlásení používatelia, administrácia a stránky s parametrami (okrem utm_*, gclid, fbclid) sa nikdy nekešujú.')
-        . $chk('gzip', 'Predkomprimované gzip', 'Uloží aj gzip kópiu, odošle sa bez ďalšieho komprimovania. Podporuje aj odpoveď 304 (ETag).')
-        . $chk('minify', 'Minifikácia HTML a inline CSS')
+        . $chk('gzip', 'Gzip kompresia', 'Uloží aj gzip kópiu, odošle sa bez ďalšieho komprimovania. Podporuje aj odpoveď 304 (ETag).')
+        . $chk('minify', 'Minify HTML a inline CSS')
         . $chk('lazy', 'Lazy load obrázkov a iframe', 'Prvý obrázok ostáva načítaný hneď.')
         . $chk('lcp', 'Preload hlavného obrázka (LCP)', 'Prvý obrázok na stránke sa načíta s vysokou prioritou.')
-        . $chk('defer', 'Odložiť JavaScript (defer)', 'Len externé skripty, za ktorými nenasleduje klasický inline skript.')
-        . $chk('delay', 'Oneskoriť JavaScript do prvej interakcie', 'Skripty zo zoznamu nižšie (analytika, reklamy, chat) sa spustia až po pohybe myši, stlačení klávesu, dotyku alebo posunutí.')
-        . '<div class="f"><label for="dl">Zoznam na oneskorenie (jedna časť adresy alebo kódu na riadok)</label><textarea id="dl" name="delay_list" rows="5" spellcheck="false" style="font-family:ui-monospace,monospace;font-size:13px">' . e($c['delay_list']) . '</textarea></div>'
-        . $chk('yt', 'Rýchle YouTube', 'Namiesto prehrávača sa ukáže náhľad, prehrávač sa načíta až po kliknutí (youtube-nocookie).')
-        . $chk('speculation', 'Okamžité načítanie stránok', 'Pri nabehnutí na odkaz sa stránka načíta vopred (Speculation Rules).')
+        . $chk('defer', 'Defer JavaScript', 'Len externé skripty, za ktorými nenasleduje klasický inline skript.')
+        . $chk('delay', 'Delay JavaScript do prvej interakcie', 'Skripty zo zoznamu nižšie (analytika, reklamy, chat) sa spustia až po pohybe myši, stlačení klávesu, dotyku alebo posunutí.')
+        . '<div class="f"><label for="dl">Delay JS zoznam (jedna časť adresy alebo kódu na riadok)</label><textarea id="dl" name="delay_list" rows="5" spellcheck="false" style="font-family:ui-monospace,monospace;font-size:13px">' . e($c['delay_list']) . '</textarea></div>'
+        . $chk('yt', 'YouTube facade', 'Namiesto prehrávača sa ukáže náhľad, prehrávač sa načíta až po kliknutí (youtube-nocookie).')
+        . $chk('speculation', 'Speculation Rules (prefetch/prerender)', 'Pri nabehnutí na odkaz sa stránka načíta vopred (Speculation Rules).')
         . $chk('fonts', 'Lokálne Google Fonts', 'Písma sa stiahnu na váš server a pridá sa font-display: swap. IP adresy návštevníkov sa neposielajú Googlu.')
         . '<div class="f"><label for="cdn">CDN adresa pre /uploads (voliteľné)</label><input id="cdn" name="cdn" value="' . e($c['cdn']) . '" placeholder="https://cdn.example.com"></div>'
         . $chk('browser_cache', 'Pravidlá pre cache prehliadača (Apache/LiteSpeed)', 'Zapíše sa blok do uploads/.htaccess a themes/.htaccess. Pre Nginx použite pravidlá nižšie.')

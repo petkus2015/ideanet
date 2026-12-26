@@ -1,1 +1,1 @@
-{"version":"1.11.1","zip":"https://ideanet.sk/orbita/orbita-update-1.11.1.zip","sha256":"03adfc5394a831bf1cb23c98718f9f0788847941d8a5e9de747637e60366557d","notes":"Tlačidlo aktualizácie svieti červeno (dostupná novšia verzia) alebo zeleno (aktuálna). Kontrola obchádza cache."}
+{"version":"1.11.2","zip":"https://ideanet.sk/orbita/orbita-update-1.11.2.zip","sha256":"4113bca7bd777f2548b3f03caa9d1a435f7b68931d212c2a5c9dfd2978b6ff5b","notes":"Technické pojmy v StarCache sú pomenované štandardne (Preload, Minify, Defer, Delay JS)."}

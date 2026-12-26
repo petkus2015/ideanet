@@ -79,7 +79,7 @@ Pri novej inštalácii sú zapnuté. Pri aktualizácii existujúceho webu ich za
 - okamžité načítanie stránok (Speculation Rules), lokálne Google Fonts (`uploads/starcache/fonts`), CDN adresa pre `/uploads`,
 - pravidlá cache prehliadača do `.htaccess` (Apache/LiteSpeed), pravidlo pre Nginx v administrácii,
 - Core Web Vitals z reálnych návštev (LCP, INP, CLS, FCP, TTFB, 75. percentil, mobil a počítač, bez cookies a IP adries, uchovanie 90 dní),
-- predhriatie cache, čistenie databázy (ručne alebo raz týždenne).
+- preload cache, čistenie databázy (ručne alebo raz týždenne).
 
 **Code Injector** (Systém → Code Injector) – vlastný kód do `<head>`, začiatku `<body>` alebo konca stránky:
 - podmienky: celý web, úvodná stránka, články, stránky, vybrané adresy (`clanok/moj-clanok`, `kategoria/*`),
