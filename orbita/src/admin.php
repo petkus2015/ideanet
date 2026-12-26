@@ -141,6 +141,13 @@ JS;
     admin_layout($lbl, $base, $o);
 }
 
+/** Výber obrázka z knižnice médií (náhľad + tlačidlá). Hodnota = názov súboru v skrytom poli. */
+function media_field(string $name, string $label, string $cur, string $empty): string {
+    $img = $cur !== '' ? '<img src="' . e(url('uploads/' . $cur)) . '" alt="">' : '';
+    return '<div class="f"><label>' . e($label) . '</label><div class="mpf" data-empty="' . e($empty) . '"><input type="hidden" name="' . e($name) . '" value="' . e($cur) . '">'
+        . '<button type="button" class="mpf-pick" aria-label="Vybrať z médií: ' . e($label) . '">' . ($img ?: '<span class="mut">' . e($empty) . '</span>') . '</button>'
+        . '<div class="mpf-a"><button type="button" class="btn s mpf-sel">Vybrať z médií</button><button type="button" class="btn s mpf-clr"' . ($cur === '' ? ' hidden' : '') . '>Odstrániť</button></div></div></div>';
+}
 function seo_card(array $p, string $type, callable $opt): string {
     $faq = json_decode((string)($p['faq'] ?? ''), true) ?: [];
     $host = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
@@ -152,9 +159,8 @@ function seo_card(array $p, string $type, callable $opt): string {
         . '<div class="f"><label for="seod">Meta popis <span class="cc" id="ccd"></span></label><textarea id="seod" name="seo_desc" rows="3" maxlength="400" placeholder="predvolene odpoveď v skratke alebo začiatok textu">' . e($p['seo_desc'] ?? '') . '</textarea></div>'
         . '<div class="f"><label for="seof">Hlavné kľúčové slovo</label><input id="seof" type="text" name="seo_focus" maxlength="120" value="' . e($p['seo_focus'] ?? '') . '"></div>'
         . '<div class="f"><label for="seoc">Kanonická adresa (voliteľné)</label><input id="seoc" type="text" inputmode="url" name="seo_canonical" value="' . e($p['seo_canonical'] ?? '') . '" placeholder="https://…"></div>'
-        . '<div class="f"><label for="seoi">Obrázok pre sociálne siete</label><select id="seoi" name="seo_image">' . $opt('', 'Titulný obrázok', $p['seo_image'] ?? '');
-    foreach (rows('SELECT filename, original FROM media ORDER BY id DESC LIMIT 300') as $m) $o .= $opt($m['filename'], $m['original'], $p['seo_image'] ?? '');
-    $o .= '</select></div><h4 style="margin:14px 0 4px">GEO: časté otázky (FAQ)</h4><p class="mut" style="font-size:12px;margin:0 0 8px">Zobrazia sa pod textom a pridajú sa ako štruktúrované dáta FAQPage, z ktorých čerpajú AI vyhľadávače a odpovede Googlu.</p><div id="faqs">';
+        . media_field('seo_image', 'Obrázok pre sociálne siete', (string)($p['seo_image'] ?? ''), 'Predvolene titulný obrázok');
+    $o .= '<h4 style="margin:14px 0 4px">GEO: časté otázky (FAQ)</h4><p class="mut" style="font-size:12px;margin:0 0 8px">Zobrazia sa pod textom a pridajú sa ako štruktúrované dáta FAQPage, z ktorých čerpajú AI vyhľadávače a odpovede Googlu.</p><div id="faqs">';
     foreach ($faq as $x) $o .= $row($x['q'] ?? '', $x['a'] ?? '');
     $o .= '</div><button type="button" class="btn s" id="faqadd">Pridať otázku +</button><template id="faqt">' . $row('', '') . '</template>'
         . '<span id="serpbase" data-p="' . e($prefix) . '" data-site="' . e(setting('site_name', 'Orbita')) . '" hidden></span></div>';
@@ -243,7 +249,7 @@ function edit_post(string $type, int $id): void {
     if ($type === 'article') $o .= '<div class="f"><label for="excerpt">Odpoveď v skratke</label><textarea id="excerpt" name="excerpt" maxlength="400">' . e($p['excerpt']) . '</textarea></div>';
     $ti = fn($d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
     $tbtn = fn($c, $label, $inner, $v = '') => '<button type="button" data-c="' . $c . '"' . ($v !== '' ? ' data-v="' . $v . '"' : '') . ' title="' . $label . '" aria-label="' . $label . '">' . $inner . '</button>';
-    $mediaJs = []; foreach (rows('SELECT filename, original, alt FROM media ORDER BY id DESC LIMIT 80') as $m) $mediaJs[] = ['u' => url('uploads/' . $m['filename']), 'a' => $m['alt'] ?: $m['original']];
+    $mediaJs = []; foreach (rows('SELECT filename, original, alt FROM media ORDER BY id DESC LIMIT 300') as $m) $mediaJs[] = ['u' => url('uploads/' . $m['filename']), 'a' => $m['alt'] ?: $m['original'], 'f' => $m['filename']];
     $o .= '<label>Text</label><div class="tb" role="toolbar" aria-label="Formátovanie">'
         . $tbtn('undo', 'Späť (Ctrl+Z)', $ti('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>')) . $tbtn('redo', 'Znova (Ctrl+Y)', $ti('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>'))
         . '<i class="sep"></i><select id="fmt" aria-label="Štýl odstavca"><option value="p">Odstavec</option><option value="h2">Nadpis 2</option><option value="h3">Nadpis 3</option><option value="h4">Nadpis 4</option><option value="blockquote">Citát</option><option value="pre">Kód</option></select>'
@@ -255,7 +261,7 @@ function edit_post(string $type, int $id): void {
         . '<i class="sep"></i>' . $tbtn('createLink', 'Vložiť odkaz (Ctrl+K)', $ti('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>')) . $tbtn('unlink', 'Odstrániť odkaz', $ti('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/><path d="M3 3l18 18"/>'))
         . $tbtn('image', 'Vložiť obrázok z médií', $ti('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>')) . $tbtn('table', 'Vložiť tabuľku', $ti('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>')) . $tbtn('insertHorizontalRule', 'Oddeľovač', $ti('<path d="M4 12h16"/>'))
         . '<i class="sep"></i>' . $tbtn('removeFormat', 'Vyčistiť formátovanie', $ti('<path d="M5 5h14M12 5l-3 14M8 19h6M4 4l16 16"/>')) . $tbtn('source', 'Zdrojový kód HTML', '<span style="font:600 12px monospace">&lt;/&gt;</span>') . '</div>'
-        . '<dialog id="mpick"><div class="mp-h"><b>Vložiť obrázok</b><button type="button" class="btn s" id="mpx">Zavrieť</button></div><div class="mp-g" id="mpg"></div><p class="mut" id="mpe" hidden>V médiách zatiaľ nie sú obrázky. Nahrajte ich v sekcii Médiá.</p></dialog>'
+        . '<dialog id="mpick"><div class="mp-h"><b>Vybrať obrázok z médií</b><button type="button" class="btn s" id="mpx">Zavrieť</button></div><div class="mp-g" id="mpg"></div><p class="mut" id="mpe" hidden>V médiách zatiaľ nie sú obrázky. Nahrajte ich v sekcii Médiá.</p></dialog>'
         . '<script type="application/json" id="mdata">' . json_encode($mediaJs, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>'
         . '<textarea id="src" class="ed" hidden spellcheck="false" aria-label="Zdrojový kód HTML" style="font:14px/1.6 monospace;width:100%"></textarea>'
         . '<div class="ed" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text">' . $p['body'] . '</div></div>'
@@ -270,9 +276,7 @@ function edit_post(string $type, int $id): void {
         $sa = $p['show_answer'] ?? null;
         $o .= '</select></div><div class="f"><label for="sa">Odpoveď v skratke na webe</label><select id="sa" name="show_answer">' . $opt('', 'Podľa nastavení webu (' . (setting('answer_default', '1') !== '0' ? 'zobraziť' : 'skryť') . ')', $sa === null ? '' : (string)$sa) . $opt('1', 'Zobraziť', $sa === null ? '' : (string)$sa) . $opt('0', 'Skryť', $sa === null ? '' : (string)$sa) . '</select></div><div class="f"><label for="tags">Štítky (čiarkou)</label><input id="tags" type="text" name="tags" value="' . e($tags) . '"></div>';
     }
-    $o .= '<div class="f"><label for="cover">Titulný obrázok</label><select id="cover" name="cover">' . $opt('', '—', $p['cover']);
-    foreach (rows('SELECT filename, original FROM media ORDER BY id DESC LIMIT 300') as $m) $o .= $opt($m['filename'], $m['original'], $p['cover']);
-    $o .= '</select></div></div>';
+    $o .= media_field('cover', 'Titulný obrázok', (string)($p['cover'] ?? ''), 'Nie je vybraný') . '</div>';
     $o .= seo_card($p, $type, $opt);
     if ($type === 'article') {
         $o .= '<div class="card"><div class="row" style="justify-content:space-between"><span class="mono">SEO a AEO skóre</span><span class="big" style="font-size:30px">' . $score . '</span></div><div class="bar"><i style="width:' . $score . '%"></i></div><p style="font-size:13px">';
@@ -296,9 +300,13 @@ function align(v){ed.focus();var sel=getSelection();if(!sel.rangeCount)return;va
  bl.forEach(function(n){n.style.textAlign=v==='left'?'':v});dirty=true}
 function link(){ed.focus();var v=prompt('Adresa odkazu (https://…)');if(!v)return;if(!/^(https?:|mailto:|\/|#)/i.test(v))v='https://'+v;document.execCommand('createLink',false,v);dirty=true}
 var dlg=document.getElementById('mpick'),mg=document.getElementById('mpg'),media=JSON.parse(document.getElementById('mdata').textContent),saved=null;
-function picker(){var s=getSelection();saved=s.rangeCount?s.getRangeAt(0).cloneRange():null;mg.innerHTML='';document.getElementById('mpe').hidden=media.length>0;
+function openPicker(cb){mg.innerHTML='';document.getElementById('mpe').hidden=media.length>0;
  media.forEach(function(m){var bt=document.createElement('button');bt.type='button';bt.className='mp-i';bt.title=m.a;var im=document.createElement('img');im.src=m.u;im.alt=m.a;im.loading='lazy';bt.appendChild(im);
-  bt.onclick=function(){dlg.close();ed.focus();if(saved){var s=getSelection();s.removeAllRanges();s.addRange(saved)}ins('<img src="'+esc(m.u)+'" alt="'+esc(m.a)+'">')};mg.appendChild(bt)});dlg.showModal()}
+  bt.onclick=function(){dlg.close();cb(m)};mg.appendChild(bt)});dlg.showModal()}
+function picker(){var s=getSelection();saved=s.rangeCount?s.getRangeAt(0).cloneRange():null;openPicker(function(m){ed.focus();if(saved){var s=getSelection();s.removeAllRanges();s.addRange(saved)}ins('<img src="'+esc(m.u)+'" alt="'+esc(m.a)+'">')})}
+document.querySelectorAll('.mpf').forEach(function(w){var inp=w.querySelector('input'),pk=w.querySelector('.mpf-pick'),cl=w.querySelector('.mpf-clr');
+ function set(m){inp.value=m?m.f:'';pk.innerHTML=m?'':'<span class="mut"></span>';if(m){var im=document.createElement('img');im.src=m.u;im.alt='';pk.appendChild(im)}else pk.firstChild.textContent=w.dataset.empty;cl.hidden=!m;dirty=true}
+ function open(){openPicker(set)}pk.addEventListener('click',open);w.querySelector('.mpf-sel').addEventListener('click',open);cl.addEventListener('click',function(){set(null)})});
 document.getElementById('mpx').onclick=function(){dlg.close()};
 function table(){var h='<table><thead><tr><th>Stĺpec 1</th><th>Stĺpec 2</th><th>Stĺpec 3</th></tr></thead><tbody>';for(var i=0;i<2;i++)h+='<tr><td><br></td><td><br></td><td><br></td></tr>';ins(h+'</tbody></table><p><br></p>')}
 function toggleSrc(){if(!srcOn){src.value=ed.innerHTML;ed.hidden=true;src.hidden=false;srcOn=true}else{ed.innerHTML=src.value;src.hidden=true;ed.hidden=false;srcOn=false}
