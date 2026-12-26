@@ -311,6 +311,13 @@ function sc_htaccess(bool $on): void {
     }
 }
 
+function sc_status(): array {
+    $files = glob(sc_dir() . '/*.html') ?: []; $size = 0; foreach (glob(sc_dir() . '/*') ?: [] as $f) $size += (int)@filesize($f);
+    return ['on' => !empty(sc_cfg()['cache']), 'pages' => count($files), 'size' => $size, 'size_h' => $size > 1048576 ? round($size / 1048576, 1) . ' MB' : round($size / 1024) . ' kB'];
+}
+/** Bezpečný návrat po akcii: len cesta na tomto webe. */
+function sc_back(): string { $b = (string)($_POST['back'] ?? ''); return ($b !== '' && $b[0] === '/' && !str_starts_with($b, '//') && !str_contains($b, "\n")) ? 'http-local:' . $b : 'admin/starcache'; }
+
 // ---------------------------------------------------------------- administrácia
 add_admin_page('starcache', 'StarCache', function () {
     $c = sc_cfg();
@@ -326,7 +333,8 @@ add_admin_page('starcache', 'StarCache', function () {
             foreach (['cache', 'gzip', 'minify', 'lazy', 'lcp', 'defer', 'delay', 'yt', 'speculation', 'fonts', 'vitals', 'browser_cache', 'weekly_cleanup'] as $k) $new[$k] = $b($k);
             sc_set($new); sc_htaccess((bool)$new['browser_cache']); sc_purge(); cache_purge(); flash('Nastavenia uložené, cache vymazaná.');
         }
-        redirect('admin/starcache');
+        $bk = sc_back(); if (str_starts_with($bk, 'http-local:')) { header('Location: ' . substr($bk, 11)); exit; }
+        redirect($bk);
     }
     $files = glob(sc_dir() . '/*.html') ?: []; $size = 0; foreach (glob(sc_dir() . '/*') ?: [] as $f) $size += (int)@filesize($f);
     $chk = fn($k, $label, $hint = '') => '<label class="row" style="gap:10px;align-items:flex-start;margin:0 0 10px"><input type="checkbox" name="' . $k . '" value="1"' . (!empty($c[$k]) ? ' checked' : '') . ' style="margin-top:4px"><span><b>' . $label . '</b>' . ($hint ? '<br><span class="mut" style="font-size:13px">' . $hint . '</span>' : '') . '</span></label>';
@@ -354,4 +362,13 @@ add_admin_page('starcache', 'StarCache', function () {
         . '<div class="card" style="margin-top:20px"><h3 style="margin-bottom:8px">Pravidlá pre Nginx</h3><pre class="mono" style="white-space:pre-wrap;font-size:12px;margin:0">location ~* \.(webp|jpe?g|png|gif|svg|css|js|woff2)$ { expires 30d; add_header Cache-Control "public"; }</pre></div>'
         . '<h2 style="margin:28px 0 0;font:300 24px Outfit,sans-serif">Rýchlosť webu (Core Web Vitals)</h2><p class="mut">Skutočné návštevy za posledných 28 dní. Hranice Googlu: LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1.</p>' . sc_vitals_html();
     admin_layout('StarCache', 'starcache', $o);
+});
+
+// horná lišta administrácie: stav cache a rýchle vymazanie
+add_hook('admin_topbar', function () {
+    if (!can('system')) return '';
+    $st = sc_status();
+    return '<span class="chip ' . ($st['on'] ? 'on' : '') . '" title="Stav StarCache"><i></i>Cache ' . ($st['on'] ? 'zapnutá' : 'vypnutá') . ' · ' . $st['pages'] . ' str. · ' . e($st['size_h']) . '</span>'
+        . '<a class="btn s" href="' . e(url('admin/starcache')) . '">Nastavenia</a>'
+        . '<form method="post" action="' . e(url('admin/starcache')) . '">' . csrf_field() . '<input type="hidden" name="do" value="purge"><input type="hidden" name="back" value="' . e((string)($_SERVER['REQUEST_URI'] ?? '')) . '"><button class="btn s p" title="Vymazať celú cache stránok">Vymazať cache</button></form>';
 });

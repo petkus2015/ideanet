@@ -56,6 +56,19 @@ function admin_login(bool $post): void {
         . '<form method="post">' . csrf_field() . '<div class="f"><label for="email">E-mail</label><input id="email" type="email" name="email" required autofocus autocomplete="username"></div><div class="f"><label for="pw">Heslo</label><input id="pw" type="password" name="password" required autocomplete="current-password"></div><div class="f"><label for="code">Overovací kód (ak máte zapnutý)</label><input id="code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><button class="btn p">Prihlásiť sa →</button></form></main></body></html>';
 }
 
+function dashboard_cache_card(): string {
+    if (!can('system')) return '';
+    if (function_exists('sc_status')) {
+        $st = sc_status(); $c = sc_cfg(); $feat = count(array_filter(array_intersect_key($c, array_flip(['gzip', 'minify', 'lazy', 'lcp', 'defer', 'delay', 'yt', 'speculation', 'fonts', 'vitals']))));
+        return '<div class="card" style="margin:16px 0;display:flex;gap:28px;align-items:center;flex-wrap:wrap"><div style="min-width:170px"><div class="mono">StarCache</div><h3 class="' . ($st['on'] ? 'ok' : 'mut') . '" style="margin:4px 0 0">' . ($st['on'] ? '● Cache zapnutá' : 'Cache vypnutá') . '</h3></div>'
+            . '<div><div class="mono">Stránok v cache</div><div style="font-size:22px">' . $st['pages'] . '</div></div><div><div class="mono">Veľkosť</div><div style="font-size:22px">' . e($st['size_h']) . '</div></div><div><div class="mono">Optimalizácie</div><div style="font-size:22px">' . $feat . ' z 10</div></div>'
+            . '<form method="post" action="' . e(url('admin/starcache')) . '" class="row" style="gap:8px;margin-left:auto">' . csrf_field() . '<input type="hidden" name="back" value="' . e(url('admin')) . '"><button class="btn" name="do" value="preload">Predhriať</button><button class="btn p" name="do" value="purge">Vymazať cache</button><a class="btn s" href="' . e(url('admin/starcache')) . '">Nastavenia</a></form></div>';
+    }
+    if (isset(plugins_available()['starcache']))
+        return '<div class="card" style="margin:16px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div><div class="mono">StarCache</div><h3 class="wr" style="margin:4px 0 0">Plugin je nainštalovaný, ale vypnutý</h3><p class="mut" style="margin:4px 0 0;font-size:14px">Zapnite ho a web bude rýchlejší.</p></div><form method="post" action="' . e(url('admin/plugins')) . '" style="margin-left:auto">' . csrf_field() . '<input type="hidden" name="slug" value="starcache"><button class="btn p" name="on" value="1">Zapnúť StarCache</button></form></div>';
+    return '';
+}
+
 function admin_dashboard(): void {
     $n = fn(string $w) => (int)val("SELECT COUNT(*) FROM posts WHERE $w");
     $h = (int)date('G'); $greet = $h < 11 ? 'Dobré ráno' : ($h < 18 ? 'Dobrý deň' : 'Dobrý večer');
@@ -64,12 +77,13 @@ function admin_dashboard(): void {
     $cards = [['Články', $n("type='article'"), 'publikovaných ' . $n("type='article' AND status='published'")], ['Stránky', $n("type='page'"), ''], ['Médiá', (int)val('SELECT COUNT(*) FROM media'), ''], ['Používatelia', (int)val('SELECT COUNT(*) FROM users'), '']];
     $o = '<div class="top"><div><div class="mono">Riadiace centrum · ' . e(setting('site_name')) . '</div><h1 style="margin-top:12px">' . $greet . ', ' . e(explode(' ', user()['name'])[0]) . '.</h1><p class="mut">' . ($review ? "$review čl. čaká na schválenie." : 'Nič nečaká na schválenie.') . '</p></div><a class="btn p" href="' . e(url('admin/articles/new')) . '">Nový článok +</a></div><div class="grid g4" style="margin-bottom:16px">';
     foreach ($cards as $c) $o .= '<div class="card"><div class="mono">' . e($c[0]) . '</div><div class="big">' . $c[1] . '</div><div class="mut" style="font-size:13px">' . e($c[2]) . '</div></div>';
-    $o .= '</div><div class="grid g2"><div class="card"><h3 style="margin-bottom:10px">Nedávne články</h3><table>';
+    $o .= '</div>' . dashboard_cache_card() . '<div class="grid g2"><div class="card"><h3 style="margin-bottom:10px">Nedávne články</h3><table>';
     foreach ($recent as $r) $o .= '<tr><td><a href="' . e(url('admin/articles/' . $r['id'])) . '">' . e($r['title']) . '</a><div class="mut" style="font-size:12px">' . e($r['updated_at']) . '</div></td><td style="text-align:right">' . status_tag($r['status']) . '</td></tr>';
     $o .= $recent ? '' : '<tr><td class="mut">Zatiaľ žiadne články. Napíšte prvý alebo importujte z WordPressu.</td></tr>';
+    $cacheOn = function_exists('sc_status') ? sc_status()['on'] : setting('cache') === '1';
     $dbsize = '';
     if (config()['db']['driver'] === 'sqlite' && is_file(config()['db']['path'])) $dbsize = ' · ' . round(filesize(config()['db']['path']) / 1048576, 1) . ' MB';
-    $o .= '</table></div><div class="card"><h3 style="margin-bottom:10px">Systém</h3><p>PHP ' . PHP_VERSION . '<br>Databáza: ' . e(config()['db']['driver']) . $dbsize . '<br>Cache stránok: <span class="' . (setting('cache') === '1' ? 'ok' : 'wr') . '">' . (setting('cache') === '1' ? 'zapnutá' : 'vypnutá') . '</span><br>Orbita ' . ORBITA_VERSION . '</p>';
+    $o .= '</table></div><div class="card"><h3 style="margin-bottom:10px">Systém</h3><p>PHP ' . PHP_VERSION . '<br>Databáza: ' . e(config()['db']['driver']) . $dbsize . '<br>Cache stránok: <span class="' . ($cacheOn ? 'ok' : 'wr') . '">' . ($cacheOn ? 'zapnutá' : 'vypnutá') . '</span><br>Orbita ' . ORBITA_VERSION . '</p>';
     if (can('system')) $o .= '<a class="btn" href="' . e(url('admin/import')) . '">Import z WordPressu</a>';
     admin_layout('Prehľad', 'overview', $o . '</div></div>');
 }
@@ -238,6 +252,7 @@ function admin_plugins(bool $post): void {
     foreach (plugins_available() as $s => $m) {
         $on = !empty($en[$s]); $core = in_array($s, PKG_CORE['plugin'], true);
         $o .= '<div class="card"><div class="row" style="justify-content:space-between"><h3>' . e($m['name']) . '</h3><span class="mono">' . e($m['version']) . '</span></div><p class="mut" style="font-size:14px">' . e($m['description']) . '</p><p>' . implode(' ', array_map(fn($t) => '<span class="tag">' . e($t) . '</span>', (array)$m['permissions'])) . '</p><form method="post" class="row" style="gap:8px">' . csrf_field() . '<input type="hidden" name="slug" value="' . e($s) . '"><button class="btn s ' . ($on ? '' : 'p') . '" name="on" value="' . ($on ? '' : '1') . '">' . ($on ? 'Vypnúť' : 'Zapnúť') . '</button> <span class="' . ($on ? 'ok' : 'mut') . '">' . ($on ? '● zapnuté' : 'vypnuté') . '</span>'
+            . ($on && !empty($m['admin']) ? '<a class="btn s" href="' . e(url('admin/' . $m['admin'])) . '">Nastavenia</a>' : '')
             . ($core ? '<span class="mut" style="margin-left:auto;font-size:12px">súčasť systému</span>' : '<button class="btn s d" name="do" value="delete" style="margin-left:auto" onclick="return confirm(\'Odstrániť plugin „' . e($m['name']) . '“ aj so súbormi?\')">Odstrániť</button>') . '</form></div>';
     }
     admin_layout('Pluginy', 'plugins', $o . '</div>');
