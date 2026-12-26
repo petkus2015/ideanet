@@ -102,3 +102,6 @@ Po nahratí exportu Orbita ukáže, koľko článkov, stránok a médií súbor 
 
 ## Indexovanie vyhľadávačmi (od 1.8.0)
 Nastavenia → **Indexovanie vyhľadávačmi**: „Indexovať web“ alebo „Neindexovať web“ (meta robots, hlavička `X-Robots-Tag`, `robots.txt` s `Disallow: /`, prázdna sitemap). V editore každého článku a stránky je navyše voľba **Neindexovať túto stránku** (vylúči ju aj zo sitemap). Pri aktualizácii sa databáza doplní sama.
+
+## Dvojfázové overenie cez QR kód (od 1.9.0)
+Môj účet → Dvojfázové overenie: naskenujte QR kód v overovacej aplikácii (Google Authenticator, Aegis, Microsoft Authenticator, 1Password…) a potvrďte šesťmiestnym kódom. Kľúč sa dá zadať aj ručne. QR kód sa vytvára priamo v prehliadači (knižnica `src/qrcode.js`, MIT), žiadne dáta sa neposielajú tretím stranám.
