@@ -47,13 +47,13 @@ function admin_layout(string $title, string $active, string $content): void {
 function front_layout(string $title, string $content, string $desc = '', string $extraHead = ''): void {
     header('Content-Type: text/html; charset=utf-8');
     $site = setting('site_name', 'Orbita'); $tagline = setting('tagline', ''); $theme = active_theme();
-    $head = run_hook('head') . $extraHead; $css = css(); $pageTitle = $title === $site ? $site : "$title – $site";
+    $head = run_hook('head') . $extraHead; $bodyStart = run_hook('body_start'); $bodyEnd = run_hook('body_end'); $css = css(); $pageTitle = $title === $site ? $site : "$title – $site";
     $themeCss = is_file(ORBITA_ROOT . "/themes/$theme/style.css") ? '<link rel="stylesheet" href="' . e(url("themes/$theme/style.css")) . '?v=' . filemtime(ORBITA_ROOT . "/themes/$theme/style.css") . '">' : '';
     if (is_file($l = ORBITA_ROOT . "/themes/$theme/layout.php")) { // vlastná štruktúra stránky z témy: dostane $title $pageTitle $content $desc $head $css $themeCss $site $tagline
-        (function () use ($l, $title, $pageTitle, $content, $desc, $head, $css, $themeCss, $site, $tagline) { include $l; })();
+        (function () use ($l, $title, $pageTitle, $content, $desc, $head, $css, $themeCss, $site, $tagline, $bodyStart, $bodyEnd) { include $l; })();
         return;
     }
-    echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . e($pageTitle) . '</title>' . ($desc !== '' ? '<meta name="description" content="' . e($desc) . '">' : '') . $head . '<style>' . $css . '</style>' . $themeCss . '</head><body><header class="pub" style="padding-bottom:0"><a href="' . e(url('')) . '" class="mono" style="font-size:14px;color:var(--fg)">' . e($site) . '</a></header>' . $content . '<footer class="pub mut" style="font-size:13px">' . e($tagline) . ' · <a href="' . e(url('admin')) . '">Správa</a></footer></body></html>';
+    echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . e($pageTitle) . '</title>' . ($desc !== '' ? '<meta name="description" content="' . e($desc) . '">' : '') . $head . '<style>' . $css . '</style>' . $themeCss . '</head><body>' . $bodyStart . '<header class="pub" style="padding-bottom:0"><a href="' . e(url('')) . '" class="mono" style="font-size:14px;color:var(--fg)">' . e($site) . '</a></header>' . $content . '<footer class="pub mut" style="font-size:13px">' . e($tagline) . ' · <a href="' . e(url('admin')) . '">Správa</a></footer>' . $bodyEnd . '</body></html>';
 }
 
 function status_tag(string $s): string { $l = ['published' => 'Publikované', 'review' => 'Na schválenie', 'draft' => 'Koncept']; return '<span class="tag ' . e($s) . '">' . e($l[$s] ?? $s) . '</span>'; }

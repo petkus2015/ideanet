@@ -68,3 +68,23 @@ Administrácia → **Pluginy** / **Témy** → „Nainštalovať“ → nahrať 
 - Archív sa overí pred inštaláciou: bezpečné cesty (bez `..`), povolené len webové typy súborov, kontrola syntaxe PHP, limity veľkosti.
   Plugin aj téma s PHP sú kód, ktorý beží s plnými právami aplikácie, inštalujte len dôveryhodné balíky.
 - Bez rozšírenia zip na serveri nahrajte súbory ručne do `plugins/<názov>/` alebo `themes/<názov>/`.
+
+## Vstavané pluginy StarCache a Code Injector (od 1.4.0)
+Pri novej inštalácii sú zapnuté. Pri aktualizácii existujúceho webu ich zapnite v Administrácia → Pluginy.
+
+**StarCache** (Systém → StarCache) – rýchlejší web zadarmo:
+- statická cache verejných stránok (`storage/starcache`), gzip kópia, ETag a odpoveď 304; prihlásení a stránky s parametrami (okrem `utm_*`, `gclid`, `fbclid`) sa nekešujú, cache sa maže pri každej zmene obsahu,
+- minifikácia HTML a inline CSS, lazy load obrázkov a iframe, preload prvého obrázka (LCP), `defer` pre bezpečné externé skripty,
+- oneskorenie analytiky, reklám a chatu do prvej interakcie (zoznam sa dá upraviť), rýchle YouTube (náhľad, prehrávač až po kliknutí),
+- okamžité načítanie stránok (Speculation Rules), lokálne Google Fonts (`uploads/starcache/fonts`), CDN adresa pre `/uploads`,
+- pravidlá cache prehliadača do `.htaccess` (Apache/LiteSpeed), pravidlo pre Nginx v administrácii,
+- Core Web Vitals z reálnych návštev (LCP, INP, CLS, FCP, TTFB, 75. percentil, mobil a počítač, bez cookies a IP adries, uchovanie 90 dní),
+- predhriatie cache, čistenie databázy (ručne alebo raz týždenne).
+
+**Code Injector** (Systém → Code Injector) – vlastný kód do `<head>`, začiatku `<body>` alebo konca stránky:
+- podmienky: celý web, úvodná stránka, články, stránky, vybrané adresy (`clanok/moj-clanok`, `kategoria/*`),
+- šablóny Google Analytics 4, Tag Manager, Meta Pixel, CSS a vlastný skript,
+- externé domény zo `src` sa automaticky povolia v CSP; zoznam sa dá upraviť ručne (platí len pre verejný web),
+- PHP kód sa odmieta, spravuje ho len správca. Prihlásenému používateľovi sa kód nevkladá (voliteľné).
+
+Pre témy s vlastným `layout.php` pribudli premenné `$bodyStart` a `$bodyEnd` (vypíšte ich hneď po `<body>` a pred `</body>`).

@@ -3,7 +3,7 @@ declare(strict_types=1);
 // Inštalácia pluginov a tém zo ZIP súboru. Archív sa najprv rozbalí do dočasného priečinka a overí, až potom nahradí cieľ.
 
 const PKG_EXT = ['php', 'json', 'css', 'js', 'md', 'txt', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'svg', 'ico', 'woff', 'woff2', 'html'];
-const PKG_CORE = ['plugin' => ['seo', 'mcp'], 'theme' => ['default', 'light']]; // dodávané súčasti: nemožno zmazať
+const PKG_CORE = ['plugin' => ['seo', 'mcp', 'starcache', 'code-injector'], 'theme' => ['default', 'light']]; // dodávané súčasti: nemožno zmazať
 
 function pkg_dir(string $kind): string { return ORBITA_ROOT . ($kind === 'theme' ? '/themes' : '/plugins'); }
 function pkg_rmdir(string $d): void {

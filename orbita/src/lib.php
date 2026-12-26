@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Orbita CMS – jadro: konfigurácia, DB, relácia, bezpečnosť, pomocné funkcie.
-const ORBITA_VERSION = '1.3.0';
+const ORBITA_VERSION = '1.4.0';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', getenv('ORBITA_STORAGE') ?: ORBITA_ROOT . '/storage');
 
@@ -70,11 +70,22 @@ function start_session(): void {
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS']), 'path' => base_path() . '/']);
     session_start();
 }
+function csp_hosts(): array { if (!installed()) return []; // povolené externé domény pre verejný web (nastavuje plugin Code Injector)
+    $out = [];
+    foreach (preg_split('/\s+/', trim(setting('csp_hosts', ''))) ?: [] as $h) {
+        if (preg_match('~^(https://)?((\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,})(:\d{1,5})?$~i', $h, $m)) $out[] = 'https://' . strtolower($m[2]) . ($m[5] ?? '');
+    }
+    return array_values(array_unique($out));
+}
 function security_headers(): void {
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: strict-origin-when-cross-origin');
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'");
+    $path = (string)($GLOBALS['orbita_path'] ?? '');
+    $front = !($path === 'admin' || str_starts_with($path, 'admin/') || str_starts_with($path, 'mcp-oauth'));
+    $x = $front ? ' ' . implode(' ', csp_hosts()) : '';
+    $frames = $front ? "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com$x; " : '';
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'$x; font-src 'self' data:$x; script-src 'self' 'unsafe-inline'" . ($front ? " 'inline-speculation-rules'" : '') . "$x; connect-src 'self'$x; {$frames}frame-ancestors 'none'; form-action 'self'");
 }
 function csrf(): string { return $_SESSION['csrf'] ??= bin2hex(random_bytes(24)); }
 function csrf_field(): string { return '<input type="hidden" name="_t" value="' . e(csrf()) . '">'; }
@@ -204,7 +215,7 @@ function add_route(string $path, callable $f): void { $GLOBALS['orbita_routes'][
 function add_admin_page(string $slug, string $label, callable $f): void { $GLOBALS['orbita_admin_pages'][$slug] = [$label, $f]; }
 
 // ---- cache stránok ----
-function cache_purge(): void { foreach (glob(ORBITA_STORAGE . '/cache/*.html') ?: [] as $f) @unlink($f); }
+function cache_purge(): void { foreach (glob(ORBITA_STORAGE . '/cache/*.html') ?: [] as $f) @unlink($f); run_hook('cache_purge'); }
 
 // ---- obrázky: JPG/JPEG/PNG sa pred uložením vždy prevedú na WebP ----
 const IMG_MAX_SIDE = 2560;   // dlhšia strana sa zmenší na tento rozmer
