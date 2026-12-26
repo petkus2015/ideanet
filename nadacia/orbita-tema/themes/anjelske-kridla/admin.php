@@ -2,7 +2,8 @@
 declare(strict_types=1);
 // Téma Anjelské krídla – skladanie úvodnej stránky z blokov (panel ako v stavačoch stránok).
 
-add_admin_page('vzhlad', 'Úvodná stránka', 'ak_admin_page', ['group' => 'content', 'after' => 'pages', 'icon' => 'home']);
+add_admin_page('vzhlad', 'Úvodná stránka', 'ak_admin_page', ['parent' => 'pages', 'icon' => 'home']);
+add_admin_page('vzhlad-nastavenia', 'Nastavenia témy', 'ak_admin_nastavenia', ['parent' => 'themes', 'icon' => 'settings']);
 
 /** Nastavenia témy platné pre celý web. */
 function ak_options_def(): array {
@@ -91,17 +92,12 @@ function ak_admin_post(array $blocks, array $types): void {
         }
     }
     if ($akcia === 'obnovit') { set_theme_setting('blocks', ''); cache_purge(); flash('Obnovené pôvodné bloky témy.'); redirect('admin/vzhlad'); }
-    if ($akcia === 'nastavenia') {
-        foreach (ak_options_def() as $k => $f)
-            set_theme_setting('opt_' . $k, $f['typ'] === 'prepinac' ? (empty($_POST['o'][$k]) ? '' : '1') : trim((string)($_POST['o'][$k] ?? '')));
-        cache_purge(); flash('Nastavenia témy uložené.'); redirect('admin/vzhlad');
-    }
     redirect('admin/vzhlad');
 }
 
 /** Zoznam blokov s presúvaním, duplikovaním a skrývaním. */
 function ak_admin_list(array $blocks, array $types): string {
-    $o = '<div class="top"><div><div class="mono">Téma · ' . e(function_exists('themes_available') ? (themes_available()[ak_slug()]['name'] ?? 'Anjelské krídla') : 'Anjelské krídla') . '</div><h1>Úvodná stránka a vzhľad webu</h1>'
+    $o = '<div class="top"><div><div class="mono">Téma · ' . e(function_exists('themes_available') ? (themes_available()[ak_slug()]['name'] ?? 'Anjelské krídla') : 'Anjelské krídla') . '</div><h1>Úvodná stránka</h1>'
         . '<p class="mut" style="margin:6px 0 0;max-width:72ch">Úvodnú stránku neskladá redakčný systém, ale téma — preto nie je medzi Stránkami a upravuje sa tu. Chytením za bodky bloky presuniete, ikonami upravíte, zduplikujete, skryjete alebo zmažete. Text písaný v Stránkach sem vložíte blokom <b>Obsah zo Stránok</b>.</p></div>'
         . '<a class="btn" href="' . e(url('')) . '" target="_blank" rel="noopener">Zobraziť web ↗</a></div><div class="ak-wrap">';
 
@@ -131,15 +127,35 @@ function ak_admin_list(array $blocks, array $types): string {
             . '<button><span class="ak-ico">' . ak_icon($t['ikona'] ?? 'dokument') . '</span><span><b>' . e($t['nazov']) . '</b><span>' . e($t['popis']) . '</span></span></button></form>';
     $o .= '</div></div>';
 
-    $o .= '<form method="post" class="card"><h3 style="margin-bottom:14px">Nastavenia témy</h3>' . csrf_field()
-        . '<input type="hidden" name="akcia" value="nastavenia"><div class="ak-styl">';
+    $o .= '<p class="mut" style="margin-top:22px">Logo, menu a pätička sa nastavujú v <a href="' . e(url('admin/vzhlad-nastavenia')) . '">Témy → Nastavenia témy</a>.</p></div>';
+    return $o;
+}
+
+/** Nastavenia témy (logo, menu, pätička) — podmenu pod položkou Témy. */
+function ak_admin_nastavenia(): void {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        check_csrf();
+        if ((string)($_POST['akcia'] ?? '') === 'obnovit') { set_theme_setting('blocks', ''); cache_purge(); flash('Obnovené pôvodné bloky témy.'); redirect('admin/vzhlad'); }
+        foreach (ak_options_def() as $k => $f)
+            set_theme_setting('opt_' . $k, $f['typ'] === 'prepinac' ? (empty($_POST['o'][$k]) ? '' : '1') : trim((string)($_POST['o'][$k] ?? '')));
+        cache_purge(); flash('Nastavenia témy uložené.'); redirect('admin/vzhlad-nastavenia');
+    }
+
+    $o = '<div class="top"><div><div class="mono">Téma · ' . e(function_exists('themes_available') ? (themes_available()[ak_slug()]['name'] ?? 'Anjelské krídla') : 'Anjelské krídla') . '</div><h1>Nastavenia témy</h1>'
+        . '<p class="mut" style="margin:6px 0 0;max-width:72ch">Platí pre celý web: logo v hlavičke, položky menu, tlačidlo v menu a pätička. Obsah úvodnej stránky sa skladá v <a href="' . e(url('admin/vzhlad')) . '">Stránky → Úvodná stránka</a>.</p></div>'
+        . '<a class="btn" href="' . e(url('')) . '" target="_blank" rel="noopener">Zobraziť web ↗</a></div><div class="ak-wrap">';
+
+    $o .= '<form method="post" class="card"><h3 style="margin-bottom:14px">Hlavička, menu a pätička</h3>' . csrf_field() . '<div class="ak-styl">';
     foreach (ak_options_def() as $k => $f) $o .= '<div>' . ak_field($k, $f, ak_opt($k), 'o') . '</div>';
     $o .= '</div><button class="btn p">Uložiť nastavenia</button></form>';
 
     $o .= '<form method="post" class="card">' . csrf_field() . '<input type="hidden" name="akcia" value="obnovit">'
         . '<h3 style="margin-bottom:6px">Pôvodné bloky</h3><p class="mut" style="margin:0 0 14px">Vráti úvodnú stránku do podoby, v akej téma prišla. Vaše úpravy blokov sa stratia.</p>'
         . '<button class="btn d" onclick="return confirm(\'Naozaj obnoviť pôvodné bloky? Vaše úpravy sa stratia.\')">Obnoviť pôvodné bloky</button></form></div>';
-    return $o;
+
+    admin_layout('Nastavenia témy', 'vzhlad-nastavenia',
+        '<link rel="stylesheet" href="' . e(theme_url('assets/css/admin.css')) . '">' . $o
+        . '<script src="' . e(theme_url('assets/js/admin.js')) . '" defer></script>' . ak_media_datalist());
 }
 
 /** Úprava jedného bloku – záložky Obsah a Štýl. */

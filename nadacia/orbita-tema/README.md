@@ -8,7 +8,7 @@ presúvajú myšou, duplikujú, skrývajú aj mažú — podobne ako v stavačoc
 orbita-tema/
 ├── themes/anjelske-kridla/          téma (vzhľad webu)
 ├── plugins/anjelske-kridla-bloky/   plugin (stránka „Vzhľad webu" v administrácii)
-├── anjelske-kridla-tema-1.3.1.zip   téma na nahratie cez Administrácia → Témy
+├── anjelske-kridla-tema-1.4.0.zip   téma na nahratie cez Administrácia → Témy
 └── anjelske-kridla-bloky-1.3.0.zip  plugin na nahratie cez Administrácia → Pluginy
 ```
 
@@ -16,11 +16,13 @@ orbita-tema/
 
 ## 1. Inštalácia (bez FTP, všetko z administrácie)
 
-1. **Administrácia → Témy → Nahrať** a vyberte `anjelske-kridla-tema-1.3.1.zip`,
+1. **Administrácia → Témy → Nahrať** a vyberte `anjelske-kridla-tema-1.4.0.zip`,
    potom pri téme kliknite **Aktivovať**.
 2. **Administrácia → Pluginy → Nahrať** a vyberte `anjelske-kridla-bloky-1.3.0.zip`,
    potom plugin **Zapnite**.
-3. V ľavom menu pribudne **Úvodná stránka** — tam sa skladá úvod webu.
+3. V ľavom menu pribudnú dve položky: **Stránky → Úvodná stránka** (skladanie úvodu z blokov)
+   a **Témy → Nastavenia témy** (logo, menu, pätička). Podmenu vyžaduje záplatu jadra
+   z `nadacia/orbita-jadro/`; bez nej sú obe položky dole v časti Systém.
 
 Prečo dve časti: jadro Orbity načítava z témy iba `layout.php`, takže téma sama si
 stránku do administrácie pridať nevie. Plugin je krátky — načíta `functions.php`
@@ -38,8 +40,8 @@ sú v databáze, takže ostanú.
 
 **Vzhľad webu** má dve časti:
 
-Úvodná stránka nie je medzi **Stránkami**, lebo ju neskladá redakčný systém,
-ale téma. Upravuje sa v menu **Úvodná stránka**.
+Úvodnú stránku neskladá redakčný systém, ale téma, preto nie je v zozname stránok.
+Upravuje sa v **Stránky → Úvodná stránka**; logo, menu a pätička v **Témy → Nastavenia témy**.
 
 * **Bloky** — zoznam sekcií úvodnej stránky. Pri každej je úprava, duplikovanie,
   skrytie, presun (šípky alebo ťahanie myšou) a mazanie. Tlačidlo **Pridať blok**

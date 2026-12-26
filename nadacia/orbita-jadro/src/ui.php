@@ -9,7 +9,7 @@ a{color:inherit;text-decoration:none}h1,h2,h3{font-family:Outfit,Inter,system-ui
 .shell{display:flex;min-height:100vh}.side{width:264px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:28px 18px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 .logo{display:flex;gap:12px;align-items:center;padding:0 10px 22px}.logo b{font:300 20px Outfit,sans-serif;letter-spacing:.16em;display:block}
 .nav a{display:flex;gap:12px;align-items:center;height:42px;padding:0 12px;border-radius:12px;color:#AEB8C4;font-weight:500;font-size:14px}.nav a.on,.nav a:hover{background:rgba(255,255,255,.08);color:var(--fg)}
-.nav a svg{width:18px;height:18px;flex:none;opacity:.72}.nav a.on svg,.nav a:hover svg{opacity:1}.nav .cnt{margin-left:auto;font-size:11px;color:#7C8896}.sec{padding:16px 10px 4px}.nav .sec+.sec,.nav a+.sec{border-top:1px solid var(--line);margin-top:12px;padding-top:18px}
+.nav a svg{width:18px;height:18px;flex:none;opacity:.72}.nav a.on svg,.nav a:hover svg{opacity:1}.nav a.sub{height:36px;font-size:13px;margin-left:19px;padding-left:13px;border-left:1px solid var(--line);border-radius:0 12px 12px 0;color:#97A2AF}.nav a.sub svg{width:15px;height:15px;opacity:.6}.nav .cnt{margin-left:auto;font-size:11px;color:#7C8896}.sec{padding:16px 10px 4px}.nav .sec+.sec,.nav a+.sec{border-top:1px solid var(--line);margin-top:12px;padding-top:18px}
 .main{flex:1;min-width:0;padding:36px 40px}.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;gap:16px;flex-wrap:wrap}
 h1{font-size:44px;font-weight:200;letter-spacing:-.01em;line-height:1.1}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
 .grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
@@ -57,9 +57,11 @@ function admin_layout(string $title, string $active, string $content): void {
     $u = user(); $f = flash();
     $items = [['overview', 'Prehľad', 'admin', null], ['articles', 'Články', 'admin/articles', 'write'], ['pages', 'Stránky', 'admin/pages', 'write'], ['media', 'Médiá', 'admin/media', 'media'], ['categories', 'Kategórie', 'admin/categories', 'media']];
     $sys = [['plugins', 'Pluginy', 'admin/plugins', 'system'], ['themes', 'Témy', 'admin/themes', 'system'], ['update', 'Aktualizácie', 'admin/update', 'system'], ['import', 'Import z WordPressu', 'admin/import', 'system'], ['users', 'Používatelia', 'admin/users', 'system'], ['settings', 'Nastavenia', 'admin/settings', 'system'], ['profile', 'Môj účet', 'admin/profile', null]];
+    $deti = [];                                                            // podmenu: 'parent' => položky
     foreach ($GLOBALS['orbita_admin_pages'] as $slug => $page) {           // stránky pluginov a tém
         $o = $page[2] ?? [];
         $polozka = [$slug, $page[0], 'admin/' . $slug, 'system', (string)($o['icon'] ?? 'blok')];
+        if (!empty($o['parent'])) { $deti[(string)$o['parent']][] = $polozka; continue; }
         $kam = ($o['group'] ?? 'system') === 'content' ? 'items' : 'sys';  // Obsah alebo Systém
         $zoz = $kam === 'items' ? $items : $sys;
         $kde = count($zoz);
@@ -67,7 +69,16 @@ function admin_layout(string $title, string $active, string $content): void {
         array_splice($zoz, $kde, 0, [$polozka]);
         $kam === 'items' ? $items = $zoz : $sys = $zoz;
     }
-    $nav = fn(array $l) => implode('', array_map(fn($i) => ($i[3] === null || can($i[3])) ? '<a href="' . e(url($i[2])) . '" class="' . ($active === $i[0] ? 'on' : '') . '">' . admin_icon($i[4] ?? $i[0]) . '<span>' . e($i[1]) . '</span></a>' : '', $l));
+    $odkaz = fn(array $i, bool $pod = false) => '<a href="' . e(url($i[2])) . '" class="' . trim(($pod ? 'sub ' : '') . ($active === $i[0] ? 'on' : '')) . '">' . admin_icon($i[4] ?? $i[0]) . '<span>' . e($i[1]) . '</span></a>';
+    $nav = function (array $l) use ($odkaz, $deti): string {
+        $o = '';
+        foreach ($l as $i) {
+            if (!($i[3] === null || can($i[3]))) continue;
+            $o .= $odkaz($i);
+            foreach ($deti[$i[0]] ?? [] as $d) if ($d[3] === null || can($d[3])) $o .= $odkaz($d, true);
+        }
+        return $o;
+    };
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' . e($title) . ' – Orbita</title><style>' . css() . '</style></head><body><div class="shell"><nav class="side" aria-label="Hlavné menu"><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="5" fill="#F2F5F7"/><ellipse cx="17" cy="17" rx="15" ry="6" transform="rotate(-28 17 17)" stroke="rgba(255,255,255,.55)"/><circle cx="29" cy="10" r="2" fill="#3CFFD0"/></svg><div><b>' . e(mb_strtoupper(setting('site_name', 'ORBITA'), 'UTF-8')) . '</b><span class="mono" style="font-size:10px">Orbita CMS</span></div></div><div class="nav"><div class="mono sec">Obsah</div>' . $nav($items) . '<div class="mono sec">Systém</div>' . $nav($sys) . '</div><div style="flex:1"></div><div class="card" style="padding:14px 16px"><div class="mono" style="font-size:10px">Prihlásený</div><div>' . e($u['name'] ?? '') . '</div><div class="mut" style="font-size:12px">' . e(ROLES[$u['role'] ?? ''] ?? '') . ' · Orbita ' . ORBITA_VERSION . '</div><form method="post" action="' . e(url('admin/logout')) . '" style="margin-top:10px">' . csrf_field() . '<button class="btn s">Odhlásiť</button></form></div></nav><main class="main">';
     if ($f) echo '<div class="flash ' . ($f[1] === 'err' ? 'err' : '') . '" role="status">' . e($f[0]) . '</div>';
