@@ -140,6 +140,33 @@ JS;
     admin_layout($lbl, $base, $o);
 }
 
+function seo_card(array $p, string $type, callable $opt): string {
+    $faq = json_decode((string)($p['faq'] ?? ''), true) ?: [];
+    $host = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    $prefix = $host . url($type === 'page' ? '' : 'clanok/');
+    $row = fn($q, $a) => '<div class="faqr"><input type="text" name="faq_q[]" value="' . e($q) . '" placeholder="Otázka" aria-label="Otázka"><textarea name="faq_a[]" rows="2" placeholder="Stručná odpoveď" aria-label="Odpoveď">' . e($a) . '</textarea><button type="button" class="btn s faqx">Odstrániť</button></div>';
+    $o = '<div class="card" id="seocard"><h3 style="margin-bottom:12px">SEO a GEO</h3>'
+        . '<div class="serp" id="serp" aria-label="Náhľad vo výsledkoch vyhľadávania"><div class="serp-u" id="serpu"></div><div class="serp-t" id="serpt"></div><div class="serp-d" id="serpd"></div></div>'
+        . '<div class="f"><label for="seot">SEO titulok <span class="cc" id="cct"></span></label><input id="seot" type="text" name="seo_title" maxlength="250" value="' . e($p['seo_title'] ?? '') . '" placeholder="predvolene nadpis"></div>'
+        . '<div class="f"><label for="seod">Meta popis <span class="cc" id="ccd"></span></label><textarea id="seod" name="seo_desc" rows="3" maxlength="400" placeholder="predvolene odpoveď v skratke alebo začiatok textu">' . e($p['seo_desc'] ?? '') . '</textarea></div>'
+        . '<div class="f"><label for="seof">Hlavné kľúčové slovo</label><input id="seof" type="text" name="seo_focus" maxlength="120" value="' . e($p['seo_focus'] ?? '') . '"></div>'
+        . '<div class="f"><label for="seoc">Kanonická adresa (voliteľné)</label><input id="seoc" type="text" inputmode="url" name="seo_canonical" value="' . e($p['seo_canonical'] ?? '') . '" placeholder="https://…"></div>'
+        . '<div class="f"><label for="seoi">Obrázok pre sociálne siete</label><select id="seoi" name="seo_image">' . $opt('', 'Titulný obrázok', $p['seo_image'] ?? '');
+    foreach (rows('SELECT filename, original FROM media ORDER BY id DESC LIMIT 300') as $m) $o .= $opt($m['filename'], $m['original'], $p['seo_image'] ?? '');
+    $o .= '</select></div><h4 style="margin:14px 0 4px">GEO: časté otázky (FAQ)</h4><p class="mut" style="font-size:12px;margin:0 0 8px">Zobrazia sa pod textom a pridajú sa ako štruktúrované dáta FAQPage, z ktorých čerpajú AI vyhľadávače a odpovede Googlu.</p><div id="faqs">';
+    foreach ($faq as $x) $o .= $row($x['q'] ?? '', $x['a'] ?? '');
+    $o .= '</div><button type="button" class="btn s" id="faqadd">Pridať otázku +</button><template id="faqt">' . $row('', '') . '</template>'
+        . '<span id="serpbase" data-p="' . e($prefix) . '" data-site="' . e(setting('site_name', 'Orbita')) . '" hidden></span></div>';
+    return $o;
+}
+function faq_from_post(): ?string {
+    $out = [];
+    foreach ((array)($_POST['faq_q'] ?? []) as $i => $qq) {
+        $q = trim(strip_tags((string)$qq)); $a = trim(strip_tags((string)($_POST['faq_a'][$i] ?? '')));
+        if ($q !== '' && $a !== '' && count($out) < 20) $out[] = ['q' => mb_substr($q, 0, 250), 'a' => mb_substr($a, 0, 1500)];
+    }
+    return $out ? json_encode($out, JSON_UNESCAPED_UNICODE) : null;
+}
 function post_duplicate(string $type): void {
     require_perm('write');
     $base = $type === 'page' ? 'pages' : 'articles';
@@ -151,7 +178,7 @@ function post_copy(int $id, string $type): int {
     $p = row('SELECT * FROM posts WHERE id=? AND type=?', [$id, $type]);
     if (!$p || ($p['author_id'] != user()['id'] && !can('others'))) return 0;
     $title = mb_substr($p['title'], 0, 235) . ' (kópia)';
-    $nid = insert('posts', ['type' => $type, 'title' => $title, 'slug' => unique_slug('posts', slugify($p['slug'] . '-kopia')), 'excerpt' => $p['excerpt'], 'body' => $p['body'], 'category_id' => $p['category_id'], 'status' => 'draft', 'cover' => $p['cover'], 'noindex' => (int)($p['noindex'] ?? 0), 'show_answer' => $p['show_answer'], 'published_at' => now(), 'author_id' => user()['id'], 'created_at' => now(), 'updated_at' => now()]);
+    $nid = insert('posts', ['type' => $type, 'title' => $title, 'slug' => unique_slug('posts', slugify($p['slug'] . '-kopia')), 'excerpt' => $p['excerpt'], 'body' => $p['body'], 'category_id' => $p['category_id'], 'status' => 'draft', 'cover' => $p['cover'], 'noindex' => (int)($p['noindex'] ?? 0), 'seo_title' => $p['seo_title'] ?? null, 'seo_desc' => $p['seo_desc'] ?? null, 'seo_focus' => $p['seo_focus'] ?? null, 'seo_canonical' => $p['seo_canonical'] ?? null, 'seo_image' => $p['seo_image'] ?? null, 'faq' => $p['faq'] ?? null, 'show_answer' => $p['show_answer'], 'published_at' => now(), 'author_id' => user()['id'], 'created_at' => now(), 'updated_at' => now()]);
     foreach (rows('SELECT tag FROM tags WHERE post_id=?', [$id]) as $t) insert('tags', ['post_id' => $nid, 'tag' => $t['tag']]);
     return $nid;
 }
@@ -187,7 +214,8 @@ function save_post(string $type): void {
     $cover = (string)($_POST['cover'] ?? '');
     if ($cover !== '' && !val('SELECT COUNT(*) FROM media WHERE filename=?', [$cover])) $cover = '';
     $d = ['title' => mb_substr($title, 0, 250), 'slug' => $slug, 'excerpt' => trim((string)($_POST['excerpt'] ?? '')), 'body' => clean_html((string)($_POST['body'] ?? '')),
-        'category_id' => $type === 'article' && (int)($_POST['category_id'] ?? 0) ? (int)$_POST['category_id'] : null, 'status' => $status, 'cover' => $cover ?: null, 'noindex' => empty($_POST['noindex']) ? 0 : 1, 'show_answer' => $type === 'article' && in_array($_POST['show_answer'] ?? '', ['0', '1'], true) ? (int)$_POST['show_answer'] : null, 'published_at' => $pubAt, 'updated_at' => now()];
+        'category_id' => $type === 'article' && (int)($_POST['category_id'] ?? 0) ? (int)$_POST['category_id'] : null, 'status' => $status, 'cover' => $cover ?: null, 'noindex' => empty($_POST['noindex']) ? 0 : 1, 'seo_title' => mb_substr(trim((string)($_POST['seo_title'] ?? '')), 0, 250) ?: null, 'seo_desc' => mb_substr(trim((string)($_POST['seo_desc'] ?? '')), 0, 400) ?: null, 'seo_focus' => mb_substr(trim((string)($_POST['seo_focus'] ?? '')), 0, 120) ?: null,
+        'seo_canonical' => preg_match('~^https?://[^\s"<>]+$~i', trim((string)($_POST['seo_canonical'] ?? ''))) ? mb_substr(trim((string)$_POST['seo_canonical']), 0, 500) : null, 'seo_image' => ($si = (string)($_POST['seo_image'] ?? '')) !== '' && val('SELECT COUNT(*) FROM media WHERE filename=?', [$si]) ? $si : null, 'faq' => faq_from_post(), 'show_answer' => $type === 'article' && in_array($_POST['show_answer'] ?? '', ['0', '1'], true) ? (int)$_POST['show_answer'] : null, 'published_at' => $pubAt, 'updated_at' => now()];
     if ($old) { update('posts', $id, $d); if ($old['body'] !== $d['body']) { insert('post_versions', ['post_id' => $id, 'title' => $d['title'], 'body' => $old['body'], 'created_at' => now()]); q('DELETE FROM post_versions WHERE post_id=? AND id NOT IN (SELECT id FROM (SELECT id FROM post_versions WHERE post_id=? ORDER BY id DESC LIMIT 20) t)', [$id, $id]); } }
     else $id = insert('posts', $d + ['type' => $type, 'author_id' => user()['id'], 'created_at' => now()]);
     q('DELETE FROM tags WHERE post_id=?', [$id]);
@@ -233,7 +261,7 @@ function edit_post(string $type, int $id): void {
         . '<aside style="display:flex;flex-direction:column;gap:16px">';
     $o .= '<div class="card"><div class="f"><label for="status">Stav</label><select id="status" name="status">' . $opt('draft', 'Koncept', $p['status']) . $opt('review', 'Na schválenie', $p['status']) . (can('publish') ? $opt('published', 'Publikované', $p['status']) : '') . '</select></div>'
         . '<div class="f"><label for="pa">Termín publikovania</label><input id="pa" type="datetime-local" name="published_at" value="' . e($p['published_at'] ? str_replace(' ', 'T', substr($p['published_at'], 0, 16)) : date('Y-m-d\TH:i')) . '"></div>'
-        . '<div class="f"><label for="slug">Adresa (slug)</label><input id="slug" type="text" name="slug" value="' . e($p['slug']) . '" placeholder="vygeneruje sa z nadpisu"></div>'
+        . '<div class="f"><label for="slug">Adresa (slug)</label><input id="slug" type="text" name="slug" value="' . e($p['slug']) . '" placeholder="vygeneruje sa z nadpisu"><div class="mut" style="font-size:12px;margin-top:4px">' . ($p['status'] === 'published' && $id ? 'Pozor: zmena adresy publikovanej položky pokazí existujúce odkazy.' : 'Adresa v URL, malé písmená bez diakritiky.') . '</div></div>'
         . '<label class="row" style="gap:10px;margin:0 0 4px"><input type="checkbox" name="noindex" value="1"' . (!empty($p['noindex']) ? ' checked' : '') . '><span>Neindexovať túto stránku<br><span class="mut" style="font-size:12px">Vyhľadávače ju nebudú zobrazovať vo výsledkoch.</span></span></label>';
     if ($type === 'article') {
         $o .= '<div class="f"><label for="cat">Kategória</label><select id="cat" name="category_id">' . $opt('', '—', $p['category_id']);
@@ -244,6 +272,7 @@ function edit_post(string $type, int $id): void {
     $o .= '<div class="f"><label for="cover">Titulný obrázok</label><select id="cover" name="cover">' . $opt('', '—', $p['cover']);
     foreach (rows('SELECT filename, original FROM media ORDER BY id DESC LIMIT 300') as $m) $o .= $opt($m['filename'], $m['original'], $p['cover']);
     $o .= '</select></div></div>';
+    $o .= seo_card($p, $type, $opt);
     if ($type === 'article') {
         $o .= '<div class="card"><div class="row" style="justify-content:space-between"><span class="mono">SEO a AEO skóre</span><span class="big" style="font-size:30px">' . $score . '</span></div><div class="bar"><i style="width:' . $score . '%"></i></div><p style="font-size:13px">';
         foreach ($checks as $c) $o .= ($c[0] ? '<span class="ok">✓</span> ' : '<span class="wr">!</span> ') . e($c[1]) . '<br>';
@@ -279,6 +308,15 @@ document.querySelectorAll('.tb button').forEach(function(x){x.addEventListener('
 fmt.addEventListener('change',function(){ed.focus();document.execCommand('formatBlock',false,'<'+fmt.value+'>');dirty=true});
 function state(){if(srcOn)return;['bold','italic','underline','strikeThrough','superscript','subscript','insertUnorderedList','insertOrderedList'].forEach(function(c){var x=document.querySelector('.tb [data-c='+c+']');if(x){var on=false;try{on=document.queryCommandState(c)}catch(e){}x.classList.toggle('on',on)}});
  var v='';try{v=(document.queryCommandValue('formatBlock')||'').toLowerCase().replace(/[<>]/g,'')}catch(e){}fmt.value=['h2','h3','h4','blockquote','pre'].indexOf(v)>-1?v:'p'}
+(function(){var g=function(i){return document.getElementById(i)},t=g('title'),sl=g('slug'),ex=g('excerpt'),st=g('seot'),sd=g('seod'),bs=g('serpbase');if(!bs)return;
+function strip(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent||''}
+function slug(v){return v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function up(){var tt=st.value||t.value||'Bez názvu',dd=sd.value||(ex?ex.value:'')||strip(ed.innerHTML).trim().slice(0,155),sg=slug(sl.value||t.value);
+ g('serpu').textContent=bs.dataset.p+sg;g('serpt').textContent=tt+' – '+bs.dataset.site;g('serpd').textContent=dd;
+ var a=g('cct'),b=g('ccd');a.textContent=tt.length+'/60';a.className='cc'+(tt.length>60?' bad':'');b.textContent=(sd.value||dd).length+'/160';b.className='cc'+((sd.value||dd).length>160?' bad':'')}
+[t,sl,ex,st,sd].forEach(function(x){if(x)x.addEventListener('input',up)});ed.addEventListener('input',up);up();
+g('faqadd').onclick=function(){g('faqs').appendChild(g('faqt').content.cloneNode(true));dirty=true};
+g('faqs').addEventListener('click',function(e){if(e.target.classList.contains('faqx')){e.target.parentNode.remove();dirty=true}})})();
 document.addEventListener('selectionchange',function(){if(document.activeElement===ed)state()});
 ed.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();link()}});
 ed.addEventListener('input',function(){dirty=true});f.addEventListener('input',function(){dirty=true});

@@ -56,6 +56,8 @@ function front_render(array $seg): bool {
     if ($p['cover']) $o .= '<img src="' . e(url('uploads/' . $p['cover'])) . '" alt="" style="max-width:100%;border-radius:14px;margin:18px 0">';
     $o .= '<div class="body">' . $p['body'] . '</div>';
     if ($p['type'] === 'article') { $t = array_column(rows('SELECT tag FROM tags WHERE post_id=?', [$p['id']]), 'tag'); foreach ($t as $x) $o .= '<span class="tag" style="margin-right:6px">' . e($x) . '</span>'; }
-    front_layout($p['title'], $o . '</article></main>', $p['excerpt'] ?: mb_substr(trim(strip_tags($p['body'])), 0, 155)); return true;
+    $faq = json_decode((string)($p['faq'] ?? ''), true) ?: [];
+    if ($faq) { $o .= '<section class="faq"><h2>Časté otázky</h2>'; foreach ($faq as $x) $o .= '<details><summary>' . e($x['q'] ?? '') . '</summary><p>' . e($x['a'] ?? '') . '</p></details>'; $o .= '</section>'; }
+    front_layout($p['seo_title'] ?: $p['title'], $o . '</article></main>', $p['seo_desc'] ?: ($p['excerpt'] ?: mb_substr(trim(strip_tags($p['body'])), 0, 155))); return true;
 }
 function not_found(): bool { http_response_code(404); front_layout('Nenájdené', '<main class="pub"><h1>404</h1><p class="mut">Táto stránka neexistuje.</p></main>'); return false; }

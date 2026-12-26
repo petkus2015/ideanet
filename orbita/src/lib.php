@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Orbita CMS – jadro: konfigurácia, DB, relácia, bezpečnosť, pomocné funkcie.
-const ORBITA_VERSION = '1.11.2';
+const ORBITA_VERSION = '1.12.0';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', getenv('ORBITA_STORAGE') ?: ORBITA_ROOT . '/storage');
 
@@ -193,6 +193,12 @@ function seo_score(array $p): array {
     $noalt = preg_match('~<img(?![^>]*\balt="[^"]+")[^>]*>~i', $p['body'] ?? '');
     $checks[] = [!$noalt, 'Všetky obrázky v texte majú alt text'];
     $checks[] = [stripos($p['body'] ?? '', '<h2') !== false, 'Aspoň jeden medzinadpis'];
+    $st = trim((string)($p['seo_title'] ?? '')) ?: (string)($p['title'] ?? ''); $sd = trim((string)($p['seo_desc'] ?? '')) ?: trim((string)($p['excerpt'] ?? ''));
+    $checks[] = [mb_strlen($st) >= 20 && mb_strlen($st) <= 60, 'SEO titulok 20 až 60 znakov'];
+    $checks[] = [mb_strlen($sd) >= 70 && mb_strlen($sd) <= 160, 'Meta popis 70 až 160 znakov'];
+    $kw = mb_strtolower(trim((string)($p['seo_focus'] ?? '')));
+    if ($kw !== '') $checks[] = [str_contains(mb_strtolower($st . ' ' . ($p['title'] ?? '')), $kw) && str_contains(mb_strtolower($sd . ' ' . $plain), $kw), 'Kľúčové slovo je v titulku aj v texte'];
+    $checks[] = [!empty(json_decode((string)($p['faq'] ?? ''), true)), 'GEO: sú pridané časté otázky (FAQ)'];
     $ok = count(array_filter($checks, fn($c) => $c[0]));
     return [(int)round($ok / count($checks) * 100), $checks];
 }

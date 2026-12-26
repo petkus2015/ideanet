@@ -15,7 +15,8 @@ function upd_check(): array {
     $url = upd_url();
     if (!str_starts_with($url, 'https://')) $r['error'] = 'Adresa aktualizácií musí začínať https://';
     else {
-        $raw = wp_safe_download($url . (str_contains($url, '?') ? '&' : '?') . '_=' . time(), 200000, true); // parameter obchádza cache hostingu/CDN $d = $raw ? json_decode($raw, true) : null;
+        // parameter _ obchádza cache hostingu/CDN
+        $raw = wp_safe_download($url . (str_contains($url, '?') ? '&' : '?') . '_=' . time(), 200000, true); $d = $raw ? json_decode($raw, true) : null;
         if (!is_array($d)) $r['error'] = 'Server aktualizácií neodpovedá alebo vrátil neplatné dáta.';
         elseif (!preg_match('/^\d+\.\d+\.\d+$/', (string)($d['version'] ?? '')) || !preg_match('~^https://~', (string)($d['zip'] ?? '')) || !preg_match('/^[a-f0-9]{64}$/i', (string)($d['sha256'] ?? ''))) $r['error'] = 'Manifest aktualizácie je neúplný (potrebuje version, zip na https a sha256).';
         else $r = ['ok' => true, 'error' => '', 'version' => $d['version'], 'zip' => $d['zip'], 'sha256' => strtolower($d['sha256']), 'notes' => mb_substr((string)($d['notes'] ?? ''), 0, 2000)] + $r;

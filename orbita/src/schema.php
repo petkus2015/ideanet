@@ -18,6 +18,12 @@ function schema_migrations(string $driver): array {
         'idx_posts' => 'CREATE INDEX idx_posts_status ON posts (type, status, published_at)',
         'posts_noindex' => 'ALTER TABLE posts ADD COLUMN noindex INT NOT NULL DEFAULT 0',
         'posts_answer' => 'ALTER TABLE posts ADD COLUMN show_answer INT NULL',
+        'posts_seo_title' => 'ALTER TABLE posts ADD COLUMN seo_title VARCHAR(250) NULL',
+        'posts_seo_desc' => 'ALTER TABLE posts ADD COLUMN seo_desc VARCHAR(400) NULL',
+        'posts_seo_focus' => 'ALTER TABLE posts ADD COLUMN seo_focus VARCHAR(120) NULL',
+        'posts_seo_canonical' => 'ALTER TABLE posts ADD COLUMN seo_canonical VARCHAR(500) NULL',
+        'posts_seo_image' => 'ALTER TABLE posts ADD COLUMN seo_image VARCHAR(255) NULL',
+        'posts_faq' => "ALTER TABLE posts ADD COLUMN faq $lt NULL",
         'idx_tags' => 'CREATE INDEX idx_tags_post ON tags (post_id)',
     ];
 }

@@ -111,3 +111,6 @@ Môj účet → Dvojfázové overenie: naskenujte QR kód v overovacej aplikáci
 
 ## Odpoveď v skratke (od 1.11.0)
 V editore článku: „Odpoveď v skratke na webe“ = Podľa nastavení webu / Zobraziť / Skryť. Predvolené správanie pre všetky články sa nastavuje v Nastaveniach. Text odpovede sa používa ako popis pre vyhľadávače aj keď sa box na webe skryje.
+
+## SEO a GEO pri článkoch a stránkach (od 1.12.0)
+V editore: adresa (slug), SEO titulok, meta popis, hlavné kľúčové slovo, kanonická adresa, obrázok pre sociálne siete a časté otázky (FAQ). Náhľad vo výsledkoch vyhľadávania sa aktualizuje počas písania, SEO skóre berie nové polia do úvahy. Na webe sa FAQ zobrazí pod textom a pridá sa ako JSON-LD `FAQPage`; ďalej Open Graph, Twitter card a `dateModified`.
