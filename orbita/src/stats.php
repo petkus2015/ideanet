@@ -73,26 +73,30 @@ function stats_card(): string {
     $days = in_array((int)($_GET['r'] ?? 30), [7, 30, 90], true) ? (int)($_GET['r'] ?? 30) : 30;
     $s = stats_summary($days);
     $max = max(1, max(array_column($s['series'], 'v')));
-    $W = 720; $H = 170; $bw = $W / $days; $bars = ''; $line = [];
-    foreach ($s['series'] as $i => $x) {
-        $h = $x['v'] / $max * ($H - 22); $hu = $x['u'] / $max * ($H - 22); $px = $i * $bw;
-        $bars .= '<rect x="' . round($px + $bw * .12, 2) . '" y="' . round($H - 18 - $h, 2) . '" width="' . round($bw * .76, 2) . '" height="' . round(max($h, $x['v'] ? 1.5 : 0), 2) . '" rx="2" fill="var(--acc)" opacity=".38"><title>' . e(date('j. n.', strtotime($x['day']))) . ': ' . $x['v'] . ' zobrazení, ' . $x['u'] . ' návštevníkov</title></rect>';
-        $line[] = round($px + $bw / 2, 1) . ',' . round($H - 18 - $hu, 1);
-    }
-    $lab = ''; foreach ([0, (int)floor(($days - 1) / 2), $days - 1] as $k => $i) $lab .= '<text x="' . ($k === 0 ? 0 : ($k === 1 ? $W / 2 : $W)) . '" y="' . ($H - 3) . '" text-anchor="' . ($k === 0 ? 'start' : ($k === 1 ? 'middle' : 'end')) . '" fill="var(--mut)" font-size="11">' . e(date('j. n.', strtotime($s['series'][$i]['day']))) . '</text>';
-    $o = '<div class="card" id="stats" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;margin-bottom:14px"><div><div class="mono">Návštevnosť</div></div><div class="row" style="gap:6px">';
+    $chart = function (int $H, bool $labels) use ($s, $days, $max) {
+        $W = 720; $bw = $W / $days; $bars = ''; $line = []; $pad = $labels ? 18 : 2; $top = $labels ? 22 : 4;
+        foreach ($s['series'] as $i => $x) {
+            $h = $x['v'] / $max * ($H - $pad - $top); $hu = $x['u'] / $max * ($H - $pad - $top); $px = $i * $bw;
+            $bars .= '<rect x="' . round($px + $bw * .12, 2) . '" y="' . round($H - $pad - $h, 2) . '" width="' . round($bw * .76, 2) . '" height="' . round(max($h, $x['v'] ? 1.5 : 0), 2) . '" rx="2" fill="var(--acc)" opacity=".38"><title>' . e(date('j. n.', strtotime($x['day']))) . ': ' . $x['v'] . ' zobrazení, ' . $x['u'] . ' návštevníkov</title></rect>';
+            $line[] = round($px + $bw / 2, 1) . ',' . round($H - $pad - $hu, 1);
+        }
+        $lab = '';
+        if ($labels) foreach ([0, (int)floor(($days - 1) / 2), $days - 1] as $k => $i) $lab .= '<text x="' . ($k === 0 ? 0 : ($k === 1 ? $W / 2 : $W)) . '" y="' . ($H - 3) . '" text-anchor="' . ($k === 0 ? 'start' : ($k === 1 ? 'middle' : 'end')) . '" fill="var(--mut)" font-size="11">' . e(date('j. n.', strtotime($s['series'][$i]['day']))) . '</text>';
+        return '<svg viewBox="0 0 ' . $W . ' ' . $H . '" width="100%" height="' . ($labels ? 'auto' : $H) . '" preserveAspectRatio="none" role="img" aria-label="Graf návštevnosti za ' . $days . ' dní" style="display:block"><line x1="0" x2="' . $W . '" y1="' . ($H - $pad) . '" y2="' . ($H - $pad) . '" stroke="var(--line)"/>' . $bars . '<polyline points="' . implode(' ', $line) . '" fill="none" stroke="var(--fg)" stroke-width="' . ($labels ? 1.6 : 1.2) . '" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity=".85"/>' . $lab . '</svg>';
+    };
+    $o = '<div class="card statc" id="stats"><div class="row" style="justify-content:space-between;gap:10px"><div class="mono">Návštevnosť</div><div class="row" style="gap:6px">';
     foreach ([7, 30, 90] as $r) $o .= '<a class="btn s' . ($r === $days ? ' p' : '') . '" href="?r=' . $r . '">' . $r . ' dní</a>';
-    $o .= '</div></div><div class="statg"><div><div class="mono">Dnes</div><div class="big">' . $s['today']['v'] . '</div><div class="mut" style="font-size:13px">zobrazení · ' . $s['today']['u'] . ' návštevníkov</div></div>'
-        . '<div><div class="mono">Zobrazenia · ' . $days . ' dní</div><div class="big">' . number_format($s['v'], 0, ',', ' ') . '</div>' . stats_delta($s['v'], $s['pv']) . '</div>'
-        . '<div><div class="mono">Návštevníci · ' . $days . ' dní</div><div class="big">' . number_format($s['u'], 0, ',', ' ') . '</div>' . stats_delta($s['u'], $s['pu']) . '</div>'
-        . '<div><div class="mono">Priemer za deň</div><div class="big">' . number_format((int)round($s['v'] / $days), 0, ',', ' ') . '</div><div class="mut" style="font-size:13px">zobrazení</div></div></div>'
-        . '<svg viewBox="0 0 ' . $W . ' ' . $H . '" width="100%" role="img" aria-label="Graf návštevnosti za ' . $days . ' dní" style="display:block;margin:16px 0 4px"><line x1="0" x2="' . $W . '" y1="' . ($H - 18) . '" y2="' . ($H - 18) . '" stroke="var(--line)"/>' . $bars . '<polyline points="' . implode(' ', $line) . '" fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>' . $lab . '</svg>'
-        . '<div class="mut" style="font-size:12px;margin-bottom:14px"><span class="lg a"></span> zobrazenia stránok <span class="lg b"></span> unikátni návštevníci (za deň)</div>';
-    $o .= '<div class="grid g2" style="gap:20px"><div><div class="mono" style="margin-bottom:6px">Najnavštevovanejšie stránky</div>';
+    $o .= '<button type="button" class="btn s" id="statx" aria-expanded="false" aria-controls="statm"><span class="a">Zväčšiť</span><span class="b">Zmenšiť</span></button></div></div>'
+        . '<div class="statk"><div><div class="mono">Dnes</div><div class="kv">' . $s['today']['v'] . '</div><div class="mut ks">' . $s['today']['u'] . ' návštevníkov</div></div>'
+        . '<div><div class="mono">Zobrazenia · ' . $days . ' d</div><div class="kv">' . number_format($s['v'], 0, ',', ' ') . '</div>' . stats_delta($s['v'], $s['pv']) . '</div>'
+        . '<div><div class="mono">Návštevníci · ' . $days . ' d</div><div class="kv">' . number_format($s['u'], 0, ',', ' ') . '</div>' . stats_delta($s['u'], $s['pu']) . '</div>'
+        . '<div class="statspark">' . $chart(56, false) . '</div></div>'
+        . '<div id="statm" class="statm"><div class="mut" style="font-size:12px;margin:14px 0 6px"><span class="lg a"></span> zobrazenia stránok <span class="lg b"></span> unikátni návštevníci (za deň) · priemer ' . number_format((int)round($s['v'] / $days), 0, ',', ' ') . ' zobrazení za deň</div>' . $chart(190, true)
+        . '<div class="grid g2" style="gap:20px;margin-top:16px"><div><div class="mono" style="margin-bottom:6px">Najnavštevovanejšie stránky</div>';
     foreach ($s['pages'] as $p) $o .= '<div class="prow"><span>' . e(mb_strimwidth($p['title'], 0, 48, '…')) . '</span><b>' . $p['n'] . '</b></div>';
     if (!$s['pages']) $o .= '<p class="mut" style="font-size:14px">Zatiaľ žiadne údaje. Návštevy sa začnú počítať po zobrazení verejného webu (nie ako prihlásený používateľ).</p>';
     $o .= '</div><div><div class="mono" style="margin-bottom:6px">Odkiaľ prichádzajú</div>';
     foreach ($s['refs'] as $r) $o .= '<div class="prow"><span>' . e($r['ref']) . '</span><b>' . (int)$r['c'] . '</b></div>';
     if (!$s['refs']) $o .= '<p class="mut" style="font-size:14px">Priame návštevy alebo zdroj zatiaľ nie je známy.</p>';
-    return $o . '</div></div></div>';
+    return $o . '</div></div></div><script>(function(){var c=document.getElementById("stats"),b=document.getElementById("statx");function s(o){c.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")}try{s(localStorage.getItem("orbita-stats")==="1")}catch(e){}b.addEventListener("click",function(){var o=!c.classList.contains("open");s(o);try{localStorage.setItem("orbita-stats",o?"1":"0")}catch(e){}})})();</script></div>';
 }
