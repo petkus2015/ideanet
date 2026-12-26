@@ -123,3 +123,6 @@ Prehľad ukazuje dnešné a súhrnné zobrazenia a návštevníkov (7/30/90 dní
 
 ## Globálne počítadlo inštalácií (od 1.14.0)
 Inštalátor ponúka (predvolene zapnutú) voľbu započítať inštaláciu; odošle sa len náhodné ID a verzia. Nastavenia ukazujú celkový počet inštalácií na svete a dajú sa z počítadla odhlásiť. Serverovú časť (`orbita-counter/count.php`) nahrajte na `https://ideanet.sk/orbita/count.php` alebo zmeňte `counter_url` v `storage/config.php`.
+
+## Správa médií (od 1.15.0)
+Každý obrázok má tlačidlá Kopírovať (adresa do schránky), Upraviť a Zmazať. V úprave: alt text, zmenšenie rozlíšenia (640 až 2560 px) a prevod JPG/PNG na WebP; odkazy v článkoch, titulné obrázky a SEO obrázky sa pri zmene prípony upravia samy. Zoznam ukazuje rozlíšenie, veľkosť a chýbajúci alt text. Tlačidlo „Optimalizovať JPG/PNG na WebP“ prevedie naraz všetky staršie obrázky (po dávkach, ponechá tie, ktoré by vo WebP neboli menšie).

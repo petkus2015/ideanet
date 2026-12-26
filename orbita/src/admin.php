@@ -4,6 +4,7 @@ require_once __DIR__ . '/ui.php';
 require_once __DIR__ . '/import.php';
 require_once __DIR__ . '/packages.php';
 require_once __DIR__ . '/updater.php';
+require_once __DIR__ . '/media.php';
 
 function admin_route(array $seg): void {
     $a = $seg[1] ?? 'overview'; $post = $_SERVER['REQUEST_METHOD'] === 'POST';
@@ -329,10 +330,27 @@ JS;
 }
 
 function admin_media(bool $post): void {
+    require_perm('media');
     if ($post) {
         if (!empty($_POST['delete'])) {
             $m = row('SELECT * FROM media WHERE id=?', [(int)$_POST['delete']]);
             if ($m) { @unlink(ORBITA_ROOT . '/uploads/' . $m['filename']); q('DELETE FROM media WHERE id=?', [$m['id']]); flash('Médium zmazané.'); }
+        } elseif (($_POST['act'] ?? '') === 'edit') {
+            $m = row('SELECT * FROM media WHERE id=?', [(int)($_POST['id'] ?? 0)]);
+            if ($m) {
+                q('UPDATE media SET alt=? WHERE id=?', [mb_substr(trim((string)($_POST['alt'] ?? '')), 0, 250), $m['id']]); $msg = 'Uložené.';
+                $max = (int)($_POST['max'] ?? 0); $max = in_array($max, [640, 800, 1200, 1600, 1920, 2560], true) ? $max : 0; $webp = !empty($_POST['webp']);
+                if ($max || $webp) { [$ch, $t] = media_optimize($m, $max, $webp, true); $msg = $ch ? 'Uložené a upravené. ' . $t . '.' : 'Alt text uložený. ' . $t; }
+                cache_purge(); flash($msg);
+            }
+        } elseif (($_POST['act'] ?? '') === 'bulk') {
+            @set_time_limit(60); $t0 = microtime(true); $n = 0; $saved = 0; $skipped = 0; $left = 0;
+            foreach (media_candidates() as $m) {
+                if (microtime(true) - $t0 > 20 || $n >= 40) { $left++; continue; }
+                $before = (int)@filesize(ORBITA_ROOT . '/uploads/' . $m['filename']); [$ch] = media_optimize($m, 0, true);
+                if ($ch) { $n++; $saved += max(0, $before - (int)@filesize(ORBITA_ROOT . '/uploads/' . row('SELECT filename FROM media WHERE id=?', [$m['id']])['filename'])); } else $skipped++;
+            }
+            cache_purge(); flash("Prevedené na WebP: $n, ušetrené " . media_fmt_size($saved) . ($skipped ? ", bez zmeny (už optimálne): $skipped" : '') . ($left ? ". Zostáva ďalších $left, spustite znova." : '.'));
         } elseif (!empty($_FILES['files'])) {
             $ok = 0;
             foreach ((array)$_FILES['files']['tmp_name'] as $i => $tmp) {
@@ -345,10 +363,38 @@ function admin_media(bool $post): void {
         }
         redirect('admin/media');
     }
-    $o = '<div class="top"><div><div class="mono">Obsah</div><h1>Médiá</h1></div></div><form class="card row" method="post" enctype="multipart/form-data" style="margin-bottom:16px">' . csrf_field() . '<div style="flex:1;min-width:220px"><label for="fl">Nahrať obrázky</label><input id="fl" type="file" name="files[]" multiple accept="image/*" required></div><div style="flex:1;min-width:220px"><label for="alt">Alt text (voliteľný)</label><input id="alt" type="text" name="alt"></div><button class="btn p">Nahrať</button></form><div class="thumbs">';
-    foreach (rows('SELECT * FROM media ORDER BY id DESC LIMIT 300') as $m)
-        $o .= '<div class="card" style="padding:10px"><img src="' . e(url('uploads/' . $m['filename'])) . '" alt="' . e($m['alt']) . '" loading="lazy"><div style="font-size:12px;margin:8px 0;word-break:break-all">' . e($m['original']) . '</div><form method="post" onsubmit="return confirm(\'Zmazať médium?\')">' . csrf_field() . '<button class="btn s d" name="delete" value="' . $m['id'] . '">Zmazať</button></form></div>';
-    admin_layout('Médiá', 'media', $o . '</div>');
+    $host = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    $cand = count(media_candidates());
+    $o = '<div class="top"><div><div class="mono">Obsah</div><h1>Médiá</h1></div>' . ($cand ? '<form method="post" onsubmit="return confirm(\'Previesť ' . $cand . ' obrázkov JPG/PNG na WebP? Odkazy v článkoch sa upravia automaticky. Obrázky, ktoré by vo WebP neboli menšie, sa ponechajú.\')">' . csrf_field() . '<input type="hidden" name="act" value="bulk"><button class="btn">Optimalizovať JPG/PNG na WebP (' . $cand . ')</button></form>' : '') . '</div>'
+        . '<form class="card row" method="post" enctype="multipart/form-data" style="margin-bottom:16px">' . csrf_field() . '<div style="flex:1;min-width:220px"><label for="fl">Nahrať obrázky</label><input id="fl" type="file" name="files[]" multiple accept="image/*" required></div><div style="flex:1;min-width:220px"><label for="alt">Alt text (voliteľný)</label><input id="alt" type="text" name="alt"></div><button class="btn p">Nahrať</button></form><div class="thumbs">';
+    $ico = fn($d) => '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
+    foreach (rows('SELECT * FROM media ORDER BY id DESC LIMIT 300') as $m) {
+        $f = ORBITA_ROOT . '/uploads/' . $m['filename']; $inf = is_file($f) ? @getimagesize($f) : null; $sz = is_file($f) ? (int)filesize($f) : (int)$m['size']; $ext = media_ext($m['filename']);
+        $abs = $host . url('uploads/' . $m['filename']); $can = in_array($ext, ['jpg', 'jpeg', 'png'], true);
+        $o .= '<div class="card mcard" style="padding:10px"><img src="' . e(url('uploads/' . $m['filename'])) . '" alt="' . e($m['alt']) . '" loading="lazy"><div class="mn" title="' . e($m['original']) . '">' . e($m['original']) . '</div>'
+            . '<div class="mut mm">' . ($inf ? (int)$inf[0] . ' × ' . (int)$inf[1] . ' px · ' : '') . e(media_fmt_size($sz)) . ' · ' . e(strtoupper($ext)) . '</div>'
+            . '<div class="mut mm' . ($m['alt'] === '' ? ' wr' : '') . '">' . ($m['alt'] === '' ? 'Chýba alt text' : 'Alt: ' . e(mb_strimwidth($m['alt'], 0, 40, '…'))) . '</div>'
+            . '<div class="macts"><button type="button" class="btn s mcopy" data-url="' . e($abs) . '" title="Skopírovať adresu obrázka">' . $ico('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>') . '<span>Kopírovať</span></button>'
+            . '<button type="button" class="btn s medit" data-id="' . (int)$m['id'] . '" data-alt="' . e($m['alt']) . '" data-name="' . e($m['original']) . '" data-src="' . e(url('uploads/' . $m['filename'])) . '" data-dim="' . ($inf ? (int)$inf[0] . ' × ' . (int)$inf[1] . ' px' : '') . '" data-size="' . e(media_fmt_size($sz)) . '" data-can="' . ($can ? 1 : 0) . '" data-raster="' . (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) ? 1 : 0) . '">' . $ico('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>') . '<span>Upraviť</span></button>'
+            . '<form method="post" onsubmit="return confirm(\'Zmazať médium?\')" style="display:inline">' . csrf_field() . '<button class="btn s d" name="delete" value="' . $m['id'] . '">Zmazať</button></form></div></div>';
+    }
+    $o .= '</div><dialog id="medlg"><form method="post"><div class="mp-h"><b id="mdn">Upraviť médium</b><button type="button" class="btn s" id="mdx">Zavrieť</button></div>' . csrf_field() . '<input type="hidden" name="act" value="edit"><input type="hidden" name="id" id="mdid">'
+        . '<img id="mdi" alt="" style="max-width:100%;max-height:200px;border-radius:10px;display:block;margin-bottom:6px"><p class="mut" id="mdinfo" style="font-size:13px;margin:0 0 12px"></p>'
+        . '<div class="f"><label for="mda">Alt text (popis obrázka pre čítačky a vyhľadávače)</label><input id="mda" type="text" name="alt" maxlength="250"></div>'
+        . '<div class="f" id="mdr"><label for="mdm">Zmenšiť rozlíšenie (dlhšia strana)</label><select id="mdm" name="max"><option value="0">Nemeniť</option><option value="640">640 px (miniatúry)</option><option value="800">800 px</option><option value="1200">1200 px (odporúčané pre články)</option><option value="1600">1600 px</option><option value="1920">1920 px (Full HD)</option><option value="2560">2560 px</option></select></div>'
+        . '<label class="row" id="mdw" style="gap:10px;margin:0 0 14px"><input type="checkbox" name="webp" value="1"><span>Previesť na WebP (menší súbor, odkazy v článkoch sa upravia samy)</span></label>'
+        . '<button class="btn p">Uložiť</button></form></dialog>'
+        . <<<'JS'
+<script>
+(function(){var dl=document.getElementById('medlg');
+document.querySelectorAll('.mcopy').forEach(function(b){b.addEventListener('click',function(){var u=b.dataset.url,l=b.querySelector('span'),o=l.textContent;function ok(){l.textContent='Skopírované ✓';setTimeout(function(){l.textContent=o},1500)}
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(u).then(ok,fb);else fb();function fb(){var t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){prompt('Skopírujte adresu:',u)}t.remove()}})});
+document.querySelectorAll('.medit').forEach(function(b){b.addEventListener('click',function(){var d=b.dataset;document.getElementById('mdid').value=d.id;document.getElementById('mda').value=d.alt;document.getElementById('mdn').textContent=d.name;document.getElementById('mdi').src=d.src;document.getElementById('mdinfo').textContent=d.dim+' · '+d.size;
+ document.getElementById('mdr').hidden=d.raster!=='1';var w=document.getElementById('mdw');w.hidden=d.can!=='1';w.querySelector('input').checked=d.can==='1';document.getElementById('mdm').value='0';dl.showModal()})});
+document.getElementById('mdx').onclick=function(){dl.close()};})();
+</script>
+JS;
+    admin_layout('Médiá', 'media', $o);
 }
 
 function admin_categories(bool $post): void {
