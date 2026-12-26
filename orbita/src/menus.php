@@ -28,6 +28,7 @@ function menu_clean(array $in): array {
         if ($t === 'page' && val("SELECT COUNT(*) FROM posts WHERE type='page' AND slug=?", [$k])) {}
         elseif ($t === 'article' && val("SELECT COUNT(*) FROM posts WHERE type='article' AND slug=?", [$k])) {}
         elseif ($t === 'category' && val('SELECT COUNT(*) FROM categories WHERE slug=?', [$k])) {}
+        elseif ($t === 'anchor' && $k === 'home:' && preg_match('~^[A-Za-z][A-Za-z0-9_-]{0,59}$~', $u)) {}
         elseif ($t === 'anchor' && preg_match('~^(page|article):([^:]+)$~', $k, $km) && val('SELECT COUNT(*) FROM posts WHERE type=? AND slug=?', [$km[1], $km[2]]) && preg_match('~^[A-Za-z][A-Za-z0-9_-]{0,59}$~', $u)) {}
         elseif ($t === 'home') { $k = ''; }
         elseif ($t === 'group' && $l !== '') { $k = ''; }
@@ -47,9 +48,10 @@ function menu_items(string $loc): array {
         $u = ''; $l = (string)$i['l'];
         switch ($i['t']) {
             case 'home': $u = url(''); $l = $l ?: 'Domov'; break;
-            case 'custom': $u = (string)$i['u']; break;
+            case 'custom': $u = (string)$i['u']; if (isset($u[0]) && $u[0] === '#') $u = url('') . $u; break; // #kotva v menu = kotva na úvodnej stránke
             case 'group': $u = ''; break;
             case 'anchor':
+                if ($i['k'] === 'home:') { $u = url('') . '#' . $i['u']; $l = $l ?: $i['u']; break; }
                 [$pt, $ps] = explode(':', $i['k'], 2); $p = row('SELECT slug FROM posts WHERE type=? AND slug=? AND ' . published_where(), [$pt, $ps]); if (!$p) continue 2;
                 $u = post_url(['type' => $pt, 'slug' => $p['slug']]) . '#' . $i['u']; $l = $l ?: $i['u']; break;
             case 'page': case 'article':
@@ -104,7 +106,7 @@ function admin_menus(bool $post): void {
     $pages = rows("SELECT title, slug FROM posts WHERE type='page' AND " . published_where() . ' ORDER BY title LIMIT 300');
     $arts = rows("SELECT title, slug FROM posts WHERE type='article' AND " . published_where() . ' ORDER BY published_at DESC LIMIT 200');
     $cats = rows('SELECT name, slug FROM categories ORDER BY name');
-    $anch = []; foreach (array_merge(array_map(fn($x) => $x + ['ty' => 'page'], $pages), array_map(fn($x) => $x + ['ty' => 'article'], $arts)) as $x) { $b = (string)val('SELECT body FROM posts WHERE type=? AND slug=?', [$x['ty'], $x['slug']]); preg_match_all('~<(?:a|h[2-4])\b[^>]*\bid="([A-Za-z][A-Za-z0-9_-]*)"~', $b, $mm); $anch[] = ['k' => $x['ty'] . ':' . $x['slug'], 't' => ($x['ty'] === 'page' ? 'Stránka: ' : 'Článok: ') . $x['title'], 'a' => array_values(array_unique($mm[1]))]; }
+    $anch = [['k' => 'home:', 't' => 'Úvodná stránka', 'a' => []]]; foreach (array_merge(array_map(fn($x) => $x + ['ty' => 'page'], $pages), array_map(fn($x) => $x + ['ty' => 'article'], $arts)) as $x) { $b = (string)val('SELECT body FROM posts WHERE type=? AND slug=?', [$x['ty'], $x['slug']]); preg_match_all('~<(?:a|h[2-4])\b[^>]*\bid="([A-Za-z][A-Za-z0-9_-]*)"~', $b, $mm); $anch[] = ['k' => $x['ty'] . ':' . $x['slug'], 't' => ($x['ty'] === 'page' ? 'Stránka: ' : 'Článok: ') . $x['title'], 'a' => array_values(array_unique($mm[1]))]; }
     $cfg = ['anch' => $anch, 'items' => menu_raw($loc), 'pages' => $pages, 'arts' => $arts, 'cats' => $cats, 'loc' => $loc, 'icons' => array_map(fn($x) => ['n' => $x[0], 'd' => $x[1]], MENU_ICONS), 'max' => $loc === 'tabbar' ? MENU_TAB_MAX : 0];
     $o = '<div class="top"><div><div class="mono">Obsah</div><h1>Menu</h1></div></div><div class="row" style="margin-bottom:16px">';
     foreach (MENU_LOCS as $k => $l) $o .= '<a class="btn s' . ($k === $loc ? ' p' : '') . '" href="?loc=' . $k . '">' . e($l) . ' <span class="mut" style="font-size:11px">' . count(menu_raw($k)) . '</span></a>';
