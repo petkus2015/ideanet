@@ -99,3 +99,6 @@ Administrácia → **Aktualizácie**. Orbita si raz za 12 hodín (pri otvorení 
 
 ## Import z WordPressu: výber obsahu (od 1.7.0)
 Po nahratí exportu Orbita ukáže, koľko článkov, stránok a médií súbor obsahuje, a môžete zvoliť, čo sa importuje (články, stránky, médiá). Už importované položky sa preskočia, médiá s rovnakým názvom súboru tiež.
+
+## Indexovanie vyhľadávačmi (od 1.8.0)
+Nastavenia → **Indexovanie vyhľadávačmi**: „Indexovať web“ alebo „Neindexovať web“ (meta robots, hlavička `X-Robots-Tag`, `robots.txt` s `Disallow: /`, prázdna sitemap). V editore každého článku a stránky je navyše voľba **Neindexovať túto stránku** (vylúči ju aj zo sitemap). Pri aktualizácii sa databáza doplní sama.

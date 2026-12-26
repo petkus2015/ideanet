@@ -83,7 +83,7 @@ function admin_dashboard(): void {
     $cacheOn = function_exists('sc_status') ? sc_status()['on'] : setting('cache') === '1';
     $dbsize = '';
     if (config()['db']['driver'] === 'sqlite' && is_file(config()['db']['path'])) $dbsize = ' · ' . round(filesize(config()['db']['path']) / 1048576, 1) . ' MB';
-    $o .= '</table></div><div class="card"><h3 style="margin-bottom:10px">Systém</h3><p>PHP ' . PHP_VERSION . '<br>Databáza: ' . e(config()['db']['driver']) . $dbsize . '<br>Cache stránok: <span class="' . ($cacheOn ? 'ok' : 'wr') . '">' . ($cacheOn ? 'zapnutá' : 'vypnutá') . '</span><br>Orbita ' . ORBITA_VERSION . '</p>';
+    $o .= '</table></div><div class="card"><h3 style="margin-bottom:10px">Systém</h3><p>PHP ' . PHP_VERSION . '<br>Databáza: ' . e(config()['db']['driver']) . $dbsize . '<br>Cache stránok: <span class="' . ($cacheOn ? 'ok' : 'wr') . '">' . ($cacheOn ? 'zapnutá' : 'vypnutá') . '</span><br>Orbita ' . ORBITA_VERSION . '<br>Indexovanie: ' . (setting('noindex') === '1' ? '<span class="wr">vypnuté (web je skrytý)</span>' : '<span class="ok">zapnuté</span>') . '</p>';
     if (can('system')) $o .= '<a class="btn" href="' . e(url('admin/import')) . '">Import z WordPressu</a>';
     admin_layout('Prehľad', 'overview', $o . '</div></div>');
 }
@@ -126,7 +126,7 @@ function save_post(string $type): void {
     $cover = (string)($_POST['cover'] ?? '');
     if ($cover !== '' && !val('SELECT COUNT(*) FROM media WHERE filename=?', [$cover])) $cover = '';
     $d = ['title' => mb_substr($title, 0, 250), 'slug' => $slug, 'excerpt' => trim((string)($_POST['excerpt'] ?? '')), 'body' => clean_html((string)($_POST['body'] ?? '')),
-        'category_id' => $type === 'article' && (int)($_POST['category_id'] ?? 0) ? (int)$_POST['category_id'] : null, 'status' => $status, 'cover' => $cover ?: null, 'published_at' => $pubAt, 'updated_at' => now()];
+        'category_id' => $type === 'article' && (int)($_POST['category_id'] ?? 0) ? (int)$_POST['category_id'] : null, 'status' => $status, 'cover' => $cover ?: null, 'noindex' => empty($_POST['noindex']) ? 0 : 1, 'published_at' => $pubAt, 'updated_at' => now()];
     if ($old) { update('posts', $id, $d); if ($old['body'] !== $d['body']) { insert('post_versions', ['post_id' => $id, 'title' => $d['title'], 'body' => $old['body'], 'created_at' => now()]); q('DELETE FROM post_versions WHERE post_id=? AND id NOT IN (SELECT id FROM (SELECT id FROM post_versions WHERE post_id=? ORDER BY id DESC LIMIT 20) t)', [$id, $id]); } }
     else $id = insert('posts', $d + ['type' => $type, 'author_id' => user()['id'], 'created_at' => now()]);
     q('DELETE FROM tags WHERE post_id=?', [$id]);
@@ -156,7 +156,8 @@ function edit_post(string $type, int $id): void {
         . '<aside style="display:flex;flex-direction:column;gap:16px">';
     $o .= '<div class="card"><div class="f"><label for="status">Stav</label><select id="status" name="status">' . $opt('draft', 'Koncept', $p['status']) . $opt('review', 'Na schválenie', $p['status']) . (can('publish') ? $opt('published', 'Publikované', $p['status']) : '') . '</select></div>'
         . '<div class="f"><label for="pa">Termín publikovania</label><input id="pa" type="datetime-local" name="published_at" value="' . e($p['published_at'] ? str_replace(' ', 'T', substr($p['published_at'], 0, 16)) : date('Y-m-d\TH:i')) . '"></div>'
-        . '<div class="f"><label for="slug">Adresa (slug)</label><input id="slug" type="text" name="slug" value="' . e($p['slug']) . '" placeholder="vygeneruje sa z nadpisu"></div>';
+        . '<div class="f"><label for="slug">Adresa (slug)</label><input id="slug" type="text" name="slug" value="' . e($p['slug']) . '" placeholder="vygeneruje sa z nadpisu"></div>'
+        . '<label class="row" style="gap:10px;margin:0 0 4px"><input type="checkbox" name="noindex" value="1"' . (!empty($p['noindex']) ? ' checked' : '') . '><span>Neindexovať túto stránku<br><span class="mut" style="font-size:12px">Vyhľadávače ju nebudú zobrazovať vo výsledkoch.</span></span></label>';
     if ($type === 'article') {
         $o .= '<div class="f"><label for="cat">Kategória</label><select id="cat" name="category_id">' . $opt('', '—', $p['category_id']);
         foreach (rows('SELECT * FROM categories ORDER BY name') as $c) $o .= $opt($c['id'], $c['name'], $p['category_id']);
@@ -357,12 +358,17 @@ function admin_settings(bool $post): void {
         set_setting('site_name', mb_substr(trim((string)$_POST['site_name']), 0, 80) ?: 'Orbita');
         set_setting('tagline', mb_substr(trim((string)$_POST['tagline']), 0, 160));
         set_setting('cache', empty($_POST['cache']) ? '0' : '1');
+        set_setting('noindex', ($_POST['indexing'] ?? 'index') === 'noindex' ? '1' : '0');
         if (!empty($_POST['purge'])) cache_purge();
         cache_purge(); flash('Nastavenia uložené.'); redirect('admin/settings');
     }
     $o = '<div class="top"><div><div class="mono">Systém</div><h1>Nastavenia</h1></div></div><form method="post" class="card" style="max-width:640px">' . csrf_field()
         . '<div class="f"><label for="sn">Názov webu</label><input id="sn" type="text" name="site_name" value="' . e(setting('site_name', 'Orbita')) . '"></div><div class="f"><label for="tg">Podtitul</label><input id="tg" type="text" name="tagline" value="' . e(setting('tagline')) . '"></div>'
         . '<div class="f"><label style="text-transform:none;letter-spacing:0;font:14px Inter,sans-serif;color:var(--txt)"><input type="checkbox" name="cache" value="1"' . (setting('cache') === '1' ? ' checked' : '') . '> Statická cache stránok (hotové HTML pre návštevníkov bez dotazu na databázu)</label></div>'
+        . '<div class="f"><label>Indexovanie vyhľadávačmi</label>'
+        . '<label class="row" style="gap:10px;align-items:flex-start;margin:6px 0"><input type="radio" name="indexing" value="index"' . (setting('noindex') !== '1' ? ' checked' : '') . ' style="margin-top:4px"><span><b>Indexovať web</b><br><span class="mut" style="font-size:13px">Vyhľadávače môžu zobrazovať stránky vo výsledkoch. Jednotlivé stránky môžete vylúčiť v ich editore.</span></span></label>'
+        . '<label class="row" style="gap:10px;align-items:flex-start;margin:6px 0"><input type="radio" name="indexing" value="noindex"' . (setting('noindex') === '1' ? ' checked' : '') . ' style="margin-top:4px"><span><b>Neindexovať web</b><br><span class="mut" style="font-size:13px">Celý web sa skryje pred vyhľadávačmi (meta robots, hlavička X-Robots-Tag a robots.txt). Hodí sa pri vývoji. Vyhľadávače sa tým riadia dobrovoľne, nie je to ochrana heslom.</span></span></label>'
+        . (setting('noindex') === '1' ? '<p class="wr" style="font-size:13px">Web je teraz skrytý pre vyhľadávače.</p>' : '') . '</div>'
         . '<button class="btn p">Uložiť</button> <button class="btn" name="purge" value="1">Vymazať cache</button></form>'
         . '<div class="card" style="max-width:640px;margin-top:16px"><h3 style="margin-bottom:10px">Bezpečnosť</h3><p class="mut" style="line-height:1.9">✓ Heslá: ' . (defined('PASSWORD_ARGON2ID') ? 'Argon2id' : 'bcrypt') . '<br>✓ Ochrana formulárov CSRF, obmedzenie prihlasovania (5 pokusov / 15 min)<br>✓ Len pripravené SQL dotazy<br>✓ Obsah sa čistí od nebezpečného HTML, prísna Content-Security-Policy<br>' . (empty($_SERVER['HTTPS']) ? '<span class="wr">! Web beží bez HTTPS, zapnite ho na serveri.</span>' : '✓ HTTPS aktívne') . '</p></div>';
     admin_layout('Nastavenia', 'settings', $o);

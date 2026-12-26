@@ -19,11 +19,16 @@ function published_where(): string { return "status='published' AND (published_a
 
 function front_render(array $seg): bool {
     $first = $seg[0] ?? '';
+    if ($first === 'robots.txt') {
+        header('Content-Type: text/plain; charset=utf-8'); $host = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost'); $ap = config()['admin_path'] ?? 'admin';
+        echo setting('noindex') === '1' ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nAllow: /\nDisallow: /" . $ap . "/\nDisallow: /mcp\n\nSitemap: " . $host . url('sitemap.xml') . "\n";
+        return false;
+    }
     if ($first === 'sitemap.xml') {
         header('Content-Type: application/xml; charset=utf-8');
         $host = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
         echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' . e($host . url('')) . '</loc></url>';
-        foreach (rows('SELECT type, slug, updated_at FROM posts WHERE ' . published_where()) as $p) echo '<url><loc>' . e($host . url(($p['type'] === 'page' ? '' : 'clanok/') . $p['slug'])) . '</loc><lastmod>' . e(substr($p['updated_at'], 0, 10)) . '</lastmod></url>';
+        foreach (setting('noindex') === '1' ? [] : rows('SELECT type, slug, updated_at FROM posts WHERE noindex=0 AND ' . published_where()) as $p) echo '<url><loc>' . e($host . url(($p['type'] === 'page' ? '' : 'clanok/') . $p['slug'])) . '</loc><lastmod>' . e(substr($p['updated_at'], 0, 10)) . '</lastmod></url>';
         echo '</urlset>'; return false;
     }
     if ($first === '' || $first === 'kategoria') {

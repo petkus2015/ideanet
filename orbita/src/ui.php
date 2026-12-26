@@ -78,7 +78,9 @@ function admin_layout(string $title, string $active, string $content): void {
 function front_layout(string $title, string $content, string $desc = '', string $extraHead = ''): void {
     header('Content-Type: text/html; charset=utf-8');
     $site = setting('site_name', 'Orbita'); $tagline = setting('tagline', ''); $theme = active_theme();
-    $head = run_hook('head') . $extraHead; $bodyStart = run_hook('body_start'); $bodyEnd = run_hook('body_end'); $css = css(); $pageTitle = $title === $site ? $site : "$title – $site";
+    $noidx = setting('noindex') === '1' || !empty($GLOBALS['orbita_current']['noindex']) || http_response_code() === 404;
+    if ($noidx) header('X-Robots-Tag: noindex, nofollow');
+    $head = ($noidx ? '<meta name="robots" content="noindex, nofollow">' : '') . run_hook('head') . $extraHead; $bodyStart = run_hook('body_start'); $bodyEnd = run_hook('body_end'); $css = css(); $pageTitle = $title === $site ? $site : "$title – $site";
     $themeCss = is_file(ORBITA_ROOT . "/themes/$theme/style.css") ? '<link rel="stylesheet" href="' . e(url("themes/$theme/style.css")) . '?v=' . filemtime(ORBITA_ROOT . "/themes/$theme/style.css") . '">' : '';
     if (is_file($l = ORBITA_ROOT . "/themes/$theme/layout.php")) { // vlastná štruktúra stránky z témy: dostane $title $pageTitle $content $desc $head $css $themeCss $site $tagline
         (function () use ($l, $title, $pageTitle, $content, $desc, $head, $css, $themeCss, $site, $tagline, $bodyStart, $bodyEnd) { include $l; })();

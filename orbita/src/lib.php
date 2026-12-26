@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Orbita CMS – jadro: konfigurácia, DB, relácia, bezpečnosť, pomocné funkcie.
-const ORBITA_VERSION = '1.7.0';
+const ORBITA_VERSION = '1.8.0';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', getenv('ORBITA_STORAGE') ?: ORBITA_ROOT . '/storage');
 
@@ -83,6 +83,7 @@ function security_headers(): void {
     header('Referrer-Policy: strict-origin-when-cross-origin');
     $path = (string)($GLOBALS['orbita_path'] ?? '');
     $front = !($path === 'admin' || str_starts_with($path, 'admin/') || str_starts_with($path, 'mcp-oauth'));
+    if ($front && installed() && setting('noindex') === '1') header('X-Robots-Tag: noindex, nofollow');
     $x = $front ? ' ' . implode(' ', csp_hosts()) : '';
     $frames = $front ? "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com$x; " : '';
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'$x; font-src 'self' data:$x; script-src 'self' 'unsafe-inline'" . ($front ? " 'inline-speculation-rules'" : '') . "$x; connect-src 'self'$x; {$frames}frame-ancestors 'none'; form-action 'self'");
