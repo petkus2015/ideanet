@@ -124,7 +124,9 @@ function front_layout(string $title, string $content, string $desc = '', string 
     $themeCss = is_file(ORBITA_ROOT . "/themes/$theme/style.css") ? '<link rel="stylesheet" href="' . e(url("themes/$theme/style.css")) . '?v=' . filemtime(ORBITA_ROOT . "/themes/$theme/style.css") . '">' : '';
     if (is_file($l = ORBITA_ROOT . "/themes/$theme/layout.php")) { // vlastná štruktúra stránky z témy: dostane $title $pageTitle $content $desc $head $css $themeCss $site $tagline
         $menuHeader = menu_html('header'); $menuFooter = menu_html('footer', 'mfoot'); $menuMobile = menu_html('mobile') ?: $menuHeader; $menuTabbar = menu_tabbar_html();
+        ob_start();
         (function () use ($l, $title, $pageTitle, $content, $desc, $head, $css, $themeCss, $site, $tagline, $bodyStart, $bodyEnd, $menuHeader, $menuFooter, $menuMobile, $menuTabbar) { include $l; })();
+        echo menu_inject((string)ob_get_clean()); // téma menu nevypísala → doplní sa samo
         return;
     }
     $tab = menu_tabbar_html();

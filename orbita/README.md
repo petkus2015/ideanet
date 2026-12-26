@@ -149,3 +149,5 @@ Kotva na úvodnej stránke (od 1.19.4): v Menu → Kotva na stránke je cieľ �
 Nastavenia → Úvodná stránka: namiesto zoznamu najnovších článkov môže úvodná adresa `/` zobrazovať vybranú stránku (ako vo WordPresse). Zoznam článkov je potom na `/clanky`, pôvodná adresa stránky presmeruje na `/`. Kotvy z tejto stránky sa dajú pridať do menu (Menu → Kotva na stránke → Úvodná stránka).
 
 Svetlý režim (od 1.21.0): teplá biela a hnedá paleta ako v moderných dashboardoch – biele karty so zaoblenými rohmi, jemné okraje, tmavé tlačidlá, nadpisy a štítky v bežnom písme (nie verzálky), ikony pri kartách v prehľade, jemný nádych v pozadí.
+
+Menu v cudzích témach (od 1.22.0): ak téma s vlastným `layout.php` menu nevypíše (nepoužije `$menuHeader`, `$menuFooter`, `$menuMobile`, `$menuTabbar`), Orbita ho doplní sama: horné menu hneď za `<body>`, pätičku do `<footer>` a spodnú lištu pred `</body>`. Ak téma menu vypíše sama, nič sa nezdvojí.

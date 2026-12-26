@@ -187,3 +187,30 @@ document.getElementById('mform').addEventListener('submit',function(e){var cu=do
 JS;
     admin_layout('Menu', 'menus', $o);
 }
+
+/** Samostatné štýly menu pre témy s vlastným layout.php (ktoré menu samy nevypisujú). */
+function menu_css(): string {
+    return '.mauto{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;max-width:1100px;margin:0 auto;padding:14px 24px;font:15px/1.4 system-ui,sans-serif;color:inherit}.mauto a,.mfootw a{color:inherit;text-decoration:none}.mauto .mnav,.mfootw .mfoot{list-style:none;margin:0;padding:0;display:flex;gap:4px 18px;flex-wrap:wrap}.mauto .mnav a[aria-current],.mfootw a[aria-current]{text-decoration:underline;text-underline-offset:4px}.mauto .mnav a:hover,.mfootw a:hover{opacity:.7}'
+        . '.mauto .has-sub{position:relative}.mauto .sub{display:none;position:absolute;left:-12px;top:100%;min-width:180px;list-style:none;margin:0;padding:8px 12px;background:#fff;color:#222;border:1px solid rgba(0,0,0,.12);border-radius:12px;z-index:30;flex-direction:column;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.12)}.mauto .has-sub:hover>.sub,.mauto .has-sub:focus-within>.sub,.mauto li.open>.sub{display:flex}.mauto .nl{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}.mauto .nl::after{content:" ▾";font-size:11px}'
+        . '.mfootw{max-width:1100px;margin:0 auto;padding:18px 24px;font:14px/1.4 system-ui,sans-serif}.mburger,.mpanel{display:none}.mburger{margin-left:auto;width:40px;height:40px;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;cursor:pointer;flex-direction:column;gap:4px;align-items:center;justify-content:center;opacity:.8}.mburger span{display:block;width:18px;height:2px;background:currentColor;border-radius:2px}'
+        . '@media(max-width:720px){.mauto .mdesk{display:none}.mburger{display:flex}.mpanel:not([hidden]){display:block;width:100%;padding:8px 0}.mpanel .mnav{flex-direction:column;gap:10px}.mpanel .sub{display:flex;position:static;border:0;box-shadow:none;background:none;color:inherit;padding:6px 0 0 14px}}'
+        . '.tabbar{display:none}@media(max-width:720px){body.hastab{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;justify-content:space-around;gap:2px;padding:8px 6px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(0,0,0,.12);border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.18);font:500 11px system-ui,sans-serif}.tabbar a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:16px;color:#6b6b6b;text-decoration:none;-webkit-tap-highlight-color:transparent}.tabbar a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tabbar a[aria-current]{color:#111;background:rgba(0,0,0,.06)}}';
+}
+
+/** Ak téma s vlastným layout.php menu nevypísala, doplní ho (horné hneď za <body>, pätičku, spodnú lištu pred </body>). */
+function menu_inject(string $html): string {
+    if (stripos($html, '</body>') === false) return $html;
+    $h = menu_html('header'); $m = menu_html('mobile') ?: $h; $f = menu_html('footer', 'mfoot'); $t = menu_tabbar_html();
+    $has = fn(string $c) => str_contains($html, 'class="' . $c) || str_contains($html, ' ' . $c . '"');
+    $add = ['css' => '', 'top' => '', 'foot' => '', 'tab' => ''];
+    if ($h !== '' && !$has('mnav') && !str_contains($html, 'class="mauto"')) $add['top'] = '<div class="mauto"><nav class="mdesk" aria-label="Hlavné menu">' . $h . '</nav><button type="button" class="mburger" id="mburger" aria-expanded="false" aria-controls="mpanel" aria-label="Menu"><span></span><span></span><span></span></button><nav class="mpanel" id="mpanel" aria-label="Mobilné menu" hidden>' . $m . '</nav></div><script data-sc-skip>(function(){var b=document.getElementById("mburger"),p=document.getElementById("mpanel");if(!b)return;b.addEventListener("click",function(){var o=p.hidden;p.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false")});document.addEventListener("click",function(e){var n=e.target.closest(".mnav .nl");if(!n)return;var li=n.parentNode,o=li.classList.toggle("open");n.setAttribute("aria-expanded",o?"true":"false")})})();</script>';
+    if ($f !== '' && !str_contains($html, 'mfootw')) $add['foot'] = '<nav class="mfootw" aria-label="Pätička">' . $f . '</nav>';
+    if ($t !== '' && !str_contains($html, 'class="tabbar"')) $add['tab'] = $t;
+    if (!array_filter($add)) return $html;
+    $style = '<style>' . menu_css() . '</style>';
+    $html = preg_replace('~</head>~i', $style . '</head>', $html, 1) ?? $html;
+    if ($add['top'] !== '') $html = preg_replace('~(<body\b[^>]*>)~i', '$1' . str_replace('$', '\\$', $add['top']), $html, 1) ?? $html;
+    if ($add['foot'] !== '') { $n = 0; $html = preg_replace('~</footer>~i', str_replace('$', '\\$', $add['foot']) . '</footer>', $html, 1, $n) ?? $html; if (!$n) $html = preg_replace('~</body>~i', str_replace('$', '\\$', $add['foot']) . '</body>', $html, 1) ?? $html; }
+    if ($add['tab'] !== '') { $html = preg_replace('~</body>~i', str_replace('$', '\\$', $add['tab']) . '</body>', $html, 1) ?? $html; $html = preg_replace_callback('~<body\b([^>]*)>~i', fn($m) => preg_match('~\bclass\s*=\s*"~i', $m[1]) ? '<body' . preg_replace('~\bclass\s*=\s*"~i', 'class="hastab ', $m[1], 1) . '>' : '<body class="hastab"' . $m[1] . '>', $html, 1) ?? $html; }
+    return $html;
+}
