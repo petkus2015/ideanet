@@ -9,8 +9,10 @@ orbita-tema/
 ├── themes/anjelske-kridla/    téma (skopíruje sa do orbita/themes/)
 ├── jadro/                     drobné doplnenie jadra Orbity o podporu tém
 │   ├── orbita-temy.patch      hotová záplata (git apply)
+│   ├── orbita-bez-prepisu-adries.patch  pre hosting bez mod_rewrite
 │   ├── src-theme.php          nový súbor orbita/src/theme.php
 │   └── ZMENY-V-JADRE.md       tie isté úpravy na ručné vloženie
+├── nastroje/diagnostika.php   kontrola servera a adresy administrácie
 └── anjelske-kridla-tema.zip   obe časti v jednom balíku na nahratie na server
 ```
 
@@ -43,6 +45,29 @@ cp -r orbita-tema/themes/anjelske-kridla  /cesta/k/orbite/themes/
 
 Potom v administrácii **Nastavenia → Vzhľad (téma) → Anjelské krídla → Uložiť**.
 V bočnom menu pribudne položka **Vzhľad webu**.
+
+### c) Kde je administrácia
+
+```
+https://vasa-domena.sk/admin          prihlásenie: /admin/login
+```
+
+Keď táto adresa hlási **404**, hosting nemá zapnuté prepisovanie adries
+(`mod_rewrite`, `AllowOverride All`; na nginxe `try_files $uri $uri/ /index.php?$query_string;`).
+Pre taký hosting je v balíku druhá záplata
+[`jadro/orbita-bez-prepisu-adries.patch`](jadro/orbita-bez-prepisu-adries.patch) — po nej
+funguje web aj administrácia cez:
+
+```
+https://vasa-domena.sk/index.php/admin
+```
+
+Odkazy vnútri sa tomuto tvaru prispôsobia samy, súbory (fotky, štýly) idú naďalej priamo.
+
+Keď si nie ste istí, čo na serveri nehrá, nahrajte vedľa `index.php` súbor
+[`nastroje/diagnostika.php`](nastroje/diagnostika.php) a otvorte ho v prehliadači.
+Skontroluje PHP, rozšírenia, práva na zápis, prepisovanie adries aj tému a vypíše
+funkčný odkaz do administrácie. Potom ho zo servera zmažte.
 
 ---
 
