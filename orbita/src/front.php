@@ -15,7 +15,6 @@ function front_route(array $seg): void {
     }
 }
 
-function published_where(): string { return "status='published' AND (published_at IS NULL OR published_at <= '" . now() . "')"; }
 
 function front_render(array $seg): bool {
     $first = $seg[0] ?? '';

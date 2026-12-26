@@ -1,0 +1,137 @@
+<?php
+declare(strict_types=1);
+// Menu webu: horné, pätička, mobilné. Uložené ako JSON v nastavení `menus`.
+const MENU_LOCS = ['header' => 'Horné menu', 'footer' => 'Pätička', 'mobile' => 'Mobilné menu', 'tabbar' => 'Spodné menu (mobil)'];
+const MENU_TAB_MAX = 5;
+const MENU_ICONS = [
+    'home' => ['Domov', '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'], 'grid' => ['Kategórie', '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
+    'file' => ['Stránka', '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'], 'doc' => ['Články', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
+    'search' => ['Hľadať', '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'], 'user' => ['Účet', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],
+    'mail' => ['E-mail', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'], 'phone' => ['Telefón', '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>'],
+    'heart' => ['Obľúbené', '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 10c0 6-8 11-8 11z"/>'], 'info' => ['Info', '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'],
+    'cart' => ['Košík', '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11h10L21 7H7"/>'], 'map' => ['Mapa', '<path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'],
+    'star' => ['Hviezda', '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'], 'bell' => ['Upozornenia', '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0"/>'],
+    'link' => ['Odkaz', '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'],
+];
+function menu_icon(string $k, int $s = 22): string { $d = MENU_ICONS[$k][1] ?? MENU_ICONS['link'][1]; return '<svg viewBox="0 0 24 24" width="' . $s . '" height="' . $s . '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>'; }
+
+function menu_all(): array { $d = json_decode(setting('menus', ''), true); return is_array($d) ? $d : []; }
+function menu_raw(string $loc): array { $a = menu_all()[$loc] ?? []; return is_array($a) ? $a : []; }
+
+/** Overí a vyčistí položky z formulára. */
+function menu_clean(array $in): array {
+    $out = [];
+    foreach (array_slice($in, 0, 60) as $i) {
+        if (!is_array($i)) continue;
+        $t = (string)($i['t'] ?? ''); $k = (string)($i['k'] ?? ''); $l = mb_substr(trim(strip_tags((string)($i['l'] ?? ''))), 0, 80); $u = trim((string)($i['u'] ?? ''));
+        $d = $out && (int)($i['d'] ?? 0) === 1 ? 1 : 0;
+        if ($t === 'page' && val("SELECT COUNT(*) FROM posts WHERE type='page' AND slug=?", [$k])) {}
+        elseif ($t === 'article' && val("SELECT COUNT(*) FROM posts WHERE type='article' AND slug=?", [$k])) {}
+        elseif ($t === 'category' && val('SELECT COUNT(*) FROM categories WHERE slug=?', [$k])) {}
+        elseif ($t === 'home') { $k = ''; }
+        elseif ($t === 'custom' && preg_match('~^(https?://[^\s"<>]+|mailto:[^\s"<>]+|tel:[+0-9 ()-]+|/[^\s"<>]*|#[^\s"<>]*)$~i', $u)) { $k = ''; }
+        else continue;
+        if ($t === 'custom' && $l === '') $l = $u;
+        $ic = isset(MENU_ICONS[(string)($i['i'] ?? '')]) ? (string)$i['i'] : '';
+        $out[] = ['t' => $t, 'k' => $k, 'l' => $l, 'u' => $t === 'custom' ? $u : '', 'n' => !empty($i['n']) ? 1 : 0, 'd' => $d, 'i' => $ic];
+    }
+    return $out;
+}
+
+/** Položky menu s vyriešenými adresami; nepublikované a zmazané cieľe sa preskočia. */
+function menu_items(string $loc): array {
+    $res = [];
+    foreach (menu_raw($loc) as $i) {
+        $u = ''; $l = (string)$i['l'];
+        switch ($i['t']) {
+            case 'home': $u = url(''); $l = $l ?: 'Domov'; break;
+            case 'custom': $u = (string)$i['u']; break;
+            case 'page': case 'article':
+                $p = row("SELECT title, slug FROM posts WHERE type=? AND slug=? AND " . published_where(), [$i['t'], $i['k']]);
+                if (!$p) continue 2; $u = url(($i['t'] === 'page' ? '' : 'clanok/') . $p['slug']); $l = $l ?: $p['title']; break;
+            case 'category':
+                $c = row('SELECT name, slug FROM categories WHERE slug=?', [$i['k']]); if (!$c) continue 2; $u = url('kategoria/' . $c['slug']); $l = $l ?: $c['name']; break;
+            default: continue 2;
+        }
+        $def = ['home' => 'home', 'page' => 'file', 'article' => 'doc', 'category' => 'grid', 'custom' => 'link'][$i['t']] ?? 'link';
+        $res[] = ['label' => $l, 'url' => $u, 'new' => !empty($i['n']), 'depth' => (int)$i['d'], 'type' => $i['t'], 'key' => $i['k'], 'icon' => ($i['i'] ?? '') ?: $def];
+    }
+    return $res;
+}
+
+/** HTML zoznam <ul> (jedna úroveň podpoložiek). */
+function menu_html(string $loc, string $cls = 'mnav'): string {
+    $it = menu_items($loc); if (!$it) return '';
+    $cur = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+    $a = function (array $x) use ($cur) { $act = rtrim((string)parse_url($x['url'], PHP_URL_PATH), '/') === rtrim($cur, '/') ? ' aria-current="page"' : ''; return '<a href="' . e($x['url']) . '"' . $act . ($x['new'] ? ' target="_blank" rel="noopener"' : '') . '>' . e($x['label']) . '</a>'; };
+    $o = '<ul class="' . e($cls) . '">'; $n = count($it);
+    for ($i = 0; $i < $n; $i++) {
+        if ($it[$i]['depth'] === 1) continue;
+        $kids = []; for ($j = $i + 1; $j < $n && $it[$j]['depth'] === 1; $j++) $kids[] = $it[$j];
+        $o .= '<li' . ($kids ? ' class="has-sub"' : '') . '>' . $a($it[$i]);
+        if ($kids) { $o .= '<ul class="sub">'; foreach ($kids as $k) $o .= '<li>' . $a($k) . '</li>'; $o .= '</ul>'; }
+        $o .= '</li>';
+    }
+    return $o . '</ul>';
+}
+
+/** Spodná lišta pre mobil (ako v aplikáciách): ikona + text, max. 5 položiek. */
+function menu_tabbar_html(): string {
+    $it = array_slice(array_values(array_filter(menu_items('tabbar'), fn($x) => $x['depth'] === 0)), 0, MENU_TAB_MAX); if (!$it) return '';
+    $cur = rtrim('/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/'), '/');
+    $o = '<nav class="tabbar" aria-label="Spodné menu">';
+    foreach ($it as $x) { $act = rtrim((string)parse_url($x['url'], PHP_URL_PATH), '/') === $cur ? ' aria-current="page"' : ''; $o .= '<a href="' . e($x['url']) . '"' . $act . ($x['new'] ? ' target="_blank" rel="noopener"' : '') . '>' . menu_icon($x['icon']) . '<span>' . e(mb_strimwidth($x['label'], 0, 14, '…')) . '</span></a>'; }
+    return $o . '</nav>';
+}
+
+function admin_menus(bool $post): void {
+    $loc = isset(MENU_LOCS[$_GET['loc'] ?? '']) ? $_GET['loc'] : 'header';
+    if ($post) {
+        $loc = isset(MENU_LOCS[$_POST['loc'] ?? '']) ? $_POST['loc'] : 'header';
+        $all = menu_all(); $all[$loc] = menu_clean(json_decode((string)($_POST['items'] ?? '[]'), true) ?: []); if ($loc === 'tabbar') $all[$loc] = array_slice(array_values(array_filter($all[$loc], fn($x) => $x['d'] === 0)), 0, MENU_TAB_MAX);
+        set_setting('menus', json_encode($all, JSON_UNESCAPED_UNICODE)); cache_purge(); flash(MENU_LOCS[$loc] . ' uložené.'); redirect('admin/menus?loc=' . $loc);
+    }
+    $pages = rows("SELECT title, slug FROM posts WHERE type='page' AND " . published_where() . ' ORDER BY title LIMIT 300');
+    $arts = rows("SELECT title, slug FROM posts WHERE type='article' AND " . published_where() . ' ORDER BY published_at DESC LIMIT 200');
+    $cats = rows('SELECT name, slug FROM categories ORDER BY name');
+    $cfg = ['items' => menu_raw($loc), 'pages' => $pages, 'arts' => $arts, 'cats' => $cats, 'loc' => $loc, 'icons' => array_map(fn($x) => ['n' => $x[0], 'd' => $x[1]], MENU_ICONS), 'max' => $loc === 'tabbar' ? MENU_TAB_MAX : 0];
+    $o = '<div class="top"><div><div class="mono">Obsah</div><h1>Menu</h1></div></div><div class="row" style="margin-bottom:16px">';
+    foreach (MENU_LOCS as $k => $l) $o .= '<a class="btn s' . ($k === $loc ? ' p' : '') . '" href="?loc=' . $k . '">' . e($l) . ' <span class="mut" style="font-size:11px">' . count(menu_raw($k)) . '</span></a>';
+    $o .= '</div>' . ($loc === 'mobile' ? '<p class="mut" style="margin:-4px 0 14px">Ak je mobilné menu prázdne, na mobile sa použije horné menu.</p>' : ($loc === 'tabbar' ? '<p class="mut" style="margin:-4px 0 14px">Pevná lišta dole na mobile ako v aplikáciách: ikona a krátky text, najviac ' . MENU_TAB_MAX . ' položiek. Prázdna lišta sa nezobrazí.</p>' : '')) . '<form method="post" id="mform">' . csrf_field() . '<input type="hidden" name="loc" value="' . e($loc) . '"><input type="hidden" name="items" id="mitems">'
+        . '<div class="mgrid"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h3>' . e(MENU_LOCS[$loc]) . '</h3><button class="btn p">Uložiť menu</button></div><div id="mlist"></div><p class="mut" id="mempty" style="display:none">Menu je prázdne. Pridajte položky vpravo.</p>'
+        . ($loc === 'header' ? '<button type="button" class="btn s" id="mfill" style="margin-top:12px">Vyplniť zo stránok</button>' : '') . '</div>'
+        . '<div class="card"><h3 style="margin-bottom:12px">Pridať do menu</h3>'
+        . '<details class="mg" open><summary>Domov</summary><button type="button" class="btn s" id="madd-home">Pridať Domov</button></details>'
+        . '<details class="mg"><summary>Stránky (' . count($pages) . ')</summary><div class="mpl" id="mp-page"></div><button type="button" class="btn s" data-add="page">Pridať vybrané</button></details>'
+        . '<details class="mg"><summary>Kategórie (' . count($cats) . ')</summary><div class="mpl" id="mp-category"></div><button type="button" class="btn s" data-add="category">Pridať vybrané</button></details>'
+        . '<details class="mg"><summary>Články (' . count($arts) . ')</summary><div class="mpl" id="mp-article"></div><button type="button" class="btn s" data-add="article">Pridať vybrané</button></details>'
+        . '<details class="mg"><summary>Vlastný odkaz</summary><div class="f"><label for="cl">Text</label><input id="cl" type="text"></div><div class="f"><label for="cu">Adresa (https://…, /cesta, mailto:, tel:)</label><input id="cu" type="text"></div><button type="button" class="btn s" id="madd-custom">Pridať odkaz</button></details></div></div></form>'
+        . '<script type="application/json" id="mcfg">' . json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
+    $o .= <<<'JS'
+<script>
+(function(){var C=JSON.parse(document.getElementById('mcfg').textContent),items=C.items.slice(),L=document.getElementById('mlist'),E=document.getElementById('mempty');
+function nm(i){if(i.l)return i.l;if(i.t==='home')return'Domov';if(i.t==='custom')return i.u;var s=i.t==='page'?C.pages:i.t==='article'?C.arts:C.cats;for(var k=0;k<s.length;k++)if(s[k].slug===i.k)return s[k].title||s[k].name;return i.k}
+var TL={home:'Domov',page:'Stránka',article:'Článok',category:'Kategória',custom:'Odkaz'};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function btn(txt,title,fn,dis){var b=el('button','ib sm',txt);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.disabled=!!dis;if(dis)b.style.opacity='.35';b.onclick=fn;return b}
+function render(){L.innerHTML='';E.style.display=items.length?'none':'block';
+ items.forEach(function(it,i){var r=el('div','mrow'+(it.d?' sub':''));var inp=el('input');inp.type='text';inp.value=it.l||'';inp.placeholder=nm({t:it.t,k:it.k,u:it.u,l:''});inp.setAttribute('aria-label','Text položky');inp.oninput=function(){it.l=inp.value};
+  var tg=el('span','tag',TL[it.t]);var nt=el('label','mnt');var cb=el('input');cb.type='checkbox';cb.checked=!!it.n;cb.onchange=function(){it.n=cb.checked?1:0};nt.appendChild(cb);nt.appendChild(document.createTextNode(' nové okno'));
+  var ac=el('div','macs');ac.appendChild(btn('↑','Posunúť hore',function(){mv(i,-1)},i===0));ac.appendChild(btn('↓','Posunúť dole',function(){mv(i,1)},i===items.length-1));
+  if(C.loc!=='tabbar'&&C.loc!=='footer')ac.appendChild(btn(it.d?'⇤':'⇥',it.d?'Presunúť na hlavnú úroveň':'Urobiť podpoložku',function(){it.d=it.d?0:1;render()},i===0));ac.appendChild(btn('✕','Odstrániť',function(){items.splice(i,1);render()}));
+  if(C.loc==='tabbar'){var ic=el('select','mic');ic.setAttribute('aria-label','Ikona');var o0=el('option','','Ikona podľa typu');o0.value='';ic.appendChild(o0);Object.keys(C.icons).forEach(function(k){var o=el('option','',C.icons[k].n);o.value=k;if(it.i===k)o.selected=true;ic.appendChild(o)});ic.onchange=function(){it.i=ic.value;render()};
+   var pv=el('span','mpv');var key=it.i||{home:'home',page:'file',article:'doc',category:'grid',custom:'link'}[it.t];pv.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+C.icons[key].d+'</svg>';r.appendChild(pv);r.appendChild(inp);r.appendChild(ic);r.appendChild(tg);r.appendChild(ac);L.appendChild(r);return}
+  r.appendChild(inp);r.appendChild(tg);r.appendChild(nt);r.appendChild(ac);L.appendChild(r)})}
+function mv(i,d){var j=i+d;if(j<0||j>=items.length)return;var t=items[i];items[i]=items[j];items[j]=t;if(items[0])items[0].d=0;render()}
+function lim(){return C.max&&items.length>=C.max}
+function fill(t){var s=t==='page'?C.pages:t==='article'?C.arts:C.cats,b=document.getElementById('mp-'+t);s.forEach(function(x){var l=el('label','row');l.style.margin='4px 0';var c=el('input');c.type='checkbox';c.value=x.slug;l.appendChild(c);l.appendChild(el('span','',x.title||x.name));b.appendChild(l)});if(!s.length)b.appendChild(el('p','mut','Nič tu zatiaľ nie je.'))}
+['page','article','category'].forEach(fill);
+document.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var t=b.dataset.add;document.querySelectorAll('#mp-'+t+' input:checked').forEach(function(c){if(lim()){c.checked=false;return}items.push({t:t,k:c.value,l:'',u:'',n:0,d:0,i:''});c.checked=false});if(C.max&&items.length>=C.max)alert('Spodné menu môže mať najviac '+C.max+' položiek.');render()}});
+document.getElementById('madd-home').onclick=function(){if(lim())return;items.push({t:'home',k:'',l:'Domov',u:'',n:0,d:0,i:''});render()};
+document.getElementById('madd-custom').onclick=function(){var u=document.getElementById('cu').value.trim(),l=document.getElementById('cl').value.trim();if(!u)return;if(lim())return;items.push({t:'custom',k:'',l:l,u:u,n:/^https?:/i.test(u)?1:0,d:0,i:''});document.getElementById('cu').value='';document.getElementById('cl').value='';render()};
+var f=document.getElementById('mfill');if(f)f.onclick=function(){if(items.length&&!confirm('Nahradiť súčasné položky Domovom a všetkými stránkami?'))return;items=[{t:'home',k:'',l:'Domov',u:'',n:0,d:0}].concat(C.pages.map(function(p){return{t:'page',k:p.slug,l:'',u:'',n:0,d:0}}));render()};
+document.getElementById('mform').addEventListener('submit',function(){document.getElementById('mitems').value=JSON.stringify(items)});render()})();
+</script>
+JS;
+    admin_layout('Menu', 'menus', $o);
+}

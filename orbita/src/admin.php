@@ -5,6 +5,7 @@ require_once __DIR__ . '/import.php';
 require_once __DIR__ . '/packages.php';
 require_once __DIR__ . '/updater.php';
 require_once __DIR__ . '/media.php';
+require_once __DIR__ . '/menus.php';
 
 function admin_route(array $seg): void {
     $a = $seg[1] ?? 'overview'; $post = $_SERVER['REQUEST_METHOD'] === 'POST';
@@ -17,6 +18,7 @@ function admin_route(array $seg): void {
         case 'articles': case 'pages': admin_posts($a === 'pages' ? 'page' : 'article', $seg, $post); break;
         case 'media': require_perm('media'); admin_media($post); break;
         case 'categories': require_perm('media'); admin_categories($post); break;
+        case 'menus': require_perm('system'); admin_menus($post); break;
         case 'plugins': require_perm('system'); admin_plugins($post); break;
         case 'update': require_perm('system'); admin_update($post); break;
         case 'themes': require_perm('system'); admin_themes($post); break;

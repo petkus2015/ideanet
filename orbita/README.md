@@ -126,3 +126,6 @@ Inštalátor ponúka (predvolene zapnutú) voľbu započítať inštaláciu; odo
 
 ## Správa médií (od 1.15.0)
 Každý obrázok má tlačidlá Kopírovať (adresa do schránky), Upraviť a Zmazať. V úprave: alt text, zmenšenie rozlíšenia (640 až 2560 px) a prevod JPG/PNG na WebP; odkazy v článkoch, titulné obrázky a SEO obrázky sa pri zmene prípony upravia samy. Zoznam ukazuje rozlíšenie, veľkosť a chýbajúci alt text. Tlačidlo „Optimalizovať JPG/PNG na WebP“ prevedie naraz všetky staršie obrázky (po dávkach, ponechá tie, ktoré by vo WebP neboli menšie).
+
+## Menu webu (od 1.16.0)
+Obsah → Menu: horné menu (s podpoložkami), pätička, mobilné menu (tlačidlo s výsuvným panelom) a spodná lišta pre mobil ako v aplikáciách (ikona + text, max. 5 položiek, pevne dole). Položky: Domov, stránky, kategórie, články a vlastné odkazy; poradie sa mení šípkami. Vlastná téma s `layout.php` dostane premenné `$menuHeader`, `$menuFooter`, `$menuMobile` a `$menuTabbar` (hotové HTML), alebo môže volať `menu_items('header')`.
