@@ -517,21 +517,66 @@ function ak_favicon_tagy(): string {
         . "\n" . '<link rel="apple-touch-icon" href="' . e($url) . '">';
 }
 
-/** Predvolené menu témy, kým nie je v CMS žiadne. */
-function ak_menu_zaklad(): array {
+/** Zoznamy menu, ktoré sa dajú upravovať. */
+function ak_menu_zoznamy(): array { return ['main' => 'Horné menu', 'mobile' => 'Mobilné menu']; }
+
+/** Načítanie menu: zo stránky Menu v jadre, a kým ju jadro nemá, z rovnakého nastavenia. */
+function ak_menu_nacitaj(string $ktore): array {
+    $pamat = ak_menu_pamat();                      // jadro si nastavenia drží v statickej premennej,
+    if (isset($pamat[$ktore])) return $pamat[$ktore];   // takže po uložení treba čítať z vlastnej pamäte
+    if (function_exists('menu_items')) return menu_items($ktore);
+    $raw = json_decode((string)setting('menu_' . $ktore, ''), true);
+    if (!is_array($raw)) return [];
     $out = [];
-    foreach ([['O nás', '#o-nas'], ['Ako pomáhame', '#pomoc'], ['Žiadosť o pomoc', '#ziadost'], ['Projekty', '#projekty'], ['Galéria', '#galeria'], ['2 % z dane', '#dve-percenta'], ['Kontakt', '#kontakt']] as [$n, $u])
-        $out[] = ['label' => $n, 'url' => $u, 'children' => []];
+    foreach ($raw as $i) {
+        $label = trim((string)($i['label'] ?? ''));
+        if ($label === '') continue;
+        $deti = [];
+        foreach ((array)($i['children'] ?? []) as $d) {
+            $dl = trim((string)($d['label'] ?? ''));
+            if ($dl !== '') $deti[] = ['label' => $dl, 'url' => trim((string)($d['url'] ?? '')) ?: '#'];
+        }
+        $out[] = ['label' => $label, 'url' => trim((string)($i['url'] ?? '')) ?: '#', 'children' => $deti];
+    }
     return $out;
 }
 
-/** Položky menu z Orbity (Obsah → Menu). Horné menu sa berie odtiaľ, nie z témy. */
+/** Pamäť na menu v rámci jedného požiadavku. */
+function &ak_menu_pamat(): array { static $pamat = []; return $pamat; }
+
+/** Uloženie menu z plochého zoznamu (level 0 = položka, 1 = podpoložka). */
+function ak_menu_uloz(string $ktore, array $ploche): void {
+    $out = [];
+    foreach ($ploche as $r) {
+        $label = mb_substr(trim((string)($r['label'] ?? '')), 0, 80);
+        $url = mb_substr(trim((string)($r['url'] ?? '')), 0, 300);
+        if ($label === '') continue;
+        if ($url !== '' && !preg_match('~^(https?://|/|#|mailto:|tel:)~', $url)) $url = '/' . ltrim($url, '/');
+        if ((int)($r['level'] ?? 0) === 1 && $out) $out[count($out) - 1]['children'][] = ['label' => $label, 'url' => $url ?: '#'];
+        else $out[] = ['label' => $label, 'url' => $url ?: '#', 'children' => []];
+    }
+    if (function_exists('menu_save')) menu_save($ktore, $ploche);
+    else { set_setting('menu_' . $ktore, json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); cache_purge(); }
+    $pamat = &ak_menu_pamat();
+    $pamat[$ktore] = $out;
+}
+
+/** Plochý zoznam položiek pre formulár. */
+function ak_menu_ploche(string $ktore): array {
+    $out = [];
+    foreach (ak_menu_nacitaj($ktore) as $i) {
+        $out[] = ['label' => $i['label'], 'url' => $i['url'], 'level' => 0];
+        foreach ($i['children'] as $d) $out[] = ['label' => $d['label'], 'url' => $d['url'], 'level' => 1];
+    }
+    return $out;
+}
+
+/** Položky menu. Berú sa zo stránky Menu v administrácii, nie z nastavení témy. */
 function ak_menu(string $ktore = 'main'): array {
-    if (!function_exists('menu_items')) return $ktore === 'main' ? ak_menu_zaklad() : [];   // staršie jadro bez stránky Menu
-    $z = menu_items($ktore);
+    $z = ak_menu_nacitaj($ktore);
     if ($z || $ktore !== 'main') return $z;
-    ak_menu_seed();                      // prvé zobrazenie: menu témy sa zapíše do CMS a ďalej sa upravuje tam
-    return menu_items('main') ?: ak_menu_zaklad();
+    ak_menu_seed();                       // prvé zobrazenie: menu témy sa zapíše do Menu a ďalej sa upravuje tam
+    return ak_menu_nacitaj('main') ?: ak_menu_temy();
 }
 
 /** Vykreslenie menu. Na mobile sú podpoložky hneď pod položkou, na počítači v rozbaľovacom menu. */
@@ -572,29 +617,27 @@ function ak_menu_temy(): array {
 
 /** Prenesie menu témy do CMS (Obsah → Menu). Vráti počet položiek, -1 keď jadro Menu nemá. */
 function ak_menu_do_cms(bool $prepisat = false): int {
-    if (!function_exists('menu_save') || !function_exists('menu_items')) return -1;
-    if (!$prepisat && menu_items('main')) return 0;        // menu v CMS už existuje, nechám ho tak
+    if (!$prepisat && ak_menu_nacitaj('main')) return 0;   // menu už existuje, nechám ho tak
     $ploche = [];
     foreach (ak_menu_temy() as $p) {
         $ploche[] = ['label' => $p['label'], 'url' => $p['url'], 'level' => 0];
         foreach ($p['children'] as $d) $ploche[] = ['label' => $d['label'], 'url' => $d['url'], 'level' => 1];
     }
-    menu_save('main', $ploche);
+    ak_menu_uloz('main', $ploche);
     set_theme_setting('menu_preneseny', '1');
     return count($ploche);
 }
 
-/** Pri prvom otvorení administrácie prenesie menu témy do CMS, aby sa dalo upravovať tam. */
+/** Pri prvom použití zapíše menu témy do Menu, aby sa ďalej upravovalo tam. */
 function ak_menu_seed(): void {
-    if (theme_setting('menu_preneseny') === '1') return;    // už sa prenieslo (alebo ho správca zmazal)
-    if (ak_menu_do_cms(false) < 0) return;                  // jadro stránku Menu ešte nemá, skúsim to nabudúce
+    if (theme_setting('menu_preneseny') === '1') return;    // už sa prenieslo (alebo ho správca menu zmazal)
+    ak_menu_do_cms(false);
     set_theme_setting('menu_preneseny', '1');
 }
 
 /** Doplní novú stránku do menu v CMS pod položku O nás. */
 function ak_menu_doplnit_stranku(string $nazov, string $slug): void {
-    if (!function_exists('menu_items') || !function_exists('menu_save')) return;
-    $polozky = menu_items('main');
+    $polozky = ak_menu_nacitaj('main');
     if (!$polozky) return;
     $ploche = []; $vlozene = false;
     foreach ($polozky as $p) {
@@ -606,5 +649,5 @@ function ak_menu_doplnit_stranku(string $nazov, string $slug): void {
         if (!$vlozene && mb_strtolower($p['label']) === 'o nás') { $ploche[] = ['label' => $nazov, 'url' => '/' . $slug, 'level' => 1]; $vlozene = true; }
     }
     if (!$vlozene) $ploche[] = ['label' => $nazov, 'url' => '/' . $slug, 'level' => 0];
-    menu_save('main', $ploche);
+    ak_menu_uloz('main', $ploche);
 }

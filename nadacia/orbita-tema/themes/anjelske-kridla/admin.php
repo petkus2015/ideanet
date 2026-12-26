@@ -14,6 +14,8 @@ if (function_exists('add_hook')) add_hook('admin_list_rows', function (string $t
         . '<td><span class="tag ok">skladá sa z blokov</span></td></tr>';
 });
 add_admin_page('vzhlad-nastavenia', 'Nastavenia témy', 'ak_admin_nastavenia', ['parent' => 'themes', 'icon' => 'settings']);
+if (!function_exists('admin_menus'))     // jadro Orbity stránku Menu zatiaľ nemá, doplní ju téma
+    add_admin_page('menu', 'Menu', 'ak_admin_menu', ['parent' => 'pages', 'icon' => 'menu']);
 
 /** Nastavenia témy platné pre celý web. */
 function ak_options_def(): array {
@@ -23,7 +25,7 @@ function ak_options_def(): array {
         'logo_pata' => ['typ' => 'obrazok', 'label' => 'Logo v pätičke', 'help' => 'Prázdne = použije sa logo z hlavičky.'],
         'favicon' => ['typ' => 'obrazok', 'label' => 'Favicon (ikona v záložke prehliadača)', 'help' => 'Štvorcový PNG, SVG alebo ICO, ideálne 512 × 512 px.'],
         'menu_info' => ['typ' => 'info', 'label' => 'Horné menu',
-            'help' => 'Položky horného, rozbaľovacieho aj mobilného menu sa upravujú v <b>Obsah → Menu</b>.', 'odkaz' => 'admin/menus'],
+            'help' => 'Položky horného, rozbaľovacieho aj mobilného menu sa upravujú v <b>Obsah → Menu</b>.', 'odkaz' => ak_menu_stranka()],
         'cta_text' => ['typ' => 'text', 'label' => 'Tlačidlo v menu – text', 'def' => 'Podporiť'],
         'cta_odkaz' => ['typ' => 'text', 'label' => 'Tlačidlo v menu – odkaz', 'def' => '#podpora'],
         'pata_text' => ['typ' => 'textarea', 'label' => 'Pätička – text'],
@@ -169,8 +171,7 @@ function ak_admin_post(array $blocks, array $types): void {
     }
     if ($akcia === 'menu-do-cms') {
         $n = ak_menu_do_cms(true);
-        ak_hotovo($n > 0 ? "Menu témy je v CMS pod Obsah → Menu ($n položiek). Ďalej ho upravujte tam."
-            : 'Toto jadro Orbity stránku Menu ešte nemá — menu sa berie z nastavení témy.', 'admin/menus', $n > 0 ? 'ok' : 'err');
+        ak_hotovo("Menu má $n položiek. Ďalej ho upravujte v Menu.", ak_menu_stranka(), 'ok');
     }
     if ($akcia === 'obnovit') { set_theme_setting('blocks', ''); cache_purge(); ak_hotovo('Obnovené pôvodné bloky témy.', 'admin/vzhlad'); }
     ak_hotovo('', 'admin/vzhlad');
@@ -220,10 +221,8 @@ function ak_admin_zoznam(array $blocks, array $types): string {
         . '<button class="btn s" style="width:100%">Vytvoriť vzorové články (' . $pocetClankov . ' článkov na webe)</button></form>'
         . '<form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="stranky-o-nas">'
         . '<button class="btn s" style="width:100%;margin-top:8px"' . ($chybaju ? '' : ' disabled') . '>Vytvoriť stránky pod „O nás" (chýba ' . $chybaju . ' z ' . count($stranky) . ')</button></form>'
-        . (function_exists('menu_save')
-            ? '<form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="menu-do-cms">'
-              . '<button class="btn s" style="width:100%;margin-top:8px" data-potvrd="Prepísať menu v CMS menu z témy?">Preniesť menu témy do CMS</button></form>'
-            : '<p class="mut" style="margin-top:8px">Menu sa upravuje v Témy → Nastavenia témy; toto jadro Orbity stránku Menu ešte nemá.</p>')
+        . '<form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="menu-do-cms">'
+        . '<button class="btn s" style="width:100%;margin-top:8px" data-potvrd="Prepísať menu položkami z témy?">Naplniť menu podľa témy</button></form>'
         . '</details>'
         . '<details class="ak-det"><summary>Pôvodné bloky</summary>'
         . '<p class="mut">Vráti úvodnú stránku do podoby, v akej téma prišla. Vaše úpravy blokov sa stratia.</p>'
@@ -231,6 +230,68 @@ function ak_admin_zoznam(array $blocks, array $types): string {
         . '<button class="btn s d" style="width:100%" data-potvrd="Naozaj obnoviť pôvodné bloky? Vaše úpravy sa stratia.">Obnoviť pôvodné bloky</button></form></details>'
         . '</div>';
     return $o;
+}
+
+/** Adresa stránky s menu: v jadre Orbity, inak tá z témy. */
+function ak_menu_stranka(): string { return function_exists('admin_menus') ? 'admin/menus' : 'admin/menu'; }
+
+/** Menu webu: horné menu s podpoložkami a mobilné menu. Dopĺňa jadro, kým stránku Menu nemá. */
+function ak_admin_menu(): void {
+    $zoznamy = ak_menu_zoznamy();
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        check_csrf();
+        $ktore = (string)($_POST['menu'] ?? 'main');
+        if (!isset($zoznamy[$ktore])) redirect('admin/menu');
+        $riadky = [];
+        foreach ((array)($_POST['label'] ?? []) as $k => $label)
+            $riadky[] = ['label' => (string)$label, 'url' => (string)($_POST['url'][$k] ?? ''), 'level' => (int)($_POST['level'][$k] ?? 0)];
+
+        if (isset($_POST['zmazat'])) { unset($riadky[(int)$_POST['zmazat']]); $riadky = array_values($riadky); }
+        if (isset($_POST['hore']) && ($i = (int)$_POST['hore']) > 0) [$riadky[$i - 1], $riadky[$i]] = [$riadky[$i], $riadky[$i - 1]];
+        if (isset($_POST['dole']) && isset($riadky[($i = (int)$_POST['dole']) + 1])) [$riadky[$i + 1], $riadky[$i]] = [$riadky[$i], $riadky[$i + 1]];
+        if (isset($_POST['pridat'])) $riadky[] = ['label' => 'Nová položka', 'url' => '/', 'level' => 0];
+        if (isset($_POST['stranky'])) {
+            $mam = array_column($riadky, 'url');
+            foreach (rows("SELECT title, slug FROM posts WHERE type='page' AND status='published' ORDER BY title") as $p)
+                if (!in_array('/' . $p['slug'], $mam, true)) $riadky[] = ['label' => $p['title'], 'url' => '/' . $p['slug'], 'level' => 0];
+        }
+        if (isset($_POST['z-temy'])) { ak_menu_do_cms(true); flash('Menu naplnené podľa témy.'); redirect('admin/menu'); }
+
+        ak_menu_uloz($ktore, $riadky);
+        set_theme_setting('menu_preneseny', '1');
+        flash(isset($_POST['ulozit']) ? 'Menu uložené.' : 'Zmena uložená.');
+        redirect('admin/menu?m=' . $ktore);
+    }
+
+    $akt = (string)($_GET['m'] ?? 'main');
+    if (!isset($zoznamy[$akt])) $akt = 'main';
+    $riadky = ak_menu_ploche($akt);
+
+    $o = '<div class="top"><div><div class="mono">Obsah</div><h1>Menu</h1>'
+       . '<p class="mut" style="margin:6px 0 0;max-width:72ch">Položky menu webu. Podpoložka sa zobrazí v rozbaľovacom menu pod položkou, ktorá je nad ňou. '
+       . 'Adresa môže byť stránka (<code>/poslanie</code>), kotva na úvodnej stránke (<code>#kontakt</code>) alebo celý odkaz.</p></div></div>'
+       . '<div class="row" style="margin-bottom:16px">';
+    foreach ($zoznamy as $k => $l) $o .= '<a class="btn s' . ($akt === $k ? ' p' : '') . '" href="?m=' . e($k) . '">' . e($l) . '</a>';
+    $o .= '</div><form method="post" class="card">' . csrf_field() . '<input type="hidden" name="menu" value="' . e($akt) . '">'
+        . '<table><tr><th style="width:34%">Názov</th><th>Adresa</th><th style="width:150px">Úroveň</th><th style="width:130px"></th></tr>';
+    foreach ($riadky as $i => $r) {
+        $o .= '<tr><td><input type="text" name="label[]" value="' . e($r['label']) . '" required></td>'
+            . '<td><input type="text" name="url[]" value="' . e($r['url']) . '"></td>'
+            . '<td><select name="level[]"><option value="0"' . ($r['level'] ? '' : ' selected') . '>Položka</option>'
+            . '<option value="1"' . ($r['level'] ? ' selected' : '') . '>Podpoložka</option></select></td>'
+            . '<td style="text-align:right;white-space:nowrap">'
+            . '<button class="btn s" name="hore" value="' . $i . '" title="Vyššie"' . ($i === 0 ? ' disabled' : '') . '>↑</button> '
+            . '<button class="btn s" name="dole" value="' . $i . '" title="Nižšie"' . ($i === count($riadky) - 1 ? ' disabled' : '') . '>↓</button> '
+            . '<button class="btn s d" name="zmazat" value="' . $i . '" title="Zmazať">✕</button></td></tr>';
+    }
+    if (!$riadky) $o .= '<tr><td colspan="4" class="mut">Menu je zatiaľ prázdne — pridajte položku, naplňte ho zo Stránok alebo podľa témy.</td></tr>';
+    $o .= '</table><div class="row" style="margin-top:16px">'
+        . '<button class="btn p" name="ulozit" value="1">Uložiť menu</button>'
+        . '<button class="btn" name="pridat" value="1">Pridať položku</button>'
+        . '<button class="btn" name="stranky" value="1">Doplniť zo Stránok</button>'
+        . '<button class="btn" name="z-temy" value="1">Naplniť podľa témy</button></div></form>';
+
+    admin_layout('Menu', 'menu', $o);
 }
 
 /** Nastavenia témy (logo, menu, pätička) — podmenu pod položkou Témy. */
