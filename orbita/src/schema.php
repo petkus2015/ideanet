@@ -24,6 +24,8 @@ function schema_migrations(string $driver): array {
         'posts_seo_canonical' => 'ALTER TABLE posts ADD COLUMN seo_canonical VARCHAR(500) NULL',
         'posts_seo_image' => 'ALTER TABLE posts ADD COLUMN seo_image VARCHAR(255) NULL',
         'posts_faq' => "ALTER TABLE posts ADD COLUMN faq $lt NULL",
+        'visits' => "CREATE TABLE visits (id $pk, day CHAR(10) NOT NULL, ts INT NOT NULL, path VARCHAR(300) NOT NULL, ref VARCHAR(190) NULL, vid CHAR(16) NOT NULL)$en",
+        'idx_visits' => 'CREATE INDEX idx_visits_day ON visits (day)',
         'idx_tags' => 'CREATE INDEX idx_tags_post ON tags (post_id)',
     ];
 }

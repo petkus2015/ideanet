@@ -68,13 +68,15 @@ elseif ($post && ($_POST['go'] ?? '') === 'admin') {
         try {
             $pdo = pdo_connect($I['db']);
             insert('users', ['name' => mb_substr(trim((string)$_POST['name']), 0, 100) ?: 'Správca', 'email' => $em, 'password' => hash_pw($pw), 'role' => 'admin', 'created_at' => now()], $pdo);
-            foreach (['site_name' => trim((string)$_POST['site']) ?: 'Orbita', 'tagline' => '', 'cache' => '0'] as $k => $v) insert('settings', ['k' => $k, 'v' => $v], $pdo);
+            $cnt = !empty($_POST['counter']);
+            foreach (['site_name' => trim((string)$_POST['site']) ?: 'Orbita', 'tagline' => '', 'cache' => '0', 'counter' => $cnt ? '1' : '0', 'install_id' => bin2hex(random_bytes(16))] as $k => $v) insert('settings', ['k' => $k, 'v' => $v], $pdo);
             foreach (['seo', 'mcp', 'starcache', 'code-injector'] as $pl) insert('plugins', ['slug' => $pl, 'enabled' => 1], $pdo);
             insert('categories', ['name' => 'Všeobecné', 'slug' => 'vseobecne'], $pdo);
             $cfg = ['installed' => true, 'app_key' => bin2hex(random_bytes(32)), 'db' => $I['db'], 'admin_path' => (string)($_POST['admin_path'] ?? 'admin'), 'index_urls' => ($_POST['index_urls'] ?? '0') === '1', 'version' => ORBITA_VERSION, 'installed_at' => now()];
             if (!is_dir(ORBITA_STORAGE) && !mkdir(ORBITA_STORAGE, 0750, true)) throw new RuntimeException('storage/ neexistuje');
             write_php_config(ORBITA_STORAGE . '/config.php', $cfg);
             $I['log'][] = 'Správca vytvorený, konfigurácia zapísaná, inštalátor zamknutý';
+            if ($cnt) { try { $I['log'][] = counter_register() ? 'Inštalácia započítaná do globálneho počítadla' : 'Počítadlo je dočasne nedostupné (skúsi sa znova v Nastaveniach)'; } catch (Throwable $e) {} }
             $uid = (int)$pdo->query("SELECT id FROM users WHERE email=" . $pdo->quote($em))->fetchColumn();
             session_regenerate_id(true); $_SESSION['uid'] = $uid; $_SESSION['inst']['step'] = 4;
             redirect('install.php');
@@ -124,6 +126,7 @@ header('Content-Type: text/html; charset=utf-8');
   <div class="f"><label for="p1">Heslo (min. 10 znakov)</label><input id="p1" type="password" name="password" minlength="10" required autocomplete="new-password"></div>
   <div class="f"><label for="p2">Heslo znova</label><input id="p2" type="password" name="password2" minlength="10" required autocomplete="new-password"></div>
   <div class="f"><label for="ap">Adresa administrácie</label><input id="ap" type="text" name="admin_path" value="<?= e($_POST['admin_path'] ?? 'admin') ?>" pattern="[a-z0-9-]{3,30}" required></div></div>
+ <label class="opt" style="margin:16px 0;display:flex;gap:12px;align-items:flex-start"><input type="checkbox" name="counter" value="1" checked style="margin-top:3px"><span><b>Započítať túto inštaláciu do globálneho počítadla Orbita CMS</b><br><span class="mut">Odošle sa len náhodné ID inštalácie a číslo verzie. Žiadna adresa webu, e-mail ani IP adresa. Dá sa vypnúť teraz aj neskôr v Nastaveniach.</span></span></label>
  <input type="hidden" name="index_urls" id="iu" value="0">
  <p class="wr" id="n1" hidden>Hosting nepodporuje prepisovanie adries. Orbita bude používať adresy v tvare <code>/index.php/…</code> (všetko funguje, len adresy sú dlhšie).</p>
  <p class="wr" id="n2" hidden>Hosting blokuje adresu /admin, preto je predvolená iná (<code>sprava</code>). Môžete ju zmeniť.</p>

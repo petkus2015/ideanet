@@ -117,3 +117,9 @@ V editore: adresa (slug), SEO titulok, meta popis, hlavné kľúčové slovo, ka
 
 ## Svetlý a tmavý režim adminu (od 1.13.0)
 Tlačidlo so slnkom/mesiacom v hornej lište prepína administráciu medzi tmavým a svetlým (teplá béžovo-hnedá) paletou. Voľba sa pamätá v prehliadači. Farby sú CSS premenné v `src/ui.php` (`:root` a `html.lt`).
+
+## Návštevnosť v prehľade (od 1.14.0)
+Prehľad ukazuje dnešné a súhrnné zobrazenia a návštevníkov (7/30/90 dní, porovnanie s predchádzajúcim obdobím), graf, najnavštevovanejšie stránky a zdroje návštev. Meria sa malým skriptom bez cookies, IP adresa sa neukladá (návštevník = denný hash), roboty, prihlásení autori a prehliadače s Do Not Track sa nepočítajú. Vypnúť sa dá v Nastaveniach.
+
+## Globálne počítadlo inštalácií (od 1.14.0)
+Inštalátor ponúka (predvolene zapnutú) voľbu započítať inštaláciu; odošle sa len náhodné ID a verzia. Nastavenia ukazujú celkový počet inštalácií na svete a dajú sa z počítadla odhlásiť. Serverovú časť (`orbita-counter/count.php`) nahrajte na `https://ideanet.sk/orbita/count.php` alebo zmeňte `counter_url` v `storage/config.php`.

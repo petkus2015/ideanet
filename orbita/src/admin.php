@@ -75,7 +75,7 @@ function admin_dashboard(): void {
     $review = $n("type='article' AND status='review'");
     $recent = rows("SELECT id,title,status,updated_at FROM posts WHERE type='article' ORDER BY updated_at DESC LIMIT 6");
     $cards = [['Články', $n("type='article'"), 'publikovaných ' . $n("type='article' AND status='published'")], ['Stránky', $n("type='page'"), ''], ['Médiá', (int)val('SELECT COUNT(*) FROM media'), ''], ['Používatelia', (int)val('SELECT COUNT(*) FROM users'), '']];
-    $o = '<div class="top"><div><div class="mono">Riadiace centrum · ' . e(setting('site_name')) . '</div><h1 style="margin-top:12px">' . $greet . ', ' . e(explode(' ', user()['name'])[0]) . '.</h1><p class="mut">' . ($review ? "$review čl. čaká na schválenie." : 'Nič nečaká na schválenie.') . '</p></div><a class="btn p" href="' . e(url('admin/articles/new')) . '">Nový článok +</a></div><div class="grid g4" style="margin-bottom:16px">';
+    $o = '<div class="top"><div><div class="mono">Riadiace centrum · ' . e(setting('site_name')) . '</div><h1 style="margin-top:12px">' . $greet . ', ' . e(explode(' ', user()['name'])[0]) . '.</h1><p class="mut">' . ($review ? "$review čl. čaká na schválenie." : 'Nič nečaká na schválenie.') . '</p></div><a class="btn p" href="' . e(url('admin/articles/new')) . '">Nový článok +</a></div>' . stats_card() . '<div class="grid g4" style="margin-bottom:16px">';
     foreach ($cards as $c) $o .= '<div class="card"><div class="mono">' . e($c[0]) . '</div><div class="big">' . $c[1] . '</div><div class="mut" style="font-size:13px">' . e($c[2]) . '</div></div>';
     $o .= '</div>' . dashboard_cache_card() . '<div class="grid g2"><div class="card"><h3 style="margin-bottom:10px">Nedávne články</h3><table>';
     foreach ($recent as $r) $o .= '<tr><td><a href="' . e(url('admin/articles/' . $r['id'])) . '">' . e($r['title']) . '</a><div class="mut" style="font-size:12px">' . e($r['updated_at']) . '</div></td><td style="text-align:right">' . status_tag($r['status']) . '</td></tr>';
@@ -498,14 +498,22 @@ function admin_settings(bool $post): void {
         set_setting('site_name', mb_substr(trim((string)$_POST['site_name']), 0, 80) ?: 'Orbita');
         set_setting('tagline', mb_substr(trim((string)$_POST['tagline']), 0, 160));
         set_setting('cache', empty($_POST['cache']) ? '0' : '1');
+        set_setting('stats', empty($_POST['stats']) ? '0' : '1');
+        $cw = !empty($_POST['counter']); $co = counter_enabled();
+        if ($cw && !$co) { set_setting('counter', '1'); $okc = counter_register(); flash($okc ? 'Inštalácia započítaná do globálneho počítadla.' : 'Počítadlo je teraz nedostupné, skúsi sa znova pri ďalšom otvorení Nastavení.', $okc ? 'ok' : 'err'); }
+        elseif (!$cw && $co) { set_setting('counter', '0'); counter_forget(); }
         set_setting('answer_default', ($_POST['answer_default'] ?? '1') === '0' ? '0' : '1');
         set_setting('noindex', ($_POST['indexing'] ?? 'index') === 'noindex' ? '1' : '0');
         if (!empty($_POST['purge'])) cache_purge();
         cache_purge(); flash('Nastavenia uložené.'); redirect('admin/settings');
     }
-    $o = '<div class="top"><div><div class="mono">Systém</div><h1>Nastavenia</h1></div></div><form method="post" class="card" style="max-width:640px">' . csrf_field()
+    if (counter_enabled() && setting('counter_sent') !== '1') counter_register();
+    $tot = counter_total();
+    $o = '<div class="top"><div><div class="mono">Systém</div><h1>Nastavenia</h1></div></div><div class="card" style="max-width:640px;margin-bottom:16px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><div class="mono">Orbita CMS vo svete</div><div class="big">' . ($tot !== null ? number_format($tot, 0, ',', ' ') : '—') . '</div><div class="mut" style="font-size:13px">' . ($tot !== null ? 'inštalácií celkovo' : 'počet sa nepodarilo načítať') . '</div></div><div class="mut" style="font-size:13px;max-width:300px">Počítajú sa inštalácie, ktoré sa do počítadla zapojili. Táto inštalácia: <b class="' . (counter_enabled() ? 'ok' : 'wr') . '">' . (counter_enabled() ? 'započítaná' : 'nezapojená') . '</b>.</div></div><form method="post" class="card" style="max-width:640px">' . csrf_field()
         . '<div class="f"><label for="sn">Názov webu</label><input id="sn" type="text" name="site_name" value="' . e(setting('site_name', 'Orbita')) . '"></div><div class="f"><label for="tg">Podtitul</label><input id="tg" type="text" name="tagline" value="' . e(setting('tagline')) . '"></div>'
         . '<div class="f"><label style="text-transform:none;letter-spacing:0;font:14px Inter,sans-serif;color:var(--txt)"><input type="checkbox" name="cache" value="1"' . (setting('cache') === '1' ? ' checked' : '') . '> Statická cache stránok (hotové HTML pre návštevníkov bez dotazu na databázu)</label></div>'
+        . '<div class="f"><label style="text-transform:none;letter-spacing:0;font:14px Inter,sans-serif;color:var(--txt)"><input type="checkbox" name="stats" value="1"' . (setting('stats', '1') !== '0' ? ' checked' : '') . '> Meranie návštevnosti v prehľade (anonymne, bez cookies, bez ukladania IP adries)</label></div>'
+        . '<div class="f"><label style="text-transform:none;letter-spacing:0;font:14px Inter,sans-serif;color:var(--txt)"><input type="checkbox" name="counter" value="1"' . (counter_enabled() ? ' checked' : '') . '> Započítať túto inštaláciu do globálneho počítadla Orbita CMS (len náhodné ID a verzia, bez adresy webu)</label></div>'
         . '<div class="f"><label>Odpoveď v skratke (predvolene pre všetky články)</label>'
         . '<label class="row" style="gap:10px;margin:6px 0"><input type="radio" name="answer_default" value="1"' . (setting('answer_default', '1') !== '0' ? ' checked' : '') . '><span>Zobrazovať v článkoch</span></label>'
         . '<label class="row" style="gap:10px;margin:6px 0"><input type="radio" name="answer_default" value="0"' . (setting('answer_default', '1') === '0' ? ' checked' : '') . '><span>Nezobrazovať v článkoch</span></label>'

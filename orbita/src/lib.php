@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Orbita CMS – jadro: konfigurácia, DB, relácia, bezpečnosť, pomocné funkcie.
-const ORBITA_VERSION = '1.13.1';
+const ORBITA_VERSION = '1.14.0';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', getenv('ORBITA_STORAGE') ?: ORBITA_ROOT . '/storage');
 
@@ -305,3 +305,6 @@ function write_php_config(string $file, array $cfg): void {
     if (function_exists('opcache_invalidate')) @opcache_invalidate($file, true);
     $chk = @include $file; if (!is_array($chk)) throw new RuntimeException('Konfigurácia sa zapísala, ale nedá sa načítať: ' . $file);
 }
+
+require_once __DIR__ . '/stats.php'; // návštevnosť (hook body_end, trasa o-hit, karta v prehľade)
+require_once __DIR__ . '/counter.php'; // globálne počítadlo inštalácií
