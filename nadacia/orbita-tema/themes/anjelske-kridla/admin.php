@@ -42,6 +42,7 @@ function ak_style_def(): array {
 }
 
 function ak_admin_page(): void {
+    ak_menu_seed();                 // menu témy sa raz prenesie do CMS, ďalej sa upravuje tam
     $blocks = ak_blocks();
     $types = ak_block_types();
 
@@ -166,6 +167,11 @@ function ak_admin_post(array $blocks, array $types): void {
         $uz = $p ? ' Už existovali a nechal som ich tak: ' . implode(', ', $p) . '.' : '';
         ak_hotovo($n ? "Vytvorených stránok: $n." . $uz : 'Tieto stránky už v Stránkach sú.', 'admin/pages', $n ? 'ok' : 'err');
     }
+    if ($akcia === 'menu-do-cms') {
+        $n = ak_menu_do_cms(true);
+        ak_hotovo($n > 0 ? "Menu témy je v CMS pod Obsah → Menu ($n položiek). Ďalej ho upravujte tam."
+            : 'Toto jadro Orbity stránku Menu ešte nemá — menu sa berie z nastavení témy.', 'admin/menus', $n > 0 ? 'ok' : 'err');
+    }
     if ($akcia === 'obnovit') { set_theme_setting('blocks', ''); cache_purge(); ak_hotovo('Obnovené pôvodné bloky témy.', 'admin/vzhlad'); }
     ak_hotovo('', 'admin/vzhlad');
 }
@@ -214,6 +220,10 @@ function ak_admin_zoznam(array $blocks, array $types): string {
         . '<button class="btn s" style="width:100%">Vytvoriť vzorové články (' . $pocetClankov . ' článkov na webe)</button></form>'
         . '<form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="stranky-o-nas">'
         . '<button class="btn s" style="width:100%;margin-top:8px"' . ($chybaju ? '' : ' disabled') . '>Vytvoriť stránky pod „O nás" (chýba ' . $chybaju . ' z ' . count($stranky) . ')</button></form>'
+        . (function_exists('menu_save')
+            ? '<form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="menu-do-cms">'
+              . '<button class="btn s" style="width:100%;margin-top:8px" data-potvrd="Prepísať menu v CMS menu z témy?">Preniesť menu témy do CMS</button></form>'
+            : '<p class="mut" style="margin-top:8px">Menu sa upravuje v Témy → Nastavenia témy; toto jadro Orbity stránku Menu ešte nemá.</p>')
         . '</details>'
         . '<details class="ak-det"><summary>Pôvodné bloky</summary>'
         . '<p class="mut">Vráti úvodnú stránku do podoby, v akej téma prišla. Vaše úpravy blokov sa stratia.</p>'
@@ -225,6 +235,7 @@ function ak_admin_zoznam(array $blocks, array $types): string {
 
 /** Nastavenia témy (logo, menu, pätička) — podmenu pod položkou Témy. */
 function ak_admin_nastavenia(): void {
+    ak_menu_seed();
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         check_csrf();
         if ((string)($_POST['akcia'] ?? '') === 'obnovit') { set_theme_setting('blocks', ''); cache_purge(); flash('Obnovené pôvodné bloky témy.'); redirect('admin/vzhlad'); }

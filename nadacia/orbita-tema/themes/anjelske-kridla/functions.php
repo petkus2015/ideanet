@@ -491,6 +491,7 @@ function ak_vytvor_stranky_o_nas(int $autor): array {
             'body' => $telo, 'category_id' => null, 'status' => 'published', 'author_id' => $autor,
             'published_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
+        ak_menu_doplnit_stranku($nazov, $slug);   // nová stránka sa objaví v CMS v menu pod „O nás“
         $nove++;
     }
     cache_purge();
@@ -557,4 +558,59 @@ function ak_menu_html(array $polozky, bool $mobil = false): string {
         $o .= '</span></span>';
     }
     return $o;
+}
+
+/** Menu, aké téma ponúka: O nás s podstránkami nadácie, potom sekcie úvodnej stránky. */
+function ak_menu_temy(): array {
+    $deti = [];
+    foreach (ak_stranky_o_nas() as [$nazov, $slug, $telo])
+        if (val("SELECT COUNT(*) FROM posts WHERE slug=? AND type='page'", [$slug])) $deti[] = ['label' => $nazov, 'url' => '/' . $slug];
+    return [
+        ['label' => 'O nás', 'url' => '#o-nas', 'children' => $deti],
+        ['label' => 'Ako pomáhame', 'url' => '#pomoc', 'children' => []],
+        ['label' => 'Žiadosť o pomoc', 'url' => '#ziadost', 'children' => []],
+        ['label' => 'Projekty', 'url' => '#projekty', 'children' => []],
+        ['label' => 'Galéria', 'url' => '#galeria', 'children' => []],
+        ['label' => '2 % z dane', 'url' => '#dve-percenta', 'children' => []],
+        ['label' => 'Kontakt', 'url' => '#kontakt', 'children' => []],
+    ];
+}
+
+/** Prenesie menu témy do CMS (Obsah → Menu). Vráti počet položiek, -1 keď jadro Menu nemá. */
+function ak_menu_do_cms(bool $prepisat = false): int {
+    if (!function_exists('menu_save') || !function_exists('menu_items')) return -1;
+    if (!$prepisat && menu_items('main')) return 0;        // menu v CMS už existuje, nechám ho tak
+    $ploche = [];
+    foreach (ak_menu_temy() as $p) {
+        $ploche[] = ['label' => $p['label'], 'url' => $p['url'], 'level' => 0];
+        foreach ($p['children'] as $d) $ploche[] = ['label' => $d['label'], 'url' => $d['url'], 'level' => 1];
+    }
+    menu_save('main', $ploche);
+    set_theme_setting('menu_preneseny', '1');
+    return count($ploche);
+}
+
+/** Pri prvom otvorení administrácie prenesie menu témy do CMS, aby sa dalo upravovať tam. */
+function ak_menu_seed(): void {
+    if (theme_setting('menu_preneseny') === '1') return;    // už sa prenieslo (alebo ho správca zmazal)
+    if (ak_menu_do_cms(false) < 0) return;                  // jadro stránku Menu ešte nemá, skúsim to nabudúce
+    set_theme_setting('menu_preneseny', '1');
+}
+
+/** Doplní novú stránku do menu v CMS pod položku O nás. */
+function ak_menu_doplnit_stranku(string $nazov, string $slug): void {
+    if (!function_exists('menu_items') || !function_exists('menu_save')) return;
+    $polozky = menu_items('main');
+    if (!$polozky) return;
+    $ploche = []; $vlozene = false;
+    foreach ($polozky as $p) {
+        $ploche[] = ['label' => $p['label'], 'url' => $p['url'], 'level' => 0];
+        foreach ($p['children'] as $d) {
+            if ($d['url'] === '/' . $slug) $vlozene = true;
+            $ploche[] = ['label' => $d['label'], 'url' => $d['url'], 'level' => 1];
+        }
+        if (!$vlozene && mb_strtolower($p['label']) === 'o nás') { $ploche[] = ['label' => $nazov, 'url' => '/' . $slug, 'level' => 1]; $vlozene = true; }
+    }
+    if (!$vlozene) $ploche[] = ['label' => $nazov, 'url' => '/' . $slug, 'level' => 0];
+    menu_save('main', $ploche);
 }
