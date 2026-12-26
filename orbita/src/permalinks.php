@@ -21,7 +21,7 @@ function permalink_clean(string $s, string $type): string {
     if (preg_match_all('~%[a-z_]*%~', $s, $m) && array_diff($m[0], $type === 'page' ? ['%postname%'] : PERMALINK_TOKENS)) return '';
     if (str_contains(preg_replace('~%[a-z_]+%~', '', $s), '%')) return '';
     $first = explode('/', $s)[0]; $ap = (string)(config()['admin_path'] ?? 'admin');
-    if (!str_contains($first, '%') && in_array($first, ['admin', $ap, 'kategoria', 'uploads', 'themes', 'plugins', 'src', 'storage', 'mcp', 'o-hit', 'sitemap.xml', 'robots.txt', 'rewrite-check', 'install.php'], true)) return '';
+    if (!str_contains($first, '%') && in_array($first, ['admin', $ap, 'kategoria', 'uploads', 'themes', 'plugins', 'src', 'storage', 'mcp', 'o-hit', 'clanky', 'sitemap.xml', 'robots.txt', 'rewrite-check', 'install.php'], true)) return '';
     return $s;
 }
 function permalink_cat_slug($id): string {
@@ -29,7 +29,9 @@ function permalink_cat_slug($id): string {
     return $id ? ($m[$id] ?? 'bez-kategorie') : 'bez-kategorie';
 }
 /** Cesta príspevku bez úvodného lomítka a bez index.php. */
+function front_page_slug(): string { static $s = null; if ($s === null) { $s = (string)setting('front_page', ''); if ($s !== '' && !val("SELECT COUNT(*) FROM posts WHERE type='page' AND slug=? AND " . published_where(), [$s])) $s = ''; } return $s; }
 function post_path(array $p): string {
+    if (($p['type'] ?? '') === 'page' && !empty($p['slug']) && front_page_slug() === $p['slug']) return ''; // úvodná stránka
     $type = ($p['type'] ?? 'article') === 'page' ? 'page' : 'article'; $st = permalink_structure($type);
     if (preg_match('~%(category|year|month|day)%~', $st) && (!array_key_exists('published_at', $p) || !array_key_exists('category_id', $p)) && !empty($p['slug'])) {
         $r = row('SELECT category_id, published_at, created_at FROM posts WHERE type=? AND slug=?', [$type, $p['slug']]); if ($r) $p += $r;

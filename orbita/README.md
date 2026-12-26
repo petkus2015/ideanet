@@ -144,3 +144,6 @@ Nastavenia → Štruktúra adries: ako vo WordPresse sa dá zvoliť tvar adries 
 Automatické pekné adresy (od 1.19.1): ak je v konfigurácii `index_urls`, no na web príde požiadavka bez `index.php` (prepisovanie adries teda funguje), Orbita sa sama prepne na pekné adresy a vymaže cache. Ak ste tvar adries nastavili ručne v Nastaveniach, automatika sa nepoužije.
 
 Kotva na úvodnej stránke (od 1.19.4): v Menu → Kotva na stránke je cieľ „Úvodná stránka“ (`/#kotva`). Vlastný odkaz začínajúci `#` sa v menu berie ako kotva na úvodnej stránke, takže z podstránky vedie na `/#kotva`, nie na `/podstranka#kotva`.
+
+## Úvodná stránka (od 1.20.0)
+Nastavenia → Úvodná stránka: namiesto zoznamu najnovších článkov môže úvodná adresa `/` zobrazovať vybranú stránku (ako vo WordPresse). Zoznam článkov je potom na `/clanky`, pôvodná adresa stránky presmeruje na `/`. Kotvy z tejto stránky sa dajú pridať do menu (Menu → Kotva na stránke → Úvodná stránka).
