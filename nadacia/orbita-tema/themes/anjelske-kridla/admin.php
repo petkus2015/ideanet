@@ -14,6 +14,7 @@ if (function_exists('add_hook')) add_hook('admin_list_rows', function (string $t
         . '<td><span class="tag ok">skladá sa z blokov</span></td></tr>';
 });
 add_admin_page('vzhlad-nastavenia', 'Nastavenia témy', 'ak_admin_nastavenia', ['parent' => 'themes', 'icon' => 'settings']);
+add_admin_page('vzorove-clanky', 'Vzorové články', 'ak_admin_clanky', ['parent' => 'articles', 'icon' => 'articles']);
 if (!function_exists('admin_menus'))     // jadro Orbity stránku Menu zatiaľ nemá, doplní ju téma
     add_admin_page('menu', 'Menu', 'ak_admin_menu', ['parent' => 'pages', 'icon' => 'menu']);
 
@@ -220,7 +221,8 @@ function ak_admin_zoznam(array $blocks, array $types): string {
     $chybaju = 0;
     foreach ($stranky as $st) if (!val('SELECT COUNT(*) FROM posts WHERE slug=?', [$st[1]])) $chybaju++;
     $o .= '<details class="ak-det"><summary>Pripravený obsah</summary>'
-        . '<p class="mut">Téma vie vytvoriť vzorové články a podstránky o nadácii. Vytvorí ich ako bežný obsah na úpravu v Článkoch a Stránkach; čo už existuje, nechá tak.</p>'
+        . '<p class="mut">Téma vie vytvoriť vzorové články a podstránky o nadácii. Vytvorí ich ako bežný obsah na úpravu v Článkoch a Stránkach; čo už existuje, nechá tak. '
+          . 'Sekcia Naše aktivity na úvodnej stránke berie karty z <b>Článkov</b>.</p>'
         . '<form method="post" data-ak>' . csrf_field() . '<input type="hidden" name="akcia" value="vzorove-clanky">'
         . '<button class="btn s" style="width:100%">Vytvoriť vzorové články (' . $pocetClankov . ' článkov na webe)</button></form>'
         . '<form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="stranky-o-nas">'
@@ -296,6 +298,37 @@ function ak_admin_menu(): void {
         . '<button class="btn" name="z-temy" value="1">Naplniť podľa témy</button></div></form>';
 
     admin_layout('Menu', 'menu', $o);
+}
+
+/** Vzorové články — podstránka pod Článkami. Články sa vytvoria v Článkoch a sekcia na úvodnej stránke ich odtiaľ ťahá. */
+function ak_admin_clanky(): void {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        check_csrf();
+        [$n, $p, $sekcia] = ak_vytvor_vzorove_clanky((int)(user()['id'] ?? 1));
+        $kde = ['pridana' => ' Na úvodnú stránku som pridal sekciu Naše aktivity, ktorá ich zobrazuje.',
+                'upravena' => ' Sekcia Naše aktivity na úvodnej stránke ich už zobrazuje.',
+                'bola' => ' Zobrazujú sa v sekcii Naše aktivity na úvodnej stránke.'][$sekcia] ?? '';
+        flash($n ? "Vytvorených vzorových článkov: $n." . ($p ? " Už existovali: $p." : '') . $kde : 'Vzorové články už v Článkoch sú.' . $kde);
+        redirect('admin/articles');
+    }
+
+    $kat = val("SELECT id FROM categories WHERE slug='aktivity'");
+    $mam = (int)val("SELECT COUNT(*) FROM posts WHERE type='article' AND status='published'");
+    $vKat = $kat ? (int)val("SELECT COUNT(*) FROM posts WHERE type='article' AND category_id=?", [$kat]) : 0;
+
+    $o = '<div class="top"><div><div class="mono">Obsah</div><h1>Vzorové články</h1>'
+       . '<p class="mut" style="margin:6px 0 0;max-width:72ch">Téma vytvorí šesť vzorových článkov v <b>Článkoch</b> — v kategórii Aktivity, každý so štítkom, '
+       . 'ktorý sa na karte zobrazí ako príznak. Sekcia <b>Naše aktivity a nezištná pomoc</b> na úvodnej stránke ich ťahá práve odtiaľ, nie zo stránok. '
+       . 'Upravujte ich ako bežné články; čo už existuje, nechám tak.</p></div></div>'
+       . '<div class="card" style="margin-bottom:16px"><table>'
+       . '<tr><td>Publikovaných článkov</td><td><b>' . $mam . '</b></td></tr>'
+       . '<tr><td>Z toho v kategórii Aktivity</td><td><b>' . $vKat . '</b></td></tr></table></div>'
+       . '<form method="post" class="card">' . csrf_field()
+       . '<button class="btn p">Vytvoriť vzorové články</button> '
+       . '<a class="btn s" href="' . e(url('admin/articles')) . '">Otvoriť Články</a> '
+       . '<a class="btn s" href="' . e(url('admin/vzhlad')) . '">Úvodná stránka</a></form>';
+
+    admin_layout('Vzorové články', 'vzorove-clanky', $o);
 }
 
 /** Nastavenia témy (logo, menu, pätička) — podmenu pod položkou Témy. */

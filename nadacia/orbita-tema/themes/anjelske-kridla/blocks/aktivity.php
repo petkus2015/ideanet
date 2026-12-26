@@ -22,11 +22,17 @@ foreach ($clanky as $poradie => $c) {
         'datum' => !empty($c['published_at']) ? ak_datum((string)$c['published_at']) : '',
     ];
 }
-foreach (ak_rows($b, 'vzorove') as $v) {           // doplnenie, kým nie je dosť článkov
+foreach (ak_f($b, 'zaloha') === '1' ? ak_rows($b, 'vzorove') : [] as $v) {   // doplnenie, len keď je zapnuté
     if (count($karty) >= $pocet) break;
     $karty[] = ['obr' => ak_img(ak_col($v, 0)), 'stitok' => ak_col($v, 1), 'nadpis' => ak_col($v, 2), 'text' => ak_col($v, 3), 'odkaz' => '', 'datum' => ''];
 }
-if (!$karty) return;
+if (!$karty) {                                     // v Článkoch zatiaľ nič nie je
+    if (!ak_je_stavitel()) return;                 // na webe sa prázdna sekcia nezobrazí
+    echo '<section class="sec aktivity ' . e(ak_section_class($b)) . '" id="' . e(ak_anchor($b)) . '"><div class="wrap">' . ak_head($b)
+        . '<p class="mut" style="text-align:center">Karty sa berú z Článkov. Zatiaľ tu nie je čo zobraziť — vytvorte článok alebo použite '
+        . '<b>Pripravený obsah → Vytvoriť vzorové články</b>.</p></div></section>';
+    return;
+}
 ?>
 <section class="sec aktivity <?= e(ak_section_class($b)) ?>" id="<?= e(ak_anchor($b)) ?>">
   <div class="wrap">

@@ -102,8 +102,10 @@ function ak_block_types(): array {
             'kategoria' => ['typ' => 'text', 'label' => 'Len z kategórie (slug)', 'help' => 'Prázdne = zo všetkých kategórií.'],
             'tlacidlo' => ['typ' => 'text', 'label' => 'Tlačidlo pod kartami'],
             'odkaz' => ['typ' => 'text', 'label' => 'Odkaz tlačidla', 'help' => 'Napríklad /kategoria/aktivity — výpis článkov z kategórie.'],
+            'zaloha' => ['typ' => 'prepinac', 'label' => 'Kým nie sú články, doplniť vzorovými kartami',
+                'help' => 'Vypnuté = v sekcii sú len skutočné články z Článkov.'],
             'vzorove' => ['typ' => 'zoznam', 'label' => 'Vzorové karty', 'stlpce' => ['Obrázok', 'Štítok', 'Nadpis', 'Text'],
-                'help' => 'Použijú sa len dovtedy, kým nie je dosť článkov. Hotové články ich postupne nahradia.'],
+                'help' => 'Použijú sa, len keď je zapnuté dopĺňanie vyššie a článkov je málo.'],
         ]],
         'galeria' => ['ikona' => 'balik', 'nazov' => 'Galéria', 'popis' => 'Mriežka fotiek so zväčšovaním. Fotky sa berú z Médií.', 'polia' => [
             'nadpisik' => ['typ' => 'text', 'label' => 'Nadpisík', 'def' => 'Galéria'],
