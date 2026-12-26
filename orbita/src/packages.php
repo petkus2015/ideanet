@@ -29,13 +29,21 @@ function pkg_install(string $zipFile, string $kind): array {
     }
     if (!$names) throw new RuntimeException('Archív je prázdny.');
     if ($total > 25_000_000) throw new RuntimeException('Archív je po rozbalení väčší než 25 MB.');
-    $top = array_unique(array_map(fn($n) => str_contains($n, '/') ? explode('/', $n)[0] : '', $names));
-    $prefix = (count($top) === 1 && $top[0] !== '') ? $top[0] . '/' : '';
-    $mi = array_search($prefix . $manifestName, $names, true);
-    if ($mi === false) throw new RuntimeException("V archíve chýba súbor $manifestName (v koreni alebo v jedinom priečinku).");
+    // manifest hľadáme v koreni alebo najviac o dve úrovne hlbšie (napr. archív s priečinkom navyše)
+    $mi = false; $prefix = ''; $best = 99;
+    foreach ($names as $i => $n) {
+        if (basename($n) !== $manifestName) continue;
+        $d = substr_count($n, '/'); if ($d <= 2 && $d < $best) { $best = $d; $mi = $i; $prefix = $d === 0 ? '' : dirname($n) . '/'; }
+    }
+    if ($mi === false) {
+        $wp = false; foreach ($names as $n) if (preg_match('~(^|/)style\.css$~', $n) && ($c = (string)$z->getFromName(str_replace('\\', '/', $n))) && preg_match('~Theme Name:|Plugin Name:~', substr($c, 0, 2000))) $wp = true;
+        $wp = $wp || (bool)array_filter($names, fn($n) => preg_match('~^[^/]+/[^/]+\.php$~', $n) && ($c = (string)$z->getFromName($n)) && str_contains(substr($c, 0, 2000), 'Plugin Name:'));
+        $list = implode(', ', array_slice(array_values($names), 0, 6));
+        throw new RuntimeException("V archíve chýba súbor $manifestName." . ($wp ? ' Vyzerá to na balík pre WordPress, ten v Orbite nefunguje.' : '') . " Našiel som: $list" . (count($names) > 6 ? ', …' : '') . '. Balík pre Orbitu musí mať ' . $manifestName . ' v koreni archívu alebo v jednom priečinku.');
+    }
     $man = json_decode((string)$z->getFromIndex($mi), true);
     if (!is_array($man) || empty($man['name'])) throw new RuntimeException("$manifestName je neplatný (chýba pole name).");
-    $slug = strtolower((string)($man['slug'] ?? ($prefix !== '' ? rtrim($prefix, '/') : slugify((string)$man['name']))));
+    $slug = strtolower((string)($man['slug'] ?? ($prefix !== '' ? basename(rtrim($prefix, '/')) : slugify((string)$man['name']))));
     if (!preg_match('/^[a-z0-9][a-z0-9_-]{1,40}$/', $slug)) throw new RuntimeException('Neplatný identifikátor (slug): ' . $slug);
     // 2) rozbalenie do dočasného priečinka
     $tmp = ORBITA_STORAGE . '/tmp/' . bin2hex(random_bytes(6));
