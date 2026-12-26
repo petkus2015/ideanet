@@ -154,4 +154,4 @@ Menu v cudzích témach (od 1.22.0): ak téma s vlastným `layout.php` menu nevy
 
 Miesta pre menu v téme (od 1.22.1): ak má téma prázdne prvky `nav__skupina--pc`, `nav__skupina--mobil` alebo `foot__nav`, Orbita ich naplní menu v tvare, ktorý téma očakáva (`nav__sdeti` / `nav__sub` / `nav__pod`, aktívna položka má `is-active`). Až keď takéto miesta chýbajú, použije sa všeobecné doplnenie z 1.22.0.
 
-Prihlásenie (od 1.23.0): v pozadí je jemný 3D kruh v štýle HUD (štyri rotujúce prstence v rôznych rovinách, žiara v strede, mierny sklon podľa myši). Preberá farby tmavého aj svetlého režimu a pri `prefers-reduced-motion` sa nehýbe.
+Prihlásenie (od 1.24.0): sci-fi HUD v pozadí – veľká 3D guľa z ~460 svietiacich uzlov so spojnicami (canvas, pomaly rotuje a nakláňa sa podľa myši), kompasový prstenec so stupňami, živé hodiny, stavové údaje a panel zabezpečenia. Farby preberá z tmavého aj svetlého režimu, pri `prefers-reduced-motion` je statické.

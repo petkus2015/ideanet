@@ -54,26 +54,68 @@ function admin_login(bool $post): void {
         }
     }
     header('Content-Type: text/html; charset=utf-8');
-    $hudCss = '.hud{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;display:grid;place-items:center;perspective:1100px}.hud::before{content:"";position:absolute;width:62vmin;height:62vmin;border-radius:50%;background:radial-gradient(circle,var(--accc) 0,transparent 66%);filter:blur(8px)}'
-        . '.hud3d{position:relative;width:min(118vmin,1000px);aspect-ratio:1;transform-style:preserve-3d;opacity:.55;transform:rotateX(calc(14deg + var(--rx,0deg))) rotateY(var(--ry,0deg));transition:transform .5s ease-out;animation:hudsway 26s ease-in-out infinite alternate}'
-        . '.hud3d .pl{position:absolute;inset:0;transform-style:preserve-3d}.hud3d .pl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--acc);filter:drop-shadow(0 0 6px var(--accb))}'
-        . '.hud3d .p1{transform:rotateX(72deg)}.hud3d .p2{transform:rotateY(74deg) rotateX(12deg)}.hud3d .p3{transform:rotateX(60deg) rotateY(-34deg) translateZ(30px)}.hud3d .p4{transform:translateZ(-60px)}'
-        . '.hud3d .sp{transform-origin:50% 50%;animation:hudspin 38s linear infinite}.hud3d .p2 .sp{animation-duration:52s;animation-direction:reverse}.hud3d .p3 .sp{animation-duration:30s}.hud3d .p4 .sp{animation-duration:70s;animation-direction:reverse}'
-        . '.hud3d .core{position:absolute;left:50%;top:50%;width:14%;aspect-ratio:1;margin:-7% 0 0 -7%;border-radius:50%;background:radial-gradient(circle,var(--acc) 0,var(--accb) 35%,transparent 70%);animation:hudpulse 4.5s ease-in-out infinite;transform:translateZ(0)}'
-        . '@keyframes hudspin{to{transform:rotate(360deg)}}@keyframes hudsway{from{transform:rotateX(calc(8deg + var(--rx,0deg))) rotateY(calc(-14deg + var(--ry,0deg)))}to{transform:rotateX(calc(22deg + var(--rx,0deg))) rotateY(calc(14deg + var(--ry,0deg)))}}@keyframes hudpulse{50%{opacity:.45;transform:scale(1.25)}}'
-        . '@media(prefers-reduced-motion:reduce){.hud3d,.hud3d .sp,.hud3d .core{animation:none}}'
-        . '.lgbox{position:relative;z-index:1;display:block;height:auto;border-radius:24px;vertical-align:baseline;width:min(420px,calc(100% - 28px));box-sizing:border-box;margin:12vh auto;padding:34px 32px 30px;border:1px solid var(--line2);border-radius:24px;background:color-mix(in srgb,var(--panel) 38%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 20px 60px rgba(0,0,0,.22)}html.lt .lgbox{box-shadow:0 20px 60px rgba(80,55,38,.12)}@media(max-width:520px){.lgbox{margin:8vh auto;padding:26px 22px}}';
-    $ring = fn(string $c) => '<div class="pl ' . $c . '"><div class="sp" style="position:absolute;inset:0"><svg viewBox="-250 -250 500 500" fill="none" stroke="currentColor" aria-hidden="true">';
-    $hud = '<div class="hud" aria-hidden="true"><div class="hud3d" id="hud">'
-        . $ring('p1') . '<circle r="246" stroke-width="1" opacity=".7"/><circle r="232" stroke-width="7" stroke-dasharray="1.2 11.8" opacity=".8"/><circle r="214" stroke-width="2.5" stroke-dasharray="150 40 40 40 90 40" stroke-linecap="round"/><circle r="190" stroke-width="1" stroke-dasharray="3 7" opacity=".7"/></svg></div></div>'
-        . $ring('p2') . '<circle r="236" stroke-width="1.5" opacity=".8"/><circle r="222" stroke-width="5" stroke-dasharray="2 14" opacity=".7"/><circle r="200" stroke-width="3" stroke-dasharray="80 60 20 60" stroke-linecap="round"/></svg></div></div>'
-        . $ring('p3') . '<circle r="170" stroke-width="1.5" opacity=".9"/><circle r="156" stroke-width="3" stroke-dasharray="40 24 10 24 70 24" stroke-linecap="round"/><circle r="140" stroke-width="1" stroke-dasharray="1 6" opacity=".8"/><path d="M0 -176 l6 12 h-12z M0 176 l6 -12 h-12z M-176 0 l12 6 v-12z M176 0 l-12 6 v-12z" fill="currentColor" stroke="none" opacity=".8"/></svg></div></div>'
-        . $ring('p4') . '<circle r="108" stroke-width="2" stroke-dasharray="8 8" opacity=".9"/><circle r="92" stroke-width="1" opacity=".6"/><circle r="74" stroke-width="4" stroke-dasharray="30 18" stroke-linecap="round" opacity=".9"/></svg></div></div>'
-        . '<div class="core"></div></div></div>';
-    echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Prihlásenie – Orbita</title><style>' . css() . $hudCss . '</style><script>try{if(localStorage.getItem("orbita-theme")==="light")document.documentElement.classList.add("lt")}catch(e){}</script></head><body>' . $hud . '<main class="lgbox"><div class="mono">Orbita CMS</div><h1 style="margin:10px 0 28px">Prihlásenie</h1>'
+    $hudCss = <<<'CSS'
+.hudbg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:radial-gradient(ellipse 70% 60% at 55% 50%,color-mix(in srgb,var(--acc) 9%,transparent) 0,transparent 70%)}
+.hudbg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.018) 3px 4px);mix-blend-mode:overlay}
+.orb{position:absolute;left:55%;top:51%;width:min(90vh,60vw);aspect-ratio:1;transform:translate(-50%,-50%)}
+.orb canvas{position:absolute;inset:0;width:100%;height:100%}
+.orb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--acc)}
+.orb .cmp{transform-origin:50% 50%;animation:cmpspin 140s linear infinite}
+.orb text{font:500 11px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;fill:currentColor;opacity:.75}
+@keyframes cmpspin{to{transform:rotate(360deg)}}
+.hudt{position:fixed;z-index:1;font:500 11px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+.hudt.tl{left:28px;top:20px}.hudt.tr{right:28px;top:24px;text-align:right}
+.hudt .clk{font:200 clamp(34px,4.6vw,58px)/1 Outfit,Inter,sans-serif;letter-spacing:.02em;color:var(--fg);text-transform:none}.hudt .clk i{font-style:normal;color:var(--acc);font-size:.62em}
+.hudt .dt{color:var(--mut);margin-top:6px}.hudt .st{margin-top:10px;display:flex;gap:18px;justify-content:flex-end}.hudt .st+.dt{margin-top:8px}.hudt .st b{font-weight:500}.hudt .on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);margin-right:8px;vertical-align:1px}
+.hudb{position:fixed;left:55%;bottom:2.5vh;transform:translateX(-50%);z-index:1;text-align:center;pointer-events:none;width:max-content;max-width:90vw}
+.hudb .hbig{font:200 clamp(38px,6.4vw,92px)/1 Outfit,Inter,sans-serif;letter-spacing:.28em;color:var(--fg);padding-left:.28em}.hudb .hbig em{font-style:normal;color:var(--acc)}
+.hudb .sub{font:500 11px ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--mut);margin-top:10px}.hudb .bar{height:2px;margin:12px auto 0;width:min(420px,70vw);background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.7}
+.hudp{position:fixed;right:24px;bottom:15vh;z-index:1;width:196px;font:12px/1.5 Inter,sans-serif;color:var(--txt);padding:14px 16px;pointer-events:none}
+.hudp h4{margin:0 0 10px;font:500 11px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}.hudp li{list-style:none;padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.hudp ul{margin:0;padding:0}.hudp li span{color:var(--mut);font:11px ui-monospace,monospace}
+.brk,.lgbox{--bl:14px}.brk::before,.brk::after,.lgbox::before,.lgbox::after{content:"";position:absolute;width:var(--bl);height:var(--bl);border:1px solid var(--acc);opacity:.8}.brk::before,.lgbox::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.brk::after,.lgbox::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.lgbox{position:relative;z-index:2;display:block;height:auto;width:min(400px,calc(100% - 28px));box-sizing:border-box;margin:0 0 0 6vw;padding:32px 30px 28px;border:1px solid var(--line2);border-radius:6px;background:color-mix(in srgb,var(--panel) 62%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 20px 60px rgba(0,0,0,.35)}html.lt .lgbox{box-shadow:0 20px 60px rgba(80,55,38,.14)}
+.lgwrap{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center}
+@media(max-width:1100px){.hudp{display:none}.orb{left:62%}.hudb{left:62%}}
+@media(max-width:820px){.lgwrap{justify-content:center}.lgbox{margin:0 auto;background:color-mix(in srgb,var(--panel) 74%,transparent)}.orb{left:50%;width:130vw;opacity:.6}.hudb{left:50%;opacity:.7}.hudt.tl{left:14px;top:12px}.hudt .clk{font-size:30px}.hudt.tr{display:none}.hudt .st{gap:10px}}
+@media(prefers-reduced-motion:reduce){.orb .cmp{animation:none}}
+CSS;
+    // kompasový prstenec (SVG): značky po 5°, popisky po 30°
+    $cmp = '<svg viewBox="-300 -300 600 600" fill="none" stroke="currentColor" aria-hidden="true"><circle r="296" stroke-width=".8" opacity=".45"/><circle r="214" stroke-width=".6" opacity=".25"/><g class="cmp">';
+    for ($d = 0; $d < 360; $d += 5) { $maj = $d % 30 === 0; $r1 = $maj ? 262 : 270; $x1 = sin(deg2rad($d)); $y1 = -cos(deg2rad($d)); $cmp .= sprintf('<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke-width="%s" opacity="%s"/>', $x1 * $r1, $y1 * $r1, $x1 * 280, $y1 * 280, $maj ? '1.4' : '.8', $maj ? '.9' : '.5'); }
+    for ($d = 0; $d < 360; $d += 30) $cmp .= sprintf('<text transform="rotate(%d) translate(0,-246)" text-anchor="middle" stroke="none">%03d</text>', $d, $d);
+    $cmp .= '</g><path d="M-8 -314 L8 -314 L0 -299z M-314 -8 L-314 8 L-299 0z M314 -8 L314 8 L299 0z" fill="#F2C14E" stroke="none" opacity=".9"/></svg>';
+    $hud = '<div class="hudbg" aria-hidden="true"><div class="orb"><canvas id="orbc"></canvas>' . $cmp . '</div></div>'
+        . '<div class="hudt tl" aria-hidden="true"><div class="clk" id="clk">00:00<i>:00</i></div><div class="dt" id="dt"></div></div>'
+        . '<div class="hudt tr" aria-hidden="true"><div class="st"><span class="on"><b>Core</b> · Idle</span><span class="on"><b>Link</b> · Online</span></div><div class="dt">Orbita · Secure access</div></div>'
+        . '<div class="hudp brk" aria-hidden="true"><h4>Zabezpečenie</h4><ul><li>Heslá<span>Argon2id</span></li><li>Formuláre<span>CSRF</span></li><li>Prihlásenie<span>2FA · TOTP</span></li><li>Pokusy<span>5 / 15 min</span></li></ul></div>'
+        . '<div class="hudb" aria-hidden="true"><div class="hbig">ORB<em>I</em>TA</div><div class="bar"></div><div class="sub">Content management system</div></div>';
+    $js = <<<'JS'
+(function(){
+var cv=document.getElementById('orbc');if(!cv)return;var ctx=cv.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,lt=document.documentElement.classList.contains('lt');
+var acc=(getComputedStyle(document.documentElement).getPropertyValue('--acc')||'#3CFFD0').trim(),c=[60,255,208];
+if(/^#[0-9a-f]{6}$/i.test(acc))c=[parseInt(acc.slice(1,3),16),parseInt(acc.slice(3,5),16),parseInt(acc.slice(5,7),16)];
+function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=rnd(7),N=460,P=[],E=[],i,j;
+for(i=0;i<N;i++){var th=R()*6.2832,ph=Math.acos(2*R()-1),r=Math.pow(R(),1.05);P.push({x:r*Math.sin(ph)*Math.cos(th),y:r*Math.sin(ph)*Math.sin(th),z:r*Math.cos(ph),h:R()<.14,s:R()})}
+var seen={};for(i=0;i<N;i++){var d=[];for(j=0;j<N;j++){if(i===j)continue;var dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,dz=P[i].z-P[j].z;d.push([dx*dx+dy*dy+dz*dz,j])}d.sort(function(a,b){return a[0]-b[0]});for(j=0;j<3;j++){var k=d[j][1],key=i<k?i+'_'+k:k+'_'+i;if(!seen[key]&&d[j][0]<.12){seen[key]=1;E.push([i,k,Math.sqrt(d[j][0])])}}}
+var sp=document.createElement('canvas');sp.width=sp.height=64;var sx=sp.getContext('2d'),g=sx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba('+c+',1)');g.addColorStop(.25,'rgba('+c+',.55)');g.addColorStop(1,'rgba('+c+',0)');sx.fillStyle=g;sx.fillRect(0,0,64,64);
+var W,H,dpr,px=0,py=0,tx=0,ty=0;function fit(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}fit();addEventListener('resize',fit);
+if(!rm)addEventListener('pointermove',function(e){tx=(e.clientX/innerWidth-.5)*.5;ty=(e.clientY/innerHeight-.5)*.35},{passive:true});
+var Q=new Array(N);function frame(t){px+=(tx-px)*.04;py+=(ty-py)*.04;ctx.clearRect(0,0,W,H);
+var yaw=t*.00011+px,pit=.42*Math.sin(t*.00004)+.18+py,cy_=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp_=Math.sin(pit),cx=W/2,cyy=H/2,Rr=W*.43,F=2.8;
+ctx.globalCompositeOperation=lt?'source-over':'lighter';
+var cg=ctx.createRadialGradient(cx,cyy,0,cx,cyy,Rr*.55);cg.addColorStop(0,'rgba('+c+','+(lt?.16:.3)+')');cg.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=cg;ctx.fillRect(0,0,W,H);
+for(i=0;i<N;i++){var p=P[i],x1=p.x*cy_+p.z*sy,z1=-p.x*sy+p.z*cy_,y2=p.y*cp-z1*sp_,z2=p.y*sp_+z1*cp,s=F/(F-z2);Q[i]=[cx+x1*Rr*s,cyy+y2*Rr*s,s,z2]}
+ctx.lineWidth=.8;for(i=0;i<E.length;i++){var e=E[i],a=Q[e[0]],b=Q[e[1]],dp=((a[3]+b[3])/2+1)/2,al=(.06+.34*dp)*(1-e[2]/.35)*(lt?1.4:1);ctx.strokeStyle='rgba('+c+','+al.toFixed(3)+')';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+for(i=0;i<N;i++){var q=Q[i],pp=P[i],dp2=(q[3]+1)/2,sz=(pp.h?15:7)*q[2]*(Rr/260)*(.7+pp.s*.6),tw=.75+.25*Math.sin(t*.002+i);ctx.globalAlpha=Math.min(1,(.25+.75*dp2)*tw*(lt?1.1:1));ctx.drawImage(sp,q[0]-sz,q[1]-sz,sz*2,sz*2);if(pp.h){ctx.globalAlpha=Math.min(1,.5+.5*dp2);ctx.fillStyle='rgba('+(lt?c:[255,255,255])+',1)';ctx.beginPath();ctx.arc(q[0],q[1],Math.max(.8,sz*.12),0,6.2832);ctx.fill()}}
+ctx.globalAlpha=1}
+var t0=performance.now();function loop(t){if(!document.hidden)frame(t-t0);if(!rm)requestAnimationFrame(loop)}if(rm)frame(2000);else requestAnimationFrame(loop);
+var ck=document.getElementById('clk'),dt=document.getElementById('dt'),D=['NE','PO','UT','ST','ŠT','PI','SO'],M=['JAN','FEB','MAR','APR','MÁJ','JÚN','JÚL','AUG','SEP','OKT','NOV','DEC'];function z(n){return(n<10?'0':'')+n}
+function tick(){var n=new Date();ck.innerHTML=z(n.getHours())+':'+z(n.getMinutes())+'<i>:'+z(n.getSeconds())+'</i>';dt.textContent=D[n.getDay()]+' · '+n.getDate()+'. '+M[n.getMonth()]+' '+n.getFullYear()}tick();setInterval(tick,1000)})();
+JS;
+    echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Prihlásenie – Orbita</title><style>' . css() . $hudCss . '</style><script>try{if(localStorage.getItem("orbita-theme")==="light")document.documentElement.classList.add("lt")}catch(e){}</script></head><body>' . $hud . '<div class="lgwrap"><main class="lgbox"><div class="mono">Orbita CMS</div><h1 style="margin:10px 0 26px;font-size:38px">Prihlásenie</h1>'
         . ($err ? '<div class="flash err" role="alert">' . e($err) . '</div>' : '')
-        . '<form method="post">' . csrf_field() . '<div class="f"><label for="email">E-mail</label><input id="email" type="email" name="email" required autofocus autocomplete="username"></div><div class="f"><label for="pw">Heslo</label><input id="pw" type="password" name="password" required autocomplete="current-password"></div><div class="f"><label for="code">Overovací kód (ak máte zapnutý)</label><input id="code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><button class="btn p">Prihlásiť sa →</button></form></main>'
-        . '<script>(function(){var h=document.getElementById("hud");if(!h||matchMedia("(prefers-reduced-motion:reduce)").matches)return;addEventListener("pointermove",function(e){h.style.setProperty("--ry",((e.clientX/innerWidth-.5)*16).toFixed(1)+"deg");h.style.setProperty("--rx",((.5-e.clientY/innerHeight)*12).toFixed(1)+"deg")},{passive:true})})();</script></body></html>';
+        . '<form method="post">' . csrf_field() . '<div class="f"><label for="email">E-mail</label><input id="email" type="email" name="email" required autofocus autocomplete="username"></div><div class="f"><label for="pw">Heslo</label><input id="pw" type="password" name="password" required autocomplete="current-password"></div><div class="f"><label for="code">Overovací kód (ak máte zapnutý)</label><input id="code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><button class="btn p">Prihlásiť sa →</button></form></main></div><script>' . $js . '</script></body></html>';
 }
 
 function dashboard_cache_card(): string {
