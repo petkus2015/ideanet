@@ -19,20 +19,15 @@ if ($stavitel) {            // náhľad v stavidle beží v ráme administrácie
 $telo      = ak_telo($content);
 $logo = ak_opt('logo');
 $logoPata = ak_opt('logo_pata') !== '' ? ak_opt('logo_pata') : $logo;
-$menu = [];
-foreach (preg_split('/\R/', ak_opt('menu')) as $riadok) {
-    if (trim($riadok) === '') continue;
-    $c = array_map('trim', explode('|', $riadok));
-    $menu[] = [$c[0] ?? '', $c[1] ?? '#'];
-}
-if (!$menu) $menu = [['O nás', '#o-nas'], ['Ako pomáhame', '#pomoc'], ['Žiadosť o pomoc', '#ziadost'], ['Projekty', '#projekty'], ['Galéria', '#galeria'], ['2 % z dane', '#dve-percenta'], ['Kontakt', '#kontakt']];
+$menu = ak_menu('main');          // Obsah → Menu v administrácii, inak nastavenia témy
+$menuMobil = ak_menu('mobile');   // prázdne = na mobile sa použije hlavné menu
 $pataOdkazy = [];
 foreach (preg_split('/\R/', ak_opt('pata_odkazy')) as $riadok) {
     if (trim($riadok) === '') continue;
     $c = array_map('trim', explode('|', $riadok));
     $pataOdkazy[] = [$c[0] ?? '', $c[1] ?? '#'];
 }
-if (!$pataOdkazy) $pataOdkazy = $menu;
+if (!$pataOdkazy) foreach ($menu as $p) $pataOdkazy[] = [$p['label'], $p['url']];
 $domov = url('');
 ?><!doctype html>
 <html lang="sk" class="js">
@@ -68,9 +63,8 @@ $domov = url('');
     </a>
 
     <nav class="nav__links" id="navLinks" aria-label="Hlavná navigácia">
-      <?php foreach ($menu as [$nazov, $odkaz]): ?>
-        <a href="<?= e(ak_link($odkaz)) ?>"><?= e($nazov) ?></a>
-      <?php endforeach; ?>
+      <span class="nav__skupina nav__skupina--pc"><?= ak_menu_html($menu) ?></span>
+      <span class="nav__skupina nav__skupina--mobil"><?= ak_menu_html($menuMobil ?: $menu, true) ?></span>
       <?php if (ak_opt('cta_text', 'Podporiť') !== ''): ?>
         <a class="btn btn--primary nav__cta" href="<?= e(ak_link(ak_opt('cta_odkaz', '#podpora'))) ?>"><?= e(ak_opt('cta_text', 'Podporiť')) ?></a>
       <?php endif; ?>

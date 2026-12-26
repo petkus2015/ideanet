@@ -168,6 +168,29 @@ p{margin:0 0 1.1em}
 .nav__links a:not(.btn):hover::after,
 .nav__links a.is-active::after{right:0}
 .nav__cta{padding:.6rem 1.2rem;font-size:.92rem}
+
+/* skupiny menu: na počítači prvá, na mobile druhá */
+.nav__skupina{display:contents}
+.nav__skupina--mobil{display:none}
+
+/* rozbaľovacie podmenu */
+.nav__sdeti{position:relative;display:inline-flex;align-items:center}
+.nav__sdeti>a{display:inline-flex;align-items:center;gap:.3rem}
+.nav__sip{width:14px;height:14px;transition:transform .2s ease}
+.nav__sdeti:hover>a .nav__sip,.nav__sdeti:focus-within>a .nav__sip{transform:rotate(180deg)}
+.nav__sub{
+  position:absolute;left:50%;top:100%;transform:translate(-50%,8px);
+  min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);padding:.5rem;display:grid;gap:2px;
+  opacity:0;visibility:hidden;transition:opacity .18s ease, transform .18s ease, visibility .18s;z-index:60;
+}
+.nav__sdeti:hover .nav__sub,.nav__sdeti:focus-within .nav__sub{opacity:1;visibility:visible;transform:translate(-50%,6px)}
+.nav__links .nav__sub a:not(.btn){
+  display:block;padding:.6rem .8rem;border-radius:10px;color:var(--ink);font-size:.95rem;font-weight:500;
+  white-space:normal;
+}
+.nav__links .nav__sub a:not(.btn):hover{background:var(--bg-2);color:var(--brand-dk)}
+.nav__links .nav__sub a:not(.btn)::after{display:none}
 .nav__progress{height:2px;background:#fff;width:0;transition:width .1s linear}
 
 .burger{display:none;width:44px;height:44px;border-radius:12px;position:relative}
@@ -721,7 +744,11 @@ body.lb-open{overflow:hidden}
     transform:translateY(-14px);opacity:0;pointer-events:none;transition:opacity .28s, transform .28s;
   }
   .nav__links.is-open{opacity:1;transform:none;pointer-events:auto}
-  .nav__links a:not(.btn){color:#fff;padding:.85rem 0;border-bottom:1px solid rgba(255,255,255,.22);font-size:1.05rem}
+  .nav__links a:not(.btn){color:#fff;padding:.85rem 0;border-bottom:1px solid rgba(255,255,255,.22);font-size:1.05rem;display:block}
+  .nav__skupina--pc{display:none}
+  .nav__skupina--mobil{display:contents}
+  .nav__pod{padding-left:1.1rem;opacity:.9;font-size:.98rem}
+  .nav__pod::before{content:"–";margin-right:.5rem;opacity:.7}
   .nav__links a:not(.btn)::after{display:none}
   .nav__cta{margin-top:1rem;padding:.85rem 1.4rem}
   .burger{display:block}

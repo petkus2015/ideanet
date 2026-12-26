@@ -515,3 +515,46 @@ function ak_favicon_tagy(): string {
     return '<link rel="icon"' . ($typ !== '' ? ' type="' . e($typ) . '"' : '') . ' href="' . e($url) . '">'
         . "\n" . '<link rel="apple-touch-icon" href="' . e($url) . '">';
 }
+
+/** Položky menu: najprv z Orbity (Obsah → Menu), inak z nastavení témy. */
+function ak_menu(string $ktore = 'main'): array {
+    if (function_exists('menu_items')) {            // menu spravované v jadre CMS
+        $z = menu_items($ktore);
+        if ($z) return $z;
+    }
+    if ($ktore !== 'main') return [];               // mobilné menu bez položiek = použije sa hlavné
+    $out = [];
+    foreach (preg_split('/\R/', ak_opt('menu')) as $riadok) {
+        if (trim($riadok) === '') continue;
+        $c = array_map('trim', explode('|', $riadok));
+        $nazov = (string)($c[0] ?? ''); $odkaz = (string)($c[1] ?? '#');
+        $pod = (bool)preg_match('/^-{1,2}\s*(.+)$/u', $nazov, $m);
+        if ($pod) $nazov = trim($m[1]);
+        if ($nazov === '') continue;
+        if ($pod && $out) $out[count($out) - 1]['children'][] = ['label' => $nazov, 'url' => $odkaz];
+        else $out[] = ['label' => $nazov, 'url' => $odkaz, 'children' => []];
+    }
+    if (!$out) foreach ([['O nás', '#o-nas'], ['Ako pomáhame', '#pomoc'], ['Žiadosť o pomoc', '#ziadost'], ['Projekty', '#projekty'], ['Galéria', '#galeria'], ['2 % z dane', '#dve-percenta'], ['Kontakt', '#kontakt']] as [$n, $u])
+        $out[] = ['label' => $n, 'url' => $u, 'children' => []];
+    return $out;
+}
+
+/** Vykreslenie menu. Na mobile sú podpoložky hneď pod položkou, na počítači v rozbaľovacom menu. */
+function ak_menu_html(array $polozky, bool $mobil = false): string {
+    $o = '';
+    foreach ($polozky as $p) {
+        $deti = (array)($p['children'] ?? []);
+        $odkaz = '<a href="' . e(ak_link((string)$p['url'])) . '">' . e((string)$p['label']) . '</a>';
+        if (!$deti) { $o .= $odkaz; continue; }
+        if ($mobil) {
+            $o .= $odkaz;
+            foreach ($deti as $d) $o .= '<a class="nav__pod" href="' . e(ak_link((string)$d['url'])) . '">' . e((string)$d['label']) . '</a>';
+            continue;
+        }
+        $o .= '<span class="nav__sdeti"><a href="' . e(ak_link((string)$p['url'])) . '" aria-haspopup="true">' . e((string)$p['label'])
+            . '<svg class="nav__sip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a><span class="nav__sub">';
+        foreach ($deti as $d) $o .= '<a href="' . e(ak_link((string)$d['url'])) . '">' . e((string)$d['label']) . '</a>';
+        $o .= '</span></span>';
+    }
+    return $o;
+}
