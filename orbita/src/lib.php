@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Orbita CMS – jadro: konfigurácia, DB, relácia, bezpečnosť, pomocné funkcie.
-const ORBITA_VERSION = '1.2.1';
+const ORBITA_VERSION = '1.3.0';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', getenv('ORBITA_STORAGE') ?: ORBITA_ROOT . '/storage');
 
@@ -11,7 +11,7 @@ function url(string $p = ''): string {
     $p = ltrim($p, '/');
     $c = config(); $ap = $c['admin_path'] ?? 'admin';
     if ($ap !== 'admin' && ($p === 'admin' || str_starts_with($p, 'admin/') || str_starts_with($p, 'admin?'))) $p = $ap . substr($p, 5); // vlastný názov cesty správy
-    $plain = $p === '' || str_starts_with($p, 'uploads/') || preg_match('~\.php(\?|$)~', $p);
+    $plain = $p === '' || str_starts_with($p, 'uploads/') || str_starts_with($p, 'themes/') || preg_match('~\.php(\?|$)~', $p);
     if (!empty($c['index_urls']) && !$plain) $p = 'index.php/' . $p; // hosting bez prepisovania adries
     return base_path() . '/' . $p;
 }

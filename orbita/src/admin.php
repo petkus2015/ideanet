@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/ui.php';
 require_once __DIR__ . '/import.php';
+require_once __DIR__ . '/packages.php';
 
 function admin_route(array $seg): void {
     $a = $seg[1] ?? 'overview'; $post = $_SERVER['REQUEST_METHOD'] === 'POST';
@@ -15,6 +16,7 @@ function admin_route(array $seg): void {
         case 'media': require_perm('media'); admin_media($post); break;
         case 'categories': require_perm('media'); admin_categories($post); break;
         case 'plugins': require_perm('system'); admin_plugins($post); break;
+        case 'themes': require_perm('system'); admin_themes($post); break;
         case 'import': require_perm('system'); admin_import($post); break;
         case 'users': require_perm('system'); admin_users($post); break;
         case 'settings': require_perm('system'); admin_settings($post); break;
@@ -204,19 +206,58 @@ function admin_categories(bool $post): void {
     admin_layout('Kategórie', 'categories', $o . '</table></div>');
 }
 
+function admin_pkg_upload(string $kind): void {
+    $f = $_FILES['pkg'] ?? null;
+    if (!$f || $f['error'] !== UPLOAD_ERR_OK) { flash('Súbor sa nenahral' . ($f && $f['error'] === UPLOAD_ERR_INI_SIZE ? ': prekračuje limit upload_max_filesize (' . ini_get('upload_max_filesize') . ').' : '.'), 'err'); return; }
+    try {
+        $r = pkg_install($f['tmp_name'], $kind);
+        flash(($kind === 'theme' ? 'Téma' : 'Plugin') . ' „' . $r['name'] . '“ ' . $r['version'] . ' nainštalovaný (' . $r['files'] . ' súborov).' . ($kind === 'plugin' ? ' Zapnite ho tlačidlom Zapnúť.' : ' Aktivujte ju tlačidlom Aktivovať.'));
+        cache_purge();
+    } catch (Throwable $e) { flash('Inštalácia zlyhala: ' . $e->getMessage(), 'err'); }
+}
+function pkg_upload_form(string $kind): string {
+    $zip = class_exists('ZipArchive');
+    return '<form class="card" method="post" enctype="multipart/form-data" style="margin-top:20px">' . csrf_field() . '<h3 style="margin-bottom:12px">' . ($kind === 'theme' ? 'Nainštalovať tému' : 'Nainštalovať plugin') . '</h3>'
+        . ($zip ? '<div class="row"><div style="flex:1;min-width:240px"><label for="pk">Balík (.zip)</label><input id="pk" type="file" name="pkg" accept=".zip" required></div><button class="btn p" name="do" value="upload">Nahrať a nainštalovať</button></div>'
+            : '<p class="bad">Na serveri chýba PHP rozšírenie zip, inštalácia z archívu nie je možná. Súbory môžete nahrať ručne cez FTP do priečinka <code>' . ($kind === 'theme' ? 'themes' : 'plugins') . '/</code>.</p>')
+        . '<p class="wr" style="font-size:13px;margin:12px 0 0">Inštalujte len balíky od autorov, ktorým dôverujete: ' . ($kind === 'theme' ? 'téma môže obsahovať PHP kód (layout.php)' : 'plugin je PHP kód') . ' a beží s plnými právami aplikácie. Archív musí obsahovať <code>' . ($kind === 'theme' ? 'theme.json' : 'plugin.json') . '</code> a ' . ($kind === 'theme' ? '<code>style.css</code> alebo <code>layout.php</code>' : '<code>plugin.php</code>') . '. Limit nahrávania: ' . e(ini_get('upload_max_filesize')) . '.</p></form>';
+}
+
 function admin_plugins(bool $post): void {
     if ($post) {
-        $s = (string)($_POST['slug'] ?? '');
-        if (isset(plugins_available()[$s])) { q('DELETE FROM plugins WHERE slug=?', [$s]); insert('plugins', ['slug' => $s, 'enabled' => empty($_POST['on']) ? 0 : 1]); cache_purge(); flash('Plugin ' . (empty($_POST['on']) ? 'vypnutý' : 'zapnutý') . '.'); }
+        $do = $_POST['do'] ?? ''; $s = (string)($_POST['slug'] ?? '');
+        if ($do === 'upload') admin_pkg_upload('plugin');
+        elseif ($do === 'delete') { try { pkg_delete('plugin', $s); q('DELETE FROM plugins WHERE slug=?', [$s]); cache_purge(); flash('Plugin odstránený.'); } catch (Throwable $e) { flash($e->getMessage(), 'err'); } }
+        elseif (isset(plugins_available()[$s])) { q('DELETE FROM plugins WHERE slug=?', [$s]); insert('plugins', ['slug' => $s, 'enabled' => empty($_POST['on']) ? 0 : 1]); cache_purge(); flash('Plugin ' . (empty($_POST['on']) ? 'vypnutý' : 'zapnutý') . '.'); }
         redirect('admin/plugins');
     }
     $en = array_column(rows('SELECT slug, enabled FROM plugins'), 'enabled', 'slug');
     $o = '<div class="top"><div><div class="mono">Systém</div><h1>Pluginy</h1></div></div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">';
     foreach (plugins_available() as $s => $m) {
-        $on = !empty($en[$s]);
-        $o .= '<div class="card"><div class="row" style="justify-content:space-between"><h3>' . e($m['name']) . '</h3><span class="mono">' . e($m['version']) . '</span></div><p class="mut" style="font-size:14px">' . e($m['description']) . '</p><p>' . implode(' ', array_map(fn($t) => '<span class="tag">' . e($t) . '</span>', (array)$m['permissions'])) . '</p><form method="post">' . csrf_field() . '<input type="hidden" name="slug" value="' . e($s) . '"><button class="btn s ' . ($on ? '' : 'p') . '" name="on" value="' . ($on ? '' : '1') . '">' . ($on ? 'Vypnúť' : 'Zapnúť') . '</button> <span class="' . ($on ? 'ok' : 'mut') . '">' . ($on ? '● zapnuté' : 'vypnuté') . '</span></form></div>';
+        $on = !empty($en[$s]); $core = in_array($s, PKG_CORE['plugin'], true);
+        $o .= '<div class="card"><div class="row" style="justify-content:space-between"><h3>' . e($m['name']) . '</h3><span class="mono">' . e($m['version']) . '</span></div><p class="mut" style="font-size:14px">' . e($m['description']) . '</p><p>' . implode(' ', array_map(fn($t) => '<span class="tag">' . e($t) . '</span>', (array)$m['permissions'])) . '</p><form method="post" class="row" style="gap:8px">' . csrf_field() . '<input type="hidden" name="slug" value="' . e($s) . '"><button class="btn s ' . ($on ? '' : 'p') . '" name="on" value="' . ($on ? '' : '1') . '">' . ($on ? 'Vypnúť' : 'Zapnúť') . '</button> <span class="' . ($on ? 'ok' : 'mut') . '">' . ($on ? '● zapnuté' : 'vypnuté') . '</span>'
+            . ($core ? '<span class="mut" style="margin-left:auto;font-size:12px">súčasť systému</span>' : '<button class="btn s d" name="do" value="delete" style="margin-left:auto" onclick="return confirm(\'Odstrániť plugin „' . e($m['name']) . '“ aj so súbormi?\')">Odstrániť</button>') . '</form></div>';
     }
-    admin_layout('Pluginy', 'plugins', $o . '</div><p class="mut" style="margin-top:20px">Plugin = priečinok <code>plugins/&lt;názov&gt;/</code> so súbormi <code>plugin.json</code> a <code>plugin.php</code>. Inštalujte len pluginy, ktorým dôverujete: bežia s plnými právami aplikácie.</p>');
+    admin_layout('Pluginy', 'plugins', $o . '</div>' . pkg_upload_form('plugin'));
+}
+
+function admin_themes(bool $post): void {
+    if ($post) {
+        $do = $_POST['do'] ?? ''; $s = (string)($_POST['slug'] ?? '');
+        if ($do === 'upload') admin_pkg_upload('theme');
+        elseif ($do === 'activate' && isset(themes_available()[$s])) { set_setting('theme', $s); cache_purge(); flash('Téma „' . themes_available()[$s]['name'] . '“ je aktívna.'); }
+        elseif ($do === 'delete') { try { if ($s === active_theme()) throw new RuntimeException('Aktívnu tému nemožno odstrániť. Najprv aktivujte inú.'); pkg_delete('theme', $s); flash('Téma odstránená.'); } catch (Throwable $e) { flash($e->getMessage(), 'err'); } }
+        redirect('admin/themes');
+    }
+    $act = active_theme();
+    $o = '<div class="top"><div><div class="mono">Systém</div><h1>Témy</h1><p class="mut">Téma mení vzhľad verejného webu. Administrácia ostáva rovnaká.</p></div><a class="btn" target="_blank" rel="noopener" href="' . e(url('')) . '">Zobraziť web ↗</a></div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">';
+    foreach (themes_available() as $s => $m) {
+        $on = $s === $act; $core = in_array($s, PKG_CORE['theme'], true);
+        $o .= '<div class="card" style="' . ($on ? 'border-color:var(--acc)' : '') . '"><div class="row" style="justify-content:space-between"><h3>' . e($m['name']) . '</h3><span class="mono">' . e($m['version']) . '</span></div><p class="mut" style="font-size:14px">' . e($m['description']) . '</p><p class="mut" style="font-size:12px">' . ($m['author'] ? 'Autor: ' . e($m['author']) : '') . '</p>'
+            . '<form method="post" class="row" style="gap:8px">' . csrf_field() . '<input type="hidden" name="slug" value="' . e($s) . '">' . ($on ? '<span class="ok">● aktívna</span>' : '<button class="btn s p" name="do" value="activate">Aktivovať</button>')
+            . (($core || $on) ? '' : '<button class="btn s d" name="do" value="delete" style="margin-left:auto" onclick="return confirm(\'Odstrániť tému „' . e($m['name']) . '“?\')">Odstrániť</button>') . '</form></div>';
+    }
+    admin_layout('Témy', 'themes', $o . '</div>' . pkg_upload_form('theme'));
 }
 
 function admin_import(bool $post): void {

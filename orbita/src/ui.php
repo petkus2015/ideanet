@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/packages.php';
 function css(): string { return <<<'CSS'
 :root{--bg:#05070A;--panel:#0A0E13;--side:#070A0E;--line:rgba(255,255,255,.09);--fg:#F2F5F7;--mut:#8794A3;--txt:#C5CDD6;--acc:#3CFFD0;--warn:#F2C14E;--bad:#FF7A7A}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -34,7 +35,7 @@ CSS; }
 function admin_layout(string $title, string $active, string $content): void {
     $u = user(); $f = flash();
     $items = [['overview', 'Prehľad', 'admin', null], ['articles', 'Články', 'admin/articles', 'write'], ['pages', 'Stránky', 'admin/pages', 'write'], ['media', 'Médiá', 'admin/media', 'media'], ['categories', 'Kategórie', 'admin/categories', 'media']];
-    $sys = [['plugins', 'Pluginy', 'admin/plugins', 'system'], ['import', 'Import z WordPressu', 'admin/import', 'system'], ['users', 'Používatelia', 'admin/users', 'system'], ['settings', 'Nastavenia', 'admin/settings', 'system'], ['profile', 'Môj účet', 'admin/profile', null]];
+    $sys = [['plugins', 'Pluginy', 'admin/plugins', 'system'], ['themes', 'Témy', 'admin/themes', 'system'], ['import', 'Import z WordPressu', 'admin/import', 'system'], ['users', 'Používatelia', 'admin/users', 'system'], ['settings', 'Nastavenia', 'admin/settings', 'system'], ['profile', 'Môj účet', 'admin/profile', null]];
     foreach ($GLOBALS['orbita_admin_pages'] as $slug => [$label]) $sys[] = [$slug, $label, 'admin/' . $slug, 'system'];
     $nav = fn(array $l) => implode('', array_map(fn($i) => ($i[3] === null || can($i[3])) ? '<a href="' . e(url($i[2])) . '" class="' . ($active === $i[0] ? 'on' : '') . '">' . e($i[1]) . '</a>' : '', $l));
     header('Content-Type: text/html; charset=utf-8');
@@ -45,8 +46,14 @@ function admin_layout(string $title, string $active, string $content): void {
 
 function front_layout(string $title, string $content, string $desc = '', string $extraHead = ''): void {
     header('Content-Type: text/html; charset=utf-8');
-    $site = setting('site_name', 'Orbita');
-    echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . e($title === $site ? $site : "$title – $site") . '</title>' . ($desc !== '' ? '<meta name="description" content="' . e($desc) . '">' : '') . run_hook('head') . $extraHead . '<style>' . css() . '</style></head><body><header class="pub" style="padding-bottom:0"><a href="' . e(url('')) . '" class="mono" style="font-size:14px;color:var(--fg)">' . e($site) . '</a></header>' . $content . '<footer class="pub mut" style="font-size:13px">' . e(setting('tagline', '')) . ' · <a href="' . e(url('admin')) . '">Správa</a></footer></body></html>';
+    $site = setting('site_name', 'Orbita'); $tagline = setting('tagline', ''); $theme = active_theme();
+    $head = run_hook('head') . $extraHead; $css = css(); $pageTitle = $title === $site ? $site : "$title – $site";
+    $themeCss = is_file(ORBITA_ROOT . "/themes/$theme/style.css") ? '<link rel="stylesheet" href="' . e(url("themes/$theme/style.css")) . '?v=' . filemtime(ORBITA_ROOT . "/themes/$theme/style.css") . '">' : '';
+    if (is_file($l = ORBITA_ROOT . "/themes/$theme/layout.php")) { // vlastná štruktúra stránky z témy: dostane $title $pageTitle $content $desc $head $css $themeCss $site $tagline
+        (function () use ($l, $title, $pageTitle, $content, $desc, $head, $css, $themeCss, $site, $tagline) { include $l; })();
+        return;
+    }
+    echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . e($pageTitle) . '</title>' . ($desc !== '' ? '<meta name="description" content="' . e($desc) . '">' : '') . $head . '<style>' . $css . '</style>' . $themeCss . '</head><body><header class="pub" style="padding-bottom:0"><a href="' . e(url('')) . '" class="mono" style="font-size:14px;color:var(--fg)">' . e($site) . '</a></header>' . $content . '<footer class="pub mut" style="font-size:13px">' . e($tagline) . ' · <a href="' . e(url('admin')) . '">Správa</a></footer></body></html>';
 }
 
 function status_tag(string $s): string { $l = ['published' => 'Publikované', 'review' => 'Na schválenie', 'draft' => 'Koncept']; return '<span class="tag ' . e($s) . '">' . e($l[$s] ?? $s) . '</span>'; }

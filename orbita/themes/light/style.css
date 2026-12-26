@@ -1,0 +1,6 @@
+:root{--bg:#FAFAF7;--panel:#FFFFFF;--side:#F2F2EE;--line:rgba(0,0,0,.12);--fg:#14181C;--mut:#5B6670;--txt:#2A3139;--acc:#0B6E5C;--warn:#8A5A00;--bad:#B3261E}
+body{font-family:Georgia,'Times New Roman',serif}
+.pub .body{font-size:19px;line-height:1.8}.pub h1{font-weight:400}
+.answer{background:rgba(11,110,92,.07);border-color:rgba(11,110,92,.35)}
+.tag{border-color:rgba(0,0,0,.25);color:var(--mut)}
+.btn.p{background:var(--fg);color:var(--bg)}

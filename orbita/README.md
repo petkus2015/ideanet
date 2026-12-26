@@ -58,3 +58,13 @@ Inštalátor to zistí sám a Orbita potom používa adresy `/index.php/…` (ad
 Ak hosting blokuje adresu `/admin`, inštalátor ponúkne inú (`sprava`); názov možno zadať pri inštalácii.
 Obmedzenie: pripojenie ku Claude (OAuth) potrebuje adresy `/.well-known/…`, tie fungujú len s prepisovaním adries (nginx `try_files`).
 Zaseknutý inštalátor: otvorte `/install.php?reset=1`.
+
+## Pluginy a témy (inštalácia zo ZIP)
+Administrácia → **Pluginy** / **Témy** → „Nainštalovať“ → nahrať `.zip`.
+- **Plugin** (`plugin.json` + `plugin.php`): po nahratí ho treba zapnúť. Odstrániť ide aj so súbormi (dodávané `seo` a `mcp` len vypnúť).
+- **Téma** (`theme.json` + `style.css` a/alebo `layout.php`): aktivuje sa tlačidlom Aktivovať, mení len verejný web.
+  `style.css` môže prepísať farby cez premenné (`--bg`, `--fg`, `--acc` …). `layout.php` dostane premenné
+  `$title $pageTitle $content $desc $head $css $themeCss $site $tagline` a vypíše celú stránku.
+- Archív sa overí pred inštaláciou: bezpečné cesty (bez `..`), povolené len webové typy súborov, kontrola syntaxe PHP, limity veľkosti.
+  Plugin aj téma s PHP sú kód, ktorý beží s plnými právami aplikácie, inštalujte len dôveryhodné balíky.
+- Bez rozšírenia zip na serveri nahrajte súbory ručne do `plugins/<názov>/` alebo `themes/<názov>/`.
