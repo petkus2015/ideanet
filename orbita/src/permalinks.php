@@ -37,6 +37,8 @@ function post_path(array $p): string {
     $t = strtotime((string)($p['published_at'] ?? '') ?: (string)($p['created_at'] ?? '') ?: 'now') ?: time();
     return strtr($st, ['%postname%' => (string)($p['slug'] ?? ''), '%category%' => permalink_cat_slug($p['category_id'] ?? null), '%year%' => date('Y', $t), '%month%' => date('m', $t), '%day%' => date('d', $t)]);
 }
+/** Kanonická cesta: vždy bez index.php (aj keď odkazy na webe ho používajú). */
+function post_canonical_path(array $p): string { return base_path() . '/' . post_path($p); }
 function post_url(array $p): string { return url(post_path($p)); }
 /** Cesta pred názvom (na náhľad adresy v editore). */
 function permalink_prefix(string $type, array $p = []): string { $r = post_path(['type' => $type, 'slug' => '%postname%'] + $p); return substr($r, 0, (int)strpos($r, '%postname%')); }

@@ -3,7 +3,7 @@ add_hook('head', function () {
     $p = $GLOBALS['orbita_current'] ?? null;
     if (!$p) return '';
     $host = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
-    $u = $host . post_url($p);
+    $u = $host . post_canonical_path($p);
     $canon = !empty($p['seo_canonical']) ? $p['seo_canonical'] : $u;
     $desc = !empty($p['seo_desc']) ? $p['seo_desc'] : ($p['excerpt'] ?: mb_substr(trim(strip_tags($p['body'])), 0, 155));
     $ttl = !empty($p['seo_title']) ? $p['seo_title'] : $p['title'];

@@ -153,7 +153,7 @@ function media_field(string $name, string $label, string $cur, string $empty): s
 function seo_card(array $p, string $type, callable $opt): string {
     $faq = json_decode((string)($p['faq'] ?? ''), true) ?: [];
     $host = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
-    $prefix = $host . url(permalink_prefix($type, $p));
+    $prefix = $host . base_path() . '/' . permalink_prefix($type, $p);
     $row = fn($q, $a) => '<div class="faqr"><input type="text" name="faq_q[]" value="' . e($q) . '" placeholder="Otázka" aria-label="Otázka"><textarea name="faq_a[]" rows="2" placeholder="Stručná odpoveď" aria-label="Odpoveď">' . e($a) . '</textarea><button type="button" class="btn s faqx">Odstrániť</button></div>';
     $o = '<div class="card" id="seocard"><h3 style="margin-bottom:12px">SEO a GEO</h3>'
         . '<div class="serp" id="serp" aria-label="Náhľad vo výsledkoch vyhľadávania"><div class="serp-u" id="serpu"></div><div class="serp-t" id="serpt"></div><div class="serp-d" id="serpd"></div></div>'
@@ -247,7 +247,7 @@ function edit_post(string $type, int $id): void {
     if ($id && $p['status'] === 'published') $o .= '<a class="btn" target="_blank" rel="noopener" href="' . e(post_url($p + ['type' => $type])) . '">Zobraziť</a>';
     $o .= '<button class="btn p">Uložiť</button></div></div><div class="edit"><div>'
         . '<div class="f"><label for="title">Nadpis</label><input id="title" type="text" name="title" value="' . e($p['title']) . '" style="font:200 34px Outfit,sans-serif;min-height:64px"></div>'
-        . '<div class="f"><label for="seoc">Kanonická adresa (voliteľné)</label><input id="seoc" type="text" inputmode="url" name="seo_canonical" value="' . e($p['seo_canonical'] ?? '') . '" placeholder="' . e((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url(post_path(['type' => $type, 'slug' => $p['slug'] ?: 'adresa-z-nadpisu'] + $p))) . '" style="min-height:44px"><div class="mut" style="font-size:12px;margin-top:4px">Nechajte prázdne, ak sa má použiť adresa tejto stránky. Vyplňte, len ak je pôvodný obsah inde.</div></div>';
+        . '<div class="f"><label for="seoc">Kanonická adresa (voliteľné)</label><input id="seoc" type="text" inputmode="url" name="seo_canonical" value="' . e($p['seo_canonical'] ?? '') . '" placeholder="' . e((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . base_path() . '/' . post_path(['type' => $type, 'slug' => $p['slug'] ?: 'adresa-z-nadpisu'] + $p)) . '" style="min-height:44px"><div class="mut" style="font-size:12px;margin-top:4px">Nechajte prázdne, ak sa má použiť adresa tejto stránky. Vyplňte, len ak je pôvodný obsah inde.</div></div>';
     if ($type === 'article') $o .= '<div class="f"><label for="excerpt">Odpoveď v skratke</label><textarea id="excerpt" name="excerpt" maxlength="400">' . e($p['excerpt']) . '</textarea></div>';
     $ti = fn($d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
     $tbtn = fn($c, $label, $inner, $v = '') => '<button type="button" data-c="' . $c . '"' . ($v !== '' ? ' data-v="' . $v . '"' : '') . ' title="' . $label . '" aria-label="' . $label . '">' . $inner . '</button>';
