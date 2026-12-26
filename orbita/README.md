@@ -135,3 +135,5 @@ Editor menu (od 1.17.0): položky sa dajú ťahať myšou (uchopiť ⋮⋮, pust
 Kotvy (od 1.18.0): v editore článku/stránky tlačidlo s kotvou vloží cieľ odkazu (`<a id="cennik"></a>`); kotvou môže byť aj `id` nadpisu H2–H4. V Obsah → Menu je panel „Kotva na stránke“: vyberiete stránku alebo článok, kotvu (ponúkne tie, ktoré v texte nájde) a pridá sa položka s adresou `/stranka#kotva`. Kotvu na aktuálnej stránke možno pridať aj ako vlastný odkaz `#kotva`.
 
 Tvar adries (od 1.18.1): Nastavenia → Tvar adries prepína medzi pekným tvarom `/stranka` a `/index.php/stranka`; stránka sama overí, či hosting prepisovanie adries podporuje. Zmena sa prejaví aj v menu a odkazoch.
+
+Pekné adresy (od 1.18.2): ak v priečinku Orbity chýba skrytý súbor `.htaccess` (pri nahrávaní sa často vynechá), Nastavenia ponúknu tlačidlo „Vytvoriť .htaccess“. Pre nginx je v Nastaveniach hotové pravidlo `try_files`.
