@@ -45,7 +45,7 @@ function ideanet_defaults() {
 		'hero_cta1_url'   => '#cennik',
 		'hero_cta2'       => 'Pozrieť tvorbu',
 		'hero_cta2_url'   => '#portfolio',
-		'hero_marquee'    => 'Gastro, Fitness, Reality, Beauty, Kliniky, Hotely, Developeri, Eventy, E-shopy',
+		'hero_marquee'    => 'Gastro, Fitness, Reality, Beauty, Kliniky, Hotely, Developeri, Eventy, E-shopy, Neziskovky',
 
 		/* ── hlavičky sekcií ───────────────────── */
 		'portfolio_eyebrow' => 'Portfólio',
@@ -76,7 +76,7 @@ function ideanet_defaults() {
 		'prekoho_eyebrow' => 'Pre koho',
 		'prekoho_title'   => 'Video, ktoré prináša zákazníkov a udržuje komunitu',
 		'prekoho_note'    => '',
-		'prekoho_text'    => 'Najlepšie to funguje tam, kde má značka čo ukazovať a video priamo pomáha predávať: gastro a nové prevádzky, fitness centrá a tréneri, barber, kaderníctva a beauty, zubné a estetické kliniky, hotely a apartmány, realitní makléri a developeri, eventové agentúry aj lokálne e-shopy a značky. Ak tam svoj odbor nevidíte, ozvite sa aj tak — princíp zostáva rovnaký a nápady vám pošlem konkrétne na to, čo robíte.',
+		'prekoho_text'    => 'Najlepšie to funguje tam, kde máte čo ukazovať a video priamo pomáha — predať aj získať podporu: gastro a nové prevádzky, fitness centrá a tréneri, barber, kaderníctva a beauty, zubné a estetické kliniky, hotely a apartmány, realitní makléri a developeri, eventové agentúry, lokálne e-shopy a značky aj neziskovky, občianske združenia a komunitné projekty. Pri neziskovom sektore má video iné zadanie než reklama — zbierka, dobrovoľnícka výzva či správa pre darcov — a počítam s tým; ak tam svoj odbor nevidíte, ozvite sa aj tak a nápady vám pošlem konkrétne na to, čo robíte.',
 
 		'proces_eyebrow' => 'Proces',
 		'proces_title'   => 'Štyri kroky, žiadny chaos',
@@ -254,7 +254,7 @@ function ideanet_defaults() {
 		'red_prekoho_eyebrow' => 'Pre koho',
 		'red_prekoho_title'   => 'Pre koho ponuka je',
 		'red_prekoho_note'    => 'Ponuka je nacenená na jeden typ webu, preto môže mať fixnú cenu.',
-		'red_prekoho'         => "WordPress prezentačné weby bez e-shopu\nFirmy, ktoré web majú a potrebujú ho zmodernizovať\nWeby, ktoré majú zostať na rovnakej adrese a udržať pozície v Google",
+		'red_prekoho'         => "WordPress prezentačné weby bez e-shopu\nFirmy a neziskovky, ktoré web majú a potrebujú ho zmodernizovať\nWeby, ktoré majú zostať na rovnakej adrese a udržať pozície v Google",
 		'red_prekoho_grab'    => 'Väčšie weby, e-shopy a viacjazyčné projekty rád nacením na mieru. Napíšte mi rozsah.',
 		'red_prekoho_cta'     => 'Napísať rozsah',
 

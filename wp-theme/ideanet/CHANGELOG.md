@@ -8,6 +8,19 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.39.0
+
+- **Do textov pribudol neziskový sektor.** V sekcii *Pre koho* sú teraz
+  medzi odbormi aj neziskovky, občianske združenia a komunitné projekty
+  — s vetou, že zbierka, dobrovoľnícka výzva či správa pre darcov majú
+  iné zadanie než reklama.
+- Úvodná veta sa rozšírila z „video priamo pomáha predávať“ na
+  „pomáha — predať aj získať podporu“, aby nevylučovala tých, čo
+  nepredávajú.
+- **Neziskovky** pribudli aj do bežiaceho pásu odborov pod úvodom.
+- Na podstránke s redizajnom: *Firmy a neziskovky, ktoré web majú
+  a potrebujú ho zmodernizovať*.
+
 ## 1.38.0
 
 - **V úvode je vejár reelsov.** Tri karty cez seba, predná hrá; po pár
