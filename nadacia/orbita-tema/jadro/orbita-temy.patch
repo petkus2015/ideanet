@@ -1,0 +1,154 @@
+diff --git a/orbita/index.php b/orbita/index.php
+index 53e3a66..63eb896 100644
+--- a/orbita/index.php
++++ b/orbita/index.php
+@@ -4,7 +4,7 @@ require __DIR__ . '/src/lib.php';
+ date_default_timezone_set('Europe/Bratislava');
+ if (!installed()) { header('Location: ' . (base_path() ?: '') . '/install.php'); exit; }
+ if (function_exists('maybe_upgrade')) maybe_upgrade(); // pri nahrávaní súborov môže opcache chvíľu držať starý lib.php
+-security_headers(); load_plugins();
++security_headers(); load_plugins(); theme_boot();
+ $path = trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+ $bp = trim(base_path(), '/');
+ if ($bp !== '' && str_starts_with($path, $bp)) $path = trim(substr($path, strlen($bp)), '/');
+diff --git a/orbita/src/admin.php b/orbita/src/admin.php
+index cb74610..b5f8a84 100644
+--- a/orbita/src/admin.php
++++ b/orbita/src/admin.php
+@@ -271,12 +271,15 @@ function admin_settings(bool $post): void {
+         set_setting('site_name', mb_substr(trim((string)$_POST['site_name']), 0, 80) ?: 'Orbita');
+         set_setting('tagline', mb_substr(trim((string)$_POST['tagline']), 0, 160));
+         set_setting('cache', empty($_POST['cache']) ? '0' : '1');
++        $th = (string)($_POST['theme'] ?? '');
++        set_setting('theme', isset(themes_available()[$th]) ? $th : '');
+         if (!empty($_POST['purge'])) cache_purge();
+         cache_purge(); flash('Nastavenia uložené.'); redirect('admin/settings');
+     }
+     $o = '<div class="top"><div><div class="mono">Systém</div><h1>Nastavenia</h1></div></div><form method="post" class="card" style="max-width:640px">' . csrf_field()
+         . '<div class="f"><label for="sn">Názov webu</label><input id="sn" type="text" name="site_name" value="' . e(setting('site_name', 'Orbita')) . '"></div><div class="f"><label for="tg">Podtitul</label><input id="tg" type="text" name="tagline" value="' . e(setting('tagline')) . '"></div>'
+         . '<div class="f"><label style="text-transform:none;letter-spacing:0;font:14px Inter,sans-serif;color:var(--txt)"><input type="checkbox" name="cache" value="1"' . (setting('cache') === '1' ? ' checked' : '') . '> Statická cache stránok (hotové HTML pre návštevníkov bez dotazu na databázu)</label></div>'
++        . '<div class="f"><label for="th">Vzhľad (téma)</label><select id="th" name="theme">' . theme_options_html() . '</select><div class="mut" style="font-size:12px;margin-top:6px">Témy sú priečinky v <code>themes/</code>. Bez témy sa použije vstavaný vzhľad Orbity.</div></div>'
+         . '<button class="btn p">Uložiť</button> <button class="btn" name="purge" value="1">Vymazať cache</button></form>'
+         . '<div class="card" style="max-width:640px;margin-top:16px"><h3 style="margin-bottom:10px">Bezpečnosť</h3><p class="mut" style="line-height:1.9">✓ Heslá: ' . (defined('PASSWORD_ARGON2ID') ? 'Argon2id' : 'bcrypt') . '<br>✓ Ochrana formulárov CSRF, obmedzenie prihlasovania (5 pokusov / 15 min)<br>✓ Len pripravené SQL dotazy<br>✓ Obsah sa čistí od nebezpečného HTML, prísna Content-Security-Policy<br>' . (empty($_SERVER['HTTPS']) ? '<span class="wr">! Web beží bez HTTPS, zapnite ho na serveri.</span>' : '✓ HTTPS aktívne') . '</p></div>';
+     admin_layout('Nastavenia', 'settings', $o);
+diff --git a/orbita/src/front.php b/orbita/src/front.php
+index 8b6b07c..1a3014a 100644
+--- a/orbita/src/front.php
++++ b/orbita/src/front.php
+@@ -36,6 +36,7 @@ function front_render(array $seg): bool {
+         $page = max(1, (int)($_GET['p'] ?? 1)); $per = 12;
+         $total = (int)val("SELECT COUNT(*) FROM posts WHERE $where", $args);
+         $list = rows("SELECT p.*, c.name AS cn FROM posts p LEFT JOIN categories c ON c.id=p.category_id WHERE $where ORDER BY published_at DESC LIMIT $per OFFSET " . (($page - 1) * $per), $args);
++        if (theme_render($first === '' ? 'home' : 'category', ['list' => $list, 'title' => $title, 'heading' => $h, 'page' => $page, 'per' => $per, 'total' => $total, 'category' => $c ?? null])) return true;
+         $o = '<main class="pub"><h1>' . e($h) . '</h1>' . ($first === '' ? '<p class="mut">' . e(setting('tagline')) . '</p>' : '');
+         foreach ($list as $p) $o .= '<article style="padding:22px 0;border-top:1px solid var(--line)"><div class="mono">' . e($p['cn'] ?? '') . ' · ' . e(substr((string)$p['published_at'], 0, 10)) . '</div><h2 style="font-size:28px;margin:6px 0"><a href="' . e(url('clanok/' . $p['slug'])) . '">' . e($p['title']) . '</a></h2><p class="mut">' . e($p['excerpt']) . '</p></article>';
+         if (!$list) $o .= '<p class="mut">Zatiaľ tu nie je žiadny článok.</p>';
+@@ -46,6 +47,7 @@ function front_render(array $seg): bool {
+     else { $p = row("SELECT p.*, NULL AS cn, NULL AS cs, u.name AS an FROM posts p LEFT JOIN users u ON u.id=p.author_id WHERE p.slug=? AND p.type='page' AND " . str_replace('status', 'p.status', str_replace('published_at', 'p.published_at', published_where())), [$first]); }
+     if (empty($p)) return not_found();
+     $GLOBALS['orbita_current'] = $p;
++    if (theme_render($p['type'] === 'page' ? 'page' : 'article', ['post' => $p])) return true;
+     $o = '<main class="pub"><article>' . ($p['cn'] ? '<div class="mono"><a href="' . e(url('kategoria/' . $p['cs'])) . '" style="color:var(--acc)">' . e($p['cn']) . '</a></div>' : '') . '<h1 style="margin:10px 0">' . e($p['title']) . '</h1>';
+     if ($p['type'] === 'article') $o .= '<div class="mut">' . e($p['an'] ?? '') . ' · ' . e(substr((string)$p['published_at'], 0, 10)) . '</div>' . ($p['excerpt'] ? '<div class="answer"><div class="mono" style="color:var(--acc)">Odpoveď v skratke</div><p style="margin:6px 0 0">' . e($p['excerpt']) . '</p></div>' : '');
+     if ($p['cover']) $o .= '<img src="' . e(url('uploads/' . $p['cover'])) . '" alt="" style="max-width:100%;border-radius:14px;margin:18px 0">';
+@@ -53,4 +55,4 @@ function front_render(array $seg): bool {
+     if ($p['type'] === 'article') { $t = array_column(rows('SELECT tag FROM tags WHERE post_id=?', [$p['id']]), 'tag'); foreach ($t as $x) $o .= '<span class="tag" style="margin-right:6px">' . e($x) . '</span>'; }
+     front_layout($p['title'], $o . '</article></main>', $p['excerpt'] ?: mb_substr(trim(strip_tags($p['body'])), 0, 155)); return true;
+ }
+-function not_found(): bool { http_response_code(404); front_layout('Nenájdené', '<main class="pub"><h1>404</h1><p class="mut">Táto stránka neexistuje.</p></main>'); return false; }
++function not_found(): bool { http_response_code(404); if (theme_render('404')) return false; front_layout('Nenájdené', '<main class="pub"><h1>404</h1><p class="mut">Táto stránka neexistuje.</p></main>'); return false; }
+diff --git a/orbita/src/lib.php b/orbita/src/lib.php
+index 4db5b69..36554ed 100644
+--- a/orbita/src/lib.php
++++ b/orbita/src/lib.php
+@@ -172,6 +172,8 @@ function seo_score(array $p): array {
+     return [(int)round($ok / count($checks) * 100), $checks];
+ }
+ 
++require_once __DIR__ . '/theme.php';
++
+ // ---- pluginy a hooky ----
+ $GLOBALS['orbita_hooks'] = [];
+ function add_hook(string $n, callable $f): void { $GLOBALS['orbita_hooks'][$n][] = $f; }
+diff --git a/orbita/b/src/theme.php b/orbita/src/theme.php
+new file mode 100644
+index 0000000..ae5fb63
+--- /dev/null
++++ b/orbita/src/theme.php
+@@ -0,0 +1,64 @@
++<?php
++declare(strict_types=1);
++// Orbita CMS – témy: vzhľad webu sa dá vymeniť bez zásahu do jadra.
++// Téma je priečinok `themes/<slug>/` s `theme.json` a šablónami (PHP súbory).
++// Keď téma šablónu nemá, vykreslí sa vstavaný vzhľad Orbity.
++
++function themes_available(): array {
++    $out = [];
++    foreach (glob(ORBITA_ROOT . '/themes/*/theme.json') ?: [] as $f) {
++        $slug = basename(dirname($f));
++        if (!preg_match('/^[a-z0-9_-]+$/', $slug)) continue;
++        $m = json_decode((string)file_get_contents($f), true);
++        if (is_array($m)) $out[$slug] = $m + ['name' => $slug, 'version' => '?', 'description' => '', 'author' => ''];
++    }
++    ksort($out);
++    return $out;
++}
++
++function active_theme(): string {
++    $s = setting('theme');
++    return ($s !== '' && isset(themes_available()[$s])) ? $s : '';
++}
++
++function theme_dir(?string $slug = null): string { return ORBITA_ROOT . '/themes/' . ($slug ?? active_theme()); }
++function theme_url(string $path = ''): string { return url('themes/' . active_theme() . '/' . ltrim($path, '/')); }
++
++// Nastavenia témy sú bežné nastavenia Orbity s predponou `theme_<slug>_`.
++function theme_setting(string $k, string $def = ''): string { return setting('theme_' . active_theme() . '_' . $k, $def); }
++function set_theme_setting(string $k, string $v): void { set_setting('theme_' . active_theme() . '_' . $k, $v); }
++
++/** Načíta funkcie aktívnej témy (voliteľný `functions.php`). Volá sa raz za požiadavku. */
++function theme_boot(): void {
++    if (($t = active_theme()) === '') return;
++    $GLOBALS['orbita_theme'] = $t;
++    foreach (['functions.php', 'admin.php'] as $file)
++        if (is_file($f = theme_dir($t) . '/' . $file)) require_once $f;
++}
++
++/** Cesta k šablóne témy, alebo null, keď téma šablónu nemá. */
++function theme_file(string $name): ?string {
++    if (active_theme() === '') return null;
++    $f = theme_dir() . '/' . preg_replace('/[^a-z0-9_-]/', '', $name) . '.php';
++    return is_file($f) ? $f : null;
++}
++
++/**
++ * Vykreslí šablónu témy. Premenné z $data sú v šablóne dostupné pod svojimi názvami.
++ * Vracia false, keď téma takú šablónu nemá – vtedy pokračuje vstavaný vzhľad.
++ */
++function theme_render(string $name, array $data = []): bool {
++    if (!$f = theme_file($name)) return false;
++    extract($data, EXTR_SKIP);
++    require $f;
++    return true;
++}
++
++/** Zoznam tém pre výber v nastaveniach. */
++function theme_options_html(): string {
++    $cur = setting('theme');
++    $o = '<option value=""' . ($cur === '' ? ' selected' : '') . '>Vstavaný vzhľad Orbity</option>';
++    foreach (themes_available() as $slug => $m)
++        $o .= '<option value="' . e($slug) . '"' . ($cur === $slug ? ' selected' : '') . '>' . e($m['name']) . ' ' . e($m['version']) . '</option>';
++    return $o;
++}
+diff --git a/orbita/src/ui.php b/orbita/src/ui.php
+index 5305e1a..df34044 100644
+--- a/orbita/src/ui.php
++++ b/orbita/src/ui.php
+@@ -46,6 +46,7 @@ function admin_layout(string $title, string $active, string $content): void {
+ function front_layout(string $title, string $content, string $desc = '', string $extraHead = ''): void {
+     header('Content-Type: text/html; charset=utf-8');
+     $site = setting('site_name', 'Orbita');
++    if (theme_render('layout', compact('title', 'content', 'desc', 'extraHead', 'site'))) return;
+     echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . e($title === $site ? $site : "$title – $site") . '</title>' . ($desc !== '' ? '<meta name="description" content="' . e($desc) . '">' : '') . run_hook('head') . $extraHead . '<style>' . css() . '</style></head><body><header class="pub" style="padding-bottom:0"><a href="' . e(url('')) . '" class="mono" style="font-size:14px;color:var(--fg)">' . e($site) . '</a></header>' . $content . '<footer class="pub mut" style="font-size:13px">' . e(setting('tagline', '')) . ' · <a href="' . e(url('admin')) . '">Správa</a></footer></body></html>';
+ }
+ 

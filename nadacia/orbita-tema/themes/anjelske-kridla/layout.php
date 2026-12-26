@@ -1,0 +1,105 @@
+<?php
+/** @var string $title @var string $content @var string $desc @var string $extraHead @var string $site */
+$logo = ak_opt('logo');
+$menu = [];
+foreach (preg_split('/\R/', ak_opt('menu')) as $riadok) {
+    if (trim($riadok) === '') continue;
+    $c = array_map('trim', explode('|', $riadok));
+    $menu[] = [$c[0] ?? '', $c[1] ?? '#'];
+}
+if (!$menu) $menu = [['O nás', '#o-nas'], ['Ako pomáhame', '#pomoc'], ['Žiadosť o pomoc', '#ziadost'], ['Projekty', '#projekty'], ['Galéria', '#galeria'], ['2 % z dane', '#dve-percenta'], ['Kontakt', '#kontakt']];
+$pataOdkazy = [];
+foreach (preg_split('/\R/', ak_opt('pata_odkazy')) as $riadok) {
+    if (trim($riadok) === '') continue;
+    $c = array_map('trim', explode('|', $riadok));
+    $pataOdkazy[] = [$c[0] ?? '', $c[1] ?? '#'];
+}
+if (!$pataOdkazy) $pataOdkazy = $menu;
+$domov = url('');
+?><!doctype html>
+<html lang="sk" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><?= e($title === $site ? $site : "$title – $site") ?></title>
+<?= $desc !== '' ? '<meta name="description" content="' . e($desc) . '">' : '' ?>
+<meta name="theme-color" content="#28afc3">
+<link rel="stylesheet" href="<?= e(theme_url('assets/css/theme.css')) ?>">
+<?= run_hook('head') . $extraHead ?>
+</head>
+<body>
+<a class="skip" href="#hlavny">Preskočiť na obsah</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="brand<?= $logo !== '' ? ' brand--logo' : '' ?>" href="<?= e($domov) ?>" aria-label="<?= e($site) ?> — domov">
+      <?php if ($logo !== ''): ?>
+        <span class="brand__mark brand__mark--cele" style="height:<?= (int)(ak_opt('logo_vyska', '84') ?: 84) ?>px">
+          <img class="brand__logo" src="<?= e(ak_img($logo)) ?>" alt="" style="height:<?= (int)(ak_opt('logo_vyska', '84') ?: 84) ?>px">
+        </span>
+      <?php else: ?>
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 48 32" fill="none"><path d="M24 27c-3.6-1.4-7.2-3.6-9.6-6.4-2.6-3-3-6.6-.6-8.6 2.4-2 6-1.2 8 1.4l2.2 2.8 2.2-2.8c2-2.6 5.6-3.4 8-1.4 2.4 2 2 5.6-.6 8.6C31.2 23.4 27.6 25.6 24 27z" fill="currentColor"/></svg>
+        </span>
+        <span class="brand__txt"><?= e($site) ?><small>nadácia</small></span>
+      <?php endif; ?>
+    </a>
+
+    <nav class="nav__links" id="navLinks" aria-label="Hlavná navigácia">
+      <?php foreach ($menu as [$nazov, $odkaz]): ?>
+        <a href="<?= e(ak_link($odkaz)) ?>"><?= e($nazov) ?></a>
+      <?php endforeach; ?>
+      <?php if (ak_opt('cta_text', 'Podporiť') !== ''): ?>
+        <a class="btn btn--primary nav__cta" href="<?= e(ak_link(ak_opt('cta_odkaz', '#podpora'))) ?>"><?= e(ak_opt('cta_text', 'Podporiť')) ?></a>
+      <?php endif; ?>
+    </nav>
+
+    <button class="burger" id="burger" aria-label="Otvoriť menu" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav__progress" id="navProgress" aria-hidden="true"></div>
+</header>
+
+<main id="hlavny"><?= $content ?></main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div class="foot__brand">
+      <?php if ($logo !== ''): ?>
+        <span class="brand__mark brand__mark--full"><img class="brand__logo" src="<?= e(ak_img($logo)) ?>" alt=""></span>
+      <?php endif; ?>
+      <p><?php if ($logo === ''): ?><b><?= e($site) ?></b><br><?php endif; ?><?= nl2br(e(ak_opt('pata_text', setting('tagline')))) ?></p>
+    </div>
+    <nav class="foot__nav" aria-label="Pätová navigácia">
+      <?php foreach ($pataOdkazy as [$nazov, $odkaz]): ?>
+        <a href="<?= e(ak_link($odkaz)) ?>"><?= e($nazov) ?></a>
+      <?php endforeach; ?>
+    </nav>
+    <div class="foot__meta">
+      <?php foreach (preg_split('/\R/', ak_opt('pata_udaje')) as $riadok): if (trim($riadok) === '') continue; ?>
+        <p><?= e(trim($riadok)) ?></p>
+      <?php endforeach; ?>
+    </div>
+  </div>
+  <div class="wrap foot__bottom">
+    <small>© <?= date('Y') ?> <?= e($site) ?></small>
+    <small><a href="<?= e(url('admin')) ?>">Správa obsahu</a></small>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" aria-label="Späť hore">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Zväčšený obrázok" hidden>
+  <button class="lb__close" id="lbClose" aria-label="Zavrieť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="lb__nav lb__nav--prev" id="lbPrev" aria-label="Predchádzajúci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <figure class="lb__fig"><img id="lbImg" alt=""><figcaption><span id="lbCap"></span><b id="lbCount"></b></figcaption></figure>
+  <button class="lb__nav lb__nav--next" id="lbNext" aria-label="Nasledujúci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="<?= e(theme_url('assets/js/theme.js')) ?>" defer></script>
+</body>
+</html>
