@@ -102,6 +102,15 @@
 
 		var dur = parseInt(hero.dataset.dur, 10) || 6500;
 		var cur = 0, timer = null, bezi = !reduce && slides.length > 1;
+		var ring = play ? $('.hero__ring-fg', play) : null;
+		if (play) play.style.setProperty('--ak-ring-dur', (dur / 1000) + 's');
+		if (play && slides.length < 2) play.hidden = true;
+
+		function prstenec(odznova) {   // prstenec ukazuje, koľko ostáva do ďalšej snímky
+			if (!play) return;
+			if (odznova && ring) { ring.style.animation = 'none'; void ring.offsetWidth; ring.style.animation = ''; }
+			play.classList.toggle('is-running', !!timer);
+		}
 
 		function zobraz(i) {
 			i = (i + slides.length) % slides.length;
@@ -119,11 +128,16 @@
 			});
 			cur = i;
 		}
-		function spusti() { zastav(); if (bezi && slides.length > 1) timer = setInterval(function () { zobraz(cur + 1); }, dur); }
-		function zastav() { if (timer) { clearInterval(timer); timer = null; } }
+		function spusti() {
+			zastav();
+			if (bezi && slides.length > 1) timer = setInterval(function () { zobraz(cur + 1); prstenec(true); }, dur);
+			prstenec(true);
+		}
+		function zastav() { if (timer) { clearInterval(timer); timer = null; } prstenec(false); }
 		function stav() {
 			if (!play) return;
 			play.classList.toggle('is-paused', !bezi);
+			play.setAttribute('aria-pressed', bezi ? 'false' : 'true');
 			play.setAttribute('aria-label', bezi ? 'Pozastaviť automatické prehrávanie' : 'Spustiť automatické prehrávanie');
 		}
 

@@ -18,7 +18,7 @@
       <div class="hero__ui">
         <button class="hero__arrow" data-hero="prev" aria-label="Predchádzajúca snímka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
         <button class="hero__arrow" data-hero="next" aria-label="Nasledujúca snímka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button class="hero__play" data-hero="play" aria-label="Pozastaviť automatické prehrávanie"></button>
+        <button class="hero__play" data-hero="play" aria-label="Pozastaviť automatické prehrávanie" aria-pressed="false"><svg class="hero__ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="hero__ring-bg" cx="24" cy="24" r="22"/><circle class="hero__ring-fg" cx="24" cy="24" r="22"/></svg><span class="hero__play-ic" aria-hidden="true"></span></button>
       </div>
     </div>
     <div class="hero__media">
