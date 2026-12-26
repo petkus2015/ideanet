@@ -1,18 +1,21 @@
-# Doplnenie Orbity o podporu tém
+# Doplnenie Orbity 1.1.2 o témy
 
-Päť úprav v štyroch súboroch a jeden nový súbor. Bez zapnutej témy sa Orbita
-správa presne ako doteraz.
+Štyri krátke úpravy v existujúcich súboroch, jeden riadok v `.htaccess`
+a jeden nový súbor. Bez zapnutej témy sa Orbita správa presne ako doteraz.
+
+Hotová záplata: `git apply orbita-temy.patch`
 
 ## 1. Nový súbor `orbita/src/theme.php`
 
-Skopírujte sem súbor `src-theme.php` z tohto priečinka (premenujte na `theme.php`).
-Obsahuje funkcie `themes_available()`, `active_theme()`, `theme_dir()`, `theme_url()`,
-`theme_setting()`, `set_theme_setting()`, `theme_boot()`, `theme_file()`,
-`theme_render()` a `theme_options_html()`.
+Skopírujte sem `src-theme.php` z tohto priečinka (premenujte na `theme.php`).
+Obsahuje API tém (`themes_available()`, `active_theme()`, `theme_url()`,
+`theme_setting()`, `theme_render()` …), **inštalátor tém zo ZIP-u**
+(`theme_install_zip()`, `theme_remove()`) a stránku administrácie **Témy**
+(`theme_admin_page()`).
 
 ## 2. `orbita/src/lib.php`
 
-Nad komentár `// ---- pluginy a hooky ----` pridajte:
+Nad komentár `// ---- pluginy a hooky ----`:
 
 ```php
 require_once __DIR__ . '/theme.php';
@@ -27,7 +30,7 @@ require_once __DIR__ . '/theme.php';
 
 ## 4. `orbita/src/ui.php` — funkcia `front_layout()`
 
-Hneď za riadok `$site = setting('site_name', 'Orbita');` pridajte:
+Za riadok `$site = setting('site_name', 'Orbita');`:
 
 ```php
 if (theme_render('layout', compact('title', 'content', 'desc', 'extraHead', 'site'))) return;
@@ -49,31 +52,36 @@ if (theme_render($p['type'] === 'page' ? 'page' : 'article', ['post' => $p])) re
 if (theme_render('404')) return false;
 ```
 
-## 6. `orbita/src/admin.php` — funkcia `admin_settings()`
+## 6. `orbita/.htaccess`
 
-Do spracovania formulára za `set_setting('cache', …)`:
+Šablóny tém sa nemajú spúšťať priamo z prehliadača:
 
-```php
-$th = (string)($_POST['theme'] ?? '');
-set_setting('theme', isset(themes_available()[$th]) ? $th : '');
+```apache
+RewriteRule ^themes/[^/]+/.*\.php$ - [F,L]
 ```
 
-a do formulára pred tlačidlo *Uložiť*:
+Na nginxe to isté:
 
-```php
-. '<div class="f"><label for="th">Vzhľad (téma)</label><select id="th" name="theme">'
-. theme_options_html() . '</select><div class="mut" style="font-size:12px;margin-top:6px">'
-. 'Témy sú priečinky v <code>themes/</code>. Bez témy sa použije vstavaný vzhľad Orbity.</div></div>'
+```nginx
+location ~ ^/themes/.*\.php$ { deny all; }
 ```
+
+Stránka administrácie **Nastavenia** sa nemení — témy majú vlastnú položku
+**Témy** v sekcii Systém, ktorú si `theme_boot()` zaregistruje sám.
 
 ---
 
-## Ako téma funguje
+## Ako to funguje
 
-* Téma je priečinok `themes/<slug>/` so súborom `theme.json`.
-* Voliteľný `functions.php` sa načíta na každej požiadavke, voliteľný `admin.php`
-  si môže cez `add_admin_page()` pridať vlastnú stránku do administrácie.
-* Šablóny (voliteľné, čo chýba, dokreslí Orbita sama):
+* Téma je priečinok `themes/<slug>/` so súborom `theme.json`
+  (`name`, `slug`, `version`, `description`, `author`).
+* Voliteľný `functions.php` sa načíta pri každej požiadavke, voliteľný
+  `admin.php` si cez `add_admin_page()` pridá vlastnú stránku do administrácie.
+* Šablóny (každá voliteľná, čo chýba, dokreslí Orbita sama):
   `layout.php`, `home.php`, `category.php`, `article.php`, `page.php`, `404.php`.
-* Nastavenia témy sú bežné nastavenia s predponou `theme_<slug>_`, takže nepribúda
-  žiadna tabuľka ani migrácia.
+* Nastavenia témy sú bežné nastavenia s predponou `theme_<slug>_`, takže
+  nepribúda žiadna tabuľka ani migrácia a pri preinštalovaní témy ostanú.
+* Inštalátor prijme len ZIP, v ktorom je `theme.json`, odmietne cesty mimo
+  priečinka témy aj iné typy súborov než šablóny, štýly, skripty a obrázky,
+  a drží limit 25 MB / 800 súborov. Rozbaľuje najprv do `storage/`, až potom
+  presúva do `themes/`.

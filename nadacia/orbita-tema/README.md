@@ -1,6 +1,6 @@
 # Téma „Anjelské krídla" pre Orbita CMS
 
-Dizajn webu nadácie prerobený na tému pre **Orbita CMS** (PHP 8.1+, bez frameworku).
+Dizajn webu nadácie prerobený na tému pre **Orbita CMS 1.1.2** (PHP 8.1+, bez frameworku).
 Úvodná stránka sa skladá z **blokov**, ktoré sa v administrácii pridávajú, upravujú,
 presúvajú myšou, duplikujú, skrývajú aj mažú — podobne ako v stavačoch stránok.
 
@@ -13,38 +13,40 @@ orbita-tema/
 │   ├── src-theme.php          nový súbor orbita/src/theme.php
 │   └── ZMENY-V-JADRE.md       tie isté úpravy na ručné vloženie
 ├── nastroje/diagnostika.php   kontrola servera a adresy administrácie
-└── anjelske-kridla-tema.zip   obe časti v jednom balíku na nahratie na server
+└── anjelske-kridla-1.1.0.zip  téma na nahratie cez administráciu (Témy → Nahrať tému)
 ```
 
 ---
 
 ## 1. Inštalácia
 
-Orbita zatiaľ systém tém nemá, preto sa pridáva v dvoch krokoch.
+### a) Raz: doplniť Orbitu o podporu tém
 
-### a) Doplnenie jadra (raz)
-
-V repozitári Orbity:
+Orbita 1.1.2 systém tém zatiaľ nemá, preto sa raz doplní jadro:
 
 ```bash
 git apply orbita-tema/jadro/orbita-temy.patch
 ```
 
 Bez gitu (napríklad priamo na hostingu) postupujte podľa
-[`jadro/ZMENY-V-JADRE.md`](jadro/ZMENY-V-JADRE.md) — ide o **päť riadkov**
-v štyroch súboroch a jeden nový súbor `src/theme.php`.
+[`jadro/ZMENY-V-JADRE.md`](jadro/ZMENY-V-JADRE.md) — štyri krátke úpravy,
+jeden riadok v `.htaccess` a nový súbor `src/theme.php`. Alebo použite rovno
+hotový balík `orbita-cms-1.1.2-s-podporou-tem.zip`.
 
-Zmena je spätne kompatibilná: keď nie je zapnutá žiadna téma, Orbita vykresľuje
-svoj pôvodný vzhľad. Pluginy (SEO, MCP) fungujú ďalej bez úpravy.
+Zmena je spätne kompatibilná: bez zapnutej témy vykresľuje Orbita svoj pôvodný
+vzhľad a pluginy (SEO, MCP) bežia ďalej bez úpravy.
 
-### b) Nahratie témy
+### b) Odvtedy: témy sa inštalujú priamo v administrácii
 
-```bash
-cp -r orbita-tema/themes/anjelske-kridla  /cesta/k/orbite/themes/
-```
+**Administrácia → Témy → Nahrať tému** a vyberiete ZIP
+`anjelske-kridla-1.1.0.zip`. Téma sa rozbalí, zapne a web sa hneď prekreslí.
+Žiadne FTP.
 
-Potom v administrácii **Nastavenia → Vzhľad (téma) → Anjelské krídla → Uložiť**.
-V bočnom menu pribudne položka **Vzhľad webu**.
+Na tej istej stránke sa téma vypína, maže a **aktualizuje** — stačí nahrať
+novší ZIP s rovnakým názvom priečinka; nastavenia a bloky v databáze ostanú.
+
+Inštalátor prijme len archív, v ktorom je `theme.json`, a odmietne cesty mimo
+priečinka témy aj iné než povolené typy súborov.
 
 ### c) Kde je administrácia
 
@@ -52,21 +54,19 @@ V bočnom menu pribudne položka **Vzhľad webu**.
 https://vasa-domena.sk/admin          prihlásenie: /admin/login
 ```
 
-Keď táto adresa hlási **404**, hosting nemá zapnuté prepisovanie adries
-(`mod_rewrite`, `AllowOverride All`; na nginxe `try_files $uri $uri/ /index.php?$query_string;`).
-Pre taký hosting je v balíku druhá záplata
-[`jadro/orbita-bez-prepisu-adries.patch`](jadro/orbita-bez-prepisu-adries.patch) — po nej
-funguje web aj administrácia cez:
+Od Orbity 1.1.2 funguje vstup `/admin/` na každom hostingu (priečinok
+`admin/index.php`). Podstránky (`/admin/articles`, `/admin/temy` …) potrebujú
+prepisovanie adries — na Apache `mod_rewrite` a `AllowOverride All`, na nginxe
+`try_files $uri $uri/ /index.php?$query_string;`.
 
-```
-https://vasa-domena.sk/index.php/admin
-```
-
-Odkazy vnútri sa tomuto tvaru prispôsobia samy, súbory (fotky, štýly) idú naďalej priamo.
+Keď hosting prepisovanie nevie vôbec, priložená záplata
+[`jadro/orbita-bez-prepisu-adries.patch`](jadro/orbita-bez-prepisu-adries.patch)
+sprístupní celý web aj administráciu cez `https://vasa-domena.sk/index.php/admin`;
+odkazy vnútri sa tomuto tvaru prispôsobia samy a súbory idú naďalej priamo.
 
 Keď si nie ste istí, čo na serveri nehrá, nahrajte vedľa `index.php` súbor
 [`nastroje/diagnostika.php`](nastroje/diagnostika.php) a otvorte ho v prehliadači.
-Skontroluje PHP, rozšírenia, práva na zápis, prepisovanie adries aj tému a vypíše
+Vypíše PHP, rozšírenia, práva na zápis, stav prepisovania adries aj tému a dá
 funkčný odkaz do administrácie. Potom ho zo servera zmažte.
 
 ---
