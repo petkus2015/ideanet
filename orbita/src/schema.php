@@ -17,6 +17,7 @@ function schema_migrations(string $driver): array {
         'login_attempts' => "CREATE TABLE login_attempts (id $pk, ip VARCHAR(64) NOT NULL, email VARCHAR(190) NOT NULL, ts INT NOT NULL)$en",
         'idx_posts' => 'CREATE INDEX idx_posts_status ON posts (type, status, published_at)',
         'posts_noindex' => 'ALTER TABLE posts ADD COLUMN noindex INT NOT NULL DEFAULT 0',
+        'posts_answer' => 'ALTER TABLE posts ADD COLUMN show_answer INT NULL',
         'idx_tags' => 'CREATE INDEX idx_tags_post ON tags (post_id)',
     ];
 }

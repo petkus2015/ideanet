@@ -108,3 +108,6 @@ Môj účet → Dvojfázové overenie: naskenujte QR kód v overovacej aplikáci
 
 ## Zoznamy a editor (od 1.10.0)
 Články a stránky: ikony Upraviť / Zobraziť / Duplikovať / Zmazať pri každom riadku, označovanie a hromadné akcie (publikovať, koncept, duplikovať, zmazať). Editor textu: späť/znova, štýl odstavca (nadpisy 2–4, citát, kód), tučné, kurzíva, podčiarknuté, preškrtnuté, horný/dolný index, zoznamy, odsadenie, zarovnanie, odkaz (Ctrl+K), obrázok z médií, tabuľka, oddeľovač, vyčistenie formátovania a úprava HTML kódu. Výstup sa pri uložení vždy čistí (povolené len bezpečné značky).
+
+## Odpoveď v skratke (od 1.11.0)
+V editore článku: „Odpoveď v skratke na webe“ = Podľa nastavení webu / Zobraziť / Skryť. Predvolené správanie pre všetky články sa nastavuje v Nastaveniach. Text odpovede sa používa ako popis pre vyhľadávače aj keď sa box na webe skryje.

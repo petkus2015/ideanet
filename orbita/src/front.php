@@ -52,7 +52,7 @@ function front_render(array $seg): bool {
     if (empty($p)) return not_found();
     $GLOBALS['orbita_current'] = $p;
     $o = '<main class="pub"><article>' . ($p['cn'] ? '<div class="mono"><a href="' . e(url('kategoria/' . $p['cs'])) . '" style="color:var(--acc)">' . e($p['cn']) . '</a></div>' : '') . '<h1 style="margin:10px 0">' . e($p['title']) . '</h1>';
-    if ($p['type'] === 'article') $o .= '<div class="mut">' . e($p['an'] ?? '') . ' · ' . e(substr((string)$p['published_at'], 0, 10)) . '</div>' . ($p['excerpt'] ? '<div class="answer"><div class="mono" style="color:var(--acc)">Odpoveď v skratke</div><p style="margin:6px 0 0">' . e($p['excerpt']) . '</p></div>' : '');
+    if ($p['type'] === 'article') $o .= '<div class="mut">' . e($p['an'] ?? '') . ' · ' . e(substr((string)$p['published_at'], 0, 10)) . '</div>' . (($p['excerpt'] && show_answer($p)) ? '<div class="answer"><div class="mono" style="color:var(--acc)">Odpoveď v skratke</div><p style="margin:6px 0 0">' . e($p['excerpt']) . '</p></div>' : '');
     if ($p['cover']) $o .= '<img src="' . e(url('uploads/' . $p['cover'])) . '" alt="" style="max-width:100%;border-radius:14px;margin:18px 0">';
     $o .= '<div class="body">' . $p['body'] . '</div>';
     if ($p['type'] === 'article') { $t = array_column(rows('SELECT tag FROM tags WHERE post_id=?', [$p['id']]), 'tag'); foreach ($t as $x) $o .= '<span class="tag" style="margin-right:6px">' . e($x) . '</span>'; }

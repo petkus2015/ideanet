@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Orbita CMS – jadro: konfigurácia, DB, relácia, bezpečnosť, pomocné funkcie.
-const ORBITA_VERSION = '1.10.0';
+const ORBITA_VERSION = '1.11.0';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', getenv('ORBITA_STORAGE') ?: ORBITA_ROOT . '/storage');
 
@@ -145,6 +145,11 @@ function slugify(string $s): string {
     $s = transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $s) ?: $s;
     $s = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($s)), '-');
     return $s !== '' ? mb_substr($s, 0, 120) : 'bez-nazvu';
+}
+// Box „Odpoveď v skratke“: NULL = podľa nastavenia webu, 1 = zobraziť, 0 = skryť.
+function show_answer(array $p): bool {
+    $v = $p['show_answer'] ?? null;
+    return $v === null || $v === '' ? setting('answer_default', '1') !== '0' : (int)$v === 1;
 }
 function unique_slug(string $table, string $base, int $skip = 0): string {
     $s = $base; $i = 2;

@@ -151,7 +151,7 @@ function post_copy(int $id, string $type): int {
     $p = row('SELECT * FROM posts WHERE id=? AND type=?', [$id, $type]);
     if (!$p || ($p['author_id'] != user()['id'] && !can('others'))) return 0;
     $title = mb_substr($p['title'], 0, 235) . ' (kópia)';
-    $nid = insert('posts', ['type' => $type, 'title' => $title, 'slug' => unique_slug('posts', slugify($p['slug'] . '-kopia')), 'excerpt' => $p['excerpt'], 'body' => $p['body'], 'category_id' => $p['category_id'], 'status' => 'draft', 'cover' => $p['cover'], 'noindex' => (int)($p['noindex'] ?? 0), 'published_at' => now(), 'author_id' => user()['id'], 'created_at' => now(), 'updated_at' => now()]);
+    $nid = insert('posts', ['type' => $type, 'title' => $title, 'slug' => unique_slug('posts', slugify($p['slug'] . '-kopia')), 'excerpt' => $p['excerpt'], 'body' => $p['body'], 'category_id' => $p['category_id'], 'status' => 'draft', 'cover' => $p['cover'], 'noindex' => (int)($p['noindex'] ?? 0), 'show_answer' => $p['show_answer'], 'published_at' => now(), 'author_id' => user()['id'], 'created_at' => now(), 'updated_at' => now()]);
     foreach (rows('SELECT tag FROM tags WHERE post_id=?', [$id]) as $t) insert('tags', ['post_id' => $nid, 'tag' => $t['tag']]);
     return $nid;
 }
@@ -187,7 +187,7 @@ function save_post(string $type): void {
     $cover = (string)($_POST['cover'] ?? '');
     if ($cover !== '' && !val('SELECT COUNT(*) FROM media WHERE filename=?', [$cover])) $cover = '';
     $d = ['title' => mb_substr($title, 0, 250), 'slug' => $slug, 'excerpt' => trim((string)($_POST['excerpt'] ?? '')), 'body' => clean_html((string)($_POST['body'] ?? '')),
-        'category_id' => $type === 'article' && (int)($_POST['category_id'] ?? 0) ? (int)$_POST['category_id'] : null, 'status' => $status, 'cover' => $cover ?: null, 'noindex' => empty($_POST['noindex']) ? 0 : 1, 'published_at' => $pubAt, 'updated_at' => now()];
+        'category_id' => $type === 'article' && (int)($_POST['category_id'] ?? 0) ? (int)$_POST['category_id'] : null, 'status' => $status, 'cover' => $cover ?: null, 'noindex' => empty($_POST['noindex']) ? 0 : 1, 'show_answer' => $type === 'article' && in_array($_POST['show_answer'] ?? '', ['0', '1'], true) ? (int)$_POST['show_answer'] : null, 'published_at' => $pubAt, 'updated_at' => now()];
     if ($old) { update('posts', $id, $d); if ($old['body'] !== $d['body']) { insert('post_versions', ['post_id' => $id, 'title' => $d['title'], 'body' => $old['body'], 'created_at' => now()]); q('DELETE FROM post_versions WHERE post_id=? AND id NOT IN (SELECT id FROM (SELECT id FROM post_versions WHERE post_id=? ORDER BY id DESC LIMIT 20) t)', [$id, $id]); } }
     else $id = insert('posts', $d + ['type' => $type, 'author_id' => user()['id'], 'created_at' => now()]);
     q('DELETE FROM tags WHERE post_id=?', [$id]);
@@ -238,7 +238,8 @@ function edit_post(string $type, int $id): void {
     if ($type === 'article') {
         $o .= '<div class="f"><label for="cat">Kategória</label><select id="cat" name="category_id">' . $opt('', '—', $p['category_id']);
         foreach (rows('SELECT * FROM categories ORDER BY name') as $c) $o .= $opt($c['id'], $c['name'], $p['category_id']);
-        $o .= '</select></div><div class="f"><label for="tags">Štítky (čiarkou)</label><input id="tags" type="text" name="tags" value="' . e($tags) . '"></div>';
+        $sa = $p['show_answer'] ?? null;
+        $o .= '</select></div><div class="f"><label for="sa">Odpoveď v skratke na webe</label><select id="sa" name="show_answer">' . $opt('', 'Podľa nastavení webu (' . (setting('answer_default', '1') !== '0' ? 'zobraziť' : 'skryť') . ')', $sa === null ? '' : (string)$sa) . $opt('1', 'Zobraziť', $sa === null ? '' : (string)$sa) . $opt('0', 'Skryť', $sa === null ? '' : (string)$sa) . '</select></div><div class="f"><label for="tags">Štítky (čiarkou)</label><input id="tags" type="text" name="tags" value="' . e($tags) . '"></div>';
     }
     $o .= '<div class="f"><label for="cover">Titulný obrázok</label><select id="cover" name="cover">' . $opt('', '—', $p['cover']);
     foreach (rows('SELECT filename, original FROM media ORDER BY id DESC LIMIT 300') as $m) $o .= $opt($m['filename'], $m['original'], $p['cover']);
@@ -459,6 +460,7 @@ function admin_settings(bool $post): void {
         set_setting('site_name', mb_substr(trim((string)$_POST['site_name']), 0, 80) ?: 'Orbita');
         set_setting('tagline', mb_substr(trim((string)$_POST['tagline']), 0, 160));
         set_setting('cache', empty($_POST['cache']) ? '0' : '1');
+        set_setting('answer_default', ($_POST['answer_default'] ?? '1') === '0' ? '0' : '1');
         set_setting('noindex', ($_POST['indexing'] ?? 'index') === 'noindex' ? '1' : '0');
         if (!empty($_POST['purge'])) cache_purge();
         cache_purge(); flash('Nastavenia uložené.'); redirect('admin/settings');
@@ -466,6 +468,10 @@ function admin_settings(bool $post): void {
     $o = '<div class="top"><div><div class="mono">Systém</div><h1>Nastavenia</h1></div></div><form method="post" class="card" style="max-width:640px">' . csrf_field()
         . '<div class="f"><label for="sn">Názov webu</label><input id="sn" type="text" name="site_name" value="' . e(setting('site_name', 'Orbita')) . '"></div><div class="f"><label for="tg">Podtitul</label><input id="tg" type="text" name="tagline" value="' . e(setting('tagline')) . '"></div>'
         . '<div class="f"><label style="text-transform:none;letter-spacing:0;font:14px Inter,sans-serif;color:var(--txt)"><input type="checkbox" name="cache" value="1"' . (setting('cache') === '1' ? ' checked' : '') . '> Statická cache stránok (hotové HTML pre návštevníkov bez dotazu na databázu)</label></div>'
+        . '<div class="f"><label>Odpoveď v skratke (predvolene pre všetky články)</label>'
+        . '<label class="row" style="gap:10px;margin:6px 0"><input type="radio" name="answer_default" value="1"' . (setting('answer_default', '1') !== '0' ? ' checked' : '') . '><span>Zobrazovať v článkoch</span></label>'
+        . '<label class="row" style="gap:10px;margin:6px 0"><input type="radio" name="answer_default" value="0"' . (setting('answer_default', '1') === '0' ? ' checked' : '') . '><span>Nezobrazovať v článkoch</span></label>'
+        . '<p class="mut" style="font-size:13px">Pri každom článku sa to dá prepísať. Text sa používa aj ako popis pre vyhľadávače.</p></div>'
         . '<div class="f"><label>Indexovanie vyhľadávačmi</label>'
         . '<label class="row" style="gap:10px;align-items:flex-start;margin:6px 0"><input type="radio" name="indexing" value="index"' . (setting('noindex') !== '1' ? ' checked' : '') . ' style="margin-top:4px"><span><b>Indexovať web</b><br><span class="mut" style="font-size:13px">Vyhľadávače môžu zobrazovať stránky vo výsledkoch. Jednotlivé stránky môžete vylúčiť v ich editore.</span></span></label>'
         . '<label class="row" style="gap:10px;align-items:flex-start;margin:6px 0"><input type="radio" name="indexing" value="noindex"' . (setting('noindex') === '1' ? ' checked' : '') . ' style="margin-top:4px"><span><b>Neindexovať web</b><br><span class="mut" style="font-size:13px">Celý web sa skryje pred vyhľadávačmi (meta robots, hlavička X-Robots-Tag a robots.txt). Hodí sa pri vývoji. Vyhľadávače sa tým riadia dobrovoľne, nie je to ochrana heslom.</span></span></label>'
