@@ -1,8 +1,8 @@
 {
   "name": "Anjelské krídla",
   "slug": "anjelske-kridla",
-  "version": "1.1.0",
-  "requires": "Orbita 1.1.2",
-  "description": "Blokový vzhľad pre nadáciu: hero s posuvačom, sekcie pomoci, články z redakčného systému, galéria z médií, 2 % z dane, darcovské účty, partneri a kontakt. Bloky sa pridávajú, upravujú, presúvajú a mažú v administrácii.",
+  "version": "1.2.0",
+  "requires": "Orbita 1.3.0",
+  "description": "Blokový vzhľad pre nadáciu: hero s posuvačom, sekcie pomoci, články z redakčného systému, galéria, 2 % z dane, darcovské účty, partneri a kontakt. Bloky sa pridávajú, upravujú, presúvajú a mažú v administrácii (vyžaduje plugin Anjelské krídla – bloky).",
   "author": "Ideanet"
 }

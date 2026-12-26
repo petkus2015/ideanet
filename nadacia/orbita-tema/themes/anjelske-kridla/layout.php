@@ -1,5 +1,15 @@
 <?php
-/** @var string $title @var string $content @var string $desc @var string $extraHead @var string $site */
+/** Šablóna celej stránky. Jadro Orbity sem posiela:
+ *  @var string $title @var string $pageTitle @var string $content @var string $desc
+ *  @var string $head @var string $css @var string $themeCss @var string $site @var string $tagline
+ *  @var string $bodyStart @var string $bodyEnd */
+require_once __DIR__ . '/functions.php';
+$head      = $head      ?? ($extraHead ?? '');
+$pageTitle = $pageTitle ?? ($title === $site ? $site : "$title – $site");
+$themeCss  = $themeCss  ?? '<link rel="stylesheet" href="' . e(theme_url('style.css')) . '">';
+$bodyStart = $bodyStart ?? '';
+$bodyEnd   = $bodyEnd   ?? '';
+$telo      = ak_telo($content);
 $logo = ak_opt('logo');
 $menu = [];
 foreach (preg_split('/\R/', ak_opt('menu')) as $riadok) {
@@ -21,13 +31,15 @@ $domov = url('');
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title><?= e($title === $site ? $site : "$title – $site") ?></title>
+<title><?= e($pageTitle) ?></title>
 <?= $desc !== '' ? '<meta name="description" content="' . e($desc) . '">' : '' ?>
 <meta name="theme-color" content="#28afc3">
-<link rel="stylesheet" href="<?= e(theme_url('assets/css/theme.css')) ?>">
-<?= run_hook('head') . $extraHead ?>
+<?php if (!empty($GLOBALS['ak_zakladne_css']) && !empty($css)): ?><style><?= $css ?></style><?php endif; ?>
+<?= $themeCss ?>
+<?= $head ?>
 </head>
 <body>
+<?= $bodyStart ?>
 <a class="skip" href="#hlavny">Preskočiť na obsah</a>
 
 <header class="nav" id="nav">
@@ -61,7 +73,7 @@ $domov = url('');
   <div class="nav__progress" id="navProgress" aria-hidden="true"></div>
 </header>
 
-<main id="hlavny"><?= $content ?></main>
+<main id="hlavny"><?= $telo ?></main>
 
 <footer class="foot">
   <div class="wrap foot__in">
@@ -101,5 +113,6 @@ $domov = url('');
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="<?= e(theme_url('assets/js/theme.js')) ?>" defer></script>
+<?= $bodyEnd ?>
 </body>
 </html>

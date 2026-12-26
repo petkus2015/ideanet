@@ -3,7 +3,7 @@
 $p = $post;
 $kat = !empty($p['category_id']) ? row('SELECT name, slug FROM categories WHERE id=?', [$p['category_id']]) : null;
 $stitky = array_column(rows('SELECT tag FROM tags WHERE post_id=? ORDER BY tag', [$p['id']]), 'tag');
-ob_start(); ?>
+?>
 <article class="clanok">
   <div class="wrap">
     <header class="clanok__hlavicka">
@@ -32,5 +32,3 @@ ob_start(); ?>
     <p class="clanok__spat"><a class="btn btn--ghost" href="<?= e(url('')) ?>">← Späť na úvod</a></p>
   </div>
 </article>
-<?php
-front_layout($p['title'], ob_get_clean(), (string)($p['excerpt'] ?: mb_substr(trim(strip_tags((string)$p['body'])), 0, 155)));

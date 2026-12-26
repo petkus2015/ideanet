@@ -6,6 +6,39 @@ const AK_TEXTS = [
     'hero_nadpis' => 'Naše krídla sú aj vašimi krídlami',
 ];
 
+// ---- prepojenie na jadro Orbity (1.3.0+ má témy priamo v jadre) ----
+// Aktívnu tému čítame z nastavení: funkcia active_theme() je v src/packages.php,
+// ktoré sa načíta až po pluginoch.
+function ak_slug(): string {
+    $s = (string)setting('theme', '');
+    return preg_match('/^[a-z0-9][a-z0-9_-]{1,40}$/', $s) && is_dir(ORBITA_ROOT . '/themes/' . $s) ? $s : basename(__DIR__);
+}
+if (!function_exists('theme_dir')) {
+    function theme_dir(?string $slug = null): string { return ORBITA_ROOT . '/themes/' . ($slug ?: ak_slug()); }
+}
+if (!function_exists('theme_url')) {
+    function theme_url(string $path = ''): string { return url('themes/' . ak_slug() . '/' . ltrim($path, '/')); }
+}
+if (!function_exists('theme_setting')) {
+    function theme_setting(string $k, string $def = ''): string { return (string)setting('theme_' . ak_slug() . '_' . $k, $def); }
+}
+if (!function_exists('set_theme_setting')) {
+    function set_theme_setting(string $k, string $v): void { set_setting('theme_' . ak_slug() . '_' . $k, $v); }
+}
+
+/** Obsah stránky: úvod sa skladá z blokov, ostatné stránky majú vlastné šablóny. */
+function ak_telo(string $content): string {
+    $path = trim((string)($GLOBALS['orbita_path'] ?? ''), '/');
+    $post = $GLOBALS['orbita_current'] ?? null;
+    ob_start();
+    if (http_response_code() === 404)      include __DIR__ . '/404.php';
+    elseif (is_array($post))               include __DIR__ . '/' . ($post['type'] === 'page' ? 'page.php' : 'article.php');
+    elseif ($path === '')                  include __DIR__ . '/home.php';
+    elseif (str_starts_with($path, 'kategoria')) include __DIR__ . '/category.php';
+    else { $GLOBALS['ak_zakladne_css'] = true; echo '<section class="vypis"><div class="wrap">' . $content . '</div></section>'; }
+    return (string)ob_get_clean();
+}
+
 /** Typy blokov: z čoho sa skladá úvodná stránka. */
 function ak_block_types(): array {
     return [

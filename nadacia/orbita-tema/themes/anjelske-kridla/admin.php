@@ -101,7 +101,7 @@ function ak_admin_post(array $blocks, array $types): void {
 
 /** Zoznam blokov s presúvaním, duplikovaním a skrývaním. */
 function ak_admin_list(array $blocks, array $types): string {
-    $o = '<div class="top"><div><div class="mono">Téma · ' . e(themes_available()[active_theme()]['name'] ?? '') . '</div><h1>Vzhľad webu</h1>'
+    $o = '<div class="top"><div><div class="mono">Téma · ' . e(function_exists('themes_available') ? (themes_available()[ak_slug()]['name'] ?? 'Anjelské krídla') : 'Anjelské krídla') . '</div><h1>Vzhľad webu</h1>'
         . '<p class="mut" style="margin:6px 0 0;max-width:62ch">Úvodná stránka je poskladaná z blokov. Chytením za bodky ich presuniete, ikonami upravíte, zduplikujete, skryjete alebo zmažete.</p></div>'
         . '<a class="btn" href="' . e(url('')) . '" target="_blank" rel="noopener">Zobraziť web ↗</a></div><div class="ak-wrap">';
 

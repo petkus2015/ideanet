@@ -1,5 +1,5 @@
 <?php
-ob_start(); ?>
+?>
 <section class="chyba">
   <div class="wrap">
     <h1>404</h1>
@@ -8,5 +8,3 @@ ob_start(); ?>
     <p class="row" style="justify-content:center"><a class="btn btn--primary" href="<?= e(url('')) ?>">Na úvod</a></p>
   </div>
 </section>
-<?php
-front_layout('Stránka sa nenašla', ob_get_clean());

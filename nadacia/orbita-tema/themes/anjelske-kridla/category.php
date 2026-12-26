@@ -1,6 +1,15 @@
 <?php
-/** @var array $list @var string $title @var string $heading @var int $page @var int $per @var int $total */
-ob_start(); ?>
+/** Výpis článkov v kategórii. Údaje si zistí z adresy, jadro ich šablóne neposiela. */
+$seg  = explode('/', trim((string)($GLOBALS['orbita_path'] ?? ''), '/'));
+$kat  = row('SELECT * FROM categories WHERE slug=?', [$seg[1] ?? '']);
+$heading = $title = $kat['name'] ?? 'Články';
+$page = max(1, (int)($_GET['p'] ?? $_GET['strana'] ?? 1));
+$per  = 12;
+$where = published_where() . " AND type='article'" . ($kat ? ' AND category_id=?' : '');
+$args  = $kat ? [$kat['id']] : [];
+$total = (int)val("SELECT COUNT(*) FROM posts WHERE $where", $args);
+$list  = rows("SELECT p.*, c.name AS cn FROM posts p LEFT JOIN categories c ON c.id=p.category_id WHERE $where ORDER BY published_at DESC LIMIT $per OFFSET " . (($page - 1) * $per), $args);
+?>
 <section class="vypis">
   <div class="wrap">
     <header class="sec__head">
@@ -23,13 +32,11 @@ ob_start(); ?>
       </div>
       <?php $strany = (int)ceil($total / max(1, $per)); if ($strany > 1): ?>
         <nav class="strankovanie" aria-label="Stránkovanie">
-          <?php if ($page > 1): ?><a class="btn btn--ghost" href="?strana=<?= $page - 1 ?>">← Novšie</a><?php endif; ?>
+          <?php if ($page > 1): ?><a class="btn btn--ghost" href="?p=<?= $page - 1 ?>">← Novšie</a><?php endif; ?>
           <span class="mono"><?= $page ?> / <?= $strany ?></span>
-          <?php if ($page < $strany): ?><a class="btn btn--ghost" href="?strana=<?= $page + 1 ?>">Staršie →</a><?php endif; ?>
+          <?php if ($page < $strany): ?><a class="btn btn--ghost" href="?p=<?= $page + 1 ?>">Staršie →</a><?php endif; ?>
         </nav>
       <?php endif; ?>
     <?php endif; ?>
   </div>
 </section>
-<?php
-front_layout($title, ob_get_clean(), setting('tagline'));
