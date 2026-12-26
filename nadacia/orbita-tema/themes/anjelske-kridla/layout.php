@@ -11,6 +11,7 @@ $bodyStart = $bodyStart ?? '';
 $bodyEnd   = $bodyEnd   ?? '';
 $telo      = ak_telo($content);
 $logo = ak_opt('logo');
+$logoPata = ak_opt('logo_pata') !== '' ? ak_opt('logo_pata') : $logo;
 $menu = [];
 foreach (preg_split('/\R/', ak_opt('menu')) as $riadok) {
     if (trim($riadok) === '') continue;
@@ -34,6 +35,7 @@ $domov = url('');
 <title><?= e($pageTitle) ?></title>
 <?= $desc !== '' ? '<meta name="description" content="' . e($desc) . '">' : '' ?>
 <meta name="theme-color" content="#28afc3">
+<?= ak_favicon_tagy() ?>
 <?php if (!empty($GLOBALS['ak_zakladne_css']) && !empty($css)): ?><style><?= $css ?></style><?php endif; ?>
 <?= $themeCss ?>
 <?= $head ?>
@@ -78,10 +80,10 @@ $domov = url('');
 <footer class="foot">
   <div class="wrap foot__in">
     <div class="foot__brand">
-      <?php if ($logo !== ''): ?>
-        <span class="brand__mark brand__mark--full"><img class="brand__logo" src="<?= e(ak_img($logo)) ?>" alt=""></span>
+      <?php if ($logoPata !== ''): ?>
+        <span class="brand__mark brand__mark--full"><img class="brand__logo" src="<?= e(ak_img($logoPata)) ?>" alt=""></span>
       <?php endif; ?>
-      <p><?php if ($logo === ''): ?><b><?= e($site) ?></b><br><?php endif; ?><?= nl2br(e(ak_opt('pata_text', setting('tagline')))) ?></p>
+      <p><?php if ($logoPata === ''): ?><b><?= e($site) ?></b><br><?php endif; ?><?= nl2br(e(ak_opt('pata_text', setting('tagline')))) ?></p>
     </div>
     <nav class="foot__nav" aria-label="Pätová navigácia">
       <?php foreach ($pataOdkazy as [$nazov, $odkaz]): ?>

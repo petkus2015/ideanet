@@ -8,8 +8,10 @@ add_admin_page('vzhlad-nastavenia', 'Nastavenia témy', 'ak_admin_nastavenia', [
 /** Nastavenia témy platné pre celý web. */
 function ak_options_def(): array {
     return [
-        'logo' => ['typ' => 'obrazok', 'label' => 'Logo v hlavičke'],
+        'logo' => ['typ' => 'obrazok', 'label' => 'Logo v hlavičke', 'help' => 'PNG alebo SVG s priehľadným pozadím. Nahrajte ho v Médiách a vyberte zo zoznamu.'],
         'logo_vyska' => ['typ' => 'cislo', 'label' => 'Výška loga (px)', 'def' => '84'],
+        'logo_pata' => ['typ' => 'obrazok', 'label' => 'Logo v pätičke', 'help' => 'Prázdne = použije sa logo z hlavičky.'],
+        'favicon' => ['typ' => 'obrazok', 'label' => 'Favicon (ikona v záložke prehliadača)', 'help' => 'Štvorcový PNG, SVG alebo ICO, ideálne 512 × 512 px.'],
         'menu' => ['typ' => 'zoznam', 'label' => 'Položky menu', 'stlpce' => ['Názov', 'Odkaz']],
         'cta_text' => ['typ' => 'text', 'label' => 'Tlačidlo v menu – text', 'def' => 'Podporiť'],
         'cta_odkaz' => ['typ' => 'text', 'label' => 'Tlačidlo v menu – odkaz', 'def' => '#podpora'],
@@ -91,6 +93,16 @@ function ak_admin_post(array $blocks, array $types): void {
                 redirect(isset($_POST['zostat']) ? 'admin/vzhlad?b=' . $id : 'admin/vzhlad');
         }
     }
+    if ($akcia === 'vzorove-clanky') {
+        [$n, $p] = ak_vytvor_vzorove_clanky((int)(user()['id'] ?? 1));
+        flash($n ? "Vytvorených vzorových článkov: $n." . ($p ? " Už existovali: $p." : '') : 'Vzorové články už v Článkoch sú.', $n ? 'ok' : 'err');
+        redirect('admin/vzhlad');
+    }
+    if ($akcia === 'stranky-o-nas') {
+        [$n, $p] = ak_vytvor_stranky_o_nas((int)(user()['id'] ?? 1));
+        flash($n ? "Vytvorených stránok: $n." . ($p ? " Už existovali: $p." : '') : 'Tieto stránky už v Stránkach sú.', $n ? 'ok' : 'err');
+        redirect('admin/pages');
+    }
     if ($akcia === 'obnovit') { set_theme_setting('blocks', ''); cache_purge(); flash('Obnovené pôvodné bloky témy.'); redirect('admin/vzhlad'); }
     redirect('admin/vzhlad');
 }
@@ -126,6 +138,22 @@ function ak_admin_list(array $blocks, array $types): string {
         $o .= '<form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="pridat"><input type="hidden" name="typ" value="' . e($slug) . '">'
             . '<button><span class="ak-ico">' . ak_icon($t['ikona'] ?? 'dokument') . '</span><span><b>' . e($t['nazov']) . '</b><span>' . e($t['popis']) . '</span></span></button></form>';
     $o .= '</div></div>';
+
+    $pocetClankov = (int)val("SELECT COUNT(*) FROM posts WHERE type='article' AND status='published'");
+    $stranky = ak_stranky_o_nas();
+    $chybaju = 0;
+    foreach ($stranky as $st) if (!val('SELECT COUNT(*) FROM posts WHERE slug=?', [$st[1]])) $chybaju++;
+
+    $o .= '<div class="card"><h3 style="margin-bottom:6px">Pripravený obsah</h3>'
+        . '<p class="mut" style="margin:0 0 16px;max-width:72ch">Téma vie vytvoriť vzorové články a podstránky o nadácii. Vytvorí ich ako bežný obsah, takže ich potom upravíte v Článkoch a Stránkach. Čo už existuje, nechá tak — nič neprepisuje.</p>'
+        . '<div class="ak-styl">'
+        . '<div><form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="vzorove-clanky">'
+        . '<b>Vzorové články pre sekciu Aktivity</b><p class="mut" style="margin:4px 0 12px;font-size:14px">Šesť článkov, ktoré sa hneď zobrazia v bloku „Aktivity z článkov". Publikovaných článkov teraz: ' . $pocetClankov . '.</p>'
+        . '<button class="btn s p">Vytvoriť vzorové články</button></form></div>'
+        . '<div><form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="stranky-o-nas">'
+        . '<b>Stránky pod „O nás"</b><p class="mut" style="margin:4px 0 12px;font-size:14px">' . e(implode(', ', array_column($stranky, 0))) . '. Chýbajú: ' . $chybaju . ' z ' . count($stranky) . '.</p>'
+        . '<button class="btn s p"' . ($chybaju ? '' : ' disabled') . '>Vytvoriť stránky</button></form></div>'
+        . '</div></div>';
 
     $o .= '<p class="mut" style="margin-top:22px">Logo, menu a pätička sa nastavujú v <a href="' . e(url('admin/vzhlad-nastavenia')) . '">Témy → Nastavenia témy</a>.</p></div>';
     return $o;

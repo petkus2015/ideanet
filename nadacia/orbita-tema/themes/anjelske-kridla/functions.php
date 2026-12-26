@@ -88,6 +88,17 @@ function ak_block_types(): array {
             'pocet' => ['typ' => 'cislo', 'label' => 'Počet článkov', 'def' => '8'],
             'kategoria' => ['typ' => 'text', 'label' => 'Len z kategórie (slug)', 'help' => 'Prázdne = zo všetkých kategórií.'],
         ]],
+        'aktivity' => ['ikona' => 'srdce', 'nazov' => 'Aktivity z článkov', 'popis' => 'Mriežka kariet (3 a 3) s poslednými článkami — rovnaký vzhľad ako Projekty.', 'polia' => [
+            'nadpisik' => ['typ' => 'text', 'label' => 'Nadpisík', 'def' => 'Aktivity'],
+            'nadpis' => ['typ' => 'text', 'label' => 'Nadpis', 'def' => 'Naše aktivity a nezištná pomoc'],
+            'podnadpis' => ['typ' => 'text', 'label' => 'Veta pod nadpisom'],
+            'pocet' => ['typ' => 'cislo', 'label' => 'Počet kariet', 'def' => '6'],
+            'kategoria' => ['typ' => 'text', 'label' => 'Len z kategórie (slug)', 'help' => 'Prázdne = zo všetkých kategórií.'],
+            'tlacidlo' => ['typ' => 'text', 'label' => 'Tlačidlo pod kartami'],
+            'odkaz' => ['typ' => 'text', 'label' => 'Odkaz tlačidla', 'help' => 'Napríklad /kategoria/aktivity — výpis článkov z kategórie.'],
+            'vzorove' => ['typ' => 'zoznam', 'label' => 'Vzorové karty', 'stlpce' => ['Obrázok', 'Štítok', 'Nadpis', 'Text'],
+                'help' => 'Použijú sa len dovtedy, kým nie je dosť článkov. Hotové články ich postupne nahradia.'],
+        ]],
         'galeria' => ['ikona' => 'balik', 'nazov' => 'Galéria', 'popis' => 'Mriežka fotiek so zväčšovaním. Fotky sa berú z Médií.', 'polia' => [
             'nadpisik' => ['typ' => 'text', 'label' => 'Nadpisík', 'def' => 'Galéria'],
             'nadpis' => ['typ' => 'text', 'label' => 'Nadpis'],
@@ -274,6 +285,19 @@ function ak_default_blocks(): array {
                 'theme:card-3.svg | Benefícia | Benefičné koncerty | Prvý benefičný koncert nadácie v Žiline vyzbieral 2 000 € pre onkologických pacientov. | Chcem sa zapojiť | #kontakt',
             ]),
         ]),
+        $b('aktivity', [
+            'nadpisik' => 'Aktivity', 'nadpis' => 'Naše aktivity a nezištná pomoc',
+            'podnadpis' => 'Čomu sa venujeme počas roka — od konkrétnej pomoci rodinám po podujatia, ktoré spájajú ľudí.',
+            'pocet' => '6', 'tlacidlo' => 'Všetky články', 'odkaz' => '/kategoria/aktivity',
+            'vzorove' => implode("\n", [
+                'theme:card-1.svg | Pomoc rodinám | Balíčky pre rodiny s chorým dieťaťom | Potraviny, hygiena a pomôcky pre rodiny, ktoré sa starajú o vážne choré dieťa. Pomoc posielame každý mesiac.',
+                'theme:gal-02.svg | Nemocnice | Prístroje na detské oddelenia | Prispievame na vybavenie, ktoré uľahčí liečbu aj pobyt detí v nemocnici.',
+                'theme:card-2.svg | Podujatia | Charitatívne behy pre deti | Behy pre rodiny a deti — spájame ľudí, ktorí chcú pomáhať pohybom aj štartovným.',
+                'theme:card-3.svg | Benefície | Benefičné koncerty | Výťažok z koncertov putuje priamo onkologickým pacientom a ich rodinám.',
+                'theme:gal-05.svg | Dobrovoľníci | Nezištná pomoc dobrovoľníkov | Takmer celú prácu nadácie robia ľudia bez nároku na odmenu, vo svojom voľnom čase.',
+                'theme:gal-08.svg | Celoročne | Pomoc, keď je najhoršie | Jednorazová pomoc rodinám po úraze, diagnóze alebo strate blízkeho.',
+            ]),
+        ]),
         $b('clanky', ['nadpisik' => 'Články', 'nadpis' => 'Čo je u nás nové', 'podnadpis' => 'Krátke správy z pomoci, podujatí a zbierok.', 'pocet' => '8']),
         $b('galeria', [
             'nadpisik' => 'Galéria', 'nadpis' => 'Momenty, ktoré zostávajú v srdciach',
@@ -371,7 +395,7 @@ function ak_head(array $b): string {
 function ak_anchor(array $b): string {
     $map = ['text-obrazok' => 'o-nas', 'karty' => 'pomoc', 'kroky' => 'ziadost', 'projekty' => 'projekty', 'clanky' => 'clanky',
             'galeria' => 'galeria', 'dve-percenta' => 'dve-percenta', 'podpora' => 'podpora', 'partneri' => 'partneri',
-            'kontakt' => 'kontakt', 'cisla' => 'cisla', 'hero' => 'top', 'pribehy' => 'pribehy', 'html' => 'blok', 'stranka' => 'stranka'];
+            'kontakt' => 'kontakt', 'cisla' => 'cisla', 'hero' => 'top', 'pribehy' => 'pribehy', 'html' => 'blok', 'stranka' => 'stranka', 'aktivity' => 'aktivity'];
     return ($map[$b['typ']] ?? 'blok') . (isset($b['poradie']) && $b['poradie'] > 1 ? '-' . $b['poradie'] : '');
 }
 
@@ -400,4 +424,83 @@ function ak_soc(string $sit): string {
     ][$sit] ?? '<circle cx="12" cy="12" r="8"/>';
     $fill = $sit === 'facebook' ? 'currentColor' : 'none';
     return '<svg viewBox="0 0 24 24" fill="' . $fill . '" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
+}
+
+/** Vzorové články pre blok Aktivity — redaktor ich potom prepíše vlastnými. */
+function ak_vzorove_clanky(): array {
+    return [
+        ['Balíčky pre rodiny s vážne chorým dieťaťom', 'balicky-pre-rodiny', 'Potraviny, hygienu a pomôcky posielame rodinám každý mesiac. Pomoc smeruje tam, kde ju potvrdí sociálny pracovník alebo lekár.', 'Pomoc rodinám', 'theme:card-1.svg'],
+        ['Prístroje pre detské oddelenia nemocníc', 'pristroje-pre-nemocnice', 'Prispievame na vybavenie, ktoré uľahčí liečbu aj samotný pobyt detí v nemocnici — od monitorov po hračky do čakární.', 'Nemocnice', 'theme:gal-02.svg'],
+        ['Charitatívne behy pre deti a rodiny', 'charitativne-behy', 'Behy spájajú ľudí, ktorí chcú pomáhať pohybom. Celé štartovné putuje konkrétnej rodine alebo oddeleniu.', 'Podujatia', 'theme:card-2.svg'],
+        ['Benefičné koncerty v Žiline', 'beneficne-koncerty', 'Prvý benefičný koncert nadácie vyzbieral 2 000 eur pre onkologických pacientov. V koncertoch pokračujeme každý rok.', 'Benefície', 'theme:card-3.svg'],
+        ['Dobrovoľníci, ktorí pomáhajú bez nároku na odmenu', 'dobrovolnici', 'Takmer celú prácu nadácie robia ľudia vo svojom voľnom čase. Vďaka nim ide na pomoc takmer každé darované euro.', 'Dobrovoľníci', 'theme:gal-05.svg'],
+        ['Pomoc vtedy, keď je najhoršie', 'pomoc-ked-je-najhorsie', 'Jednorazová pomoc rodinám po úraze, náhlej diagnóze alebo strate blízkeho. Vybavujeme ju v priebehu niekoľkých dní.', 'Celoročne', 'theme:gal-08.svg'],
+    ];
+}
+
+/** Stránky pod „O nás" — vytvoria sa aj s predvyplneným textom na úpravu. */
+function ak_stranky_o_nas(): array {
+    return [
+        ['O nadácii', 'o-nadacii', '<p>Nadácia Anjelské krídla pomáha vážne chorým deťom, ich rodinám a ľuďom, ktorým sa život zrazu obrátil naruby. Vznikla v roku 2016 a od začiatku stojí na dobrovoľníkoch.</p><p>Pomoc smerujeme tam, kde ju potvrdí lekár alebo sociálny pracovník — adresne, konkrétnej rodine, bez zdĺhavého vybavovania.</p><h2>Ako pomáhame</h2><ul><li>balíčky s potravinami, hygienou a pomôckami,</li><li>príspevky na liečbu, rehabilitácie a pomôcky,</li><li>vybavenie pre detské oddelenia nemocníc,</li><li>podujatia, ktoré spájajú ľudí ochotných pomôcť.</li></ul>'],
+        ['Naše poslanie', 'nase-poslanie', '<p>Veríme, že nikto nemá ostať na to sám. Naším poslaním je byť rodine po boku vtedy, keď na všetko ostatné nemá silu.</p><h2>Čomu sa držíme</h2><ul><li><strong>Adresnosť</strong> — každé euro má svojho príjemcu.</li><li><strong>Rýchlosť</strong> — pomoc vybavujeme v dňoch, nie mesiacoch.</li><li><strong>Otvorenosť</strong> — hospodárenie zverejňujeme, účet je transparentný.</li></ul>'],
+        ['Ľudia v nadácii', 'ludia-v-nadacii', '<p>Nadáciu tvoria správna rada, revízor a desiatky dobrovoľníkov. Takmer všetci pracujú bez nároku na odmenu.</p><h2>Správna rada</h2><p>Meno a priezvisko — predseda správnej rady<br>Meno a priezvisko — člen správnej rady<br>Meno a priezvisko — člen správnej rady</p><h2>Revízor</h2><p>Meno a priezvisko</p><h2>Chcete sa pridať?</h2><p>Napíšte nám cez formulár na úvodnej stránke, radi privítame každú pomocnú ruku.</p>'],
+        ['Výročné správy', 'vyrocne-spravy', '<p>Hospodárenie nadácie zverejňujeme každý rok. Nájdete v ňom prehľad darov, poskytnutej pomoci aj nákladov.</p><ul><li>Výročná správa za rok 2024 — pripravujeme</li><li>Výročná správa za rok 2023 — pripravujeme</li></ul><p>Dokumenty nahráte v administrácii v časti Médiá a odkazy na ne doplníte do tohto zoznamu.</p>'],
+        ['Transparentný účet', 'transparentny-ucet', '<p>Všetky dary prichádzajú na transparentný účet, do ktorého vidí každý. Pohyby si viete pozrieť kedykoľvek bez prihlásenia.</p><h2>Číslo účtu</h2><p>IBAN: SK23 8330 0000 0027 0189 5491</p><p>Pri platbe uveďte do poznámky účel pomoci, ak ju chcete smerovať konkrétnej rodine alebo projektu.</p>'],
+        ['Kontakt a údaje nadácie', 'kontakt-a-udaje', '<h2>Nadácia Anjelské krídla</h2><p>Adresa sídla<br>IČO: 00 000 000<br>DIČ: 0000000000</p><h2>Spojenie</h2><p>E-mail: info@nadaciaanjelskekridla.sk<br>Telefón: +421 900 000 000</p><p>Registrácia v registri nadácií vedenom Ministerstvom vnútra SR.</p>'],
+    ];
+}
+
+/** Vytvorí vzorové články. Vracia počet vytvorených a preskočených. */
+function ak_vytvor_vzorove_clanky(int $autor): array {
+    $kat = val('SELECT id FROM categories WHERE slug=?', ['aktivity']);
+    if (!$kat) $kat = insert('categories', ['name' => 'Aktivity', 'slug' => 'aktivity']);
+    $nove = 0; $preskocene = 0;
+    foreach (ak_vzorove_clanky() as [$nazov, $slug, $perex, $stitok, $obr]) {
+        if (val('SELECT COUNT(*) FROM posts WHERE slug=?', [$slug])) { $preskocene++; continue; }
+        insert('posts', [
+            'type' => 'article', 'title' => $nazov, 'slug' => $slug, 'excerpt' => $perex,
+            'body' => '<p>' . e($perex) . '</p><p>Tento článok vytvorila téma ako vzor. Prepíšte ho vlastným textom a fotkou — na úvodnej stránke sa zobrazí v sekcii Naše aktivity a nezištná pomoc.</p>',
+            'category_id' => $kat, 'status' => 'published', 'author_id' => $autor,
+            'published_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        insert('tags', ['post_id' => (int)val('SELECT id FROM posts WHERE slug=?', [$slug]), 'tag' => mb_strtolower($stitok)]);
+        $nove++;
+    }
+    cache_purge();
+    return [$nove, $preskocene];
+}
+
+/** Vytvorí stránky pod „O nás". Existujúce nechá tak. */
+function ak_vytvor_stranky_o_nas(int $autor): array {
+    $nove = 0; $preskocene = 0;
+    foreach (ak_stranky_o_nas() as [$nazov, $slug, $telo]) {
+        if (val('SELECT COUNT(*) FROM posts WHERE slug=?', [$slug])) { $preskocene++; continue; }
+        insert('posts', [
+            'type' => 'page', 'title' => $nazov, 'slug' => $slug, 'excerpt' => '',
+            'body' => $telo, 'category_id' => null, 'status' => 'published', 'author_id' => $autor,
+            'published_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $nove++;
+    }
+    cache_purge();
+    return [$nove, $preskocene];
+}
+
+/** Značky ikony webu (favicon) do hlavičky. Typ sa určí podľa prípony. */
+function ak_favicon_tagy(): string {
+    $v = trim(ak_opt('favicon'));
+    if ($v === '') return '';
+    $url = ak_img($v);
+    if ($url === '') return '';
+    $typ = match (strtolower(pathinfo(parse_url($url, PHP_URL_PATH) ?: $url, PATHINFO_EXTENSION))) {
+        'svg' => 'image/svg+xml',
+        'png' => 'image/png',
+        'ico' => 'image/x-icon',
+        'webp' => 'image/webp',
+        'gif' => 'image/gif',
+        'jpg', 'jpeg' => 'image/jpeg',
+        default => '',
+    };
+    return '<link rel="icon"' . ($typ !== '' ? ' type="' . e($typ) . '"' : '') . ' href="' . e($url) . '">'
+        . "\n" . '<link rel="apple-touch-icon" href="' . e($url) . '">';
 }
