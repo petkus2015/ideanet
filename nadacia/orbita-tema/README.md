@@ -8,7 +8,7 @@ presúvajú myšou, duplikujú, skrývajú aj mažú — podobne ako v stavačoc
 orbita-tema/
 ├── themes/anjelske-kridla/          téma (vzhľad webu)
 ├── plugins/anjelske-kridla-bloky/   plugin (stránka „Vzhľad webu" v administrácii)
-├── anjelske-kridla-tema-1.3.0.zip   téma na nahratie cez Administrácia → Témy
+├── anjelske-kridla-tema-1.3.1.zip   téma na nahratie cez Administrácia → Témy
 └── anjelske-kridla-bloky-1.3.0.zip  plugin na nahratie cez Administrácia → Pluginy
 ```
 
@@ -16,7 +16,7 @@ orbita-tema/
 
 ## 1. Inštalácia (bez FTP, všetko z administrácie)
 
-1. **Administrácia → Témy → Nahrať** a vyberte `anjelske-kridla-tema-1.3.0.zip`,
+1. **Administrácia → Témy → Nahrať** a vyberte `anjelske-kridla-tema-1.3.1.zip`,
    potom pri téme kliknite **Aktivovať**.
 2. **Administrácia → Pluginy → Nahrať** a vyberte `anjelske-kridla-bloky-1.3.0.zip`,
    potom plugin **Zapnite**.

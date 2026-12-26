@@ -2,7 +2,7 @@
 declare(strict_types=1);
 // Téma Anjelské krídla – skladanie úvodnej stránky z blokov (panel ako v stavačoch stránok).
 
-add_admin_page('vzhlad', 'Úvodná stránka', 'ak_admin_page');
+add_admin_page('vzhlad', 'Úvodná stránka', 'ak_admin_page', ['group' => 'content', 'after' => 'pages', 'icon' => 'home']);
 
 /** Nastavenia témy platné pre celý web. */
 function ak_options_def(): array {
