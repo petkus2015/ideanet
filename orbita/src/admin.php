@@ -569,7 +569,7 @@ function admin_settings(bool $post): void {
             elseif ($cl !== '') set_setting($pt === 'page' ? 'permalink_page' : 'permalink_article', $cl);
         }
         $iu = ($_POST['urlmode'] ?? '') === 'index'; $cf = config();
-        if ($iu !== !empty($cf['index_urls'])) { $cf['index_urls'] = $iu; if (function_exists('write_php_config')) write_php_config(ORBITA_STORAGE . '/config.php', $cf); else file_put_contents(ORBITA_STORAGE . '/config.php', "<?php\nreturn " . var_export($cf, true) . ";\n"); if (function_exists('opcache_invalidate')) @opcache_invalidate(ORBITA_STORAGE . '/config.php', true); }
+        if ($iu !== !empty($cf['index_urls'])) { $cf['index_urls'] = $iu; $cf['urls_manual'] = true; if (function_exists('write_php_config')) write_php_config(ORBITA_STORAGE . '/config.php', $cf); else file_put_contents(ORBITA_STORAGE . '/config.php', "<?php\nreturn " . var_export($cf, true) . ";\n"); if (function_exists('opcache_invalidate')) @opcache_invalidate(ORBITA_STORAGE . '/config.php', true); }
         if (!empty($_POST['purge'])) cache_purge();
         cache_purge(); flash('Nastavenia uložené.'); redirect('admin/settings');
     }

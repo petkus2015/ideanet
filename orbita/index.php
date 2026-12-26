@@ -5,8 +5,13 @@ date_default_timezone_set('Europe/Bratislava');
 $path = trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
 $bp = trim(base_path(), '/');
 if ($bp !== '' && str_starts_with($path, $bp)) $path = trim(substr($path, strlen($bp)), '/');
+$viaIndex = (bool)preg_match('~^index\.php(/|$)~', $path);
 $path = trim((string)preg_replace('~^index\.php(/|$)~', '', $path), '/'); // adresy v tvare /index.php/cesta (hosting bez prepisovania)
 if ($path === 'rewrite-check') { header('Content-Type: text/plain'); header('Cache-Control: no-store'); exit('orbita-ok'); } // inštalátor ním zisťuje, či fungujú pekné adresy
+// Požiadavka na peknú adresu (bez index.php) prišla až sem → prepisovanie adries funguje; automaticky prepnúť odkazy, ak to správca nenastavil ručne.
+if (installed() && !$viaIndex && $path !== '' && $path !== 'install.php' && !str_starts_with($path, 'admin') && !str_starts_with($path, (string)(config()['admin_path'] ?? 'admin')) && !empty(config()['index_urls']) && empty(config()['urls_manual']) && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    try { $cf = config(); $cf['index_urls'] = false; write_php_config(ORBITA_STORAGE . '/config.php', $cf); foreach (glob(ORBITA_STORAGE . '/cache/*.html') ?: [] as $cf1) @unlink($cf1); foreach (glob(ORBITA_STORAGE . '/starcache/*') ?: [] as $cf2) if (is_file($cf2)) @unlink($cf2); } catch (Throwable $e) {}
+}
 if (!installed()) { header('Location: ' . (base_path() ?: '') . '/install.php'); exit; }
 if (function_exists('maybe_upgrade')) maybe_upgrade(); // pri nahrávaní súborov môže opcache chvíľu držať starý lib.php
 $ap = config()['admin_path'] ?? 'admin';

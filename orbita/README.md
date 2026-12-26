@@ -140,3 +140,5 @@ Pekné adresy (od 1.18.2): ak v priečinku Orbity chýba skrytý súbor `.htacce
 
 ## Štruktúra adries (od 1.19.0)
 Nastavenia → Štruktúra adries: ako vo WordPresse sa dá zvoliť tvar adries článkov (`clanok/%postname%`, `%postname%`, `%category%/%postname%`, `%year%/%month%/%postname%`, dátum, predpona alebo vlastná štruktúra so značkami `%postname% %category% %year% %month% %day%`) a stránok (`%postname%` alebo predpona). Zmena sa premietne do menu, sitemap, canonical aj SEO. Staré adresy sa presmerujú (301) na nové.
+
+Automatické pekné adresy (od 1.19.1): ak je v konfigurácii `index_urls`, no na web príde požiadavka bez `index.php` (prepisovanie adries teda funguje), Orbita sa sama prepne na pekné adresy a vymaže cache. Ak ste tvar adries nastavili ručne v Nastaveniach, automatika sa nepoužije.
