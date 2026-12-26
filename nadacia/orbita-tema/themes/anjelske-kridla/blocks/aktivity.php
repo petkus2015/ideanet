@@ -5,13 +5,16 @@ $kat = trim(ak_f($b, 'kategoria'));
 $kde = "p.status='published' AND (p.published_at IS NULL OR p.published_at <= '" . now() . "') AND p.type='article'";
 $args = [];
 if ($kat !== '') { $kde .= ' AND c.slug=?'; $args[] = $kat; }
-$clanky = rows("SELECT p.*, (SELECT t.tag FROM tags t WHERE t.post_id=p.id ORDER BY t.id LIMIT 1) AS stitok
+$vyber = fn(string $kde, array $args): array => rows("SELECT p.*, (SELECT t.tag FROM tags t WHERE t.post_id=p.id ORDER BY t.id LIMIT 1) AS stitok
     FROM posts p LEFT JOIN categories c ON c.id=p.category_id WHERE $kde ORDER BY p.published_at DESC, p.id DESC LIMIT $pocet", $args);
+$clanky = $vyber($kde, $args);
+if (!$clanky && $kat !== '') $clanky = $vyber(str_replace(' AND c.slug=?', '', $kde), []);   // v kategórii nič nie je, vezmem najnovšie články
 
+$nahradne = ['card-1.svg', 'card-2.svg', 'card-3.svg', 'gal-02.svg', 'gal-05.svg', 'gal-08.svg'];   // kým články nemajú vlastnú fotku
 $karty = [];
-foreach ($clanky as $c) {
+foreach ($clanky as $poradie => $c) {
     $karty[] = [
-        'obr' => !empty($c['cover']) ? url('uploads/' . $c['cover']) : theme_url('assets/img/card-1.svg'),
+        'obr' => !empty($c['cover']) ? url('uploads/' . $c['cover']) : theme_url('assets/img/' . $nahradne[$poradie % count($nahradne)]),
         'stitok' => (string)($c['stitok'] ?? ''),   // štítok článku; bez štítku je karta bez príznaku
         'nadpis' => (string)$c['title'],
         'text' => (string)($c['excerpt'] ?: mb_substr(trim(strip_tags((string)$c['body'])), 0, 150)),

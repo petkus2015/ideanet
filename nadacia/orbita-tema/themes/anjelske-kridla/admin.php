@@ -161,8 +161,12 @@ function ak_admin_post(array $blocks, array $types): void {
         }
     }
     if ($akcia === 'vzorove-clanky') {
-        [$n, $p] = ak_vytvor_vzorove_clanky((int)(user()['id'] ?? 1));
-        ak_hotovo($n ? "Vytvorených vzorových článkov: $n." . ($p ? " Už existovali: $p." : '') : 'Vzorové články už v Článkoch sú.', 'admin/vzhlad', $n ? 'ok' : 'err');
+        [$n, $p, $sekcia] = ak_vytvor_vzorove_clanky((int)(user()['id'] ?? 1));
+        $kde = ['pridana' => ' Na úvodnú stránku som pridal sekciu Naše aktivity, ktorá ich zobrazuje.',
+                'upravena' => ' Sekcia Naše aktivity na úvodnej stránke ich už zobrazuje.',
+                'bola' => ' Zobrazujú sa v sekcii Naše aktivity na úvodnej stránke.'][$sekcia] ?? '';
+        ak_hotovo($n ? "Vytvorených vzorových článkov: $n." . ($p ? " Už existovali: $p." : '') . $kde
+                     : 'Vzorové články už v Článkoch sú.' . $kde, 'admin/vzhlad', 'ok');
     }
     if ($akcia === 'stranky-o-nas') {
         [$n, $p] = ak_vytvor_stranky_o_nas((int)(user()['id'] ?? 1));

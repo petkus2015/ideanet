@@ -477,8 +477,9 @@ function ak_vytvor_vzorove_clanky(int $autor): array {
         insert('tags', ['post_id' => (int)val('SELECT id FROM posts WHERE slug=?', [$slug]), 'tag' => $stitok]);
         $nove++;
     }
+    $sekcia = ak_zapoj_aktivity('aktivity');     // sekcia Aktivity na úvodnej stránke berie články z tejto kategórie
     cache_purge();
-    return [$nove, $preskocene];
+    return [$nove, $preskocene, $sekcia];
 }
 
 /** Vytvorí stránky pod „O nás". Existujúce nechá tak. */
@@ -650,4 +651,30 @@ function ak_menu_doplnit_stranku(string $nazov, string $slug): void {
     }
     if (!$vlozene) $ploche[] = ['label' => $nazov, 'url' => '/' . $slug, 'level' => 0];
     ak_menu_uloz('main', $ploche);
+}
+
+/** Postará sa, aby sekcia Aktivity na úvodnej stránke bola a aby články naozaj zobrazila. */
+function ak_zapoj_aktivity(string $kategoria = 'aktivity'): string {
+    $blocks = ak_blocks();
+    $i = null;
+    foreach ($blocks as $k => $b) if (($b['typ'] ?? '') === 'aktivity') { $i = $k; break; }
+
+    if ($i === null) {                                  // sekcia na úvodnej stránke chýba, doplním ju
+        $novy = ['id' => bin2hex(random_bytes(4)), 'typ' => 'aktivity', 'on' => 1, 'styl' => [], 'data' => ['kategoria' => $kategoria]];
+        $kam = count($blocks);
+        foreach ($blocks as $k => $b) if (in_array($b['typ'] ?? '', ['kontakt', 'partneri', 'cta'], true)) { $kam = $k; break; }
+        array_splice($blocks, $kam, 0, [$novy]);
+        ak_save_blocks($blocks);
+        return 'pridana';
+    }
+
+    $zmena = false;
+    if (empty($blocks[$i]['on'])) { $blocks[$i]['on'] = 1; $zmena = true; }        // skrytú sekciu zapnem
+    $kat = trim((string)($blocks[$i]['data']['kategoria'] ?? ''));
+    if ($kat !== '' && !val("SELECT COUNT(*) FROM posts p JOIN categories c ON c.id=p.category_id WHERE c.slug=? AND p.type='article' AND p.status='published'", [$kat])) {
+        $blocks[$i]['data']['kategoria'] = $kategoria;   // nastavená kategória je prázdna, prepnem na tú s článkami
+        $zmena = true;
+    }
+    if ($zmena) { ak_save_blocks($blocks); return 'upravena'; }
+    return 'bola';
 }
