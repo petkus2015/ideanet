@@ -415,8 +415,17 @@ function ak_anchor(array $b): string {
 function ak_link(string $v): string {
     $v = trim($v);
     if ($v === '') return '#';
-    if (str_starts_with($v, '#') || preg_match('~^(https?:|mailto:|tel:)~i', $v)) return $v;
+    if (preg_match('~^(https?:|mailto:|tel:)~i', $v)) return $v;
+    if (str_starts_with($v, '#'))                      // kotva na sekciu úvodnej stránky
+        return ak_je_uvod() ? $v : rtrim(url(''), '/') . '/' . $v;
     return url(ltrim($v, '/'));
+}
+
+/** Sme na úvodnej stránke, kde sekcie s kotvami naozaj sú? */
+function ak_je_uvod(): bool {
+    $cesta = $GLOBALS['orbita_path'] ?? null;
+    if ($cesta === null) $cesta = trim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
+    return trim((string)$cesta, '/') === '';
 }
 
 /** Dátum po slovensky, napríklad „14. marca 2026“. */
