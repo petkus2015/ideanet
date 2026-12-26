@@ -35,13 +35,15 @@ CSS; }
 function admin_layout(string $title, string $active, string $content): void {
     $u = user(); $f = flash();
     $items = [['overview', 'Prehľad', 'admin', null], ['articles', 'Články', 'admin/articles', 'write'], ['pages', 'Stránky', 'admin/pages', 'write'], ['media', 'Médiá', 'admin/media', 'media'], ['categories', 'Kategórie', 'admin/categories', 'media']];
-    $sys = [['plugins', 'Pluginy', 'admin/plugins', 'system'], ['themes', 'Témy', 'admin/themes', 'system'], ['import', 'Import z WordPressu', 'admin/import', 'system'], ['users', 'Používatelia', 'admin/users', 'system'], ['settings', 'Nastavenia', 'admin/settings', 'system'], ['profile', 'Môj účet', 'admin/profile', null]];
+    $sys = [['plugins', 'Pluginy', 'admin/plugins', 'system'], ['themes', 'Témy', 'admin/themes', 'system'], ['update', 'Aktualizácie', 'admin/update', 'system'], ['import', 'Import z WordPressu', 'admin/import', 'system'], ['users', 'Používatelia', 'admin/users', 'system'], ['settings', 'Nastavenia', 'admin/settings', 'system'], ['profile', 'Môj účet', 'admin/profile', null]];
     foreach ($GLOBALS['orbita_admin_pages'] as $slug => [$label]) $sys[] = [$slug, $label, 'admin/' . $slug, 'system'];
     $nav = fn(array $l) => implode('', array_map(fn($i) => ($i[3] === null || can($i[3])) ? '<a href="' . e(url($i[2])) . '" class="' . ($active === $i[0] ? 'on' : '') . '">' . e($i[1]) . '</a>' : '', $l));
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' . e($title) . ' – Orbita</title><style>' . css() . '</style></head><body><div class="shell"><nav class="side" aria-label="Hlavné menu"><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="5" fill="#F2F5F7"/><ellipse cx="17" cy="17" rx="15" ry="6" transform="rotate(-28 17 17)" stroke="rgba(255,255,255,.55)"/><circle cx="29" cy="10" r="2" fill="#3CFFD0"/></svg><div><b>' . e(mb_strtoupper(setting('site_name', 'ORBITA'), 'UTF-8')) . '</b><span class="mono" style="font-size:10px">Orbita CMS</span></div></div><div class="nav"><div class="mono sec">Obsah</div>' . $nav($items) . '<div class="mono sec">Systém</div>' . $nav($sys) . '</div><div style="flex:1"></div><div class="card" style="padding:14px 16px"><div class="mono" style="font-size:10px">Prihlásený</div><div>' . e($u['name'] ?? '') . '</div><div class="mut" style="font-size:12px">' . e(ROLES[$u['role'] ?? ''] ?? '') . ' · Orbita ' . ORBITA_VERSION . '</div><form method="post" action="' . e(url('admin/logout')) . '" style="margin-top:10px">' . csrf_field() . '<button class="btn s">Odhlásiť</button></form></div></nav><main class="main">';
     if ($f) echo '<div class="flash ' . ($f[1] === 'err' ? 'err' : '') . '" role="status">' . e($f[0]) . '</div>';
-    echo $content . '</main></div></body></html>';
+    $banner = '';
+    if (can('system') && $active !== 'update' && function_exists('upd_available') && ($av = upd_available())) $banner = '<div class="card" style="margin-bottom:16px;border-color:var(--acc)"><b>Dostupná aktualizácia Orbity ' . e($av['version']) . '.</b> <a href="' . e(url('admin/update')) . '">Zobraziť a aktualizovať →</a></div>';
+    echo $banner . $content . '</main></div></body></html>';
 }
 
 function front_layout(string $title, string $content, string $desc = '', string $extraHead = ''): void {

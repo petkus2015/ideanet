@@ -88,3 +88,11 @@ Pri novej inštalácii sú zapnuté. Pri aktualizácii existujúceho webu ich za
 - PHP kód sa odmieta, spravuje ho len správca. Prihlásenému používateľovi sa kód nevkladá (voliteľné).
 
 Pre témy s vlastným `layout.php` pribudli premenné `$bodyStart` a `$bodyEnd` (vypíšte ich hneď po `<body>` a pred `</body>`).
+
+## Aktualizácia z administrácie (od 1.5.0)
+Administrácia → **Aktualizácie**. Orbita si raz za 12 hodín (pri otvorení prehľadu) stiahne malý manifest z `https://ideanet.sk/orbita/update.json` (adresu možno zmeniť) a ak je novšia verzia, ukáže upozornenie a tlačidlo **Aktualizovať**.
+- Manifest: `{"version":"1.5.0","zip":"https://…/orbita-update-1.5.0.zip","sha256":"…","notes":"…"}`. Balík sa nainštaluje len pri zhode sha256 a len cez https.
+- Pred výmenou sa overí syntax všetkých PHP súborov a vytvorí sa záloha kódu v `storage/backup` (3 posledné). Pri chybe zápisu sa obnoví záloha.
+- `storage/` a `uploads/` sa nikdy neprepisujú, vaše vlastné pluginy a témy ostávajú. Databáza sa doplní pri ďalšom načítaní.
+- Ručne: v tej istej sekcii nahrajte `orbita-update-X.Y.Z.zip` (len novšia verzia).
+- Vydanie: nahrajte `orbita-update-X.Y.Z.zip` a `update.json` (súbor v `orbita-dist/`) na server aktualizácií.

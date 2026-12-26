@@ -3,10 +3,10 @@ declare(strict_types=1);
 // Import z WordPressu: súbor WXR (Nástroje → Exportovať → Všetok obsah).
 // Prenesie články, stránky, médiá (stiahne obrázky), kategórie, štítky, titulné obrázky a alt texty.
 
-function wp_safe_download(string $url, int $max = 15_000_000): ?string {
+function wp_safe_download(string $url, int $max = 15_000_000, bool $httpsOnly = false): ?string {
     for ($hop = 0; $hop < 4; $hop++) {
         $p = parse_url($url);
-        if (!$p || !in_array($p['scheme'] ?? '', ['http', 'https'], true) || empty($p['host'])) return null;
+        if (!$p || !in_array($p['scheme'] ?? '', $httpsOnly ? ['https'] : ['http', 'https'], true) || empty($p['host'])) return null;
         $ip = gethostbyname($p['host']);
         if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return null; // ochrana pred SSRF
         $port = $p['port'] ?? (($p['scheme'] === 'https') ? 443 : 80);
