@@ -147,3 +147,5 @@ Kotva na úvodnej stránke (od 1.19.4): v Menu → Kotva na stránke je cieľ �
 
 ## Úvodná stránka (od 1.20.0)
 Nastavenia → Úvodná stránka: namiesto zoznamu najnovších článkov môže úvodná adresa `/` zobrazovať vybranú stránku (ako vo WordPresse). Zoznam článkov je potom na `/clanky`, pôvodná adresa stránky presmeruje na `/`. Kotvy z tejto stránky sa dajú pridať do menu (Menu → Kotva na stránke → Úvodná stránka).
+
+Svetlý režim (od 1.21.0): teplá biela a hnedá paleta ako v moderných dashboardoch – biele karty so zaoblenými rohmi, jemné okraje, tmavé tlačidlá, nadpisy a štítky v bežnom písme (nie verzálky), ikony pri kartách v prehľade, jemný nádych v pozadí.
