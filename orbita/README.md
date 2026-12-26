@@ -105,3 +105,6 @@ Nastavenia → **Indexovanie vyhľadávačmi**: „Indexovať web“ alebo „Ne
 
 ## Dvojfázové overenie cez QR kód (od 1.9.0)
 Môj účet → Dvojfázové overenie: naskenujte QR kód v overovacej aplikácii (Google Authenticator, Aegis, Microsoft Authenticator, 1Password…) a potvrďte šesťmiestnym kódom. Kľúč sa dá zadať aj ručne. QR kód sa vytvára priamo v prehliadači (knižnica `src/qrcode.js`, MIT), žiadne dáta sa neposielajú tretím stranám.
+
+## Zoznamy a editor (od 1.10.0)
+Články a stránky: ikony Upraviť / Zobraziť / Duplikovať / Zmazať pri každom riadku, označovanie a hromadné akcie (publikovať, koncept, duplikovať, zmazať). Editor textu: späť/znova, štýl odstavca (nadpisy 2–4, citát, kód), tučné, kurzíva, podčiarknuté, preškrtnuté, horný/dolný index, zoznamy, odsadenie, zarovnanie, odkaz (Ctrl+K), obrázok z médií, tabuľka, oddeľovač, vyčistenie formátovania a úprava HTML kódu. Výstup sa pri uložení vždy čistí (povolené len bezpečné značky).

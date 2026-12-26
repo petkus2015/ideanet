@@ -97,18 +97,79 @@ function admin_posts(string $type, array $seg, bool $post): void {
         if ($p && ($p['author_id'] == user()['id'] || can('others'))) { q('DELETE FROM tags WHERE post_id=?', [$p['id']]); q('DELETE FROM post_versions WHERE post_id=?', [$p['id']]); q('DELETE FROM posts WHERE id=?', [$p['id']]); cache_purge(); flash('Zmazané.'); }
         redirect("admin/$base");
     }
+    if ($post && $arg === 'duplicate') { post_duplicate($type); return; }
+    if ($post && $arg === 'bulk') { post_bulk($type); return; }
     if ($arg !== null) { edit_post($type, $arg === 'new' ? 0 : (int)$arg); return; }
     require_perm('write');
     $f = $_GET['status'] ?? ''; $w = 'type=?'; $a = [$type];
     if (in_array($f, ['draft', 'review', 'published'], true)) { $w .= ' AND status=?'; $a[] = $f; }
     if (!can('others')) { $w .= ' AND author_id=?'; $a[] = user()['id']; }
     $rs = rows("SELECT p.*, u.name AS an, c.name AS cn FROM posts p LEFT JOIN users u ON u.id=p.author_id LEFT JOIN categories c ON c.id=p.category_id WHERE $w ORDER BY p.updated_at DESC LIMIT 300", $a);
+    $ico = ['edit' => '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>', 'copy' => '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>', 'eye' => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 'trash' => '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>'];
+    $svg = fn($k) => '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $ico[$k] . '</svg>';
+    $one = $type === 'page' ? 'stránku' : 'článok';
     $o = '<div class="top"><div><div class="mono">Obsah</div><h1>' . $lbl . '</h1></div><a class="btn p" href="' . e(url("admin/$base/new")) . '">' . ($type === 'page' ? 'Nová stránka' : 'Nový článok') . ' +</a></div><div class="row" style="margin-bottom:16px">';
     foreach (['' => 'Všetky', 'published' => 'Publikované', 'review' => 'Na schválenie', 'draft' => 'Koncepty'] as $k => $l) $o .= '<a class="btn s' . ($f === $k ? ' p' : '') . '" href="?status=' . $k . '">' . $l . '</a>';
-    $o .= '</div><div class="card"><table><tr><th>Názov</th><th>' . ($type === 'article' ? 'Kategória' : 'Adresa') . '</th><th>Autor</th><th>Zmenené</th><th>Stav</th></tr>';
-    foreach ($rs as $r) $o .= '<tr><td><a href="' . e(url("admin/$base/" . $r['id'])) . '"><b>' . e($r['title']) . '</b></a></td><td class="mut">' . e($type === 'article' ? ($r['cn'] ?? '—') : '/' . $r['slug']) . '</td><td class="mut">' . e($r['an'] ?? '') . '</td><td class="mut">' . e(substr($r['updated_at'], 0, 16)) . '</td><td>' . status_tag($r['status']) . '</td></tr>';
-    if (!$rs) $o .= '<tr><td colspan="5" class="mut">Nič tu zatiaľ nie je.</td></tr>';
-    admin_layout($lbl, $base, $o . '</table></div>');
+    $o .= '</div><form method="post" action="' . e(url("admin/$base/bulk")) . '" id="bulk">' . csrf_field()
+        . '<div class="bulkbar" id="bbar" hidden><span id="bcnt" class="mut"></span><select name="act" aria-label="Hromadná akcia"><option value="">Hromadná akcia…</option>' . (can('publish') ? '<option value="published">Publikovať</option>' : '') . '<option value="draft">Previesť na koncept</option><option value="duplicate">Duplikovať</option><option value="delete">Zmazať</option></select><button class="btn s p" type="submit">Použiť</button></div>'
+        . '<div class="card"><table><tr><th style="width:36px"><input type="checkbox" id="ball" aria-label="Označiť všetko"></th><th>Názov</th><th>' . ($type === 'article' ? 'Kategória' : 'Adresa') . '</th><th>Autor</th><th>Zmenené</th><th>Stav</th><th style="width:150px">Akcie</th></tr>';
+    foreach ($rs as $r) {
+        $own = $r['author_id'] == user()['id'] || can('others');
+        $view = $r['status'] === 'published' ? '<a class="ib sm" target="_blank" rel="noopener" title="Zobraziť na webe" aria-label="Zobraziť na webe" href="' . e(url(($type === 'page' ? '' : 'clanok/') . $r['slug'])) . '">' . $svg('eye') . '</a>' : '';
+        $o .= '<tr><td>' . ($own ? '<input type="checkbox" class="bsel" name="ids[]" value="' . (int)$r['id'] . '" aria-label="Označiť ' . e($r['title']) . '">' : '') . '</td><td><a href="' . e(url("admin/$base/" . $r['id'])) . '"><b>' . e($r['title']) . '</b></a></td><td class="mut">' . e($type === 'article' ? ($r['cn'] ?? '—') : '/' . $r['slug']) . '</td><td class="mut">' . e($r['an'] ?? '') . '</td><td class="mut">' . e(substr($r['updated_at'], 0, 16)) . '</td><td>' . status_tag($r['status']) . '</td>'
+            . '<td><div class="acts"><a class="ib sm" title="Upraviť" aria-label="Upraviť" href="' . e(url("admin/$base/" . $r['id'])) . '">' . $svg('edit') . '</a>' . $view
+            . '<button class="ib sm" type="submit" form="dup' . (int)$r['id'] . '" title="Duplikovať" aria-label="Duplikovať">' . $svg('copy') . '</button>'
+            . ($own ? '<button class="ib sm dng" type="submit" form="del' . (int)$r['id'] . '" title="Zmazať" aria-label="Zmazať" data-t="' . e($r['title']) . '">' . $svg('trash') . '</button>' : '') . '</div></td></tr>';
+    }
+    if (!$rs) $o .= '<tr><td colspan="7" class="mut">Nič tu zatiaľ nie je.</td></tr>';
+    $o .= '</table></div></form>';
+    foreach ($rs as $r) $o .= '<form id="dup' . (int)$r['id'] . '" method="post" action="' . e(url("admin/$base/duplicate")) . '" hidden>' . csrf_field() . '<input type="hidden" name="id" value="' . (int)$r['id'] . '"></form>'
+        . '<form id="del' . (int)$r['id'] . '" method="post" action="' . e(url("admin/$base/delete")) . '" hidden>' . csrf_field() . '<input type="hidden" name="id" value="' . (int)$r['id'] . '"></form>';
+    $o .= <<<'JS'
+<script>
+(function(){var bulk=document.getElementById('bulk'),all=document.getElementById('ball'),bar=document.getElementById('bbar'),cnt=document.getElementById('bcnt');
+function sel(){return [].slice.call(bulk.querySelectorAll('.bsel'))}
+function upd(){var n=sel().filter(function(c){return c.checked}).length;bar.hidden=!n;cnt.textContent='Označených: '+n;all.checked=n>0&&n===sel().length;all.indeterminate=n>0&&n<sel().length}
+all.addEventListener('change',function(){sel().forEach(function(c){c.checked=all.checked});upd()});
+bulk.addEventListener('change',function(e){if(e.target.classList.contains('bsel'))upd()});
+bulk.addEventListener('submit',function(e){var a=bulk.act.value;if(!a){e.preventDefault();return}var n=sel().filter(function(c){return c.checked}).length;if(a==='delete'&&!confirm('Naozaj zmazať označené položky ('+n+')? Verzie sa zmažú tiež.'))e.preventDefault()});
+document.querySelectorAll('.ib.dng').forEach(function(b){b.addEventListener('click',function(e){if(!confirm('Naozaj zmazať „'+b.dataset.t+'“? Verzie sa zmažú tiež.'))e.preventDefault()})});
+})();
+</script>
+JS;
+    admin_layout($lbl, $base, $o);
+}
+
+function post_duplicate(string $type): void {
+    require_perm('write');
+    $base = $type === 'page' ? 'pages' : 'articles';
+    $new = post_copy((int)($_POST['id'] ?? 0), $type);
+    if ($new) { cache_purge(); flash('Vytvorená kópia (koncept).'); redirect("admin/$base/$new"); }
+    flash('Položku sa nepodarilo duplikovať.', 'err'); redirect("admin/$base");
+}
+function post_copy(int $id, string $type): int {
+    $p = row('SELECT * FROM posts WHERE id=? AND type=?', [$id, $type]);
+    if (!$p || ($p['author_id'] != user()['id'] && !can('others'))) return 0;
+    $title = mb_substr($p['title'], 0, 235) . ' (kópia)';
+    $nid = insert('posts', ['type' => $type, 'title' => $title, 'slug' => unique_slug('posts', slugify($p['slug'] . '-kopia')), 'excerpt' => $p['excerpt'], 'body' => $p['body'], 'category_id' => $p['category_id'], 'status' => 'draft', 'cover' => $p['cover'], 'noindex' => (int)($p['noindex'] ?? 0), 'published_at' => now(), 'author_id' => user()['id'], 'created_at' => now(), 'updated_at' => now()]);
+    foreach (rows('SELECT tag FROM tags WHERE post_id=?', [$id]) as $t) insert('tags', ['post_id' => $nid, 'tag' => $t['tag']]);
+    return $nid;
+}
+function post_bulk(string $type): void {
+    require_perm('write');
+    $base = $type === 'page' ? 'pages' : 'articles';
+    $act = (string)($_POST['act'] ?? ''); $ids = array_filter(array_map('intval', (array)($_POST['ids'] ?? [])));
+    if (!$ids || !in_array($act, ['published', 'draft', 'duplicate', 'delete'], true) || ($act === 'published' && !can('publish'))) { flash('Vyberte položky a akciu.', 'err'); redirect("admin/$base"); }
+    $n = 0;
+    foreach ($ids as $id) {
+        $p = row('SELECT * FROM posts WHERE id=? AND type=?', [$id, $type]);
+        if (!$p || ($p['author_id'] != user()['id'] && !can('others'))) continue;
+        if ($act === 'delete') { q('DELETE FROM tags WHERE post_id=?', [$id]); q('DELETE FROM post_versions WHERE post_id=?', [$id]); q('DELETE FROM posts WHERE id=?', [$id]); }
+        elseif ($act === 'duplicate') { if (!post_copy($id, $type)) continue; }
+        else update('posts', $id, ['status' => $act, 'updated_at' => now()] + ($act === 'published' && $p['status'] !== 'published' ? ['published_at' => now()] : []));
+        $n++;
+    }
+    cache_purge(); flash('Hotovo: ' . $n . ' ' . ['delete' => 'zmazaných', 'duplicate' => 'duplikovaných', 'published' => 'publikovaných', 'draft' => 'prevedených na koncept'][$act] . '.'); redirect("admin/$base");
 }
 
 function save_post(string $type): void {
@@ -151,7 +212,23 @@ function edit_post(string $type, int $id): void {
     $o .= '<button class="btn p">Uložiť</button></div></div><div class="edit"><div>'
         . '<div class="f"><label for="title">Nadpis</label><input id="title" type="text" name="title" value="' . e($p['title']) . '" style="font:200 34px Outfit,sans-serif;min-height:64px"></div>';
     if ($type === 'article') $o .= '<div class="f"><label for="excerpt">Odpoveď v skratke</label><textarea id="excerpt" name="excerpt" maxlength="400">' . e($p['excerpt']) . '</textarea></div>';
-    $o .= '<label>Text</label><div class="tb" role="toolbar" aria-label="Formátovanie"><button type="button" data-c="bold"><b>B</b></button><button type="button" data-c="italic"><i>I</i></button><button type="button" data-c="formatBlock" data-v="h2">H2</button><button type="button" data-c="formatBlock" data-v="p">¶</button><button type="button" data-c="insertUnorderedList">• Zoznam</button><button type="button" data-c="createLink">Odkaz</button><button type="button" data-c="removeFormat">Vyčistiť</button></div>'
+    $ti = fn($d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
+    $tbtn = fn($c, $label, $inner, $v = '') => '<button type="button" data-c="' . $c . '"' . ($v !== '' ? ' data-v="' . $v . '"' : '') . ' title="' . $label . '" aria-label="' . $label . '">' . $inner . '</button>';
+    $mediaJs = []; foreach (rows('SELECT filename, original, alt FROM media ORDER BY id DESC LIMIT 80') as $m) $mediaJs[] = ['u' => url('uploads/' . $m['filename']), 'a' => $m['alt'] ?: $m['original']];
+    $o .= '<label>Text</label><div class="tb" role="toolbar" aria-label="Formátovanie">'
+        . $tbtn('undo', 'Späť (Ctrl+Z)', $ti('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>')) . $tbtn('redo', 'Znova (Ctrl+Y)', $ti('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>'))
+        . '<i class="sep"></i><select id="fmt" aria-label="Štýl odstavca"><option value="p">Odstavec</option><option value="h2">Nadpis 2</option><option value="h3">Nadpis 3</option><option value="h4">Nadpis 4</option><option value="blockquote">Citát</option><option value="pre">Kód</option></select>'
+        . '<i class="sep"></i>' . $tbtn('bold', 'Tučné (Ctrl+B)', '<b>B</b>') . $tbtn('italic', 'Kurzíva (Ctrl+I)', '<i>I</i>') . $tbtn('underline', 'Podčiarknuté (Ctrl+U)', '<u>U</u>') . $tbtn('strikeThrough', 'Preškrtnuté', '<s>S</s>')
+        . $tbtn('superscript', 'Horný index', 'x<sup>2</sup>') . $tbtn('subscript', 'Dolný index', 'x<sub>2</sub>')
+        . '<i class="sep"></i>' . $tbtn('insertUnorderedList', 'Odrážky', $ti('<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>')) . $tbtn('insertOrderedList', 'Číslovaný zoznam', $ti('<path d="M10 6h11M10 12h11M10 18h11M4 5l1-1v4M3.5 13h2l-2 3h2M3.5 18.5h2v1.5h-2"/>'))
+        . $tbtn('outdent', 'Zmenšiť odsadenie', $ti('<path d="M21 6H11M21 12h-6M21 18H11M7 8l-4 4 4 4"/>')) . $tbtn('indent', 'Zväčšiť odsadenie', $ti('<path d="M21 6H11M21 12h-6M21 18H11M3 8l4 4-4 4"/>'))
+        . '<i class="sep"></i>' . $tbtn('align', 'Zarovnať vľavo', $ti('<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>'), 'left') . $tbtn('align', 'Na stred', $ti('<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>'), 'center') . $tbtn('align', 'Zarovnať vpravo', $ti('<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>'), 'right') . $tbtn('align', 'Do bloku', $ti('<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>'), 'justify')
+        . '<i class="sep"></i>' . $tbtn('createLink', 'Vložiť odkaz (Ctrl+K)', $ti('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>')) . $tbtn('unlink', 'Odstrániť odkaz', $ti('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/><path d="M3 3l18 18"/>'))
+        . $tbtn('image', 'Vložiť obrázok z médií', $ti('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>')) . $tbtn('table', 'Vložiť tabuľku', $ti('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>')) . $tbtn('insertHorizontalRule', 'Oddeľovač', $ti('<path d="M4 12h16"/>'))
+        . '<i class="sep"></i>' . $tbtn('removeFormat', 'Vyčistiť formátovanie', $ti('<path d="M5 5h14M12 5l-3 14M8 19h6M4 4l16 16"/>')) . $tbtn('source', 'Zdrojový kód HTML', '<span style="font:600 12px monospace">&lt;/&gt;</span>') . '</div>'
+        . '<dialog id="mpick"><div class="mp-h"><b>Vložiť obrázok</b><button type="button" class="btn s" id="mpx">Zavrieť</button></div><div class="mp-g" id="mpg"></div><p class="mut" id="mpe" hidden>V médiách zatiaľ nie sú obrázky. Nahrajte ich v sekcii Médiá.</p></dialog>'
+        . '<script type="application/json" id="mdata">' . json_encode($mediaJs, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>'
+        . '<textarea id="src" class="ed" hidden spellcheck="false" aria-label="Zdrojový kód HTML" style="font:14px/1.6 monospace;width:100%"></textarea>'
         . '<div class="ed" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text">' . $p['body'] . '</div></div>'
         . '<aside style="display:flex;flex-direction:column;gap:16px">';
     $o .= '<div class="card"><div class="f"><label for="status">Stav</label><select id="status" name="status">' . $opt('draft', 'Koncept', $p['status']) . $opt('review', 'Na schválenie', $p['status']) . (can('publish') ? $opt('published', 'Publikované', $p['status']) : '') . '</select></div>'
@@ -177,11 +254,35 @@ function edit_post(string $type, int $id): void {
     }
     $o .= <<<'JS'
 <script>
-(function(){var ed=document.getElementById('ed'),f=document.getElementById('pf'),b=document.getElementById('body'),dirty=false;
-document.querySelectorAll('.tb button').forEach(function(x){x.addEventListener('click',function(){ed.focus();var c=x.dataset.c,v=x.dataset.v||null;if(c==='createLink'){v=prompt('Adresa odkazu (https://…)');if(!v||!/^(https?:|mailto:|\/|#)/i.test(v))return;}document.execCommand(c,false,v);dirty=true;});});
+(function(){var ed=document.getElementById('ed'),f=document.getElementById('pf'),b=document.getElementById('body'),src=document.getElementById('src'),fmt=document.getElementById('fmt'),dirty=false,srcOn=false;
+try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+function html(){return srcOn?src.value:ed.innerHTML}
+function ins(h){ed.focus();document.execCommand('insertHTML',false,h);dirty=true}
+function esc(t){return t.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function align(v){ed.focus();var sel=getSelection();if(!sel.rangeCount)return;var r=sel.getRangeAt(0);var q='p,h2,h3,h4,li,blockquote,td,th';
+ var bl=[].slice.call(ed.querySelectorAll(q)).filter(function(n){return r.intersectsNode(n)});
+ if(!bl.length){document.execCommand('formatBlock',false,'p');r=getSelection().getRangeAt(0);bl=[].slice.call(ed.querySelectorAll(q)).filter(function(n){return r.intersectsNode(n)})}
+ bl.forEach(function(n){n.style.textAlign=v==='left'?'':v});dirty=true}
+function link(){ed.focus();var v=prompt('Adresa odkazu (https://…)');if(!v)return;if(!/^(https?:|mailto:|\/|#)/i.test(v))v='https://'+v;document.execCommand('createLink',false,v);dirty=true}
+var dlg=document.getElementById('mpick'),mg=document.getElementById('mpg'),media=JSON.parse(document.getElementById('mdata').textContent),saved=null;
+function picker(){var s=getSelection();saved=s.rangeCount?s.getRangeAt(0).cloneRange():null;mg.innerHTML='';document.getElementById('mpe').hidden=media.length>0;
+ media.forEach(function(m){var bt=document.createElement('button');bt.type='button';bt.className='mp-i';bt.title=m.a;var im=document.createElement('img');im.src=m.u;im.alt=m.a;im.loading='lazy';bt.appendChild(im);
+  bt.onclick=function(){dlg.close();ed.focus();if(saved){var s=getSelection();s.removeAllRanges();s.addRange(saved)}ins('<img src="'+esc(m.u)+'" alt="'+esc(m.a)+'">')};mg.appendChild(bt)});dlg.showModal()}
+document.getElementById('mpx').onclick=function(){dlg.close()};
+function table(){var h='<table><thead><tr><th>Stĺpec 1</th><th>Stĺpec 2</th><th>Stĺpec 3</th></tr></thead><tbody>';for(var i=0;i<2;i++)h+='<tr><td><br></td><td><br></td><td><br></td></tr>';ins(h+'</tbody></table><p><br></p>')}
+function toggleSrc(){if(!srcOn){src.value=ed.innerHTML;ed.hidden=true;src.hidden=false;srcOn=true}else{ed.innerHTML=src.value;src.hidden=true;ed.hidden=false;srcOn=false}
+ document.querySelector('.tb [data-c=source]').classList.toggle('on',srcOn);document.querySelectorAll('.tb button:not([data-c=source]),.tb select').forEach(function(x){x.disabled=srcOn})}
+document.querySelectorAll('.tb button').forEach(function(x){x.addEventListener('mousedown',function(e){e.preventDefault()});x.addEventListener('click',function(){var c=x.dataset.c,v=x.dataset.v||null;
+ if(c==='createLink')return link();if(c==='align')return align(v);if(c==='image')return picker();if(c==='table')return table();if(c==='source')return toggleSrc();
+ ed.focus();document.execCommand(c,false,v);dirty=true;state()})});
+fmt.addEventListener('change',function(){ed.focus();document.execCommand('formatBlock',false,'<'+fmt.value+'>');dirty=true});
+function state(){if(srcOn)return;['bold','italic','underline','strikeThrough','superscript','subscript','insertUnorderedList','insertOrderedList'].forEach(function(c){var x=document.querySelector('.tb [data-c='+c+']');if(x){var on=false;try{on=document.queryCommandState(c)}catch(e){}x.classList.toggle('on',on)}});
+ var v='';try{v=(document.queryCommandValue('formatBlock')||'').toLowerCase().replace(/[<>]/g,'')}catch(e){}fmt.value=['h2','h3','h4','blockquote','pre'].indexOf(v)>-1?v:'p'}
+document.addEventListener('selectionchange',function(){if(document.activeElement===ed)state()});
+ed.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();link()}});
 ed.addEventListener('input',function(){dirty=true});f.addEventListener('input',function(){dirty=true});
-f.addEventListener('submit',function(){b.value=ed.innerHTML;dirty=false});
-setInterval(function(){if(!dirty)return;b.value=ed.innerHTML;var d=new FormData(f);d.append('ajax','1');
+f.addEventListener('submit',function(){b.value=html();dirty=false});
+setInterval(function(){if(!dirty)return;b.value=html();var d=new FormData(f);d.append('ajax','1');
 fetch(f.action,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j.ok){document.getElementById('pid').value=j.id;dirty=false;document.getElementById('saved').textContent='· uložené '+j.at+' automaticky';}}).catch(function(){});},15000);})();
 </script>
 JS;
