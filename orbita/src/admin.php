@@ -55,9 +55,9 @@ function admin_login(bool $post): void {
     }
     header('Content-Type: text/html; charset=utf-8');
     $hudCss = <<<'CSS'
-.hudbg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:radial-gradient(ellipse 70% 60% at 55% 50%,color-mix(in srgb,var(--acc) 9%,transparent) 0,transparent 70%)}
+.hudbg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,color-mix(in srgb,var(--acc) 9%,transparent) 0,transparent 70%)}
 .hudbg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.018) 3px 4px);mix-blend-mode:overlay}
-.orb{position:absolute;left:55%;top:51%;width:min(90vh,60vw);aspect-ratio:1;transform:translate(-50%,-50%)}
+.orb{position:absolute;left:50%;top:50%;width:min(100vh,92vw);aspect-ratio:1;transform:translate(-50%,-50%)}
 .orb canvas{position:absolute;inset:0;width:100%;height:100%}
 .orb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--acc)}
 .orb .cmp{transform-origin:50% 50%;animation:cmpspin 140s linear infinite}
@@ -67,15 +67,15 @@ function admin_login(bool $post): void {
 .hudt.tl{left:28px;top:20px}.hudt.tr{right:28px;top:24px;text-align:right}
 .hudt .clk{font:200 clamp(34px,4.6vw,58px)/1 Outfit,Inter,sans-serif;letter-spacing:.02em;color:var(--fg);text-transform:none}.hudt .clk i{font-style:normal;color:var(--acc);font-size:.62em}
 .hudt .dt{color:var(--mut);margin-top:6px}.hudt .st{margin-top:10px;display:flex;gap:18px;justify-content:flex-end}.hudt .st+.dt{margin-top:8px}.hudt .st b{font-weight:500}.hudt .on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);margin-right:8px;vertical-align:1px}
-.hudb{position:fixed;left:55%;bottom:2.5vh;transform:translateX(-50%);z-index:1;text-align:center;pointer-events:none;width:max-content;max-width:90vw}
+.hudb{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);z-index:1;text-align:center;pointer-events:none;width:max-content;max-width:90vw}
 .hudb .hbig{font:200 clamp(38px,6.4vw,92px)/1 Outfit,Inter,sans-serif;letter-spacing:.28em;color:var(--fg);padding-left:.28em}.hudb .hbig em{font-style:normal;color:var(--acc)}
 .hudb .sub{font:500 11px ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--mut);margin-top:10px}.hudb .bar{height:2px;margin:12px auto 0;width:min(420px,70vw);background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.7}
 .hudp{position:fixed;right:24px;bottom:15vh;z-index:1;width:196px;font:12px/1.5 Inter,sans-serif;color:var(--txt);padding:14px 16px;pointer-events:none}
 .hudp h4{margin:0 0 10px;font:500 11px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}.hudp li{list-style:none;padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.hudp ul{margin:0;padding:0}.hudp li span{color:var(--mut);font:11px ui-monospace,monospace}
 .brk,.lgbox{--bl:14px}.brk::before,.brk::after,.lgbox::before,.lgbox::after{content:"";position:absolute;width:var(--bl);height:var(--bl);border:1px solid var(--acc);opacity:.8}.brk::before,.lgbox::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.brk::after,.lgbox::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
-.lgbox{position:relative;z-index:2;display:block;height:auto;width:min(400px,calc(100% - 28px));box-sizing:border-box;margin:0 0 0 6vw;padding:32px 30px 28px;border:1px solid var(--line2);border-radius:6px;background:color-mix(in srgb,var(--panel) 62%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 20px 60px rgba(0,0,0,.35)}html.lt .lgbox{box-shadow:0 20px 60px rgba(80,55,38,.14)}
-.lgwrap{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center}
-@media(max-width:1100px){.hudp{display:none}.orb{left:62%}.hudb{left:62%}}
+.lgbox{position:relative;z-index:2;display:block;height:auto;width:min(330px,calc(100% - 28px));box-sizing:border-box;margin:0 auto;padding:22px 22px 20px;border:1px solid var(--line2);border-radius:6px;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:none;box-shadow:0 20px 60px rgba(0,0,0,.35)}html.lt .lgbox{box-shadow:0 20px 60px rgba(80,55,38,.14)}
+.lgwrap{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center}
+@media(max-width:1100px){.hudp{display:none}}
 @media(max-width:820px){.lgwrap{justify-content:center}.lgbox{margin:0 auto;background:color-mix(in srgb,var(--panel) 74%,transparent)}.orb{left:50%;width:130vw;opacity:.6}.hudb{left:50%;opacity:.7}.hudt.tl{left:14px;top:12px}.hudt .clk{font-size:30px}.hudt.tr{display:none}.hudt .st{gap:10px}}
 @media(prefers-reduced-motion:reduce){.orb .cmp{animation:none}}
 CSS;
@@ -113,7 +113,7 @@ var t0=performance.now();function loop(t){if(!document.hidden)frame(t-t0);if(!rm
 var ck=document.getElementById('clk'),dt=document.getElementById('dt'),D=['NE','PO','UT','ST','ŠT','PI','SO'],M=['JAN','FEB','MAR','APR','MÁJ','JÚN','JÚL','AUG','SEP','OKT','NOV','DEC'];function z(n){return(n<10?'0':'')+n}
 function tick(){var n=new Date();ck.innerHTML=z(n.getHours())+':'+z(n.getMinutes())+'<i>:'+z(n.getSeconds())+'</i>';dt.textContent=D[n.getDay()]+' · '+n.getDate()+'. '+M[n.getMonth()]+' '+n.getFullYear()}tick();setInterval(tick,1000)})();
 JS;
-    echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Prihlásenie – Orbita</title><style>' . css() . $hudCss . '</style><script>try{if(localStorage.getItem("orbita-theme")==="light")document.documentElement.classList.add("lt")}catch(e){}</script></head><body>' . $hud . '<div class="lgwrap"><main class="lgbox"><div class="mono">Orbita CMS</div><h1 style="margin:10px 0 26px;font-size:38px">Prihlásenie</h1>'
+    echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Prihlásenie – Orbita</title><style>' . css() . $hudCss . '</style><script>try{if(localStorage.getItem("orbita-theme")==="light")document.documentElement.classList.add("lt")}catch(e){}</script></head><body>' . $hud . '<div class="lgwrap"><main class="lgbox"><div class="mono">Orbita CMS</div><h1 style="margin:6px 0 16px;font-size:30px">Prihlásenie</h1>'
         . ($err ? '<div class="flash err" role="alert">' . e($err) . '</div>' : '')
         . '<form method="post">' . csrf_field() . '<div class="f"><label for="email">E-mail</label><input id="email" type="email" name="email" required autofocus autocomplete="username"></div><div class="f"><label for="pw">Heslo</label><input id="pw" type="password" name="password" required autocomplete="current-password"></div><div class="f"><label for="code">Overovací kód (ak máte zapnutý)</label><input id="code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><button class="btn p">Prihlásiť sa →</button></form></main></div><script>' . $js . '</script></body></html>';
 }
