@@ -155,3 +155,5 @@ Menu v cudzích témach (od 1.22.0): ak téma s vlastným `layout.php` menu nevy
 Miesta pre menu v téme (od 1.22.1): ak má téma prázdne prvky `nav__skupina--pc`, `nav__skupina--mobil` alebo `foot__nav`, Orbita ich naplní menu v tvare, ktorý téma očakáva (`nav__sdeti` / `nav__sub` / `nav__pod`, aktívna položka má `is-active`). Až keď takéto miesta chýbajú, použije sa všeobecné doplnenie z 1.22.0.
 
 Prihlásenie (od 1.24.0): sci-fi HUD v pozadí – veľká 3D guľa z ~460 svietiacich uzlov so spojnicami (canvas, pomaly rotuje a nakláňa sa podľa myši), kompasový prstenec so stupňami, živé hodiny, stavové údaje a panel zabezpečenia. Farby preberá z tmavého aj svetlého režimu, pri `prefers-reduced-motion` je statické.
+
+Zabezpečenie prihlásenia (od 1.25.0): heslá Argon2id (bcrypt len ak ho PHP nemá) s automatickým prehashovaním, CSRF token vo všetkých formulároch, 5 chybných pokusov / 15 min (na IP aj e-mail), rovnaký čas odpovede pre neexistujúci účet, 2FA TOTP s ochranou proti opakovanému použitiu kódu, nová relácia po prihlásení (`use_strict_mode`, HttpOnly, SameSite=Lax, Secure pri HTTPS), odhlásenie po 4 h nečinnosti, `Cache-Control: no-store` na prihlásení.

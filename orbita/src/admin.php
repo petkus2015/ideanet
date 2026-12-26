@@ -41,9 +41,12 @@ function admin_login(bool $post): void {
         if (val("SELECT COUNT(*) FROM login_attempts WHERE (ip=? OR email=?) AND email<>'[mcp]'", [$ip, $email]) >= 5) $err = 'Príliš veľa pokusov. Skúste to znova o 15 minút.';
         else {
             $u = row('SELECT * FROM users WHERE email=?', [$email]);
-            $good = $u && password_verify((string)($_POST['password'] ?? ''), $u['password']) && (!$u['totp_secret'] || totp_ok($u['totp_secret'], (string)($_POST['code'] ?? '')));
+            $pw = (string)($_POST['password'] ?? '');
+            $okPw = password_verify($pw, $u ? $u['password'] : hash_pw('neexistuje')); // rovnaký čas aj pre neexistujúci účet
+            $good = $u && $okPw && (!$u['totp_secret'] || totp_ok($u['totp_secret'], (string)($_POST['code'] ?? ''), 'totp_last_' . $u['id']));
             if ($good) {
-                session_regenerate_id(true); $_SESSION['uid'] = (int)$u['id'];
+                if (password_needs_rehash($u['password'], defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT)) update('users', (int)$u['id'], ['password' => hash_pw($pw)]);
+                session_regenerate_id(true); $_SESSION['uid'] = (int)$u['id']; $_SESSION['seen'] = time();
                 q("DELETE FROM login_attempts WHERE (ip=? OR email=?) AND email<>'[mcp]'", [$ip, $email]);
                 update('users', (int)$u['id'], ['last_login' => now()]);
                 $n = $_SESSION['next'] ?? null; unset($_SESSION['next']);
@@ -53,10 +56,9 @@ function admin_login(bool $post): void {
             $err = 'Nesprávny e-mail, heslo alebo overovací kód.';
         }
     }
-    header('Content-Type: text/html; charset=utf-8');
+    header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store');
     $hudCss = <<<'CSS'
 .hudbg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,color-mix(in srgb,var(--acc) 9%,transparent) 0,transparent 70%)}
-.hudbg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.018) 3px 4px);mix-blend-mode:overlay}
 .orb{position:absolute;left:50%;top:50%;width:min(100vh,92vw);aspect-ratio:1;transform:translate(-50%,-50%)}
 .orb canvas{position:absolute;inset:0;width:100%;height:100%}
 .orb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--acc)}
@@ -69,9 +71,9 @@ function admin_login(bool $post): void {
 .hudt .dt{color:var(--mut);margin-top:6px}.hudt .st{margin-top:10px;display:flex;gap:18px;justify-content:flex-end}.hudt .st+.dt{margin-top:8px}.hudt .st b{font-weight:500}.hudt .on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);margin-right:8px;vertical-align:1px}
 .hudb{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);z-index:1;text-align:center;pointer-events:none;width:max-content;max-width:90vw}
 .hudb .hbig{font:200 clamp(38px,6.4vw,92px)/1 Outfit,Inter,sans-serif;letter-spacing:.28em;color:var(--fg);padding-left:.28em}.hudb .hbig em{font-style:normal;color:var(--acc)}
-.hudb .sub{font:500 11px ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--mut);margin-top:10px}.hudb .bar{height:2px;margin:12px auto 0;width:min(420px,70vw);background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.7}
+.hudb .sub{opacity:.8;font:500 11px ui-monospace,monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--mut);margin-top:10px}.hudb .bar{height:2px;margin:12px auto 0;width:min(420px,70vw);background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.7}
 .hudp{position:fixed;right:24px;bottom:15vh;z-index:1;width:196px;font:12px/1.5 Inter,sans-serif;color:var(--txt);padding:14px 16px;pointer-events:none}
-.hudp h4{margin:0 0 10px;font:500 11px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}.hudp li{list-style:none;padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.hudp ul{margin:0;padding:0}.hudp li span{color:var(--mut);font:11px ui-monospace,monospace}
+.hudp h4{margin:0 0 10px;font:500 11px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}.hudp li{list-style:none;padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.hudp ul{margin:0;padding:0}.hudp li span.wn{color:#E5A03A}.hudp li span.gd{color:var(--acc)}.hudp li span{color:var(--mut);font:11px ui-monospace,monospace}
 .brk,.lgbox{--bl:14px}.brk::before,.brk::after,.lgbox::before,.lgbox::after{content:"";position:absolute;width:var(--bl);height:var(--bl);border:1px solid var(--acc);opacity:.8}.brk::before,.lgbox::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.brk::after,.lgbox::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
 .lgbox{position:relative;z-index:2;display:block;height:auto;width:min(330px,calc(100% - 28px));box-sizing:border-box;margin:0 auto;padding:22px 22px 20px;border:1px solid var(--line2);border-radius:6px;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:none;box-shadow:0 20px 60px rgba(0,0,0,.35)}html.lt .lgbox{box-shadow:0 20px 60px rgba(80,55,38,.14)}
 .lgwrap{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center}
@@ -81,13 +83,13 @@ function admin_login(bool $post): void {
 CSS;
     // kompasový prstenec (SVG): značky po 5°, popisky po 30°
     $cmp = '<svg viewBox="-300 -300 600 600" fill="none" stroke="currentColor" aria-hidden="true"><circle r="296" stroke-width=".8" opacity=".45"/><circle r="214" stroke-width=".6" opacity=".25"/><g class="cmp">';
-    for ($d = 0; $d < 360; $d += 5) { $maj = $d % 30 === 0; $r1 = $maj ? 262 : 270; $x1 = sin(deg2rad($d)); $y1 = -cos(deg2rad($d)); $cmp .= sprintf('<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke-width="%s" opacity="%s"/>', $x1 * $r1, $y1 * $r1, $x1 * 280, $y1 * 280, $maj ? '1.4' : '.8', $maj ? '.9' : '.5'); }
+    for ($d = 0; $d < 360; $d += 10) { $maj = $d % 30 === 0; $r1 = $maj ? 262 : 270; $x1 = sin(deg2rad($d)); $y1 = -cos(deg2rad($d)); $cmp .= sprintf('<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke-width="%s" opacity="%s"/>', $x1 * $r1, $y1 * $r1, $x1 * 280, $y1 * 280, $maj ? '1.4' : '.8', $maj ? '.9' : '.5'); }
     for ($d = 0; $d < 360; $d += 30) $cmp .= sprintf('<text transform="rotate(%d) translate(0,-246)" text-anchor="middle" stroke="none">%03d</text>', $d, $d);
     $cmp .= '</g><path d="M-8 -314 L8 -314 L0 -299z M-314 -8 L-314 8 L-299 0z M314 -8 L314 8 L299 0z" fill="#F2C14E" stroke="none" opacity=".9"/></svg>';
     $hud = '<div class="hudbg" aria-hidden="true"><div class="orb"><canvas id="orbc"></canvas>' . $cmp . '</div></div>'
         . '<div class="hudt tl" aria-hidden="true"><div class="clk" id="clk">00:00<i>:00</i></div><div class="dt" id="dt"></div></div>'
-        . '<div class="hudt tr" aria-hidden="true"><div class="st"><span class="on"><b>Core</b> · Idle</span><span class="on"><b>Link</b> · Online</span></div><div class="dt">Orbita · Secure access</div></div>'
-        . '<div class="hudp brk" aria-hidden="true"><h4>Zabezpečenie</h4><ul><li>Heslá<span>Argon2id</span></li><li>Formuláre<span>CSRF</span></li><li>Prihlásenie<span>2FA · TOTP</span></li><li>Pokusy<span>5 / 15 min</span></li></ul></div>'
+        . '<div class="hudt tr" aria-hidden="true"></div>'
+        . '<div class="hudp brk"><h4>Zabezpečenie</h4><ul><li>Heslá<span>' . (defined('PASSWORD_ARGON2ID') ? 'Argon2id' : 'bcrypt') . '</span></li><li>Formuláre<span>CSRF token</span></li><li>Prihlásenie<span>2FA · TOTP</span></li><li>Pokusy<span>5 / 15 min</span></li><li>Spojenie<span class="' . (empty($_SERVER['HTTPS']) ? 'wn' : 'gd') . '">' . (empty($_SERVER['HTTPS']) ? 'bez HTTPS' : 'HTTPS') . '</span></li></ul></div>'
         . '<div class="hudb" aria-hidden="true"><div class="hbig">ORB<em>I</em>TA</div><div class="bar"></div><div class="sub">Content management system</div></div>';
     $js = <<<'JS'
 (function(){

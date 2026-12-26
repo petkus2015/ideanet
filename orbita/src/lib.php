@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // Orbita CMS – jadro: konfigurácia, DB, relácia, bezpečnosť, pomocné funkcie.
-const ORBITA_VERSION = '1.24.1';
+const ORBITA_VERSION = '1.25.0';
 define('ORBITA_ROOT', dirname(__DIR__));
 define('ORBITA_STORAGE', getenv('ORBITA_STORAGE') ?: ORBITA_ROOT . '/storage');
 
@@ -68,8 +68,14 @@ function published_where(): string { return "status='published' AND (published_a
 function start_session(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     session_name('orbita');
+    ini_set('session.use_strict_mode', '1'); ini_set('session.use_only_cookies', '1');
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS']), 'path' => base_path() . '/']);
     session_start();
+    // relácia správcu vyprší po 4 hodinách nečinnosti
+    if (!empty($_SESSION['uid'])) {
+        if (time() - (int)($_SESSION['seen'] ?? time()) > 14400) { $_SESSION = []; session_regenerate_id(true); }
+        else $_SESSION['seen'] = time();
+    }
 }
 function csp_hosts(): array { if (!installed()) return []; // povolené externé domény pre verejný web (nastavuje plugin Code Injector)
     $out = [];
@@ -135,9 +141,12 @@ function totp_code(string $secret, int $step): string {
     $n = ((ord($h[$o]) & 0x7f) << 24) | (ord($h[$o + 1]) << 16) | (ord($h[$o + 2]) << 8) | ord($h[$o + 3]);
     return str_pad((string)($n % 1000000), 6, '0', STR_PAD_LEFT);
 }
-function totp_ok(string $secret, string $code): bool {
-    $t = intdiv(time(), 30);
-    foreach ([-1, 0, 1] as $d) if (hash_equals(totp_code($secret, $t + $d), trim($code))) return true;
+function totp_ok(string $secret, string $code, ?string $replayKey = null): bool {
+    $t = intdiv(time(), 30); $last = $replayKey ? (int)val("SELECT v FROM settings WHERE k=?", [$replayKey]) : 0;
+    foreach ([-1, 0, 1] as $d) if (hash_equals(totp_code($secret, $t + $d), trim($code))) {
+        if ($replayKey) { if ($t + $d <= $last) return false; set_setting($replayKey, (string)($t + $d)); } // kód sa nedá použiť dvakrát
+        return true;
+    }
     return false;
 }
 
