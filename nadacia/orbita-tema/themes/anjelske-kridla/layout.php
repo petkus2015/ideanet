@@ -19,7 +19,7 @@ if ($stavitel) {            // náhľad v stavidle beží v ráme administrácie
 $telo      = ak_telo($content);
 $logo = ak_opt('logo');
 $logoPata = ak_opt('logo_pata') !== '' ? ak_opt('logo_pata') : $logo;
-$menu = ak_menu('main');          // Obsah → Menu v administrácii, inak nastavenia témy
+$menu = ak_menu('main');          // položky menu sa berú výhradne zo stránky Menu v administrácii
 $menuMobil = ak_menu('mobile');   // prázdne = na mobile sa použije hlavné menu
 $pataOdkazy = [];
 foreach (preg_split('/\R/', ak_opt('pata_odkazy')) as $riadok) {

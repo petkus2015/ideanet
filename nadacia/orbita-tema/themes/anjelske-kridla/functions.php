@@ -587,8 +587,8 @@ function ak_menu_ploche(string $ktore): array {
 function ak_menu(string $ktore = 'main'): array {
     $z = ak_menu_nacitaj($ktore);
     if ($z || $ktore !== 'main') return $z;
-    ak_menu_seed();                       // prvé zobrazenie: menu témy sa zapíše do Menu a ďalej sa upravuje tam
-    return ak_menu_nacitaj('main') ?: ak_menu_temy();
+    ak_menu_seed();                       // prvé zobrazenie: položky témy sa raz zapíšu do Menu v administrácii
+    return ak_menu_nacitaj('main');       // odvtedy sa menu berie výhradne odtiaľ, téma si žiadne nedrží
 }
 
 /** Vykreslenie menu. Na mobile sú podpoložky hneď pod položkou, na počítači v rozbaľovacom menu. */
