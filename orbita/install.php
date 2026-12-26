@@ -5,11 +5,12 @@ require __DIR__ . '/src/lib.php';
 require __DIR__ . '/src/schema.php';
 require __DIR__ . '/src/ui.php';
 date_default_timezone_set('Europe/Bratislava');
-if (installed()) { http_response_code(403); exit('Orbita je už nainštalovaná. Inštalátor je zamknutý. Pre novú inštaláciu zmažte storage/config.php.'); }
 start_session(); security_headers();
+$justDone = installed() && (($_SESSION['inst']['step'] ?? 0) === 4) && !empty($_SESSION['uid']); // záverečná stránka sa zobrazí ešte raz
+if (installed() && !$justDone) { http_response_code(403); exit('Orbita je už nainštalovaná. Inštalátor je zamknutý. Pre novú inštaláciu zmažte storage/config.php.'); }
 
 $I = &$_SESSION['inst']; $I ??= ['step' => 1, 'db' => null, 'log' => []];
-$err = ''; $post = $_SERVER['REQUEST_METHOD'] === 'POST';
+$err = ''; $post = $_SERVER['REQUEST_METHOD'] === 'POST' && !$justDone;
 if ($post) check_csrf();
 
 function requirements(): array {
@@ -54,7 +55,8 @@ elseif ($post && ($_POST['go'] ?? '') === 'db') {
         $I['db'] = $c; $I['step'] = 3;
     } catch (Throwable $e) { $err = 'Databáza: ' . $e->getMessage(); }
 }
-elseif ($post && ($_POST['go'] ?? '') === 'admin' && $I['db']) {
+elseif ($post && ($_POST['go'] ?? '') === 'admin' && !$I['db']) { $err = 'Relácia prehliadača sa stratila (PHP nemôže ukladať sessions alebo sú zablokované cookies). Začnite od kroku 1.'; $I['step'] = 1; }
+elseif ($post && ($_POST['go'] ?? '') === 'admin') {
     $em = mb_strtolower(trim((string)$_POST['email'])); $pw = (string)$_POST['password'];
     if (!filter_var($em, FILTER_VALIDATE_EMAIL)) $err = 'Zadajte platný e-mail.';
     elseif (mb_strlen($pw) < 10) $err = 'Heslo musí mať aspoň 10 znakov.';
@@ -68,7 +70,7 @@ elseif ($post && ($_POST['go'] ?? '') === 'admin' && $I['db']) {
             insert('categories', ['name' => 'Všeobecné', 'slug' => 'vseobecne'], $pdo);
             $cfg = ['installed' => true, 'app_key' => bin2hex(random_bytes(32)), 'db' => $I['db'], 'version' => ORBITA_VERSION, 'installed_at' => now()];
             if (!is_dir(ORBITA_STORAGE) && !mkdir(ORBITA_STORAGE, 0750, true)) throw new RuntimeException('storage/ neexistuje');
-            file_put_contents(ORBITA_STORAGE . '/config.php', "<?php\nreturn " . var_export($cfg, true) . ";\n", LOCK_EX);
+            if (@file_put_contents(ORBITA_STORAGE . '/config.php', "<?php\nreturn " . var_export($cfg, true) . ";\n", LOCK_EX) === false) throw new RuntimeException('Konfiguráciu sa nepodarilo zapísať do ' . ORBITA_STORAGE . '/config.php. Nastavte priečinku storage/ práva na zápis (chmod 775) a skúste znova.');
             @chmod(ORBITA_STORAGE . '/config.php', 0600);
             $I['log'][] = 'Správca vytvorený, konfigurácia zapísaná, inštalátor zamknutý';
             $uid = (int)$pdo->query("SELECT id FROM users WHERE email=" . $pdo->quote($em))->fetchColumn();
@@ -78,6 +80,7 @@ elseif ($post && ($_POST['go'] ?? '') === 'admin' && $I['db']) {
     }
 }
 $step = (int)$I['step'];
+if ($step === 3 && !$I['db']) { $step = $I['step'] = 1; }
 $labels = ['Požiadavky', 'Databáza', 'Správca', 'Hotovo'];
 header('Content-Type: text/html; charset=utf-8');
 ?><!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Inštalácia – Orbita CMS</title><style><?= css() ?>
