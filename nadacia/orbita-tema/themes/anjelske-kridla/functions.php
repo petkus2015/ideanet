@@ -135,6 +135,12 @@ function ak_block_types(): array {
             'formular' => ['typ' => 'prepinac', 'label' => 'Zobraziť formulár', 'def' => '1'],
             'prijemca' => ['typ' => 'text', 'label' => 'E-mail pre formulár'],
         ]],
+        'stranka' => ['ikona' => 'dokument', 'nazov' => 'Obsah zo Stránok', 'popis' => 'Vloží text stránky z redakčného systému — upravuje sa v Stránkach.', 'polia' => [
+            'stranka' => ['typ' => 'stranka', 'label' => 'Stránka', 'help' => 'Vyberte stránku zo Stránok. Jej text sa sem vloží a mení sa priamo v nej.'],
+            'nadpisik' => ['typ' => 'text', 'label' => 'Nadpisík'],
+            'nadpis' => ['typ' => 'text', 'label' => 'Nadpis sekcie', 'help' => 'Prázdne = použije sa názov stránky.'],
+            'skryt_nadpis' => ['typ' => 'prepinac', 'label' => 'Nadpis vôbec nezobrazovať'],
+        ]],
         'html' => ['ikona' => 'dokument', 'nazov' => 'Vlastný obsah (HTML)', 'popis' => 'Ľubovoľný text alebo HTML na celú šírku.', 'polia' => [
             'nadpisik' => ['typ' => 'text', 'label' => 'Nadpisík'],
             'nadpis' => ['typ' => 'text', 'label' => 'Nadpis'],
@@ -365,7 +371,7 @@ function ak_head(array $b): string {
 function ak_anchor(array $b): string {
     $map = ['text-obrazok' => 'o-nas', 'karty' => 'pomoc', 'kroky' => 'ziadost', 'projekty' => 'projekty', 'clanky' => 'clanky',
             'galeria' => 'galeria', 'dve-percenta' => 'dve-percenta', 'podpora' => 'podpora', 'partneri' => 'partneri',
-            'kontakt' => 'kontakt', 'cisla' => 'cisla', 'hero' => 'top', 'pribehy' => 'pribehy', 'html' => 'blok'];
+            'kontakt' => 'kontakt', 'cisla' => 'cisla', 'hero' => 'top', 'pribehy' => 'pribehy', 'html' => 'blok', 'stranka' => 'stranka'];
     return ($map[$b['typ']] ?? 'blok') . (isset($b['poradie']) && $b['poradie'] > 1 ? '-' . $b['poradie'] : '');
 }
 

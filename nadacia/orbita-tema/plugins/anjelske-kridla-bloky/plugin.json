@@ -1,7 +1,7 @@
 {
   "name": "Anjelské krídla – bloky",
   "slug": "anjelske-kridla-bloky",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Pridá do administrácie stránku „Vzhľad webu“, kde sa úvodná stránka témy skladá z blokov: pridávanie, úprava, presúvanie myšou, duplikovanie, skrývanie a mazanie.",
   "author": "Ideanet",
   "permissions": ["Nastavenia témy"]

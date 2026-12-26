@@ -198,6 +198,7 @@ p{margin:0 0 1.1em}
 
 .hero__copy{max-width:34rem}
 .hero__copy .eyebrow{color:var(--brand-dk)}
+.hero__copy .eyebrow::before{display:none}  /* v hero bez čiarky pred nadpisíkom */
 .hero__copy h1{color:var(--ink);margin-bottom:.4em}
 .hero__copy p{color:var(--ink-2);font-size:1.08em;max-width:44ch}
 .hero__copy .row{margin-top:1.8rem}

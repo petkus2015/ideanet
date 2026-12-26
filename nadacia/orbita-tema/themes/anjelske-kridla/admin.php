@@ -2,7 +2,7 @@
 declare(strict_types=1);
 // Téma Anjelské krídla – skladanie úvodnej stránky z blokov (panel ako v stavačoch stránok).
 
-add_admin_page('vzhlad', 'Vzhľad webu', 'ak_admin_page');
+add_admin_page('vzhlad', 'Úvodná stránka', 'ak_admin_page');
 
 /** Nastavenia témy platné pre celý web. */
 function ak_options_def(): array {
@@ -101,8 +101,8 @@ function ak_admin_post(array $blocks, array $types): void {
 
 /** Zoznam blokov s presúvaním, duplikovaním a skrývaním. */
 function ak_admin_list(array $blocks, array $types): string {
-    $o = '<div class="top"><div><div class="mono">Téma · ' . e(function_exists('themes_available') ? (themes_available()[ak_slug()]['name'] ?? 'Anjelské krídla') : 'Anjelské krídla') . '</div><h1>Vzhľad webu</h1>'
-        . '<p class="mut" style="margin:6px 0 0;max-width:62ch">Úvodná stránka je poskladaná z blokov. Chytením za bodky ich presuniete, ikonami upravíte, zduplikujete, skryjete alebo zmažete.</p></div>'
+    $o = '<div class="top"><div><div class="mono">Téma · ' . e(function_exists('themes_available') ? (themes_available()[ak_slug()]['name'] ?? 'Anjelské krídla') : 'Anjelské krídla') . '</div><h1>Úvodná stránka a vzhľad webu</h1>'
+        . '<p class="mut" style="margin:6px 0 0;max-width:72ch">Úvodnú stránku neskladá redakčný systém, ale téma — preto nie je medzi Stránkami a upravuje sa tu. Chytením za bodky bloky presuniete, ikonami upravíte, zduplikujete, skryjete alebo zmažete. Text písaný v Stránkach sem vložíte blokom <b>Obsah zo Stránok</b>.</p></div>'
         . '<a class="btn" href="' . e(url('')) . '" target="_blank" rel="noopener">Zobraziť web ↗</a></div><div class="ak-wrap">';
 
     $o .= '<form method="post" id="ak-order" style="display:none">' . csrf_field() . '<input type="hidden" name="akcia" value="poradie"><input type="hidden" name="poradie" value=""></form>';
@@ -195,6 +195,13 @@ function ak_field(string $k, array $f, string $val, string $ns = 'p'): string {
         case 'prepinac':
             return '<div class="f"><label style="text-transform:none;letter-spacing:0;font:14px Inter,sans-serif;color:var(--txt)"><input type="checkbox" name="' . e($name) . '" value="1"'
                 . ($val === '1' || ($val === '' && ($f['def'] ?? '') === '1') ? ' checked' : '') . '> ' . e($f['label']) . '</label>' . $hint . '</div>';
+        case 'stranka':
+            $moznosti = '<option value="">— vyberte stránku —</option>';
+            foreach (rows("SELECT id, title, status FROM posts WHERE type='page' ORDER BY title") as $st)
+                $moznosti .= '<option value="' . (int)$st['id'] . '"' . ((string)$st['id'] === $val ? ' selected' : '') . '>' . e($st['title']) . ($st['status'] !== 'published' ? ' (nepublikovaná)' : '') . '</option>';
+            $odkaz = $val !== '' ? ' <a class="btn s" href="' . e(url('admin/pages/' . (int)$val)) . '">Upraviť stránku →</a>' : '';
+            return '<div class="f">' . $label . '<select id="' . e($id) . '" name="' . e($name) . '">' . $moznosti . '</select>'
+                . ($hint ?: '') . ($odkaz !== '' ? '<div style="margin-top:8px">' . $odkaz . '</div>' : '') . '</div>';
         case 'obrazok':
             $nahlad = $val !== '' ? '<img src="' . e(ak_img($val)) . '" alt="" style="max-height:54px;border-radius:8px;margin-top:8px">' : '';
             return '<div class="f">' . $label . '<input id="' . e($id) . '" type="text" name="' . e($name) . '" value="' . $v . '" list="ak-media" placeholder="súbor z Médií alebo celá adresa">'

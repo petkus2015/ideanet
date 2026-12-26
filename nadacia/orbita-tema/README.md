@@ -8,19 +8,19 @@ presúvajú myšou, duplikujú, skrývajú aj mažú — podobne ako v stavačoc
 orbita-tema/
 ├── themes/anjelske-kridla/          téma (vzhľad webu)
 ├── plugins/anjelske-kridla-bloky/   plugin (stránka „Vzhľad webu" v administrácii)
-├── anjelske-kridla-tema-1.2.0.zip   téma na nahratie cez Administrácia → Témy
-└── anjelske-kridla-bloky-1.2.0.zip  plugin na nahratie cez Administrácia → Pluginy
+├── anjelske-kridla-tema-1.3.0.zip   téma na nahratie cez Administrácia → Témy
+└── anjelske-kridla-bloky-1.3.0.zip  plugin na nahratie cez Administrácia → Pluginy
 ```
 
 ---
 
 ## 1. Inštalácia (bez FTP, všetko z administrácie)
 
-1. **Administrácia → Témy → Nahrať** a vyberte `anjelske-kridla-tema-1.2.0.zip`,
+1. **Administrácia → Témy → Nahrať** a vyberte `anjelske-kridla-tema-1.3.0.zip`,
    potom pri téme kliknite **Aktivovať**.
-2. **Administrácia → Pluginy → Nahrať** a vyberte `anjelske-kridla-bloky-1.2.0.zip`,
+2. **Administrácia → Pluginy → Nahrať** a vyberte `anjelske-kridla-bloky-1.3.0.zip`,
    potom plugin **Zapnite**.
-3. V ľavom menu pribudne **Vzhľad webu** — tam sa skladá úvodná stránka.
+3. V ľavom menu pribudne **Úvodná stránka** — tam sa skladá úvod webu.
 
 Prečo dve časti: jadro Orbity načítava z témy iba `layout.php`, takže téma sama si
 stránku do administrácie pridať nevie. Plugin je krátky — načíta `functions.php`
@@ -37,6 +37,9 @@ sú v databáze, takže ostanú.
 ## 2. Ako sa skladá úvodná stránka
 
 **Vzhľad webu** má dve časti:
+
+Úvodná stránka nie je medzi **Stránkami**, lebo ju neskladá redakčný systém,
+ale téma. Upravuje sa v menu **Úvodná stránka**.
 
 * **Bloky** — zoznam sekcií úvodnej stránky. Pri každej je úprava, duplikovanie,
   skrytie, presun (šípky alebo ťahanie myšou) a mazanie. Tlačidlo **Pridať blok**
@@ -63,6 +66,7 @@ kotva pre odkaz z menu).
 | Príbehy a ohlasy | citáty |
 | Partneri | logá partnerov (PNG/JPG/SVG), firma bez loga sa zobrazí názvom |
 | Kontakt | kontaktné údaje, siete a formulár s prílohou |
+| Obsah zo Stránok | vloží text stránky z redakčného systému — píše sa v Stránkach |
 | Vlastný obsah (HTML) | ľubovoľný kód |
 
 Obrázky sa vyberajú z **Médií** (nahrané cez administráciu) alebo z obrázkov témy
