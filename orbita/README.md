@@ -114,3 +114,6 @@ V editore článku: „Odpoveď v skratke na webe“ = Podľa nastavení webu / 
 
 ## SEO a GEO pri článkoch a stránkach (od 1.12.0)
 V editore: adresa (slug), SEO titulok, meta popis, hlavné kľúčové slovo, kanonická adresa, obrázok pre sociálne siete a časté otázky (FAQ). Náhľad vo výsledkoch vyhľadávania sa aktualizuje počas písania, SEO skóre berie nové polia do úvahy. Na webe sa FAQ zobrazí pod textom a pridá sa ako JSON-LD `FAQPage`; ďalej Open Graph, Twitter card a `dateModified`.
+
+## Svetlý a tmavý režim adminu (od 1.13.0)
+Tlačidlo so slnkom/mesiacom v hornej lište prepína administráciu medzi tmavým a svetlým (teplá béžovo-hnedá) paletou. Voľba sa pamätá v prehliadači. Farby sú CSS premenné v `src/ui.php` (`:root` a `html.lt`).
