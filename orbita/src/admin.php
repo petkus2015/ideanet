@@ -66,7 +66,7 @@ function admin_login(bool $post): void {
 .orb{position:absolute;left:50%;top:50%;width:min(100vh,92vw);aspect-ratio:1;transform:translate(-50%,-50%)}
 .orb canvas{position:absolute;inset:0;width:100%;height:100%}
 .orb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--acc)}
-.orb .cmp{transform-origin:50% 50%;animation:cmpspin 140s linear infinite}
+.orb .sat{filter:drop-shadow(0 0 6px currentColor)}
 .orb text{font:500 11px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;fill:currentColor;opacity:.75}
 @keyframes cmpspin{to{transform:rotate(360deg)}}
 .hudt{position:fixed;z-index:1;font:500 11px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
@@ -83,13 +83,13 @@ function admin_login(bool $post): void {
 .lgwrap{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center}
 @media(max-width:1100px){.hudp{display:none}}
 @media(max-width:820px){.lgwrap{justify-content:center}.lgbox{margin:0 auto;background:color-mix(in srgb,var(--panel) 74%,transparent)}.orb{left:50%;width:130vw;opacity:.6}.hudb{left:50%;opacity:.7}.hudt.tl{left:14px;top:12px}.hudt .clk{font-size:30px}.hudt.tr{display:none}.hudt .st{gap:10px}}
-@media(prefers-reduced-motion:reduce){.orb .cmp{animation:none}}
+
 CSS;
     // kompasový prstenec (SVG): značky po 5°, popisky po 30°
-    $cmp = '<svg viewBox="-300 -300 600 600" fill="none" stroke="currentColor" aria-hidden="true"><circle r="296" stroke-width=".8" opacity=".45"/><circle r="214" stroke-width=".6" opacity=".25"/><g class="cmp">';
+    $cmp = '<svg viewBox="-300 -300 600 600" fill="none" stroke="currentColor" aria-hidden="true"><circle r="296" stroke-width=".8" opacity=".45"/><circle r="214" stroke-width=".6" opacity=".25"/><g class="cmp"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="90s" repeatCount="indefinite"/>';
     for ($d = 0; $d < 360; $d += 10) { $maj = $d % 30 === 0; $r1 = $maj ? 262 : 270; $x1 = sin(deg2rad($d)); $y1 = -cos(deg2rad($d)); $cmp .= sprintf('<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke-width="%s" opacity="%s"/>', $x1 * $r1, $y1 * $r1, $x1 * 280, $y1 * 280, $maj ? '1.4' : '.8', $maj ? '.9' : '.5'); }
     for ($d = 0; $d < 360; $d += 30) $cmp .= sprintf('<text transform="rotate(%d) translate(0,-246)" text-anchor="middle" stroke="none">%03d</text>', $d, $d);
-    $cmp .= '</g><path d="M-8 -314 L8 -314 L0 -299z M-314 -8 L-314 8 L-299 0z M314 -8 L314 8 L299 0z" fill="#F2C14E" stroke="none" opacity=".9"/></svg>';
+    $cmp .= '</g><g class="cmp2"><circle r="226" stroke-width="2" stroke-dasharray="2 10" opacity=".5"/><circle r="205" stroke-width="2" stroke-dasharray="70 36 8 36" opacity=".6"/><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="40s" repeatCount="indefinite"/></g><g class="sat"><circle cx="0" cy="-226" r="4.5" fill="currentColor" stroke="none"/><circle cx="0" cy="-226" r="10" stroke-width="1" opacity=".5"/><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/></g><g class="sat sat2"><circle cx="0" cy="205" r="3.5" fill="currentColor" stroke="none"/><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="23s" repeatCount="indefinite"/></g><path d="M-8 -314 L8 -314 L0 -299z M-314 -8 L-314 8 L-299 0z M314 -8 L314 8 L299 0z" fill="#F2C14E" stroke="none" opacity=".9"/></svg>';
     $hud = '<div class="hudbg" aria-hidden="true"><div class="orb"><canvas id="orbc"></canvas>' . $cmp . '</div></div>'
         . '<div class="hudt tl" aria-hidden="true"><div class="clk" id="clk">00:00<i>:00</i></div><div class="dt" id="dt"></div></div>'
         . '<div class="hudt tr" aria-hidden="true"></div>'
@@ -97,7 +97,7 @@ CSS;
         . '<div class="hudb" aria-hidden="true"><div class="hbig">ORB<em>I</em>TA</div><div class="bar"></div><div class="sub">Content management system</div></div>';
     $js = <<<'JS'
 (function(){
-var cv=document.getElementById('orbc');if(!cv)return;var ctx=cv.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,lt=document.documentElement.classList.contains('lt');
+var cv=document.getElementById('orbc');if(!cv)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){var sv=document.querySelector('.orb svg');if(sv&&sv.pauseAnimations)sv.pauseAnimations()}var ctx=cv.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,lt=document.documentElement.classList.contains('lt');
 var acc=(getComputedStyle(document.documentElement).getPropertyValue('--acc')||'#3CFFD0').trim(),c=[60,255,208];
 if(/^#[0-9a-f]{6}$/i.test(acc))c=[parseInt(acc.slice(1,3),16),parseInt(acc.slice(3,5),16),parseInt(acc.slice(5,7),16)];
 function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -108,11 +108,15 @@ var sp=document.createElement('canvas');sp.width=sp.height=64;var sx=sp.getConte
 var W,H,dpr,px=0,py=0,tx=0,ty=0;function fit(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}fit();addEventListener('resize',fit);
 if(!rm)addEventListener('pointermove',function(e){tx=(e.clientX/innerWidth-.5)*.5;ty=(e.clientY/innerHeight-.5)*.35},{passive:true});
 var Q=new Array(N);function frame(t){px+=(tx-px)*.04;py+=(ty-py)*.04;ctx.clearRect(0,0,W,H);
-var yaw=t*.00011+px,pit=.42*Math.sin(t*.00004)+.18+py,cy_=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp_=Math.sin(pit),cx=W/2,cyy=H/2,Rr=W*.43,F=2.8;
+var yaw=t*.00026+px,pit=.5*Math.sin(t*.00007)+.2+py,cy_=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp_=Math.sin(pit),cx=W/2,cyy=H/2,Rr=W*.43,F=2.8;
 ctx.globalCompositeOperation=lt?'source-over':'lighter';
 var cg=ctx.createRadialGradient(cx,cyy,0,cx,cyy,Rr*.55);cg.addColorStop(0,'rgba('+c+','+(lt?.16:.3)+')');cg.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=cg;ctx.fillRect(0,0,W,H);
 for(i=0;i<N;i++){var p=P[i],x1=p.x*cy_+p.z*sy,z1=-p.x*sy+p.z*cy_,y2=p.y*cp-z1*sp_,z2=p.y*sp_+z1*cp,s=F/(F-z2);Q[i]=[cx+x1*Rr*s,cyy+y2*Rr*s,s,z2]}
+if(ctx.createConicGradient){var sw=ctx.createConicGradient(t*.0011,cx,cyy);sw.addColorStop(0,'rgba('+c+','+(lt?.22:.34)+')');sw.addColorStop(.14,'rgba('+c+',0)');sw.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=sw;ctx.beginPath();ctx.arc(cx,cyy,Rr*1.02,0,6.2832);ctx.fill()}
+for(var k=0;k<3;k++){var ph=((t*.00028)+k/3)%1;ctx.strokeStyle='rgba('+c+','+((1-ph)*(lt?.34:.42)).toFixed(3)+')';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(cx,cyy,Rr*(.12+ph*.95),0,6.2832);ctx.stroke()}
 ctx.lineWidth=.8;for(i=0;i<E.length;i++){var e=E[i],a=Q[e[0]],b=Q[e[1]],dp=((a[3]+b[3])/2+1)/2,al=(.06+.34*dp)*(1-e[2]/.35)*(lt?1.4:1);ctx.strokeStyle='rgba('+c+','+al.toFixed(3)+')';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+for(i=0;i<E.length;i+=5){var e2=E[i],a2=Q[e2[0]],b2=Q[e2[1]],f=((t*.0006+i*.37)%1);ctx.globalAlpha=.9*(1-Math.abs(f-.5)*1.2);ctx.fillStyle=lt?'rgba('+c+',1)':'rgba(255,255,255,1)';ctx.beginPath();ctx.arc(a2[0]+(b2[0]-a2[0])*f,a2[1]+(b2[1]-a2[1])*f,Math.max(1.1,2.2*a2[2]*(Rr/260)),0,6.2832);ctx.fill()}
+ctx.globalAlpha=1;
 for(i=0;i<N;i++){var q=Q[i],pp=P[i],dp2=(q[3]+1)/2,sz=(pp.h?15:7)*q[2]*(Rr/260)*(.7+pp.s*.6),tw=.75+.25*Math.sin(t*.002+i);ctx.globalAlpha=Math.min(1,(.25+.75*dp2)*tw*(lt?1.1:1));ctx.drawImage(sp,q[0]-sz,q[1]-sz,sz*2,sz*2);if(pp.h){ctx.globalAlpha=Math.min(1,.5+.5*dp2);ctx.fillStyle='rgba('+(lt?c:[255,255,255])+',1)';ctx.beginPath();ctx.arc(q[0],q[1],Math.max(.8,sz*.12),0,6.2832);ctx.fill()}}
 ctx.globalAlpha=1}
 var t0=performance.now();function loop(t){if(!document.hidden)frame(t-t0);if(!rm)requestAnimationFrame(loop)}if(rm)frame(2000);else requestAnimationFrame(loop);

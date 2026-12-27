@@ -163,3 +163,5 @@ Exporter článkov (od 1.26.0, plugin `exporter`, zapnite v Pluginy): Systém �
 Zoznam článkov a stránok (od 1.27.0): predvolene od najnovších (podľa dátumu publikovania, u konceptov podľa vytvorenia). Hľadanie v názve, adrese, výťahu a texte, filter kategórie (články) a zoradenie (najnovšie / najstaršie / naposledy upravené / názov). Filtre sa držia aj pri prepínaní stavu.
 
 Výber z médií v poliach (od 1.28.0): každé textové pole v administrácii s `data-media` (alebo s „Médií“ v placeholderi, ako má plugin Anjelské krídla) dostane náhľad, tlačidlo „Vybrať z médií“ (okno s miniatúrami a hľadaním) a „Odstrániť“. Hodnota je názov súboru `RRRR/MM/súbor.webp`; `data-media="url"` vloží celú adresu. Ručné písanie adresy alebo `theme:nazov.svg` ostáva možné. Zoznam médií dodáva `admin/media-list`.
+
+Prihlásenie – pohyb (od 1.28.1): guľa z uzlov rotuje rýchlejšie, cez ňu prechádza radarový lúč, uzlami putujú svetelné pakety, z jadra sa šíria pulzy, okolo kompasu krúžia satelity a protismerné prstence. Pri `prefers-reduced-motion` je všetko statické. Výber z médií (1.28.1) funguje aj pre `<select>`, ktorého možnosti sú obrázky.

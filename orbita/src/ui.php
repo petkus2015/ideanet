@@ -43,6 +43,7 @@ select.lsel{width:auto;min-height:0;height:38px;padding:0 34px 0 14px;border-rad
 .sr[hidden]{display:none}td.dt{white-space:nowrap}
 @media(max-width:720px){.lfind{width:100%}.lsearch{flex:1;width:auto;min-width:160px}}
 .mpi{display:flex;gap:14px;align-items:flex-start}.mpi-m{flex:1;min-width:0}.mpi-pv{width:92px;height:70px;flex:none;border:1px dashed var(--line2);border-radius:12px;background:var(--bg);overflow:hidden;cursor:pointer;padding:0;color:var(--mut);font:12px Inter,sans-serif}.mpi-pv img{width:100%;height:100%;object-fit:cover;display:block}.mpi-pv:hover{border-color:var(--acc)}
+.mpi-n{height:42px;display:flex;align-items:center;padding:0 16px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--fg);font:14px Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mpi-a{display:flex;gap:8px;margin-top:8px}.mpi-a .btn{height:34px;min-height:0;padding:0 14px;font-size:13px}.mpi-c[hidden]{display:none}
 dialog#gmp{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(760px,94vw);max-height:84vh}dialog#gmp::backdrop{background:rgba(0,0,0,.6)}dialog#gmp .mp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .gmq{width:100%;height:40px;min-height:0;margin-bottom:12px;padding:0 16px;border-radius:999px}
@@ -106,7 +107,9 @@ function media_pick_boot(): string {
     $js = <<<'JS'
 (function(){
 var UP=%UP%,LIST=%LIST%,data=null,dlg,grid,cb;
-var inputs=[].slice.call(document.querySelectorAll('input[data-media],input[type=text][placeholder*="Médi"],input[type=url][placeholder*="Médi"]')).filter(function(i){return !i.closest('.mpf')&&!i.dataset.mpi});
+var IMG=/\.(jpe?g|png|webp|gif|avif|svg)(\?.*)?$/i;
+function selMedia(el){if(el.tagName!=='SELECT')return false;if(el.hasAttribute('data-media'))return true;var o=[].slice.call(el.options).filter(function(x){return x.value!==''});return o.length>0&&o.filter(function(x){return IMG.test(x.value)}).length*2>=o.length}
+var inputs=[].slice.call(document.querySelectorAll('input[data-media],input[type=text][placeholder*="Médi"],input[type=url][placeholder*="Médi"],select')).filter(function(i){return !i.closest('.mpf')&&!i.dataset.mpi&&(i.tagName!=='SELECT'||selMedia(i))});
 if(!inputs.length)return;
 function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
 function load(f){if(data)return f();fetch(LIST,{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){data=j;f()}).catch(function(){data=[];f()})}
@@ -120,16 +123,18 @@ grid.addEventListener('click',function(e){var b=e.target.closest('.mp-i');if(!b)
 function draw(q){q=(q||'').toLowerCase();var h='',n=0;data.forEach(function(m,i){if(q&&(m.a+' '+m.f).toLowerCase().indexOf(q)<0)return;n++;h+='<button type="button" class="mp-i" data-i="'+i+'" title="'+esc(m.a)+'"><img src="'+esc(m.u)+'" alt="" loading="lazy"><span>'+esc(m.a)+'</span></button>'});grid.innerHTML=h;dlg.querySelector('.gme').hidden=n>0}
 function open(f){build();load(function(){cb=f;dlg.querySelector('.gmq').value='';draw('');dlg.showModal();dlg.querySelector('.gmq').focus()})}
 inputs.forEach(function(inp){inp.dataset.mpi=1;var url=inp.dataset.media==='url';
-var w=document.createElement('div');w.className='mpi';inp.parentNode.insertBefore(w,inp);
+var isSel=inp.tagName==='SELECT';var w=document.createElement('div');w.className='mpi';inp.parentNode.insertBefore(w,inp);
 var pv=document.createElement('button');pv.type='button';pv.className='mpi-pv';pv.setAttribute('aria-label','Vybrať z médií');
 var bt=document.createElement('button');bt.type='button';bt.className='btn s mpi-b';bt.textContent='Vybrať z médií';
 var cl=document.createElement('button');cl.type='button';cl.className='btn s mpi-c';cl.textContent='Odstrániť';cl.setAttribute('aria-label','Odstrániť obrázok');
-w.appendChild(pv);var mid=document.createElement('div');mid.className='mpi-m';mid.appendChild(inp);var bar=document.createElement('div');bar.className='mpi-a';bar.appendChild(bt);bar.appendChild(cl);mid.appendChild(bar);w.appendChild(mid);
+w.appendChild(pv);var mid=document.createElement('div');mid.className='mpi-m';mid.appendChild(inp);
+var lab=null;if(isSel){inp.hidden=true;inp.style.display='none';lab=document.createElement('div');lab.className='mpi-n';mid.insertBefore(lab,inp)}
+function setV(v){if(!isSel){inp.value=v;return}var f=null,b=v.split('/').pop();[].forEach.call(inp.options,function(o){if(!f&&(o.value===v||o.value.split('/').pop()===b))f=o});if(!f){f=document.createElement('option');f.value=v;f.textContent=v;inp.appendChild(f)}inp.value=f.value}var bar=document.createElement('div');bar.className='mpi-a';bar.appendChild(bt);bar.appendChild(cl);mid.appendChild(bar);w.appendChild(mid);
 function src(v){v=(v||'').trim();if(!v||/^theme:/i.test(v))return '';if(/^(https?:)?\/\//.test(v)||v.charAt(0)==='/')return v;return UP+v}
-function sync(){var s=src(inp.value);pv.innerHTML=s?'<img src="'+esc(s)+'" alt="">':'<span>Bez obrázka</span>';cl.hidden=!inp.value.trim()}
-function pick(){open(function(m){inp.value=url?m.u:m.f;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));sync()})}
+function sync(){if(lab)lab.textContent=inp.value||'Nič nie je vybrané';var s=src(inp.value);pv.innerHTML=s?'<img src="'+esc(s)+'" alt="">':'<span>Bez obrázka</span>';cl.hidden=!inp.value.trim()}
+function pick(){open(function(m){setV(url?m.u:m.f);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));sync()})}
 pv.addEventListener('click',pick);bt.addEventListener('click',pick);
-cl.addEventListener('click',function(){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));sync()});
+cl.addEventListener('click',function(){if(isSel){inp.selectedIndex=-1;inp.value=''}else inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));sync()});
 inp.addEventListener('input',sync);sync()});
 })();
 JS;
