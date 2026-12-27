@@ -70,6 +70,7 @@ function admin_login(bool $post): void {
 .orb text{font:500 11px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;fill:currentColor;opacity:.75}
 @keyframes cmpspin{to{transform:rotate(360deg)}}
 .hudt{position:fixed;z-index:1;font:500 11px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+.hudt .logo{font:300 clamp(18px,2vw,26px)/1 Outfit,Inter,sans-serif;letter-spacing:.3em;color:var(--acc);text-transform:none}.hudt .logo em{font-style:normal}
 .hudt.tl{left:28px;top:20px}.hudt.tr{right:28px;top:24px;text-align:right}
 .hudt .clk{font:200 clamp(34px,4.6vw,58px)/1 Outfit,Inter,sans-serif;letter-spacing:.02em;color:var(--fg);text-transform:none}.hudt .clk i{font-style:normal;color:var(--acc);font-size:.62em}
 .hudt .dt{color:var(--mut);margin-top:6px}.hudt .st{margin-top:10px;display:flex;gap:18px;justify-content:flex-end}.hudt .st+.dt{margin-top:8px}.hudt .st b{font-weight:500}.hudt .on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);margin-right:8px;vertical-align:1px}
@@ -83,14 +84,14 @@ function admin_login(bool $post): void {
 .lgwrap{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center}
 body.lgout .orb{transition:transform .85s cubic-bezier(.5,0,.9,.4),opacity .85s;transform:translate(-50%,-50%) scale(5)!important;opacity:0!important}body.lgout .lgbox,body.lgout .hudt,body.lgout .hudb,body.lgout .hudp{transition:opacity .45s,transform .85s;opacity:0;transform:scale(1.15)}body.lgout .hudbg{transition:opacity .85s .1s;opacity:0}body.lgout{background:var(--bg)}
 @media(max-width:1100px){.hudp{display:none}}
-@media(max-width:820px){.lgwrap{justify-content:center}.lgbox{margin:0 auto;background:color-mix(in srgb,var(--panel) 74%,transparent)}.orb{left:50%;width:130vw;opacity:.6}.hudb{left:50%;opacity:.7}.hudt.tl{left:14px;top:12px}.hudt .clk{font-size:30px}.hudt.tr{display:none}.hudt .st{gap:10px}}
+@media(max-width:820px){.lgwrap{justify-content:center}.lgbox{margin:0 auto;background:color-mix(in srgb,var(--panel) 74%,transparent)}.orb{left:50%;width:130vw;opacity:.6}.hudb{left:50%;opacity:.7}.hudt.tl{left:14px;top:12px}.hudt .clk{font-size:30px}.hudt.tr{right:14px;top:14px}.hudt .st{gap:10px}}
 
 CSS;
     $hud = '<div class="hudbg" aria-hidden="true"><div class="orb"><canvas id="orbc"></canvas></div></div>'
         . '<div class="hudt tl" aria-hidden="true"><div class="clk" id="clk">00:00<i>:00</i></div><div class="dt" id="dt"></div></div>'
-        . '<div class="hudt tr" aria-hidden="true"></div>'
+        . '<div class="hudt tr" aria-hidden="true"><div class="logo">ORB<em>I</em>TA</div></div>'
         . '<div class="hudp brk"><h4>Zabezpečenie</h4><ul><li>Heslá<span>' . (defined('PASSWORD_ARGON2ID') ? 'Argon2id' : 'bcrypt') . '</span></li><li>Formuláre<span>CSRF token</span></li><li>Prihlásenie<span>2FA · TOTP</span></li><li>Pokusy<span>5 / 15 min</span></li><li>Spojenie<span class="' . (empty($_SERVER['HTTPS']) ? 'wn' : 'gd') . '">' . (empty($_SERVER['HTTPS']) ? 'bez HTTPS' : 'HTTPS') . '</span></li></ul></div>'
-        . '<div class="hudb" aria-hidden="true"><div class="hbig">ORB<em>I</em>TA</div><div class="bar"></div><div class="sub">Content management system</div></div>';
+        . '';
     $js = <<<'JS'
 (function(){
 var cv=document.getElementById('orbc');if(!cv)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){var sv=document.querySelector('.orb svg');if(sv&&sv.pauseAnimations)sv.pauseAnimations()}var ctx=cv.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,lt=document.documentElement.classList.contains('lt');
@@ -112,7 +113,7 @@ function frame(tt){var dt=Math.min(64,tt-last);last=tt;cur+=(tgt-cur)*Math.min(1
  if(orb)orb.style.opacity=(.72+.28*Math.min(cur,1)).toFixed(3);
  px+=(tx-px)*.04;py+=(ty-py)*.04;cutP+=(cutT-cutP)*Math.min(1,dt*.004);cutA+=(cutAT-cutA)*Math.min(1,dt*(cutAT>cutA?.006:.0016));
  while(IM.length&&t-IM[0].t>5000)IM.shift();
- ctx.clearRect(0,0,W,H);var yaw=t*.00022+px,pit=.4+.12*Math.sin(t*.00008)+py;cy_=Math.cos(yaw);sy=Math.sin(yaw);cp=Math.cos(pit);sp_=Math.sin(pit);cx=W/2;cyy=H/2;Rr=W*.36;
+ ctx.clearRect(0,0,W,H);var yaw=t*.00022+px,pit=.4+.12*Math.sin(t*.00008)+py;cy_=Math.cos(yaw);sy=Math.sin(yaw);cp=Math.cos(pit);sp_=Math.sin(pit);cx=W/2;cyy=H/2;Rr=W*.3;
  ctx.globalCompositeOperation=lt?'source-over':'lighter';
  var cg=ctx.createRadialGradient(cx,cyy,Rr*.55,cx,cyy,Rr*1.15);cg.addColorStop(0,'rgba('+c+',0)');cg.addColorStop(.8,'rgba('+c+','+(lt?.07:.1)+')');cg.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=cg;ctx.fillRect(0,0,W,H);
  var base=Math.max(1,W/820*1.35),li=-1,sh=.15*Math.sin(t*.0002);
