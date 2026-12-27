@@ -177,3 +177,10 @@ cez WP-Cron, cestovný poriadok GTFS raz denne. Ukladajú sa do
 python3 scripts/build_wp_plugin.py
 ```
 
+
+---
+
+# J.A.R.V.I.S. — `jarvis/`
+
+Hlasový asistent s vlastným oknom: „Hey Jarvis“, reaguje len na váš hlas (hlasový odtlačok),
+myslí cez Claude a ovláda Home Assistant aj PC. Inštalácia a návod: [`jarvis/README.md`](jarvis/README.md).
