@@ -1,6 +1,6 @@
 # Pokyny pre Claude
 
-Odpovedaj po slovensky, stručne. Používateľ píše krátko a s preklepmi, pýtaj sa len ak je to naozaj nejasné.
+Odpovedaj po slovensky, stručne. Po dokončení úlohy vždy na konci daj krátke zhrnutie (2–4 vety: čo je hotové, čo sa overilo, čo musí používateľ urobiť). Používateľ píše krátko a s preklepmi, pýtaj sa len ak je to naozaj nejasné.
 
 ## Repozitár
 
