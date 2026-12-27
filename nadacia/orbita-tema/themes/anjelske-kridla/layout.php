@@ -98,6 +98,16 @@ $domov = url('');
       <?php endforeach; ?>
     </div>
   </div>
+  <?php
+    $registracia = trim(ak_opt('pata_registracia', ak_registracia_def()));
+    $registraciaOdkaz = trim(ak_opt('pata_registracia_odkaz', ak_registracia_def('odkaz')));
+  ?>
+  <?php if ($registracia !== ''): ?>
+    <div class="wrap foot__pravne">
+      <p><?= e($registracia) ?><?php if ($registraciaOdkaz !== ''): ?>
+        <a href="<?= e($registraciaOdkaz) ?>" target="_blank" rel="noopener">Register mimovládnych neziskových organizácií<span aria-hidden="true"> ↗</span></a><?php endif; ?></p>
+    </div>
+  <?php endif; ?>
   <div class="wrap foot__bottom">
     <small>© <?= date('Y') ?> <?= e($site) ?></small>
     <small><a href="<?= e(url('admin')) ?>">Správa obsahu</a></small>

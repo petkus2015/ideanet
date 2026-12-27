@@ -32,6 +32,11 @@ function ak_options_def(): array {
         'pata_text' => ['typ' => 'textarea', 'label' => 'Pätička – text'],
         'pata_odkazy' => ['typ' => 'zoznam', 'label' => 'Pätička – odkazy', 'stlpce' => ['Názov', 'Odkaz']],
         'pata_udaje' => ['typ' => 'textarea', 'label' => 'Pätička – údaje pod čiarou'],
+        'pata_registracia' => ['typ' => 'textarea', 'label' => 'Pätička – zápis v registri',
+            'def' => ak_registracia_def(),
+            'help' => 'Riadok celkom naspodku, pri copyrighte. Prázdne = nezobrazí sa.'],
+        'pata_registracia_odkaz' => ['typ' => 'text', 'label' => 'Pätička – odkaz na register',
+            'def' => ak_registracia_def('odkaz'), 'help' => 'Prázdne = text bude bez odkazu.'],
     ];
 }
 

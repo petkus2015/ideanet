@@ -701,6 +701,15 @@ body.lb-open{overflow:hidden}
 .foot__nav a:hover{color:var(--brand-lt)}
 .foot__meta{font-size:.88rem}
 .foot__meta p{margin:0 0 .4em}
+.foot__pravne{
+  border-top:1px solid rgba(255,255,255,.12);padding-block:1.1rem;
+  font-size:.8rem;line-height:1.7;color:rgba(255,255,255,.5);
+}
+.foot__pravne p{margin:0;max-width:92ch}
+.foot__pravne a{color:rgba(255,255,255,.78);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.foot__pravne a:hover{color:var(--brand-lt)}
+.foot__pravne + .foot__bottom{border-top:0}
+
 .foot__bottom{
   border-top:1px solid rgba(255,255,255,.12);padding-block:1.2rem;display:flex;
   justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.8rem;color:rgba(255,255,255,.5);

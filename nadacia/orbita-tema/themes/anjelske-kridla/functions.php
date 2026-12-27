@@ -706,3 +706,10 @@ function ak_zapoj_aktivity(string $kategoria = 'aktivity'): string {
     if ($zmena) { ak_save_blocks($blocks); return 'upravena'; }
     return 'bola';
 }
+
+/** Predvolený text o zápise v registri a odkaz naň (používa pätička aj nastavenia témy). */
+function ak_registracia_def(string $co = 'text'): string {
+    return $co === 'odkaz'
+        ? 'https://ives.minv.sk/rmno/filter'
+        : 'Nadácia Anjelské Krídla je zapísaná Ministerstvom vnútra SR dňa 22. 12. 2016 pod číslom 203/Na-2002/1152.';
+}
