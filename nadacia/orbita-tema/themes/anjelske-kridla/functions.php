@@ -172,11 +172,29 @@ function ak_block_types(): array {
 
 /** Bloky úvodnej stránky tak, ako sú uložené. */
 function ak_blocks(): array {
+    static $upratene = null;
+    if ($upratene === null) $upratene = ak_uprav_ulozene_bloky();   // jadro po zápise vracia starú hodnotu, preto rovno tieto
+    if ($upratene) return $upratene;
     $raw = theme_setting('blocks');
     if ($raw === '') return ak_default_blocks();
     $b = json_decode($raw, true);
     return is_array($b) ? $b : ak_default_blocks();
 }
+/** Jednorazové úpravy uložených blokov po aktualizácii témy. Vráti upravené bloky, inak prázdne pole. */
+function ak_uprav_ulozene_bloky(): array {
+    if (theme_setting('mig_clanky') === '1') return [];
+    set_theme_setting('mig_clanky', '1');
+    $raw = theme_setting('blocks');
+    if ($raw === '') return [];                    // úvodná stránka je v pôvodnom stave, netreba nič
+    $b = json_decode($raw, true);
+    if (!is_array($b)) return [];
+    $bez = array_values(array_filter($b, fn($x) => ($x['typ'] ?? '') !== 'clanky'));   // pásik článkov nahradila sekcia Aktivity
+    if (count($bez) === count($b)) return [];
+    set_theme_setting('blocks', json_encode($bez, JSON_UNESCAPED_UNICODE));
+    cache_purge();
+    return $bez;
+}
+
 function ak_save_blocks(array $b): void { set_theme_setting('blocks', json_encode(array_values($b), JSON_UNESCAPED_UNICODE)); cache_purge(); }
 
 /** Hodnota poľa bloku s predvolenou hodnotou z definície typu. */
@@ -310,7 +328,6 @@ function ak_default_blocks(): array {
                 'theme:gal-08.svg | Celoročne | Pomoc, keď je najhoršie | Jednorazová pomoc rodinám po úraze, diagnóze alebo strate blízkeho.',
             ]),
         ]),
-        $b('clanky', ['nadpisik' => 'Články', 'nadpis' => 'Čo je u nás nové', 'podnadpis' => 'Krátke správy z pomoci, podujatí a zbierok.', 'pocet' => '8']),
         $b('galeria', [
             'nadpisik' => 'Galéria', 'nadpis' => 'Momenty, ktoré zostávajú v srdciach',
             'podnadpis' => 'Kliknutím obrázok zväčšíte. Prechádzať môžete šípkami alebo potiahnutím prsta.',
