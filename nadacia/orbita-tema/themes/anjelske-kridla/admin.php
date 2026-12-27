@@ -545,18 +545,130 @@ function ak_field(string $k, array $f, string $val, string $ns = 'p'): string {
             return '<div class="f">' . $label . '<select id="' . e($id) . '" name="' . e($name) . '">' . $moznosti . '</select>'
                 . ($hint ?: '') . ($odkaz !== '' ? '<div style="margin-top:8px">' . $odkaz . '</div>' : '') . '</div>';
         case 'obrazok':
-            $nahlad = $val !== '' ? '<img src="' . e(ak_img($val)) . '" alt="" style="max-height:54px;border-radius:8px;margin-top:8px">' : '';
-            return '<div class="f">' . $label . '<input id="' . e($id) . '" type="text" name="' . e($name) . '" value="' . $v . '" list="ak-media" placeholder="súbor z Médií alebo celá adresa">'
-                . ($hint ?: '<div class="ak-help">Vyberte súbor z Médií, vložte celú adresu alebo obrázok témy v tvare <code>theme:nazov.svg</code>.</div>') . $nahlad . '</div>';
+            return '<div class="f">' . $label . '<div class="ak-foto" data-foto>'
+                . '<span class="ak-foto__nahlad" data-foto-nahlad>'
+                . ($val !== '' ? '<img src="' . e(ak_img($val)) . '" alt="">' : '<span class="ak-foto__prazdny">bez fotky</span>')
+                . '</span><span class="ak-foto__akcie">'
+                . '<button type="button" class="btn p" data-foto-vybrat>' . ($val !== '' ? 'Zmeniť fotku' : 'Vybrať fotku') . '</button>'
+                . '<button type="button" class="btn s" data-foto-zmazat' . ($val === '' ? ' hidden' : '') . '>Odstrániť</button>'
+                . '<input id="' . e($id) . '" type="text" name="' . e($name) . '" value="' . $v . '" data-foto-hodnota placeholder="alebo vložte adresu obrázka">'
+                . '</span></div>'
+                . ($hint ?: '<div class="ak-help">Tlačidlom otvoríte fotky z Médií. Do poľa sa dá vložiť aj celá adresa obrázka.</div>') . '</div>';
         default:
             return '<div class="f">' . $label . '<input id="' . e($id) . '" type="text" name="' . e($name) . '" value="' . $v . '">' . $hint . '</div>';
     }
 }
 
-/** Ponuka súborov z Médií a z témy pre polia s obrázkom. */
+/** Okno s fotkami z Médií a z témy, ktoré sa otvára pri poliach s obrázkom. */
 function ak_media_datalist(): string {
-    $o = '<datalist id="ak-media">';
-    foreach (rows('SELECT filename FROM media ORDER BY id DESC LIMIT 200') as $m) $o .= '<option value="' . e($m['filename']) . '">';
-    foreach (glob(theme_dir() . '/assets/img/*') ?: [] as $f) $o .= '<option value="theme:' . e(basename($f)) . '">';
-    return $o . '</datalist>';
+    $dlazdica = function (string $hodnota, string $nazov): string {
+        return '<button type="button" class="ak-md__kus" data-md-kus data-hodnota="' . e($hodnota) . '" data-hladat="' . e(mb_strtolower($nazov)) . '">'
+            . '<img src="' . e(ak_img($hodnota)) . '" alt="" loading="lazy"><span>' . e($nazov) . '</span></button>';
+    };
+
+    $media = '';
+    foreach (rows("SELECT filename, original, mime FROM media ORDER BY id DESC LIMIT 300") as $m) {
+        if (!str_starts_with((string)$m['mime'], 'image/')) continue;
+        $media .= $dlazdica((string)$m['filename'], (string)($m['original'] ?: $m['filename']));
+    }
+    $temy = '';
+    foreach (glob(theme_dir() . '/assets/img/*.{jpg,jpeg,png,webp,svg,gif}', GLOB_BRACE) ?: [] as $f)
+        $temy .= $dlazdica('theme:' . basename($f), basename($f));
+
+    $o = '<div class="ak-md" data-md hidden><div class="ak-md__pozadie" data-md-zavri></div>'
+       . '<div class="ak-md__panel" role="dialog" aria-modal="true" aria-label="Výber fotky">'
+       . '<div class="ak-md__hlava"><b>Vyberte fotku</b>'
+       . '<input type="search" placeholder="Hľadať podľa názvu" data-md-hladanie>'
+       . '<a class="btn s" href="' . e(url('admin/media')) . '" target="_blank" rel="noopener">Nahrať do Médií ↗</a>'
+       . '<button type="button" class="btn s" data-md-zavri>Zavrieť</button></div>';
+
+    if ($media === '' && $temy === '')
+        $o .= '<p class="ak-md__prazdne">V Médiách zatiaľ nie je žiadny obrázok. Nahrajte ho v sekcii Médiá a vráťte sa sem.</p>';
+    if ($media !== '') $o .= '<p class="ak-md__skupina">Z Médií</p><div class="ak-md__mriezka">' . $media . '</div>';
+    if ($temy !== '') $o .= '<p class="ak-md__skupina">Obrázky témy</p><div class="ak-md__mriezka">' . $temy . '</div>';
+    $o .= '<p class="ak-md__prazdne" data-md-nic hidden>Nič sa nenašlo.</p>';
+
+    return $o . '</div></div>' . ak_media_styl();
+}
+
+/** Vzhľad výberu fotky a okna s fotkami. */
+function ak_media_styl(): string {
+    return '<style>
+.ak-foto{display:flex;gap:14px;align-items:flex-start;margin-top:6px}
+.ak-foto__nahlad{flex:0 0 108px;height:108px;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid var(--line,rgba(255,255,255,.12));display:grid;place-items:center}
+.ak-foto__nahlad img{width:100%;height:100%;object-fit:cover}
+.ak-foto__prazdny{font-size:12px;opacity:.5}
+.ak-foto__akcie{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ak-foto__akcie input{flex:1 1 220px;min-width:180px}
+.ak-md{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:24px}
+.ak-md[hidden]{display:none}
+.ak-md__pozadie{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.ak-md__panel{position:relative;width:min(960px,100%);max-height:84vh;overflow:auto;background:var(--pan,#0f1518);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:18px;padding:18px 20px 22px}
+.ak-md__hlava{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:-18px;background:inherit;padding:4px 0 12px;margin:-4px 0 6px;z-index:2}
+.ak-md__hlava b{font-size:16px;margin-right:auto}
+.ak-md__hlava input{width:min(260px,46vw)}
+.ak-md__skupina{margin:14px 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+.ak-md__mriezka{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:12px}
+.ak-md__kus{display:flex;flex-direction:column;gap:6px;padding:0;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03);cursor:pointer;text-align:left}
+.ak-md__kus:hover{border-color:#28afc3;transform:translateY(-2px)}
+.ak-md__kus img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ak-md__kus span{padding:0 8px 8px;font-size:11px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ak-md__kus[hidden]{display:none}
+.ak-md__prazdne{opacity:.6;font-size:14px;padding:18px 2px}
+</style>' . ak_media_skript();
+}
+
+/** Správanie výberu fotky: otvorenie okna, hľadanie, dosadenie do poľa. */
+function ak_media_skript(): string {
+    return '<script>
+(function () {
+	if (window.akFotoHotovo) return;
+	window.akFotoHotovo = true;
+	var okno = document.querySelector("[data-md]"), pole = null;
+	function nahlad(obal, hodnota) {
+		var n = obal.querySelector("[data-foto-nahlad]"), zmazat = obal.querySelector("[data-foto-zmazat]"),
+		    vybrat = obal.querySelector("[data-foto-vybrat]"), adresa = hodnota;
+		if (adresa.indexOf("theme:") === 0) adresa = ' . json_encode(theme_url('assets/img/')) . ' + adresa.slice(6);
+		else if (adresa && !/^(https?:)?\/\//.test(adresa) && adresa.indexOf("data:") !== 0) adresa = ' . json_encode(url('uploads/')) . ' + adresa.replace(/^\//, "");
+		n.innerHTML = hodnota ? "<img alt=\"\">" : "<span class=\"ak-foto__prazdny\">bez fotky</span>";
+		if (hodnota) n.firstChild.src = adresa;
+		if (zmazat) zmazat.hidden = !hodnota;
+		if (vybrat) vybrat.textContent = hodnota ? "Zmeniť fotku" : "Vybrať fotku";
+	}
+	function zavri() { if (okno) okno.hidden = true; pole = null; }
+	document.addEventListener("click", function (e) {
+		var vybrat = e.target.closest("[data-foto-vybrat]");
+		if (vybrat && okno) { pole = vybrat.closest("[data-foto]"); okno.hidden = false; var h = okno.querySelector("[data-md-hladanie]"); if (h) h.focus(); return; }
+		var zmazat = e.target.closest("[data-foto-zmazat]");
+		if (zmazat) {
+			var o = zmazat.closest("[data-foto]"), vst = o.querySelector("[data-foto-hodnota]");
+			vst.value = ""; nahlad(o, "");
+			vst.dispatchEvent(new Event("input", { bubbles: true }));
+			vst.dispatchEvent(new Event("change", { bubbles: true }));
+			return;
+		}
+		var kus = e.target.closest("[data-md-kus]");
+		if (kus && pole) {
+			var v = kus.getAttribute("data-hodnota"), vstup = pole.querySelector("[data-foto-hodnota]");
+			vstup.value = v; nahlad(pole, v);
+			vstup.dispatchEvent(new Event("input", { bubbles: true }));
+			vstup.dispatchEvent(new Event("change", { bubbles: true }));
+			zavri(); return;
+		}
+		if (e.target.closest("[data-md-zavri]")) zavri();
+	});
+	document.addEventListener("input", function (e) {
+		if (e.target.matches("[data-foto-hodnota]")) { var o = e.target.closest("[data-foto]"); nahlad(o, e.target.value.trim()); return; }
+		if (e.target.matches("[data-md-hladanie]") && okno) {
+			var q = e.target.value.trim().toLowerCase(), vidno = 0;
+			okno.querySelectorAll("[data-md-kus]").forEach(function (k) {
+				var sedi = q === "" || (k.getAttribute("data-hladat") || "").indexOf(q) !== -1;
+				k.hidden = !sedi; if (sedi) vidno++;
+			});
+			var nic = okno.querySelector("[data-md-nic]"); if (nic) nic.hidden = vidno !== 0;
+		}
+	});
+	document.addEventListener("keydown", function (e) { if (e.key === "Escape") zavri(); });
+})();
+</script>';
 }
