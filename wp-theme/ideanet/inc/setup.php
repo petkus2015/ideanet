@@ -121,6 +121,68 @@ function ideanet_reel_roly( $post_id ) {
 	return $out;
 }
 
+/**
+ * Témy hlasového asistenta zoradené podľa poľa Poradie.
+ *
+ * @return WP_Post[]
+ */
+function ideanet_hlas_temy() {
+	return ideanet_items( 'ideanet_hlas', 60 );
+}
+
+/**
+ * Dáta pre hlasového asistenta — texty panela aj témy.
+ *
+ * Odpovede idú do stránky ako čistý text: asistent ich číta nahlas
+ * a vypisuje cez textContent, značky by v nich nedávali zmysel.
+ *
+ * @return array
+ */
+function ideanet_hlas_data() {
+	$temy = array();
+
+	foreach ( ideanet_hlas_temy() as $post ) {
+		$odpoved = trim( wp_strip_all_tags( (string) $post->post_content ) );
+		$kluce   = array_values( array_filter( array_map( 'trim', explode( ',', (string) ideanet_meta( $post->ID, 'kluce' ) ) ) ) );
+
+		/* Bez odpovede alebo bez kľúčov sa téma nedá nájsť ani povedať. */
+		if ( '' === $odpoved || ! $kluce ) {
+			continue;
+		}
+
+		$temy[] = array(
+			'nazov'   => get_the_title( $post ),
+			'kluce'   => $kluce,
+			'odpoved' => $odpoved,
+			'kontakt' => (bool) ideanet_meta( $post->ID, 'kontakt' ),
+		);
+	}
+
+	$tel = ideanet_opt( 'contact_phone' );
+
+	return array(
+		'nadpis'       => ideanet_opt( 'hlas_nadpis' ),
+		'veta'         => ideanet_opt( 'hlas_veta' ),
+		'intro'        => ideanet_opt( 'hlas_intro' ),
+		'nevie'        => ideanet_opt( 'hlas_nevie' ),
+		'cenaNevie'    => ideanet_opt( 'hlas_cena' ),
+		'pytat'        => __( 'Spýtať sa hlasom', 'ideanet' ),
+		'pocuvam'      => __( 'Počúvam…', 'ideanet' ),
+		'omne'         => __( 'Vypočuť si o mne', 'ideanet' ),
+		'napis'        => __( 'Alebo napíšte otázku…', 'ideanet' ),
+		'odpovedz'     => __( 'Odpovedať', 'ideanet' ),
+		'zavri'        => __( 'Zavrieť', 'ideanet' ),
+		'bezMic'       => __( 'Rozpoznávanie reči tento prehliadač nepodporuje — otázku môžete napísať. Funguje v Chrome a Edge.', 'ideanet' ),
+		'bezPovolenia' => __( 'Mikrofón je zamietnutý. Povoľte ho v nastaveniach stránky, alebo otázku napíšte.', 'ideanet' ),
+		'chyba'        => __( 'Nepočul som to. Skúste to znova alebo otázku napíšte.', 'ideanet' ),
+		'pozn'         => __( 'Rozpoznávanie reči spracúva váš prehliadač; v Chrome sa zvuk posiela na servery Google.', 'ideanet' ),
+		'tel'          => $tel,
+		'telText'      => $tel ? sprintf( /* translators: %s: telefónne číslo. */ __( 'Zavolať %s', 'ideanet' ), $tel ) : '',
+		'mail'         => ideanet_opt( 'contact_email' ),
+		'temy'         => $temy,
+	);
+}
+
 function ideanet_js_data() {
 	$reels = array();
 
@@ -155,6 +217,7 @@ function ideanet_js_data() {
 		'ajax'   => admin_url( 'admin-ajax.php' ),
 		'nonce'  => wp_create_nonce( 'ideanet_dopyt' ),
 		'reels'  => $reels,
+		'hlas'   => ideanet_hlas_data(),
 		'texts'  => array(
 			'noVideo'   => __( 'Video sem doplníte v administrácii — Reels → upraviť.', 'ideanet' ),
 			'badVideo'  => __( 'Video sa nepodarilo prehrať. Skontrolujte formát — prehliadače spoľahlivo zvládajú MP4 (H.264) a WebM.', 'ideanet' ),

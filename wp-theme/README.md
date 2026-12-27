@@ -104,6 +104,61 @@ nastavíte cez *Poradie* v boxe Vlastnosti stránky.
   sa rozsah dohaduje.
 - **Zvýrazniť kartu** dá karte farebný rám. Zapnite ho najviac jednej.
 
+### Hlasový asistent
+
+V úvode je tlačidlo **Spýtať sa hlasom**. Otvorí panel, ktorý vie dve veci:
+
+- **Vypočuť si o mne** — nahlas prečíta váš predstavovací text.
+- **Spýtať sa hlasom** — po povolení mikrofónu počúva otázku, nájde
+  k nej tému a odpoveď prečíta aj vypíše. Otázku sa dá aj napísať.
+
+Beží celý v prehliadači návštevníka. Nepotrebuje server, API kľúč ani
+plugin a jedna otázka nič nestojí. **Nie je to umelá inteligencia** —
+odpovede si nevymýšľa, vyberá z tém, ktoré mu pripravíte.
+
+#### Témy
+
+IDEANET → **Hlasový asistent**. Jedna téma = jedna otázka:
+
+- **Nadpis** je len váš názov témy, nahlas sa nečíta.
+- **Text** je odpoveď tak, ako ju má povedať. Píšte celými vetami
+  a **čísla slovom** — „tristodeväťdesiat eur“ znie lepšie než „390 €“,
+  ktoré hlas prečíta kostrbato.
+- **Kľúčové slová** sú to, podľa čoho sa téma nájde. Oddeľte čiarkami
+  a píšte kmene bez koncoviek: `cen` nájde cenu aj cenník, `fot`
+  fotenie aj fotky. Na diakritike nezáleží.
+- **Ponúknuť telefón a e-mail** pridá pod odpoveď tlačidlá na zavolanie
+  a napísanie.
+- **Poradie** rozhoduje len o poradí v zozname, nie o nájdení.
+
+Keď nemáte ani jednu tému, tlačidlo sa v úvode nezobrazí.
+
+#### Ceny
+
+Na cenu, ktorá nie je medzi témami, asistent **nikdy nepovie číslo**.
+Spozná, že otázka je o cene, a povie vetu z *Prispôsobiť → IDEANET →
+5b · Hlasový asistent → Keď nepozná cenu*, plus ponúkne telefón
+a e-mail. Takto sa nestane, že by niekomu sľúbil sumu, ktorú ste nikdy
+nepovedali.
+
+#### Čo kde nastavíte
+
+Prispôsobiť → IDEANET → **5b · Hlasový asistent**: názov tlačidla,
+nadpis a veta v paneli, text *o mne*, odpoveď pri neznámej otázke
+a odpoveď pri neznámej cene.
+
+#### Kde to funguje
+
+Čítanie nahlas zvládne každý dnešný prehliadač; kvalita hlasu závisí
+od toho, či má systém návštevníka nainštalovaný slovenský hlas.
+**Rozpoznávanie reči funguje v Chrome a Edge** (a čiastočne v Safari),
+vo Firefoxe nie — tam sa tlačidlo mikrofónu skryje a otázka sa napíše.
+Mikrofón si prehliadač vypýta až po kliknutí.
+
+> **Do zásad ochrany súkromia.** Keď niekto položí otázku hlasom
+> v Chrome, zvuk spracujú servery Google. Panel to píše pod sebou
+> drobným písmom, ale patrí to aj do vašich zásad.
+
 ### Vejár reelsov v úvodnej obrazovke
 
 Vpravo sú tri karty cez seba, predná hrá. Berú sa **prvé tri Reels**

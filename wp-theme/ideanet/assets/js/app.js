@@ -15,6 +15,8 @@
   ─────────────────────────────────────────── */
   const DATA  = window.IDEANET || {};
   const REELS = Array.isArray(DATA.reels) ? DATA.reels : [];
+  const HLAS = DATA.hlas || {};
+
   const T     = DATA.texts || {};
   const t = (key, vars) => {
     let s = T[key] || '';
@@ -1216,6 +1218,267 @@
 
     usad();
     spusti();
+  })();
+
+  /* ─────────────────────────────────────────────
+     HLASOVÝ ASISTENT
+     Tlačidlo v úvode otvorí panel, ktorý nahlas
+     povie, čomu sa venujem, alebo odpovie na
+     otázku — vyslovenú aj napísanú.
+
+     Beží celý v prehliadači: čítanie zabezpečuje
+     speechSynthesis, rozpoznávanie reči
+     SpeechRecognition. Žiadny server, žiadny kľúč,
+     žiadne náklady za otázku. Odpovede nevymýšľa —
+     vyberá z tém pripravených v administrácii.
+
+     Na cenu, ktorá v cenníku nie je, zásadne nehádže
+     číslo: pošle človeka na telefón alebo e-mail.
+     ───────────────────────────────────────────── */
+  (() => {
+    const spust = document.querySelector('#hlasCta');
+    if (!spust) return;
+
+    const TEMY = Array.isArray(HLAS.temy) ? HLAS.temy : [];
+    if (!TEMY.length) { spust.remove(); return; }
+
+    /* ── hľadanie témy ─────────────────────── */
+    /* Porovnáva sa bez diakritiky a bez interpunkcie, aby „Koľko to
+       stojí?“ našlo to isté čo „kolko to stoji“. */
+    const bez = (s) => (s || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+    const PRAH = 2;
+    const CENOVE = ['cen', 'kolko', 'stoji', 'stal', 'stat ', 'sadzb', 'rozpoc',
+                    'zlav', 'faktur', 'platb', 'euro', 'draho', 'lacno', 'za kolko'];
+
+    const najdi = (otazka) => {
+      const q = bez(otazka);
+      if (!q) return null;
+
+      let vyber = null, najviac = 0;
+      for (const t of TEMY) {
+        let skore = 0;
+        for (const k of (t.kluce || [])) {
+          /* Kľúče sú zámerne kmene — „cen“ nájde cenu aj cenník. */
+          const kk = bez(k);
+          if (kk && q.includes(kk)) skore += kk.split(' ').length * 2 + kk.length * 0.1;
+        }
+        if (skore > najviac) { najviac = skore; vyber = t; }
+      }
+      return najviac >= PRAH ? vyber : null;
+    };
+
+    const jeOCene = (otazka) => {
+      const q = bez(otazka);
+      return CENOVE.some((k) => q.includes(k));
+    };
+
+    /* ── panel ─────────────────────────────── */
+    const el = (tag, trieda, text) => {
+      const e = document.createElement(tag);
+      if (trieda) e.className = trieda;
+      if (text) e.textContent = text;
+      return e;
+    };
+
+    const panel = el('div', 'hp');
+    panel.hidden = true;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', HLAS.nadpis || 'Hlasový asistent');
+
+    const box = el('div', 'hp__box');
+    const zavri = el('button', 'hp__x');
+    zavri.type = 'button';
+    zavri.setAttribute('aria-label', HLAS.zavri || 'Zavrieť');
+    zavri.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+    const nadpis = el('p', 'hp__nadpis', HLAS.nadpis || 'Hlasový asistent');
+    const veta   = el('p', 'hp__veta', HLAS.veta || '');
+
+    const akcie = el('div', 'hp__akcie');
+
+    const mic = el('button', 'btn btn--primary hp__mic');
+    mic.type = 'button';
+    mic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    mic.append(el('span', '', HLAS.pytat || 'Spýtať sa hlasom'));
+
+    const omne = el('button', 'btn btn--ghost hp__omne');
+    omne.type = 'button';
+    omne.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>';
+    omne.append(el('span', '', HLAS.omne || 'Vypočuť si o mne'));
+
+    akcie.append(mic, omne);
+
+    const form  = el('form', 'hp__form');
+    const pole  = el('input', 'hp__pole');
+    pole.type = 'text';
+    pole.placeholder = HLAS.napis || 'Alebo napíšte otázku…';
+    pole.setAttribute('aria-label', HLAS.napis || 'Napíšte otázku');
+    const posli = el('button', 'btn btn--ghost btn--sm', HLAS.odpovedz || 'Odpovedať');
+    posli.type = 'submit';
+    form.append(pole, posli);
+
+    const otazka  = el('p', 'hp__otazka');
+    const odpoved = el('p', 'hp__odpoved');
+    odpoved.setAttribute('aria-live', 'polite');
+
+    const kontakt = el('div', 'hp__kontakt');
+    kontakt.hidden = true;
+    if (HLAS.tel) {
+      const a = el('a', 'btn btn--primary btn--sm', HLAS.telText || HLAS.tel);
+      a.href = 'tel:' + HLAS.tel.replace(/\s/g, '');
+      kontakt.append(a);
+    }
+    if (HLAS.mail) {
+      const a = el('a', 'btn btn--ghost btn--sm', HLAS.mail);
+      a.href = 'mailto:' + HLAS.mail;
+      kontakt.append(a);
+    }
+
+    const stav = el('p', 'hp__stav');
+    stav.setAttribute('aria-live', 'polite');
+    const pozn = el('p', 'hp__pozn', HLAS.pozn || '');
+
+    box.append(zavri, nadpis, veta, akcie, form, otazka, odpoved, kontakt, stav, pozn);
+    panel.append(box);
+    document.body.append(panel);
+
+    /* ── reč von ───────────────────────────── */
+    const maRec = 'speechSynthesis' in window;
+    let hlasSk = null;
+
+    const vyberHlas = () => {
+      if (!maRec) return;
+      const v = speechSynthesis.getVoices();
+      hlasSk = v.find((h) => /^sk/i.test(h.lang)) || v.find((h) => /^cs/i.test(h.lang)) || null;
+    };
+    if (maRec) {
+      vyberHlas();
+      speechSynthesis.addEventListener('voiceschanged', vyberHlas);
+    }
+
+    const povedz = (text) => {
+      if (!maRec || !text) return;
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'sk-SK';
+        if (hlasSk) u.voice = hlasSk;
+        u.rate = 1;
+        speechSynthesis.speak(u);
+      } catch (e) { /* čítanie je navyše, bez neho zostane text */ }
+    };
+
+    const ticho = () => { if (maRec) { try { speechSynthesis.cancel(); } catch (e) {} } };
+
+    /* ── odpoveď ───────────────────────────── */
+    const ukaz = (otazkaText, odpovedText, sKontaktom) => {
+      otazka.textContent = otazkaText ? '„' + otazkaText + '“' : '';
+      odpoved.textContent = odpovedText;
+      kontakt.hidden = !sKontaktom || !kontakt.children.length;
+      povedz(odpovedText);
+    };
+
+    const odpovedz = (text) => {
+      stav.textContent = '';
+      const t = najdi(text);
+
+      if (t) {
+        ukaz(text, t.odpoved, !!t.kontakt);
+        return;
+      }
+      /* Cenu, ktorú nepoznám, si nevymyslím — pošlem človeka za mnou. */
+      ukaz(text, jeOCene(text)
+        ? (HLAS.cenaNevie || '')
+        : (HLAS.nevie || ''), true);
+    };
+
+    /* ── reč dnu ───────────────────────────── */
+    const Rozpozn = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null, pocuva = false;
+
+    if (!Rozpozn) {
+      mic.hidden = true;
+      pozn.textContent = HLAS.bezMic || pozn.textContent;
+    }
+
+    const prestan = () => {
+      pocuva = false;
+      mic.classList.remove('je-pocuva');
+      mic.lastElementChild.textContent = HLAS.pytat || 'Spýtať sa hlasom';
+    };
+
+    const pocuvaj = () => {
+      if (!Rozpozn) return;
+      if (pocuva) { try { rec.stop(); } catch (e) {} return; }
+
+      ticho();
+      try {
+        rec = new Rozpozn();
+      } catch (e) {
+        stav.textContent = HLAS.chyba || '';
+        return;
+      }
+      rec.lang = 'sk-SK';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        pocuva = true;
+        mic.classList.add('je-pocuva');
+        mic.lastElementChild.textContent = HLAS.pocuvam || 'Počúvam…';
+        stav.textContent = '';
+      };
+      rec.onresult = (e) => {
+        const text = (e.results[0][0].transcript || '').trim();
+        if (text) odpovedz(text);
+      };
+      rec.onerror = (e) => {
+        prestan();
+        stav.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed'
+          ? (HLAS.bezPovolenia || '')
+          : (HLAS.chyba || '');
+      };
+      rec.onend = prestan;
+
+      try { rec.start(); } catch (e) { prestan(); stav.textContent = HLAS.chyba || ''; }
+    };
+
+    /* ── otváranie ─────────────────────────── */
+    let predtym = null;
+
+    const otvor = () => {
+      predtym = document.activeElement;
+      panel.hidden = false;
+      document.body.classList.add('je-hlas');
+      (Rozpozn ? mic : pole).focus();
+    };
+
+    const zavriPanel = () => {
+      ticho();
+      if (pocuva && rec) { try { rec.stop(); } catch (e) {} }
+      panel.hidden = true;
+      document.body.classList.remove('je-hlas');
+      if (predtym && predtym.focus) predtym.focus();
+    };
+
+    spust.addEventListener('click', otvor);
+    zavri.addEventListener('click', zavriPanel);
+    panel.addEventListener('click', (e) => { if (e.target === panel) zavriPanel(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) zavriPanel(); });
+
+    mic.addEventListener('click', pocuvaj);
+    omne.addEventListener('click', () => { ticho(); ukaz('', HLAS.intro || '', false); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = pole.value.trim();
+      if (!text) return;
+      odpovedz(text);
+      pole.value = '';
+    });
   })();
 })();
 

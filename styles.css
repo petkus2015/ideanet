@@ -371,6 +371,70 @@ section[id]{scroll-margin-top:clamp(72px,9vh,96px)}
 .hero__cta{display:flex;flex-wrap:wrap;gap:.8rem;margin:2rem 0 2.6rem}
 
 .hero__visual{position:relative;display:grid;place-items:center;min-height:min(62vh,540px)}
+/* ── hlasový asistent ─────────────────────
+   Tlačidlo v úvode a panel, ktorý sa po ňom otvorí. Hovorí aj počúva
+   priamo v prehliadači, preto tu nie je nič, čo by sa načítavalo. */
+.btn--hlas{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(10,14,35,.72);border:1px solid rgba(255,45,148,.45);color:#ffd7ea;
+}
+.btn--hlas:hover{border-color:rgba(255,45,148,.8);color:#fff}
+.btn--hlas svg{width:18px;height:18px;flex:none}
+
+.hp{
+  position:fixed;inset:0;z-index:120;display:grid;place-items:center;
+  padding:1rem;background:rgba(3,5,14,.72);backdrop-filter:blur(6px);
+  animation:hpOn .25s ease;
+}
+.hp[hidden]{display:none}
+@keyframes hpOn{from{opacity:0}to{opacity:1}}
+body.je-hlas{overflow:hidden}
+
+.hp__box{
+  position:relative;width:min(540px,100%);max-height:90vh;overflow:auto;
+  padding:clamp(1.4rem,3vw,2.1rem);border-radius:var(--r-lg,24px);
+  background:linear-gradient(170deg,#121634,#070a1c 60%);
+  border:1px solid var(--line-2);box-shadow:0 40px 90px -40px #000;
+}
+.hp__x{
+  position:absolute;top:.8rem;right:.8rem;width:36px;height:36px;display:grid;place-items:center;
+  border-radius:50%;border:1px solid var(--line);background:rgba(5,8,22,.6);color:var(--muted);cursor:pointer;
+}
+.hp__x:hover{color:#fff;border-color:var(--line-2)}
+.hp__x svg{width:18px;height:18px}
+
+.hp__nadpis{margin:0 0 .35rem;font-family:var(--font-display);font-size:1.25rem;color:#fff}
+.hp__veta{margin:0 0 1.1rem;color:var(--muted);font-size:.94rem;line-height:1.6;max-width:44ch}
+
+.hp__akcie{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.9rem}
+.hp__akcie .btn{display:inline-flex;align-items:center;gap:.5rem}
+.hp__akcie svg{width:18px;height:18px;flex:none}
+/* Kým asistent počúva, tlačidlo pulzuje — inak nie je vidieť, že beží. */
+.hp__mic.je-pocuva{animation:hpPuls 1.2s ease-in-out infinite}
+@keyframes hpPuls{50%{box-shadow:0 0 0 10px rgba(255,45,148,.12)}}
+
+.hp__form{display:flex;gap:.5rem;margin-bottom:1rem}
+.hp__pole{
+  flex:1;min-width:0;background:rgba(5,8,22,.6);border:1px solid var(--line);
+  border-radius:999px;color:var(--text);padding:.65rem 1rem;font:inherit;font-size:.92rem;
+}
+.hp__pole:focus{outline:none;border-color:rgba(255,45,148,.6)}
+
+.hp__otazka{margin:0 0 .35rem;color:var(--muted-2);font-size:.88rem;font-style:italic}
+.hp__otazka:empty{display:none}
+.hp__odpoved{margin:0;color:var(--text);font-size:1rem;line-height:1.7}
+.hp__odpoved:empty{display:none}
+
+.hp__kontakt{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+.hp__stav{margin:.7rem 0 0;color:#ffb3d4;font-size:.88rem}
+.hp__stav:empty{display:none}
+.hp__pozn{margin:1.1rem 0 0;color:var(--muted-2);font-size:.76rem;line-height:1.5}
+.hp__pozn:empty{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  .hp,.hp__mic.je-pocuva{animation:none}
+}
+
 /* ── vejár reelsov v úvode ────────────────
    Tri karty cez seba, predná hrá. Skladá ich app.js z portfólia,
    tu je len ich miesto, tvar a to, ako si vymieňajú pozície. */

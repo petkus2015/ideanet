@@ -51,6 +51,17 @@ function ideanet_post_types() {
 			),
 		),
 
+		'ideanet_hlas' => array(
+			'labels'   => array( 'Téma pre hlas', 'Hlasový asistent' ),
+			'menu'     => 'dashicons-microphone',
+			'supports' => array( 'title', 'editor', 'page-attributes' ),
+			'help'     => 'Jedna téma = jedna otázka, na ktorú vie asistent odpovedať. Nadpis je len váš názov témy, nahlas sa nečíta. Do textu napíšte odpoveď tak, ako ju má povedať — celou vetou, čísla slovom („tristodeväťdesiat eur“ znie lepšie než „390 €“). Kľúčové slová sú to, podľa čoho sa téma nájde.',
+			'fields'   => array(
+				'kluce'   => array( 'Kľúčové slová', 'textarea', 'Oddeľte čiarkami. Píšte kmene bez koncoviek — „cen“ nájde cenu aj cenník, „fot“ fotenie aj fotky. Bez diakritiky aj s ňou je to jedno. Keď pole necháte prázdne, téma sa nepoužije.' ),
+				'kontakt' => array( 'Ponúknuť telefón a e-mail', 'checkbox', 'Pri tejto odpovedi sa pod ňou ukáže tlačidlo na zavolanie a napísanie.' ),
+			),
+		),
+
 		'ideanet_fotoset' => array(
 			'labels'   => array( 'Fotoreportáž', 'Fotoreportáže' ),
 			'menu'     => 'dashicons-format-gallery',

@@ -69,6 +69,18 @@ function ideanet_customizer_map() {
 			),
 		),
 
+		'hlas' => array(
+			'title'  => __( '5b · Hlasový asistent', 'ideanet' ),
+			'fields' => array(
+				'hlas_cta'    => array( __( 'Tlačidlo v úvode', 'ideanet' ), 'text', __( 'Keď nemáte žiadnu tému v IDEANET → Hlasový asistent, tlačidlo sa nezobrazí vôbec.', 'ideanet' ) ),
+				'hlas_nadpis' => array( __( 'Nadpis panela', 'ideanet' ), 'text' ),
+				'hlas_veta'   => array( __( 'Veta pod nadpisom', 'ideanet' ), 'area' ),
+				'hlas_intro'  => array( __( 'Čo povie o vás', 'ideanet' ), 'area', __( 'Prečíta sa po stlačení „Vypočuť si o mne“. Píšte, ako sa hovorí — čísla slovom.', 'ideanet' ) ),
+				'hlas_nevie'  => array( __( 'Keď odpoveď nepozná', 'ideanet' ), 'area' ),
+				'hlas_cena'   => array( __( 'Keď nepozná cenu', 'ideanet' ), 'area', __( 'Cenu mimo cenníka si asistent nevymýšľa — povie túto vetu a ponúkne telefón a e-mail.', 'ideanet' ) ),
+			),
+		),
+
 		'prekoho' => array(
 			'title'  => __( '5 · Pre koho', 'ideanet' ),
 			'fields' => array(
@@ -534,6 +546,7 @@ function ideanet_edit_map() {
 
 		'.incl'             => array( 'vcene_title', 'vcene_note', 'vcene_items' ),
 		'.odbory'           => array( 'prekoho_text' ),
+		'#hlasCta'          => array( 'hlas_cta', 'hlas_nadpis', 'hlas_veta', 'hlas_intro', 'hlas_nevie', 'hlas_cena' ),
 
 		'.tabs__list'       => array( 'tab_firmy', 'tab_firmy_sub', 'tab_agentury', 'tab_agentury_sub', 'tab_eventy', 'tab_eventy_sub' ),
 		'#panel-firmy .panel__intro'    => array( 'firmy_intro' ),

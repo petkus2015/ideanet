@@ -8,6 +8,22 @@ Pri nahrávaní novej témy cez Vzhľad → Témy → Pridať novú → Nahrať 
 WordPress ukáže obe čísla vedľa seba — súčasné a nahrávané —, takže je
 vidieť, čo sa čím nahrádza.
 
+## 1.40.0
+
+- **Nový hlasový asistent.** V úvode pribudlo tlačidlo *Spýtať sa
+  hlasom*. Otvorí panel, ktorý nahlas povie, čomu sa venujete, alebo
+  odpovie na otázku — vyslovenú aj napísanú.
+- Beží celý v prehliadači návštevníka: žiadny server, žiadny API kľúč,
+  žiadny plugin a jedna otázka nič nestojí.
+- **Odpovede si nevymýšľa.** Vyberá z tém, ktoré nájdete v IDEANET →
+  **Hlasový asistent**. Nasadených je šestnásť — od toho, čomu sa
+  venujete, cez balíky, same-day, revízie a dopravu až po neziskovky.
+- **Cenu mimo cenníka nikdy nepovie.** Spozná, že otázka je o cene,
+  a pošle človeka na telefón alebo e-mail.
+- Texty panela sú v *Prispôsobiť → IDEANET → 5b · Hlasový asistent*.
+- Rozpoznávanie reči funguje v Chrome a Edge; vo Firefoxe sa mikrofón
+  skryje a otázka sa napíše. Pri vypnutých animáciách panel nepulzuje.
+
 ## 1.39.0
 
 - **Do textov pribudol neziskový sektor.** V sekcii *Pre koho* sú teraz

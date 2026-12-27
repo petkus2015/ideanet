@@ -178,6 +178,7 @@ function ideanet_seed() {
 		ideanet_seed_post( 'ideanet_podmienka', $p[0], $p[1], array(), $i );
 	}
 
+	ideanet_seed_hlas();
 	ideanet_seed_baliky();
 	ideanet_seed_fotky();
 	ideanet_seed_weby( $assets );
@@ -707,6 +708,81 @@ function ideanet_revizie_setup() {
 	update_option( 'ideanet_revizie_setup', 1 );
 }
 add_action( 'admin_init', 'ideanet_revizie_setup' );
+
+/**
+ * Témy pre hlasového asistenta.
+ *
+ * Odpovede sú napísané tak, ako sa hovoria — čísla slovom, lebo
+ * „390 €“ prečíta hlas prehliadača ako „tristodeväťdesiat euro“
+ * alebo to zamrmle. Kľúče sú kmene bez koncoviek.
+ *
+ * @param int $od Poradie, od ktorého sa má pokračovať.
+ */
+function ideanet_seed_hlas( $od = 0 ) {
+	$temy = array(
+		array( 'Čomu sa venujem', 'Som Peter Miškus, freelancer z Bratislavy. Točím a fotím eventy, strihám vertikálne videá pre sociálne siete, pripravujem vizuály a grafiku pre kampane a staviam weby na WordPresse. Všetko robím sám, od nápadu po dodanie.', 'natacate, nafotite, co robite, comu sa venujete, sluzb, portfolio, kto ste', '' ),
+		array( 'Mesačné balíky pre firmy', 'Mesačne mám tri balíky. START je tristodeväťdesiat eur, jedno natáčanie do dvoch hodín a tri hotové reels. GROW je šesťstodeväťdesiat eur, natáčanie do troch hodín a šesť reels. PRO je deväťstodeväťdesiat eur, dve natáčania a desať reels. V každom balíku je strih, color, titulky, hudba aj jedno kolo revízií.', 'balik, mesacn, pravideln, start, grow, pro, predplatn', '' ),
+		array( 'Jednorazová tvorba', 'Jednorazovo vyjde jeden reel na stošesťdesiat eur a tri reels na tristopäťdesiat eur. Nie je v tom žiadna viazanosť, pokojne si to vyskúšajte na jednej sérii.', 'jednorazov, jeden reel, jedno video, bez zmluvy, skusobne', '' ),
+		array( 'Same-day dodanie', 'Same-day znamená, že hotové video máte ešte v deň natáčania. Je to príplatok tridsať percent — napríklad z tristodeväťdesiat eur je päťstosedem. Treba to dohodnúť dopredu, lebo si na ten deň nechávam voľný strihací blok.', 'same day, sameday, v ten isty den, este dnes, do vecera, priplatok 30', '' ),
+		array( 'Dodacia lehota', 'Video dodávam do dvadsiatich štyroch hodín od natáčania. Grafika a weby majú vlastné termíny, podľa rozsahu od troch do desiatich pracovných dní.', 'kedy to bude, ako dlho, ako rychlo, rychlo, doda, lehot, cakat, do 24, hned', '' ),
+		array( 'Revízie a úpravy', 'V cene je jedno kolo revízií, pri grafike dve. Ďalšie úpravy sú tridsaťpäť eur na hodinu. Pripomienky stačí poslať naraz v jednom e-maile.', 'reviz, upravy, upravu, zmeny, pripomienk, prerobit', '' ),
+		array( 'Kde pôsobím a doprava', 'Pôsobím v Bratislave, Žiline a Brne — tam je doprava v cene. Mimo týchto miest účtujem štyridsať centov za kilometer tam aj späť, alebo sa dohodneme.', 'kde posob, odkial ste, dopravu, cestovn, kilometr, bratislav, zilin, brno, prideti', '' ),
+		array( 'Fotenie a fotoreportáže', 'Fotím priamo pri natáčaní, takže z jedného dňa máte video aj fotky. Robím fotoreportáže z eventov, otvorení prevádzok aj z natáčacích dní. Celá sada je na webe v sekcii Fotoreportáže.', 'fot, snimky, portret', '' ),
+		array( 'Grafika a vizuály', 'Pripravujem vizuály pre kampane a šablóny pre sociálne siete. Sada šablón stojí dvestoosemdesiat eur, celá vizuálna identita aj s logom, paletou a manuálom šesťstodeväťdesiat eur. Pri grafike sú v cene dve kolá revízií.', 'grafik, vizual, identit, logo, sablon, branding, dizajn', '' ),
+		array( 'Weby a vibe coding', 'Staviam weby na WordPresse a píšem ich vibe codingom — s umelou inteligenciou priamo v kóde, takže z nápadu je hotová stránka za dni. Redizajn existujúceho webu má fixnú cenu, väčšie weby a e-shopy nacením na mieru podľa rozsahu.', 'web, stranku, wordpress, kodujete, vibe coding, eshop, redizajn', '' ),
+		array( 'Umelá inteligencia v práci', 'Umelú inteligenciu používam na prípravu a rutinu — námety, prepisy, triedenie záberov, pomocné nástroje si píšem sám. Zábery a fotky nie sú generované, tie sú vždy skutočné.', 'ai, umel, inteligenc, automatizac, nastroje', '' ),
+		array( 'Pre agentúry', 'Pre agentúry robím white-label produkciu. S klientom komunikujete vy, faktúru dostávate odo mňa. Ďalšie úpravy nad rámec sú tridsaťpäť eur na hodinu.', 'agentur, white label, subdodav, pre kolegov', '' ),
+		array( 'Neziskový sektor', 'Robím aj pre neziskovky, občianske združenia a komunitné projekty. Zbierka, dobrovoľnícka výzva či správa pre darcov majú iné zadanie než reklama a počítam s tým. Konkrétne podmienky dohodneme podľa projektu — ozvite sa.', 'neziskov, zdruzeni, nadaci, dobrovoln, zbierk, komunit, darcov', '1' ),
+		array( 'Dlhodobá spolupráca', 'Keď potrebujete video stále a nie len po kampaniach, dohodneme pevný rozsah hodín v mesiaci. Ja ich držím voľné a vy neriešite zakaždým termín ani novú ponuku. Rozsah aj cenu dohodneme podľa potreby.', 'kontrakt, dlhodob, uvazok, polovicny, stale, kazdy mesiac, fix', '1' ),
+		array( 'Storno a platba', 'Zrušenie nad štyridsaťosem hodín je zadarmo, medzi dvadsiatimi štyrmi a štyridsiatimi ôsmimi hodinami tridsať percent, pod dvadsaťštyri hodín päťdesiat percent. Platí sa polovica vopred a polovica po dodaní, pri pravidelnej spolupráci faktúrou so splatnosťou štrnásť dní.', 'storno, zrusit, zrusen, platba, zaloh, splatnost', '' ),
+		array( 'Voľné termíny a kontakt', 'Najrýchlejšie je zavolať alebo napísať — termín si dohodneme priamo.', 'volny termin, kedy mozete, objednat, kontakt, zavolat, napisat, dohodnut, stretnut', '1' ),
+	);
+
+	foreach ( $temy as $i => $t ) {
+		ideanet_seed_post(
+			'ideanet_hlas',
+			$t[0],
+			$t[1],
+			array(
+				'kluce'   => $t[2],
+				'kontakt' => $t[3],
+			),
+			$od + $i
+		);
+	}
+}
+
+/**
+ * Hlasový asistent na už bežiacom webe.
+ *
+ * Témy vznikajú pri aktivácii témy, takže tam, kde už web beží, by sa
+ * samy neobjavili a tlačidlo by nemalo čo povedať. Nasadíme ich raz
+ * a len vtedy, keď ešte žiadne nie sú — kto si ich upraví alebo zmaže,
+ * toho už nerušíme.
+ */
+function ideanet_hlas_setup() {
+	if ( get_option( 'ideanet_hlas_setup' ) ) {
+		return;
+	}
+
+	ideanet_register_post_types();
+
+	$uz = get_posts(
+		array(
+			'post_type'      => 'ideanet_hlas',
+			'post_status'    => 'any',
+			'posts_per_page' => 1,
+		)
+	);
+
+	if ( ! $uz ) {
+		ideanet_seed_hlas();
+	}
+
+	update_option( 'ideanet_hlas_setup', 1 );
+}
+add_action( 'admin_init', 'ideanet_hlas_setup' );
+
 
 /**
  * Štvrtá cesta spolupráce — Kontrakt — a ceny preč z kariet služieb.

@@ -45,6 +45,13 @@ function ideanet_defaults() {
 		'hero_cta1_url'   => '#cennik',
 		'hero_cta2'       => 'Pozrieť tvorbu',
 		'hero_cta2_url'   => '#portfolio',
+		'hlas_cta'    => 'Spýtať sa hlasom',
+		'hlas_nadpis' => 'Hlasový asistent',
+		'hlas_veta'   => 'Spýtajte sa na čokoľvek o mojej práci — hlasom alebo napíšte. Odpoviem z toho, čo je na tomto webe.',
+		'hlas_intro'  => 'Volám sa Peter Miškus, som freelancer z Bratislavy. Točím a fotím eventy a prvé veci sú vonku ešte v ten deň, kým o nich má kto hovoriť. Ku kampani dorobím vizuály aj posty a značke postavím web, ktorý nájde Google a odporučí aj umelá inteligencia. Pracujem v Bratislave, Žiline a Brne. Keď chcete vedieť cenu alebo termín, pokojne sa ma spýtajte.',
+		'hlas_nevie'  => 'Na toto nemám pripravenú odpoveď. Napíšte mi alebo zavolajte a rád to vysvetlím.',
+		'hlas_cena'   => 'Túto cenu v cenníku nemám, závisí od rozsahu — a hádať ju nebudem. Zavolajte mi alebo napíšte a poviem vám ju priamo.',
+
 		'hero_marquee'    => 'Gastro, Fitness, Reality, Beauty, Kliniky, Hotely, Developeri, Eventy, E-shopy, Neziskovky',
 
 		/* ── hlavičky sekcií ───────────────────── */

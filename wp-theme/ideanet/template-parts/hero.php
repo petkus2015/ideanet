@@ -31,6 +31,9 @@ $marquee = array_filter( array_map( 'trim', explode( ',', ideanet_opt( 'hero_mar
 			<div class="hero__cta reveal">
 				<a class="btn btn--primary" href="<?php echo esc_url( ideanet_opt( 'hero_cta1_url' ) ); ?>"><?php echo esc_html( ideanet_opt( 'hero_cta1' ) ); ?></a>
 				<a class="btn btn--ghost" href="<?php echo esc_url( ideanet_opt( 'hero_cta2_url' ) ); ?>"><?php echo esc_html( ideanet_opt( 'hero_cta2' ) ); ?> <span aria-hidden="true">&#8595;</span></a>
+				<?php if ( ideanet_hlas_temy() ) : ?>
+					<button class="btn btn--hlas" id="hlasCta" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> <?php echo esc_html( ideanet_opt( 'hlas_cta' ) ); ?></button>
+				<?php endif; ?>
 			</div>
 		</div>
 
