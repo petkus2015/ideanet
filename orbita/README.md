@@ -171,3 +171,5 @@ Od 1.29.0: Nastavenia → „Riadok Úvod · dátum · autor nad nadpisom“ (pr
 Kanonická adresa v editore (od 1.29.1): pole je predvyplnené celou adresou stránky a dá sa upraviť (stačí zmeniť koniec). Kým ju neprepíšete, sleduje slug; ak sa pri uložení rovná predvolenej, uloží sa ako automatická. Odkaz „Vrátiť predvolenú“ ju obnoví.
 
 Prihlásenie od 1.30.0: pozadie je žiariaca vlnitá guľa z bodiek v odtieňoch farby Orbity (teal → azúr → zlatá). Pri písaní sa „reže“: rovina rezu sa posúva podľa písaného textu, vykreslí sa jej obrys a od každého znaku sa šíri jemná vlna. Zosilnenie je len mierne. HUD kompas a družice sú preč. Po prihlásení zoom do dashboardu ostal.
+
+Aktualizácie od 1.31.0: Orbita si manifest a balík berie priamo z GitHubu (`raw.githubusercontent.com/petkus2015/ideanet/<vetva>/orbita-dist/update.json`); starú adresu ideanet.sk/orbita/update.json automaticky nahradí. Vlastnú adresu stále možno nastaviť v Aktualizácie → Nastavenia.

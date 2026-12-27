@@ -3,10 +3,11 @@ declare(strict_types=1);
 // Aktualizácia Orbity z administrácie: kontrola novej verzie, stiahnutie, overenie, záloha a výmena súborov.
 require_once __DIR__ . '/import.php';
 
-const UPD_DEFAULT_URL = 'https://ideanet.sk/orbita/update.json';
+const UPD_DEFAULT_URL = 'https://raw.githubusercontent.com/petkus2015/ideanet/petrem/focused-pascal-wuhta8/orbita-dist/update.json'; // priamo z GitHubu
+const UPD_OLD_URL = 'https://ideanet.sk/orbita/update.json';
 const UPD_SKIP = ['storage', 'uploads']; // tieto priečinky aktualizácia nikdy neprepisuje
 
-function upd_url(): string { return setting('update_url', UPD_DEFAULT_URL) ?: UPD_DEFAULT_URL; }
+function upd_url(): string { $u = setting('update_url', UPD_DEFAULT_URL) ?: UPD_DEFAULT_URL; return $u === UPD_OLD_URL ? UPD_DEFAULT_URL : $u; }
 function upd_info(): ?array { $d = json_decode(setting('update_info', ''), true); return is_array($d) ? $d : null; }
 
 /** Stiahne manifest {version, zip, sha256, notes}. Výsledok (aj chybu) si pamätá, aby sa web nespomaľoval. */
