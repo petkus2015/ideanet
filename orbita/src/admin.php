@@ -135,17 +135,19 @@ var t0=performance.now();function loop(t){if(!document.hidden)frame(t-t0);if(!rm
 var ck=document.getElementById('clk'),dt=document.getElementById('dt'),D=['NE','PO','UT','ST','ŠT','PI','SO'],M=['JAN','FEB','MAR','APR','MÁJ','JÚN','JÚL','AUG','SEP','OKT','NOV','DEC'];function z(n){return(n<10?'0':'')+n}
 function tick(){var n=new Date();ck.innerHTML=z(n.getHours())+':'+z(n.getMinutes())+'<i>:'+z(n.getSeconds())+'</i>';dt.textContent=D[n.getDay()]+' · '+n.getDate()+'. '+M[n.getMonth()]+' '+n.getFullYear()}tick();setInterval(tick,1000)})();
 
-(function(){var cv=document.getElementById('lgc');if(!cv)return;var x=cv.getContext('2d'),S=cv.width,h=S/2,lt=document.documentElement.classList.contains('lt'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,
-ac=(getComputedStyle(document.documentElement).getPropertyValue('--acc')||'#3CFFD0').trim(),ink=lt?'27,35,48':'242,244,248';
-function pr(a,tilt,yaw){var X=Math.cos(a),Y=Math.sin(a),Z=0,y1=Y*Math.cos(tilt)-Z*Math.sin(tilt),z1=Y*Math.sin(tilt)+Z*Math.cos(tilt),x2=X*Math.cos(yaw)+z1*Math.sin(yaw),z2=-X*Math.sin(yaw)+z1*Math.cos(yaw);var cr=Math.cos(-.38),sr=Math.sin(-.38);return[h+(x2*cr-y1*sr)*h*.88,h+(x2*sr+y1*cr)*h*.88,z2]}
-function draw(t){x.clearRect(0,0,S,S);var tilt=.95+.2*Math.sin(t*.00021),yaw=t*.00018,R=h*.4,N=72,sa=t*.0011,k,p,q;
- function ring(front){for(k=0;k<N;k++){p=pr(k/N*6.2832,tilt,yaw);q=pr((k+1)/N*6.2832,tilt,yaw);if((p[2]+q[2]>=0)!==front)continue;x.strokeStyle='rgba('+ink+','+(front?.85:.4)+')';x.lineWidth=S/36;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()}}
- function sat(){var s=pr(sa,tilt,yaw);return s}
- var st=sat();function drawSat(){var r=S/10*(1+.25*st[2]);x.save();x.shadowColor=ac;x.shadowBlur=S/6;x.fillStyle=ac;x.beginPath();x.arc(st[0],st[1],r,0,6.2832);x.fill();x.restore()}
- ring(false);if(st[2]<0)drawSat();
- var g=x.createRadialGradient(h-R*.35,h-R*.4,R*.1,h,h,R);g.addColorStop(0,'rgb('+(lt?'70,84,104':'255,255,255')+')');g.addColorStop(1,'rgb('+(lt?'20,28,40':'196,204,216')+')');x.fillStyle=g;x.beginPath();x.arc(h,h,R,0,6.2832);x.fill();
- ring(true);if(st[2]>=0)drawSat()}
-if(rm)draw(2500);else(function l(t){draw(t);requestAnimationFrame(l)})(0)})();
+(function(){var cv=document.getElementById('lgc');if(!cv)return;var x=cv.getContext('2d'),S=cv.width,h=S/2,lt=document.documentElement.classList.contains('lt'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,cs=getComputedStyle(document.documentElement),
+ac=(cs.getPropertyValue('--acc')||'#3CFFD0').trim(),bg=(cs.getPropertyValue('--bg')||'#05060A').trim(),I=lt?[27,35,48]:[242,244,248],A=[60,255,208];if(/^#[0-9a-f]{6}$/i.test(ac))A=[parseInt(ac.slice(1,3),16),parseInt(ac.slice(3,5),16),parseInt(ac.slice(5,7),16)];
+function ss(v){v=v<0?0:v>1?1:v;return v*v*(3-2*v)}function mix(a,b,m){return a.map(function(v,k){return Math.round(v+(b[k]-v)*m)}).join(',')}
+function pr(a,tilt,yaw,roll){var X=Math.cos(a),Y=Math.sin(a),y1=Y*Math.cos(tilt),z1=Y*Math.sin(tilt),x2=X*Math.cos(yaw)+z1*Math.sin(yaw),z2=-X*Math.sin(yaw)+z1*Math.cos(yaw),cr=Math.cos(roll),sr=Math.sin(roll);return[h+(x2*cr-y1*sr)*h*.83,h+(x2*sr+y1*cr)*h*.83,z2]}
+/* cyklus 20 s: ploché logo → 3D (planéta, naklonená dráha, obiehajúci satelit) → späť do plochého */
+function draw(t){var P=20000,u=(t%P)/P,m=ss((u-.1)/.16)*(1-ss((u-.74)/.16)),tilt=m*(.95+.2*Math.sin(t*.00021)),yaw=m*.5*Math.sin(t*.00032),roll=-.38*m,R=h*(.12+.28*m),N=72,sa=-.7854+6.2832*3*ss((u-.1)/.8),k,p,q;
+ x.clearRect(0,0,S,S);var lw=S*(1/16-(1/16-1/36)*m);
+ function ring(front){for(k=0;k<N;k++){p=pr(k/N*6.2832,tilt,yaw,roll);q=pr((k+1)/N*6.2832,tilt,yaw,roll);if((p[2]+q[2]>=0)!==front)continue;x.strokeStyle='rgba('+I+','+(front?1-.15*m:.4+.6*(1-m))+')';x.lineWidth=lw;x.lineCap='round';x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()}}
+ var st=pr(sa,tilt,yaw,roll);function sat(){var r=S/12*(1+.3*m*st[2]);x.save();x.shadowColor='rgba('+A+','+m+')';x.shadowBlur=S/6*m;x.fillStyle='rgb('+mix(I,A,m)+')';x.beginPath();x.arc(st[0],st[1],r,0,6.2832);if(m<.98){x.lineWidth=S/14*(1-m);x.strokeStyle=bg;x.stroke()}x.fill();x.restore()}
+ ring(false);if(st[2]<0)sat();
+ var g=x.createRadialGradient(h-R*.35*m,h-R*.4*m,R*.1,h,h,R);g.addColorStop(0,'rgb('+mix(I,lt?[70,84,104]:[255,255,255],m)+')');g.addColorStop(1,'rgb('+mix(I,lt?[20,28,40]:[196,204,216],m)+')');x.fillStyle=g;x.beginPath();x.arc(h,h,R,0,6.2832);x.fill();
+ ring(true);if(st[2]>=0)sat()}
+if(rm)draw(0);else(function l(t){draw(t);requestAnimationFrame(l)})(0)})();
 JS;
     echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Prihlásenie – Orbita</title><style>' . css() . $hudCss . '</style><script>try{if(localStorage.getItem("orbita-theme")==="light")document.documentElement.classList.add("lt")}catch(e){}</script></head><body>' . $hud . '<div class="lgwrap"><main class="lgbox"><div class="mono">Orbita CMS</div><h1 style="margin:6px 0 16px;font-size:30px">Prihlásenie</h1>'
         . ($err ? '<div class="flash err" role="alert">' . e($err) . '</div>' : '')
