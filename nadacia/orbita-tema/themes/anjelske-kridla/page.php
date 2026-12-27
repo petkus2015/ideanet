@@ -25,6 +25,8 @@ $stitky = array_column(rows('SELECT tag FROM tags WHERE post_id=? ORDER BY tag',
       <?= $p['body'] ?>
     </div>
 
+    <?php if ((string)$p['slug'] === ak_pomoc_slug()) echo ak_pomoc_vypis(); ?>
+
     <?php if ($stitky): ?>
       <div class="clanok__stitky"><?php foreach ($stitky as $t): ?><span class="stitok"><?= e($t) ?></span><?php endforeach; ?></div>
     <?php endif; ?>

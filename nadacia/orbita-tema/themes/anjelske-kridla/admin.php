@@ -15,6 +15,7 @@ if (function_exists('add_hook')) add_hook('admin_list_rows', function (string $t
 });
 add_admin_page('vzhlad-nastavenia', 'Nastavenia témy', 'ak_admin_nastavenia', ['parent' => 'themes', 'icon' => 'settings']);
 add_admin_page('vzorove-clanky', 'Vzorové články', 'ak_admin_clanky', ['parent' => 'articles', 'icon' => 'articles']);
+add_admin_page('pomoc', 'Potrebujú pomoc', 'ak_admin_pomoc', ['parent' => 'pages', 'icon' => 'heart']);
 if (!function_exists('admin_menus'))     // jadro Orbity stránku Menu zatiaľ nemá, doplní ju téma
     add_admin_page('menu', 'Menu', 'ak_admin_menu', ['parent' => 'pages', 'icon' => 'menu']);
 
@@ -32,6 +33,8 @@ function ak_options_def(): array {
         'pata_text' => ['typ' => 'textarea', 'label' => 'Pätička – text'],
         'pata_odkazy' => ['typ' => 'zoznam', 'label' => 'Pätička – odkazy', 'stlpce' => ['Názov', 'Odkaz']],
         'pata_udaje' => ['typ' => 'textarea', 'label' => 'Pätička – údaje pod čiarou'],
+        'pomoc_stranka' => ['typ' => 'text', 'label' => 'Adresa stránky „Potrebujú pomoc"', 'def' => 'potrebuju-pomoc',
+            'help' => 'Na stránke s touto adresou sa pod text vypíšu príbehy z Obsah → Potrebujú pomoc.'],
         'pata_registracia' => ['typ' => 'textarea', 'label' => 'Pätička – zápis v registri',
             'def' => ak_registracia_def(),
             'help' => 'Riadok celkom naspodku, pri copyrighte. Prázdne = nezobrazí sa.'],
@@ -334,6 +337,110 @@ function ak_admin_clanky(): void {
        . '<a class="btn s" href="' . e(url('admin/vzhlad')) . '">Úvodná stránka</a></form>';
 
     admin_layout('Vzorové články', 'vzorove-clanky', $o);
+}
+
+/** Potrebujú pomoc — zoznam príbehov, ktoré sa vypisujú na stránke webu. */
+function ak_admin_pomoc(): void {
+    $polia = ak_pomoc_polia();
+    $zoznam = ak_pomoc_zoznam();
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        check_csrf();
+        $akcia = (string)($_POST['akcia'] ?? '');
+        $id = (string)($_POST['id'] ?? '');
+        $i = null;
+        foreach ($zoznam as $k => $p) if (($p['id'] ?? '') === $id) { $i = $k; break; }
+
+        if ($akcia === 'pridat') {
+            $novy = ['id' => bin2hex(random_bytes(4)), 'on' => '1'];
+            $zoznam[] = $novy; ak_pomoc_uloz($zoznam);
+            flash('Nový príbeh. Vyplňte meno a text.'); redirect('admin/pomoc?p=' . $novy['id']);
+        }
+        if ($i !== null && $akcia === 'ulozit') {
+            foreach ($polia as $k => $pole)
+                $zoznam[$i][$k] = $pole['typ'] === 'prepinac' ? (empty($_POST['p'][$k]) ? '' : '1') : trim((string)($_POST['p'][$k] ?? ''));
+            ak_pomoc_uloz($zoznam); flash('Príbeh uložený.'); redirect('admin/pomoc?p=' . $id);
+        }
+        if ($i !== null && $akcia === 'zmazat') { array_splice($zoznam, $i, 1); ak_pomoc_uloz($zoznam); flash('Príbeh zmazaný.'); redirect('admin/pomoc'); }
+        if ($i !== null && $akcia === 'skryt') { $zoznam[$i]['on'] = empty($zoznam[$i]['on']) ? '1' : ''; ak_pomoc_uloz($zoznam); redirect('admin/pomoc'); }
+        if ($i !== null && ($akcia === 'hore' || $akcia === 'dole')) {
+            $j = $akcia === 'hore' ? $i - 1 : $i + 1;
+            if (isset($zoznam[$j])) { [$zoznam[$i], $zoznam[$j]] = [$zoznam[$j], $zoznam[$i]]; ak_pomoc_uloz($zoznam); }
+            redirect('admin/pomoc');
+        }
+        if ($akcia === 'stranka') {
+            $slug = ak_pomoc_slug();
+            if (!val('SELECT COUNT(*) FROM posts WHERE slug=?', [$slug])) {
+                insert('posts', ['type' => 'page', 'title' => 'Potrebujú pomoc', 'slug' => $slug,
+                    'excerpt' => 'Príbehy detí a rodín, ktorým pomáhame. Zverejnené sú výhradne so súhlasom žiadateľa o pomoc.',
+                    'body' => '<p>Nižšie nájdete rodiny a deti, ktorým práve pomáhame. Informácie, fotografie aj žiadosti o pomoc zverejňujeme '
+                        . '<strong>výhradne so súhlasom žiadateľa alebo jeho zákonného zástupcu</strong> a pravidelne ich overujeme a aktualizujeme.</p>',
+                    'category_id' => null, 'status' => 'published', 'author_id' => (int)(user()['id'] ?? 1),
+                    'published_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+                ak_menu_doplnit_stranku('Potrebujú pomoc', $slug);
+                cache_purge(); flash('Stránka „Potrebujú pomoc" vytvorená a doplnená do menu.');
+            } else flash('Stránka s touto adresou už existuje.');
+            redirect('admin/pomoc');
+        }
+        redirect('admin/pomoc');
+    }
+
+    $vybrany = (string)($_GET['p'] ?? '');
+    $stranka = row("SELECT id, title, slug, status FROM posts WHERE slug=? AND type='page'", [ak_pomoc_slug()]);
+
+    $o = '<div class="top"><div><div class="mono">Obsah</div><h1>Potrebujú pomoc</h1>'
+       . '<p class="mut" style="margin:6px 0 0;max-width:74ch">Príbehy detí a rodín, ktorým nadácia pomáha. Na webe sa vypisujú ako karty na stránke '
+       . ($stranka ? '<a href="' . e(url($stranka['slug'])) . '" target="_blank" rel="noopener">/' . e($stranka['slug']) . ' ↗</a>' : '<code>/' . e(ak_pomoc_slug()) . '</code>')
+       . '; po kliknutí na kartu sa otvorí celý text.</p></div></div>';
+
+    if (!$stranka)
+        $o .= '<form method="post" class="card" style="margin-bottom:16px">' . csrf_field() . '<input type="hidden" name="akcia" value="stranka">'
+            . '<p class="mut" style="margin:0 0 12px">Stránka s týmto zoznamom na webe zatiaľ nie je.</p>'
+            . '<button class="btn p">Vytvoriť stránku „Potrebujú pomoc"</button></form>';
+
+    if ($vybrany !== '' && ($p = ak_pomoc_najdi($vybrany))) {
+        $o .= '<p style="margin-bottom:12px"><a class="btn s" href="' . e(url('admin/pomoc')) . '">← Späť na zoznam</a></p>'
+            . '<form method="post" class="card">' . csrf_field()
+            . '<input type="hidden" name="akcia" value="ulozit"><input type="hidden" name="id" value="' . e($vybrany) . '">';
+        foreach ($polia as $k => $pole) $o .= ak_field($k, $pole, (string)($p[$k] ?? ''), 'p');
+        $o .= ak_media_datalist()
+            . '<div class="row" style="margin-top:16px"><button class="btn p">Uložiť príbeh</button>'
+            . '</form><form method="post" onsubmit="return confirm(\'Naozaj zmazať tento príbeh?\')">' . csrf_field()
+            . '<input type="hidden" name="akcia" value="zmazat"><input type="hidden" name="id" value="' . e($vybrany) . '">'
+            . '<button class="btn s d">Zmazať</button></form></div>';
+        admin_layout('Potrebujú pomoc', 'pomoc', $o);
+        return;
+    }
+
+    $o .= '<form method="post" style="margin-bottom:16px">' . csrf_field() . '<input type="hidden" name="akcia" value="pridat">'
+        . '<button class="btn p">Pridať príbeh</button></form><div class="card"><table>'
+        . '<tr><th style="width:64px"></th><th>Meno</th><th>Miesto</th><th>Stav</th><th style="width:210px"></th></tr>';
+    foreach ($zoznam as $i => $p) {
+        $foto = trim((string)($p['foto'] ?? ''));
+        $skryty = empty($p['on']);
+        $o .= '<tr' . ($skryty ? ' style="opacity:.5"' : '') . '><td>'
+            . ($foto !== '' ? '<img src="' . e(ak_img($foto)) . '" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:10px">' : '')
+            . '</td><td><a href="' . e(url('admin/pomoc?p=' . (string)$p['id'])) . '"><b>' . e(($p['meno'] ?? '') !== '' ? $p['meno'] : 'Bez mena') . '</b></a>'
+            . ($skryty ? ' <span class="tag">skrytý</span>' : '') . '</td>'
+            . '<td class="mut">' . e((string)($p['miesto'] ?? '')) . '</td>'
+            . '<td class="mut">' . e((string)($p['stav'] ?? '')) . '</td>'
+            . '<td style="text-align:right;white-space:nowrap">'
+            . ak_pomoc_tlacidlo('hore', (string)$p['id'], '↑', $i === 0)
+            . ak_pomoc_tlacidlo('dole', (string)$p['id'], '↓', $i === count($zoznam) - 1)
+            . ak_pomoc_tlacidlo('skryt', (string)$p['id'], $skryty ? 'Zobraziť' : 'Skryť')
+            . '<a class="btn s" href="' . e(url('admin/pomoc?p=' . (string)$p['id'])) . '">Upraviť</a></td></tr>';
+    }
+    if (!$zoznam) $o .= '<tr><td colspan="5" class="mut">Zatiaľ tu nie je žiadny príbeh. Pridajte prvý tlačidlom vyššie.</td></tr>';
+    $o .= '</table></div>';
+
+    admin_layout('Potrebujú pomoc', 'pomoc', $o);
+}
+
+/** Malé tlačidlo akcie v zozname príbehov. */
+function ak_pomoc_tlacidlo(string $akcia, string $id, string $popis, bool $vypnute = false): string {
+    return '<form method="post" style="display:inline">' . csrf_field()
+        . '<input type="hidden" name="akcia" value="' . e($akcia) . '"><input type="hidden" name="id" value="' . e($id) . '">'
+        . '<button class="btn s"' . ($vypnute ? ' disabled' : '') . '>' . e($popis) . '</button></form> ';
 }
 
 /** Nastavenia témy (logo, menu, pätička) — podmenu pod položkou Témy. */

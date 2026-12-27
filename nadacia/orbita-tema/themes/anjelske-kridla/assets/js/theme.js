@@ -392,4 +392,61 @@
 			oznam(subory.length ? 'Otvárame e-mail — nezabudnite pripojiť prílohy.' : 'Otvárame váš e-mailový program.');
 		});
 	});
+
+	/* ── 12) POTREBUJÚ POMOC ──────────────────────────────────── */
+	(function () {
+		var sekcia = $('[data-pomoc]');
+		if (!sekcia) return;
+		var karty = $$('[data-pomoc-karta]', sekcia);
+		var hladanie = $('[data-pomoc-hladanie]', sekcia);
+		var dalsie = $('[data-pomoc-dalsie]', sekcia);
+		var prazdne = $('[data-pomoc-prazdne]', sekcia);
+		var okno = $('[data-pomoc-okno]', sekcia);
+		var ciel = $('[data-pomoc-ciel]', sekcia);
+		var vratFokus = null;
+
+		function filtruj() {
+			var q = hladanie ? hladanie.value.trim().toLowerCase() : '';
+			var vidno = 0;
+			if (q !== '') karty.forEach(function (k) { k.classList.remove('is-skryty'); });
+			karty.forEach(function (k) {
+				var sedi = q === '' || (k.getAttribute('data-hladat') || '').indexOf(q) !== -1;
+				k.hidden = !sedi;
+				if (sedi && !k.classList.contains('is-skryty')) vidno++;
+			});
+			if (dalsie) dalsie.hidden = q !== '' || !sekcia.querySelector('.is-skryty');
+			if (prazdne) prazdne.hidden = vidno !== 0;
+		}
+		if (hladanie) hladanie.addEventListener('input', filtruj);
+		if (dalsie) dalsie.addEventListener('click', function () {
+			karty.filter(function (k) { return k.classList.contains('is-skryty'); })
+				.slice(0, 12).forEach(function (k) { k.classList.remove('is-skryty'); });
+			dalsie.hidden = !sekcia.querySelector('.is-skryty');
+		});
+
+		function otvor(id) {
+			var sablona = $('[data-pomoc-obsah="' + id + '"]', sekcia);
+			if (!sablona || !okno || !ciel) return;
+			ciel.innerHTML = '';
+			ciel.appendChild(sablona.content.cloneNode(true));
+			okno.hidden = false;
+			document.body.style.overflow = 'hidden';
+			var x = $('.pomocm__x', okno);
+			if (x) x.focus();
+		}
+		function zavri() {
+			if (!okno || okno.hidden) return;
+			okno.hidden = true;
+			ciel.innerHTML = '';
+			document.body.style.overflow = '';
+			if (vratFokus) { vratFokus.focus(); vratFokus = null; }
+		}
+		sekcia.addEventListener('click', function (e) {
+			var tl = e.target.closest('[data-pomoc-otvor]');
+			if (tl) { vratFokus = tl; otvor(tl.getAttribute('data-pomoc-otvor')); return; }
+			if (e.target.closest('[data-pomoc-zavri]')) zavri();
+		});
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape') zavri(); });
+	})();
+
 })();

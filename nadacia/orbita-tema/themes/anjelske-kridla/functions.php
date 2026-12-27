@@ -713,3 +713,119 @@ function ak_registracia_def(string $co = 'text'): string {
         ? 'https://ives.minv.sk/rmno/filter'
         : 'Nadácia Anjelské Krídla je zapísaná Ministerstvom vnútra SR dňa 22. 12. 2016 pod číslom 203/Na-2002/1152.';
 }
+
+// ── Potrebujú pomoc ──────────────────────────────────────────────
+
+/** Polia jedného príbehu. Používa ich administrácia aj výpis. */
+function ak_pomoc_polia(): array {
+    return [
+        'meno' => ['typ' => 'text', 'label' => 'Meno'],
+        'miesto' => ['typ' => 'text', 'label' => 'Mesto alebo obec'],
+        'foto' => ['typ' => 'obrazok', 'label' => 'Fotografia'],
+        'zhrnutie' => ['typ' => 'textarea', 'label' => 'Krátke zhrnutie', 'help' => 'Dve vety na kartu. Keď ho nevyplníte, vezme sa začiatok príbehu.'],
+        'pribeh' => ['typ' => 'html', 'label' => 'Príbeh', 'help' => 'Celý text, ktorý sa otvorí po kliknutí na kartu.'],
+        'stav' => ['typ' => 'text', 'label' => 'Stav', 'def' => 'Zbierka beží', 'help' => 'Napríklad „Zbierka beží“ alebo „Ďakujeme, vyzbierané“.'],
+        'poznamka' => ['typ' => 'text', 'label' => 'Poznámka k platbe', 'help' => 'Napríklad variabilný symbol alebo text do správy pre prijímateľa.'],
+        'on' => ['typ' => 'prepinac', 'label' => 'Zobraziť na webe', 'def' => '1'],
+    ];
+}
+
+/** Všetky príbehy. */
+function ak_pomoc_zoznam(): array {
+    $pamat = ak_pomoc_pamat();
+    if ($pamat !== null) return $pamat;
+    $raw = json_decode(theme_setting('pomoc'), true);
+    return is_array($raw) ? $raw : [];
+}
+
+/** Pamäť na zoznam v rámci požiadavku (jadro po zápise vracia starú hodnotu). */
+function &ak_pomoc_pamat(): ?array { static $pamat = null; return $pamat; }
+
+/** Uloží príbehy. */
+function ak_pomoc_uloz(array $zoznam): void {
+    $zoznam = array_values($zoznam);
+    set_theme_setting('pomoc', json_encode($zoznam, JSON_UNESCAPED_UNICODE));
+    $pamat = &ak_pomoc_pamat();
+    $pamat = $zoznam;
+    cache_purge();
+}
+
+/** Jeden príbeh podľa id. */
+function ak_pomoc_najdi(string $id): ?array {
+    foreach (ak_pomoc_zoznam() as $p) if (($p['id'] ?? '') === $id) return $p;
+    return null;
+}
+
+/** Zhrnutie na kartu: vyplnené, inak začiatok príbehu. */
+function ak_pomoc_zhrnutie(array $p, int $dlzka = 160): string {
+    $z = trim((string)($p['zhrnutie'] ?? ''));
+    if ($z === '') $z = trim(preg_replace('/\s+/u', ' ', strip_tags((string)($p['pribeh'] ?? ''))));
+    return mb_strlen($z) > $dlzka ? mb_substr($z, 0, $dlzka - 1) . '…' : $z;
+}
+
+/** Slug stránky, na ktorej sa príbehy vypisujú. */
+function ak_pomoc_slug(): string { return ak_opt('pomoc_stranka', 'potrebuju-pomoc') ?: 'potrebuju-pomoc'; }
+
+/** Výpis príbehov na stránke webu: karty, hľadanie a otváranie celého textu. */
+function ak_pomoc_vypis(): string {
+    $zoznam = array_values(array_filter(ak_pomoc_zoznam(), fn($p) => !empty($p['on']) && trim((string)($p['meno'] ?? '')) !== ''));
+    if (!$zoznam) return '';
+
+    $o = '<section class="pomocz" id="pomocz" data-pomoc>'
+       . '<div class="pomocz__hlava">'
+       . '<p class="pomocz__pocet"><b>' . count($zoznam) . '</b> ' . ak_sklonuj(count($zoznam), 'príbeh', 'príbehy', 'príbehov') . '</p>'
+       . '<label class="pomocz__hladanie"><span class="vh">Hľadať podľa mena alebo mesta</span>'
+       . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+       . '<input type="search" placeholder="Hľadať meno alebo mesto" data-pomoc-hladanie></label></div>'
+       . '<div class="pomocz__mriezka">';
+
+    foreach ($zoznam as $i => $p) {
+        $meno = (string)$p['meno'];
+        $miesto = trim((string)($p['miesto'] ?? ''));
+        $foto = trim((string)($p['foto'] ?? ''));
+        $stav = trim((string)($p['stav'] ?? ''));
+        $id = 'pribeh-' . e((string)($p['id'] ?? $i));
+        $o .= '<article class="pomoc' . ($i >= 12 ? ' is-skryty' : '') . '" data-pomoc-karta data-hladat="' . e(mb_strtolower($meno . ' ' . $miesto)) . '">'
+            . '<button class="pomoc__otvor" type="button" data-pomoc-otvor="' . $id . '">'
+            . '<span class="pomoc__media">'
+            . ($foto !== '' ? '<img src="' . e(ak_img($foto)) . '" alt="" loading="lazy" decoding="async">' : '<span class="pomoc__bez" aria-hidden="true">' . ak_icon('srdce') . '</span>')
+            . ($stav !== '' ? '<span class="pomoc__stav">' . e($stav) . '</span>' : '')
+            . '</span><span class="pomoc__telo">'
+            . '<span class="pomoc__meno">' . e($meno) . '</span>'
+            . ($miesto !== '' ? '<span class="pomoc__miesto">' . e($miesto) . '</span>' : '')
+            . '<span class="pomoc__text">' . e(ak_pomoc_zhrnutie($p)) . '</span>'
+            . '<span class="pomoc__viac">Celý príbeh<span aria-hidden="true"> →</span></span>'
+            . '</span></button></article>';
+    }
+    $o .= '</div>';
+    if (count($zoznam) > 12)
+        $o .= '<p class="pomocz__viac"><button class="btn btn--ghost" type="button" data-pomoc-dalsie>Zobraziť ďalšie príbehy</button></p>';
+    $o .= '<p class="pomocz__prazdne" data-pomoc-prazdne hidden>Nenašli sme nikoho s takým menom ani mestom.</p>';
+
+    foreach ($zoznam as $i => $p) {                               // texty príbehov pre okno
+        $id = 'pribeh-' . e((string)($p['id'] ?? $i));
+        $miesto = trim((string)($p['miesto'] ?? ''));
+        $stav = trim((string)($p['stav'] ?? ''));
+        $pozn = trim((string)($p['poznamka'] ?? ''));
+        $o .= '<template data-pomoc-obsah="' . $id . '">'
+            . '<div class="pomocd">'
+            . (trim((string)($p['foto'] ?? '')) !== '' ? '<img class="pomocd__foto" src="' . e(ak_img((string)$p['foto'])) . '" alt="">' : '')
+            . '<div class="pomocd__text"><h3 id="' . $id . '-nadpis">' . e((string)$p['meno']) . '</h3>'
+            . '<p class="pomocd__meta">' . e($miesto) . ($miesto !== '' && $stav !== '' ? ' · ' : '') . e($stav) . '</p>'
+            . clean_html((string)($p['pribeh'] ?? ''))
+            . ($pozn !== '' ? '<p class="pomocd__pozn">' . e($pozn) . '</p>' : '')
+            . '</div></div></template>';
+    }
+
+    $o .= '<div class="pomocm" data-pomoc-okno hidden><div class="pomocm__pozadie" data-pomoc-zavri></div>'
+        . '<div class="pomocm__panel" role="dialog" aria-modal="true" aria-label="Príbeh">'
+        . '<button class="pomocm__x" type="button" data-pomoc-zavri aria-label="Zavrieť">'
+        . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'
+        . '<div class="pomocm__obsah" data-pomoc-ciel></div></div></div></section>';
+    return $o;
+}
+
+/** Jednoduché slovenské skloňovanie podľa počtu. */
+function ak_sklonuj(int $n, string $jeden, string $malo, string $vela): string {
+    return $n === 1 ? $jeden : ($n >= 2 && $n <= 4 ? $malo : $vela);
+}
