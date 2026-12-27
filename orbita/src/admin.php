@@ -318,6 +318,11 @@ function save_post(string $type): void {
     $d = ['title' => mb_substr($title, 0, 250), 'slug' => $slug, 'excerpt' => trim((string)($_POST['excerpt'] ?? '')), 'body' => clean_html((string)($_POST['body'] ?? '')),
         'category_id' => $type === 'article' && (int)($_POST['category_id'] ?? 0) ? (int)$_POST['category_id'] : null, 'status' => $status, 'cover' => $cover ?: null, 'noindex' => empty($_POST['noindex']) ? 0 : 1, 'seo_title' => mb_substr(trim((string)($_POST['seo_title'] ?? '')), 0, 250) ?: null, 'seo_desc' => mb_substr(trim((string)($_POST['seo_desc'] ?? '')), 0, 400) ?: null, 'seo_focus' => mb_substr(trim((string)($_POST['seo_focus'] ?? '')), 0, 120) ?: null,
         'seo_canonical' => preg_match('~^https?://[^\s"<>]+$~i', trim((string)($_POST['seo_canonical'] ?? ''))) ? mb_substr(trim((string)$_POST['seo_canonical']), 0, 500) : null, 'seo_image' => ($si = (string)($_POST['seo_image'] ?? '')) !== '' && val('SELECT COUNT(*) FROM media WHERE filename=?', [$si]) ? $si : null, 'faq' => faq_from_post(), 'show_answer' => $type === 'article' && in_array($_POST['show_answer'] ?? '', ['0', '1'], true) ? (int)$_POST['show_answer'] : null, 'published_at' => $pubAt, 'updated_at' => now()];
+    if (!empty($d['seo_canonical'])) { // adresa rovnaká ako predvolená (nová alebo pôvodná) = automatická, nech sa pri zmene adresy prepočíta
+        $nd = $d + ['type' => $type, 'created_at' => $old['created_at'] ?? now()]; $nd['published_at'] = $d['published_at'] ?? ($old['published_at'] ?? null);
+        $auto = [canon_default($nd)]; if ($old) $auto[] = canon_default($old);
+        if (in_array(rtrim($d['seo_canonical'], '/'), array_map(fn($x) => rtrim($x, '/'), $auto), true)) $d['seo_canonical'] = null;
+    }
     if ($old) { update('posts', $id, $d); if ($old['body'] !== $d['body']) { insert('post_versions', ['post_id' => $id, 'title' => $d['title'], 'body' => $old['body'], 'created_at' => now()]); q('DELETE FROM post_versions WHERE post_id=? AND id NOT IN (SELECT id FROM (SELECT id FROM post_versions WHERE post_id=? ORDER BY id DESC LIMIT 20) t)', [$id, $id]); } }
     else $id = insert('posts', $d + ['type' => $type, 'author_id' => user()['id'], 'created_at' => now()]);
     q('DELETE FROM tags WHERE post_id=?', [$id]);
@@ -341,7 +346,7 @@ function edit_post(string $type, int $id): void {
     if ($id && $p['status'] === 'published') $o .= '<a class="btn" target="_blank" rel="noopener" href="' . e(post_url($p + ['type' => $type])) . '">Zobraziť</a>';
     $o .= '<button class="btn p">Uložiť</button></div></div><div class="edit"><div>'
         . '<div class="f"><label for="title">Nadpis</label><input id="title" type="text" name="title" value="' . e($p['title']) . '" style="font:200 34px Outfit,sans-serif;min-height:64px"></div>'
-        . '<div class="f"><label for="seoc">Kanonická adresa (voliteľné)</label><input id="seoc" type="text" inputmode="url" name="seo_canonical" value="' . e($p['seo_canonical'] ?? '') . '" placeholder="' . e((!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . base_path() . '/' . post_path(['type' => $type, 'slug' => $p['slug'] ?: 'adresa-z-nadpisu'] + $p)) . '" style="min-height:44px"><div class="mut" style="font-size:12px;margin-top:4px">Nechajte prázdne, ak sa má použiť adresa tejto stránky. Vyplňte, len ak je pôvodný obsah inde.</div></div>';
+        . '<div class="f"><label for="seoc">Kanonická adresa</label><input id="seoc" type="text" inputmode="url" name="seo_canonical" value="' . e($p['seo_canonical'] ?: canon_default(['type' => $type, 'slug' => $p['slug'] ?: 'adresa-z-nadpisu'] + $p)) . '" data-tpl="' . e(canon_default(['type' => $type, 'slug' => '%postname%'] + $p)) . '" data-auto="' . (empty($p['seo_canonical']) ? '1' : '0') . '" style="min-height:44px"><div class="mut" style="font-size:12px;margin-top:4px">Predvyplnená je adresa tejto stránky, môžete ju prepísať. Kým ju nezmeníte, sleduje adresu (slug). <a href="#" id="seor">Vrátiť predvolenú</a></div></div>';
     if ($type === 'article') $o .= '<div class="f"><label for="excerpt">Odpoveď v skratke</label><textarea id="excerpt" name="excerpt" maxlength="400">' . e($p['excerpt']) . '</textarea></div>';
     $ti = fn($d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
     $tbtn = fn($c, $label, $inner, $v = '') => '<button type="button" data-c="' . $c . '"' . ($v !== '' ? ' data-v="' . $v . '"' : '') . ' title="' . $label . '" aria-label="' . $label . '">' . $inner . '</button>';
@@ -400,6 +405,14 @@ function openPicker(cb){mg.innerHTML='';document.getElementById('mpe').hidden=me
  media.forEach(function(m){var bt=document.createElement('button');bt.type='button';bt.className='mp-i';bt.title=m.a;var im=document.createElement('img');im.src=m.u;im.alt=m.a;im.loading='lazy';bt.appendChild(im);
   bt.onclick=function(){dlg.close();cb(m)};mg.appendChild(bt)});dlg.showModal()}
 function picker(){var s=getSelection();saved=s.rangeCount?s.getRangeAt(0).cloneRange():null;openPicker(function(m){ed.focus();if(saved){var s=getSelection();s.removeAllRanges();s.addRange(saved)}ins('<img src="'+esc(m.u)+'" alt="'+esc(m.a)+'">')})}
+(function(){var c=document.getElementById('seoc'),sl=document.getElementById('slug'),ti=document.getElementById('title'),rs=document.getElementById('seor');if(!c)return;
+function slugify(t){return (t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+function def(){var s=slugify(sl&&sl.value)||slugify(ti&&ti.value)||'adresa-z-nadpisu';return c.dataset.tpl.replace('%postname%',s)}
+var last=c.dataset.auto==='1'?c.value:null;
+function sync(){if(last!==null&&c.value===last){last=def();c.value=last}}
+if(sl)sl.addEventListener('input',sync);if(ti)ti.addEventListener('input',sync);
+c.addEventListener('input',function(){if(last!==null&&c.value!==last)last=null});
+if(rs)rs.addEventListener('click',function(e){e.preventDefault();last=def();c.value=last;c.dispatchEvent(new Event('change',{bubbles:true}))});})();
 document.querySelectorAll('.mpf').forEach(function(w){var inp=w.querySelector('input'),pk=w.querySelector('.mpf-pick'),cl=w.querySelector('.mpf-clr');
  function set(m){inp.value=m?m.f:'';pk.innerHTML=m?'':'<span class="mut"></span>';if(m){var im=document.createElement('img');im.src=m.u;im.alt='';pk.appendChild(im)}else pk.firstChild.textContent=w.dataset.empty;cl.hidden=!m;dirty=true}
  function open(){openPicker(set)}pk.addEventListener('click',open);w.querySelector('.mpf-sel').addEventListener('click',open);cl.addEventListener('click',function(){set(null)})});

@@ -41,6 +41,8 @@ function post_path(array $p): string {
 }
 /** Kanonická cesta: vždy bez index.php (aj keď odkazy na webe ho používajú). */
 function post_canonical_path(array $p): string { return base_path() . '/' . post_path($p); }
+/** Predvolená kanonická adresa (celá, bez index.php) – to, čo sa použije, keď pole kanonickej adresy nie je prepísané. */
+function canon_default(array $p): string { return (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . post_canonical_path($p); }
 function post_url(array $p): string { return url(post_path($p)); }
 /** Cesta pred názvom (na náhľad adresy v editore). */
 function permalink_prefix(string $type, array $p = []): string { $r = post_path(['type' => $type, 'slug' => '%postname%'] + $p); return substr($r, 0, (int)strpos($r, '%postname%')); }

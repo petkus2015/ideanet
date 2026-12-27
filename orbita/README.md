@@ -167,3 +167,5 @@ Výber z médií v poliach (od 1.28.0): každé textové pole v administrácii s
 Prihlásenie – pohyb (od 1.28.1): guľa z uzlov rotuje rýchlejšie, cez ňu prechádza radarový lúč, uzlami putujú svetelné pakety, z jadra sa šíria pulzy, okolo kompasu krúžia satelity a protismerné prstence. Pri `prefers-reduced-motion` je všetko statické. Výber z médií (1.28.1) funguje aj pre `<select>`, ktorého možnosti sú obrázky.
 
 Od 1.29.0: Nastavenia → „Riadok Úvod · dátum · autor nad nadpisom“ (predvolene skrytý na stránkach, na článkoch viditeľný); téma sa nemení, skrýva sa štýlom `.clanok__meta` a podobných tried. Prihlásenie: po zobrazení sa guľa po pár sekundách stlmí a pri písaní sa rozsvieti a zrýchli; po správnom hesle alebo 2FA kóde animácia zoomom zmizne a dashboard sa zobrazí zoomom. Chybné heslo sa ukáže bez obnovenia stránky.
+
+Kanonická adresa v editore (od 1.29.1): pole je predvyplnené celou adresou stránky a dá sa upraviť (stačí zmeniť koniec). Kým ju neprepíšete, sleduje slug; ak sa pri uložení rovná predvolenej, uloží sa ako automatická. Odkaz „Vrátiť predvolenú“ ju obnoví.
