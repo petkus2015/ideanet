@@ -186,6 +186,11 @@ function ak_admin_post(array $blocks, array $types): void {
         $n = ak_menu_do_cms(true);
         ak_hotovo("Menu má $n položiek. Ďalej ho upravujte v Menu.", ak_menu_stranka(), 'ok');
     }
+    if ($akcia === 'opravit-texty') {
+        [$n, $z] = ak_opravit_texty();
+        ak_hotovo($n ? "Opravené stránky a články: $n (zmien: $z)." : 'Nenašiel som nič na opravu — texty sú v poriadku.',
+            'admin/pages', $n ? 'ok' : 'err');
+    }
     if ($akcia === 'obnovit') { set_theme_setting('blocks', ''); cache_purge(); ak_hotovo('Obnovené pôvodné bloky témy.', 'admin/vzhlad'); }
     ak_hotovo('', 'admin/vzhlad');
 }
@@ -237,6 +242,9 @@ function ak_admin_zoznam(array $blocks, array $types): string {
         . '<button class="btn s" style="width:100%;margin-top:8px"' . ($chybaju ? '' : ' disabled') . '>Vytvoriť stránky pod „O nás" (chýba ' . $chybaju . ' z ' . count($stranky) . ')</button></form>'
         . '<form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="menu-do-cms">'
         . '<button class="btn s" style="width:100%;margin-top:8px" data-potvrd="Prepísať menu položkami z témy?">Naplniť menu podľa témy</button></form>'
+        . '<form method="post">' . csrf_field() . '<input type="hidden" name="akcia" value="opravit-texty">'
+        . '<button class="btn s" style="width:100%;margin-top:8px" data-potvrd="Opraviť preklepy, čiarky a medzery v textoch stránok?">Opraviť preklepy v textoch</button></form>'
+        . '<p class="mut" style="margin:8px 0 0;font-size:12px">Opraví len preklepy, čiarky a medzery v textoch prebratých zo starého webu (napr. „Výročna“ → „Výročná“, dátumy, medzery pred dvojbodkou). Vlastné texty nechá tak.</p>'
         . '</details>'
         . '<details class="ak-det"><summary>Pôvodné bloky</summary>'
         . '<p class="mut">Vráti úvodnú stránku do podoby, v akej téma prišla. Vaše úpravy blokov sa stratia.</p>'
