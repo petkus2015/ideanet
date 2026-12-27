@@ -42,6 +42,13 @@ select.lsel{width:auto;min-height:0;height:38px;padding:0 34px 0 14px;border-rad
 .lclr{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);color:var(--mut);text-decoration:none;font-size:13px}.lclr:hover{background:var(--hov);color:var(--fg)}
 .sr[hidden]{display:none}td.dt{white-space:nowrap}
 @media(max-width:720px){.lfind{width:100%}.lsearch{flex:1;width:auto;min-width:160px}}
+.mpi{display:flex;gap:14px;align-items:flex-start}.mpi-m{flex:1;min-width:0}.mpi-pv{width:92px;height:70px;flex:none;border:1px dashed var(--line2);border-radius:12px;background:var(--bg);overflow:hidden;cursor:pointer;padding:0;color:var(--mut);font:12px Inter,sans-serif}.mpi-pv img{width:100%;height:100%;object-fit:cover;display:block}.mpi-pv:hover{border-color:var(--acc)}
+.mpi-a{display:flex;gap:8px;margin-top:8px}.mpi-a .btn{height:34px;min-height:0;padding:0 14px;font-size:13px}.mpi-c[hidden]{display:none}
+dialog#gmp{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(760px,94vw);max-height:84vh}dialog#gmp::backdrop{background:rgba(0,0,0,.6)}dialog#gmp .mp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.gmq{width:100%;height:40px;min-height:0;margin-bottom:12px;padding:0 16px;border-radius:999px}
+dialog#gmp .mp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;overflow:auto;max-height:60vh}
+dialog#gmp .mp-i{display:flex;flex-direction:column;aspect-ratio:auto;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);cursor:pointer;text-align:left;color:var(--txt)}
+dialog#gmp .mp-i img{width:100%;aspect-ratio:1;height:auto;object-fit:cover}dialog#gmp .mp-i span{display:block;padding:6px 8px;font:12px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}dialog#gmp .mp-i:hover,dialog#gmp .mp-i:focus-visible{border-color:var(--acc);outline:0}
 .themetog{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--fg);cursor:pointer;padding:0}.themetog:hover{background:var(--hov)}.themetog .sun{display:none}html.lt .themetog .sun{display:inline}html.lt .themetog .moon{display:none}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 a{color:inherit;text-decoration:none}h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:300;margin:0}
@@ -92,6 +99,44 @@ dialog#mpick{background:var(--panel);color:var(--txt);border:1px solid var(--lin
 @media(max-width:900px){.shell{flex-direction:column}.side{width:auto;height:auto;position:static}.main{padding:24px 18px}.g4,.g2,.edit{grid-template-columns:1fr}h1{font-size:34px}}
 CSS; }
 
+/** Všeobecný výber z médií pre ľubovoľné textové pole v administrácii (aj v pluginoch): `<input data-media>` alebo placeholder s „Médií“.
+ *  data-media="file" (predvolené) vloží názov súboru RRRR/MM/súbor.webp, data-media="url" celú adresu. */
+function media_pick_boot(): string {
+    if (!can('write') && !can('media')) return '';
+    $js = <<<'JS'
+(function(){
+var UP=%UP%,LIST=%LIST%,data=null,dlg,grid,cb;
+var inputs=[].slice.call(document.querySelectorAll('input[data-media],input[type=text][placeholder*="Médi"],input[type=url][placeholder*="Médi"]')).filter(function(i){return !i.closest('.mpf')&&!i.dataset.mpi});
+if(!inputs.length)return;
+function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+function load(f){if(data)return f();fetch(LIST,{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){data=j;f()}).catch(function(){data=[];f()})}
+function build(){if(dlg)return;dlg=document.createElement('dialog');dlg.id='gmp';dlg.setAttribute('aria-label','Médiá');
+dlg.innerHTML='<div class="mp-h"><b>Vybrať z médií</b><button type="button" class="btn s" data-x>Zavrieť</button></div><input type="search" class="gmq" placeholder="Hľadať v médiách…" aria-label="Hľadať v médiách"><div class="mp-g"></div><p class="mut gme" hidden>Nič sa nenašlo. Nahrajte obrázky v sekcii Médiá.</p>';
+document.body.appendChild(dlg);grid=dlg.querySelector('.mp-g');
+dlg.querySelector('[data-x]').addEventListener('click',function(){dlg.close()});
+dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+dlg.querySelector('.gmq').addEventListener('input',function(){draw(this.value)});
+grid.addEventListener('click',function(e){var b=e.target.closest('.mp-i');if(!b)return;var m=data[+b.dataset.i];dlg.close();cb&&cb(m)})}
+function draw(q){q=(q||'').toLowerCase();var h='',n=0;data.forEach(function(m,i){if(q&&(m.a+' '+m.f).toLowerCase().indexOf(q)<0)return;n++;h+='<button type="button" class="mp-i" data-i="'+i+'" title="'+esc(m.a)+'"><img src="'+esc(m.u)+'" alt="" loading="lazy"><span>'+esc(m.a)+'</span></button>'});grid.innerHTML=h;dlg.querySelector('.gme').hidden=n>0}
+function open(f){build();load(function(){cb=f;dlg.querySelector('.gmq').value='';draw('');dlg.showModal();dlg.querySelector('.gmq').focus()})}
+inputs.forEach(function(inp){inp.dataset.mpi=1;var url=inp.dataset.media==='url';
+var w=document.createElement('div');w.className='mpi';inp.parentNode.insertBefore(w,inp);
+var pv=document.createElement('button');pv.type='button';pv.className='mpi-pv';pv.setAttribute('aria-label','Vybrať z médií');
+var bt=document.createElement('button');bt.type='button';bt.className='btn s mpi-b';bt.textContent='Vybrať z médií';
+var cl=document.createElement('button');cl.type='button';cl.className='btn s mpi-c';cl.textContent='Odstrániť';cl.setAttribute('aria-label','Odstrániť obrázok');
+w.appendChild(pv);var mid=document.createElement('div');mid.className='mpi-m';mid.appendChild(inp);var bar=document.createElement('div');bar.className='mpi-a';bar.appendChild(bt);bar.appendChild(cl);mid.appendChild(bar);w.appendChild(mid);
+function src(v){v=(v||'').trim();if(!v||/^theme:/i.test(v))return '';if(/^(https?:)?\/\//.test(v)||v.charAt(0)==='/')return v;return UP+v}
+function sync(){var s=src(inp.value);pv.innerHTML=s?'<img src="'+esc(s)+'" alt="">':'<span>Bez obrázka</span>';cl.hidden=!inp.value.trim()}
+function pick(){open(function(m){inp.value=url?m.u:m.f;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));sync()})}
+pv.addEventListener('click',pick);bt.addEventListener('click',pick);
+cl.addEventListener('click',function(){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));sync()});
+inp.addEventListener('input',sync);sync()});
+})();
+JS;
+    $js = str_replace(['%UP%', '%LIST%'], [json_encode(url('uploads/') , JSON_UNESCAPED_SLASHES), json_encode(url('admin/media-list'), JSON_UNESCAPED_SLASHES)], $js);
+    return '<script>' . $js . '</script>';
+}
+
 function admin_layout(string $title, string $active, string $content): void {
     $u = user(); $f = flash();
     $items = [['overview', 'Prehľad', 'admin', null], ['articles', 'Články', 'admin/articles', 'write'], ['pages', 'Stránky', 'admin/pages', 'write'], ['media', 'Médiá', 'admin/media', 'media'], ['categories', 'Kategórie', 'admin/categories', 'media'], ['menus', 'Menu', 'admin/menus', 'system']];
@@ -126,7 +171,7 @@ function admin_layout(string $title, string $active, string $content): void {
     if ($f) echo '<div class="flash ' . ($f[1] === 'err' ? 'err' : '') . '" role="status">' . e($f[0]) . '</div>';
     $banner = '';
     if (can('system') && $active !== 'update' && function_exists('upd_available') && ($av = upd_available())) $banner = '<div class="card" style="margin-bottom:16px;border-color:var(--acc)"><b>Dostupná aktualizácia Orbity ' . e($av['version']) . '.</b> <a href="' . e(url('admin/update')) . '">Zobraziť a aktualizovať →</a></div>';
-    echo $banner . $content . '</main></div></body></html>';
+    echo $banner . $content . media_pick_boot() . '</main></div></body></html>';
 }
 
 function front_layout(string $title, string $content, string $desc = '', string $extraHead = ''): void {

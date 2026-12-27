@@ -23,6 +23,10 @@ function admin_route(array $seg): void {
         case 'update': require_perm('system'); admin_update($post); break;
         case 'themes': require_perm('system'); admin_themes($post); break;
         case 'import': require_perm('system'); admin_import($post); break;
+        case 'media-list':
+            if (!can('write') && !can('media')) { http_response_code(403); exit; }
+            $m = []; foreach (rows('SELECT filename, original, alt FROM media ORDER BY id DESC LIMIT 500') as $r) $m[] = ['u' => url('uploads/' . $r['filename']), 'a' => $r['alt'] ?: $r['original'], 'f' => $r['filename']];
+            header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); echo json_encode($m, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); exit;
         case 'users': require_perm('system'); admin_users($post); break;
         case 'settings': require_perm('system'); admin_settings($post); break;
         case 'profile': admin_profile($post); break;
