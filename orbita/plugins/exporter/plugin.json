@@ -1,0 +1,1 @@
+{"name": "Exporter článkov", "version": "1.0.0", "description": "Exportuje články a stránky aj s použitými obrázkami do jedného ZIP balíka, ktorý sa dá importovať do inej inštalácie Orbity (Systém → Import).", "permissions": ["čítanie článkov a médií", "zápis do storage/tmp (dočasný balík)"], "admin": "exporter"}

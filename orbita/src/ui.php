@@ -82,7 +82,7 @@ function admin_layout(string $title, string $active, string $content): void {
     $u = user(); $f = flash();
     $items = [['overview', 'Prehľad', 'admin', null], ['articles', 'Články', 'admin/articles', 'write'], ['pages', 'Stránky', 'admin/pages', 'write'], ['media', 'Médiá', 'admin/media', 'media'], ['categories', 'Kategórie', 'admin/categories', 'media'], ['menus', 'Menu', 'admin/menus', 'system']];
     $look = [['themes', 'Témy', 'admin/themes', 'system'], ['plugins', 'Pluginy', 'admin/plugins', 'system']]; // stránky pluginov sa radia hneď pod „Pluginy“
-    $sys = [['users', 'Používatelia', 'admin/users', 'system'], ['import', 'Import z WordPressu', 'admin/import', 'system'], ['update', 'Aktualizácie', 'admin/update', 'system']];
+    $sys = [['users', 'Používatelia', 'admin/users', 'system'], ['import', 'Import', 'admin/import', 'system'], ['update', 'Aktualizácie', 'admin/update', 'system']];
     $ext = []; $deti = []; // stránky pluginov a tém: pod „Pluginy“, alebo cez $opts['parent'] pod inou položkou
     foreach ($GLOBALS['orbita_admin_pages'] as $slug => $page) {
         $op = $page[2] ?? []; $it = [$slug, $page[0], 'admin/' . $slug, 'system', 'sub', (string)($op['icon'] ?? $slug)];

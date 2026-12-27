@@ -132,3 +132,72 @@ function wp_import(string $file, int $authorId, bool $downloadMedia, array $type
     cache_purge();
     return $st;
 }
+
+// ---- balík „orbita-export“ (ZIP s article.json + media/), vytvára ho plugin Exporter ----
+function pkg_manifest(string $zipFile): ?array {
+    if (!class_exists('ZipArchive')) return null;
+    $z = new ZipArchive(); if ($z->open($zipFile) !== true) return null;
+    $st = $z->statName('article.json'); $json = ($st && $st['size'] <= 80_000_000) ? $z->getFromName('article.json') : false; $z->close();
+    $d = is_string($json) ? json_decode($json, true) : null;
+    return (is_array($d) && ($d['format'] ?? '') === 'orbita-export' && is_array($d['items'] ?? null)) ? $d : null;
+}
+function pkg_scan(string $zipFile): ?array {
+    $d = pkg_manifest($zipFile); if (!$d) return null;
+    $c = ['articles' => 0, 'pages' => 0, 'media' => count($d['media'] ?? []), 'drafts' => 0, 'title' => (string)($d['site'] ?? 'Orbita')];
+    foreach ($d['items'] as $i) { $c[($i['type'] ?? '') === 'page' ? 'pages' : 'articles']++; if (($i['status'] ?? '') !== 'published') $c['drafts']++; }
+    return $c;
+}
+function pkg_import(string $zipFile, int $authorId, bool $withMedia, array $types): array {
+    @set_time_limit(0);
+    $st = ['articles' => 0, 'pages' => 0, 'media' => 0, 'media_failed' => 0, 'skipped' => 0, 'categories' => 0, 'errors' => []];
+    $d = pkg_manifest($zipFile); if (!$d) { $st['errors'][] = 'Súbor nie je platný balík Orbita export.'; return $st; }
+    $z = new ZipArchive(); $z->open($zipFile);
+    $map = []; // pôvodná cesta v uploads -> nová cesta
+    if ($withMedia) foreach ($d['media'] ?? [] as $m) {
+        $old = (string)($m['path'] ?? ''); $zn = (string)($m['file'] ?? '');
+        if (!preg_match('~^\d{4}/\d{2}/[A-Za-z0-9._-]+$~', $old) || !preg_match('~^media/[A-Za-z0-9._-]+$~', $zn)) continue; // ochrana pred cestami mimo balíka
+        $orig = mb_substr((string)($m['original'] ?? basename($old)), 0, 250); $size = (int)($m['size'] ?? 0);
+        $have = $size > 0 ? row('SELECT filename FROM media WHERE original=? AND size=?', [$orig, $size]) : null;
+        if ($have && is_file(ORBITA_ROOT . '/uploads/' . $have['filename'])) { $map[$old] = $have['filename']; $st['skipped']++; continue; }
+        $stat = $z->statName($zn); $bytes = ($stat && $stat['size'] <= 15_000_000) ? $z->getFromName($zn) : false;
+        $stored = is_string($bytes) ? store_image($bytes, $orig) : null;
+        if (!$stored) { $st['media_failed']++; continue; }
+        $f = ORBITA_ROOT . '/uploads/' . $stored;
+        insert('media', ['filename' => $stored, 'original' => $orig, 'mime' => (string)(getimagesize($f)['mime'] ?? 'image/webp'), 'size' => (int)filesize($f), 'alt' => mb_substr((string)($m['alt'] ?? ''), 0, 250), 'created_at' => now()]);
+        $map[$old] = $stored; $st['media']++;
+    }
+    $z->close();
+    $fix = fn(?string $h) => $h === null ? null : preg_replace_callback('~[^"\'\s(=]*uploads/(\d{4}/\d{2}/[A-Za-z0-9._-]+)~', fn($m) => isset($map[$m[1]]) ? url('uploads/' . $map[$m[1]]) : $m[0], $h);
+    $cov = function ($v) use ($map) { return ($v && preg_match('~^(?:uploads/)?(\d{4}/\d{2}/[A-Za-z0-9._-]+)$~', (string)$v, $m)) ? ($map[$m[1]] ?? null) : null; };
+    $ok = ['published', 'draft', 'review'];
+    foreach ($d['items'] as $i) {
+        $type = ($i['type'] ?? '') === 'page' ? 'page' : 'article'; $title = trim((string)($i['title'] ?? ''));
+        if ($title === '' || empty($types[$type === 'page' ? 'pages' : 'articles'])) continue;
+        $slug = slugify((string)($i['slug'] ?? '') !== '' ? (string)$i['slug'] : $title);
+        if (val('SELECT COUNT(*) FROM posts WHERE slug=? AND title=?', [$slug, $title])) { $st['skipped']++; continue; }
+        $catId = null;
+        if ($type === 'article' && !empty($i['category']['name'])) {
+            $cs = slugify((string)($i['category']['slug'] ?? '') ?: (string)$i['category']['name']);
+            $catId = val('SELECT id FROM categories WHERE slug=?', [$cs]);
+            if (!$catId) { $catId = insert('categories', ['name' => mb_substr((string)$i['category']['name'], 0, 120), 'slug' => $cs]); $st['categories']++; }
+        }
+        $status = in_array($i['status'] ?? '', $ok, true) ? $i['status'] : 'draft';
+        $dt = fn($v) => (is_string($v) && preg_match('~^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$~', $v)) ? $v : null;
+        try {
+            $row = [
+                'type' => $type, 'title' => mb_substr($title, 0, 250), 'slug' => unique_slug('posts', $slug), 'excerpt' => (string)$fix((string)($i['excerpt'] ?? '')),
+                'body' => clean_html((string)$fix((string)($i['body'] ?? ''))), 'category_id' => $catId, 'status' => $status, 'author_id' => $authorId,
+                'cover' => $cov($i['cover'] ?? null), 'published_at' => $status === 'published' ? ($dt($i['published_at'] ?? null) ?? now()) : null,
+                'created_at' => $dt($i['created_at'] ?? null) ?? now(), 'updated_at' => now(),
+                'noindex' => (int)!empty($i['noindex']), 'show_answer' => isset($i['show_answer']) ? (int)$i['show_answer'] : null, 'faq' => $fix($i['faq'] ?? null),
+                'seo_title' => isset($i['seo_title']) ? mb_substr((string)$i['seo_title'], 0, 250) : null, 'seo_desc' => isset($i['seo_desc']) ? mb_substr((string)$i['seo_desc'], 0, 400) : null,
+                'seo_focus' => isset($i['seo_focus']) ? mb_substr((string)$i['seo_focus'], 0, 120) : null, 'seo_canonical' => null, 'seo_image' => $cov($i['seo_image'] ?? null),
+            ];
+            $pid = insert('posts', $row);
+            foreach (array_slice(array_unique(array_map('strval', $i['tags'] ?? [])), 0, 20) as $t) insert('tags', ['post_id' => $pid, 'tag' => mb_substr($t, 0, 60)]);
+            $st[$type === 'page' ? 'pages' : 'articles']++;
+        } catch (Throwable $ex) { $st['errors'][] = $title . ': ' . $ex->getMessage(); }
+    }
+    cache_purge();
+    return $st;
+}

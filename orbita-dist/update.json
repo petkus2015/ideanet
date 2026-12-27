@@ -1,1 +1,1 @@
-{"version":"1.25.0","zip":"https://ideanet.sk/orbita/orbita-update-1.25.0.zip","sha256":"dd3d375e6a3e31d3261244eae9346bb888d2c75ccd290a57d9f1b426aebac34f","notes":"Čistejšie prihlásenie a sprísnené zabezpečenie (2FA replay, časovanie, relácie)."}
+{"version":"1.26.0","zip":"https://ideanet.sk/orbita/orbita-update-1.26.0.zip","sha256":"b3f397972a916774f396de671a2d66ae64899c33fb6fe1a02e6db2ebaf26e219","notes":"Plugin Exporter článkov (ZIP aj s obrázkami) a import tohto balíka."}
