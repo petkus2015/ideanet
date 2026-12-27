@@ -70,7 +70,7 @@ function admin_login(bool $post): void {
 .orb text{font:500 11px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;fill:currentColor;opacity:.75}
 @keyframes cmpspin{to{transform:rotate(360deg)}}
 .hudt{position:fixed;z-index:1;font:500 11px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
-.hudt .logo{font:300 clamp(18px,2vw,26px)/1 Outfit,Inter,sans-serif;letter-spacing:.3em;color:var(--acc);text-transform:none}.hudt .logo em{font-style:normal}
+.hudt .logo{display:flex;align-items:center;gap:12px;color:var(--fg);text-transform:uppercase}.hudt .logo span{font:600 15px/1 Barlow,Outfit,Inter,sans-serif;letter-spacing:.38em}.hudt .logo svg{flex:none}
 .hudt.tl{left:28px;top:20px}.hudt.tr{right:28px;top:24px;text-align:right}
 .hudt .clk{font:200 clamp(34px,4.6vw,58px)/1 Outfit,Inter,sans-serif;letter-spacing:.02em;color:var(--fg);text-transform:none}.hudt .clk i{font-style:normal;color:var(--acc);font-size:.62em}
 .hudt .dt{color:var(--mut);margin-top:6px}.hudt .st{margin-top:10px;display:flex;gap:18px;justify-content:flex-end}.hudt .st+.dt{margin-top:8px}.hudt .st b{font-weight:500}.hudt .on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);margin-right:8px;vertical-align:1px}
@@ -89,7 +89,7 @@ body.lgout .orb{transition:transform .85s cubic-bezier(.5,0,.9,.4),opacity .85s;
 CSS;
     $hud = '<div class="hudbg" aria-hidden="true"><div class="orb"><canvas id="orbc"></canvas></div></div>'
         . '<div class="hudt tl" aria-hidden="true"><div class="clk" id="clk">00:00<i>:00</i></div><div class="dt" id="dt"></div></div>'
-        . '<div class="hudt tr" aria-hidden="true"><div class="logo">ORB<em>I</em>TA</div></div>'
+        . '<div class="hudt tr" aria-hidden="true"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><circle cx="19.07" cy="4.93" r="1.8" fill="currentColor" stroke="var(--bg)" stroke-width="2"/></svg><span>ORBITA</span></div></div>'
         . '<div class="hudp brk"><h4>Zabezpečenie</h4><ul><li>Heslá<span>' . (defined('PASSWORD_ARGON2ID') ? 'Argon2id' : 'bcrypt') . '</span></li><li>Formuláre<span>CSRF token</span></li><li>Prihlásenie<span>2FA · TOTP</span></li><li>Pokusy<span>5 / 15 min</span></li><li>Spojenie<span class="' . (empty($_SERVER['HTTPS']) ? 'wn' : 'gd') . '">' . (empty($_SERVER['HTTPS']) ? 'bez HTTPS' : 'HTTPS') . '</span></li></ul></div>'
         . '';
     $js = <<<'JS'
