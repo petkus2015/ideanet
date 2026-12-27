@@ -169,24 +169,36 @@ function admin_posts(string $type, array $seg, bool $post): void {
     $f = $_GET['status'] ?? ''; $w = 'type=?'; $a = [$type];
     if (in_array($f, ['draft', 'review', 'published'], true)) { $w .= ' AND status=?'; $a[] = $f; }
     if (!can('others')) { $w .= ' AND author_id=?'; $a[] = user()['id']; }
-    $rs = rows("SELECT p.*, u.name AS an, c.name AS cn FROM posts p LEFT JOIN users u ON u.id=p.author_id LEFT JOIN categories c ON c.id=p.category_id WHERE $w ORDER BY p.updated_at DESC LIMIT 300", $a);
+    $q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 100); $cat = $type === 'article' ? (int)($_GET['cat'] ?? 0) : 0; $sort = (string)($_GET['sort'] ?? 'new');
+    if ($q !== '') { $like = '%' . strtr($q, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']) . '%'; $w .= " AND (p.title LIKE ? ESCAPE '\\' OR p.slug LIKE ? ESCAPE '\\' OR p.excerpt LIKE ? ESCAPE '\\' OR p.body LIKE ? ESCAPE '\\')"; array_push($a, $like, $like, $like, $like); }
+    if ($cat) { $w .= ' AND p.category_id=?'; $a[] = $cat; }
+    $w = str_replace('type=?', 'p.type=?', $w); $w = preg_replace('~ AND (status|author_id)=\?~', ' AND p.$1=?', $w);
+    $orders = ['new' => 'COALESCE(p.published_at, p.created_at) DESC, p.id DESC', 'old' => 'COALESCE(p.published_at, p.created_at) ASC, p.id ASC', 'edited' => 'p.updated_at DESC, p.id DESC', 'title' => 'p.title ASC'];
+    if (!isset($orders[$sort])) $sort = 'new';
+    $rs = rows("SELECT p.*, u.name AS an, c.name AS cn FROM posts p LEFT JOIN users u ON u.id=p.author_id LEFT JOIN categories c ON c.id=p.category_id WHERE $w ORDER BY " . $orders[$sort] . " LIMIT 300", $a);
+    $keep = fn(string $st) => '?' . http_build_query(array_filter(['status' => $st, 'q' => $q, 'cat' => $cat ?: null, 'sort' => $sort !== 'new' ? $sort : null], fn($v) => $v !== '' && $v !== null), '', '&amp;');
     $ico = ['edit' => '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>', 'copy' => '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>', 'eye' => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 'trash' => '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>'];
     $svg = fn($k) => '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $ico[$k] . '</svg>';
     $one = $type === 'page' ? 'stránku' : 'článok';
     $o = '<div class="top"><div><div class="mono">Obsah</div><h1>' . $lbl . '</h1></div><a class="btn p" href="' . e(url("admin/$base/new")) . '">' . ($type === 'page' ? 'Nová stránka' : 'Nový článok') . ' +</a></div><div class="row" style="margin-bottom:16px">';
-    foreach (['' => 'Všetky', 'published' => 'Publikované', 'review' => 'Na schválenie', 'draft' => 'Koncepty'] as $k => $l) $o .= '<a class="btn s' . ($f === $k ? ' p' : '') . '" href="?status=' . $k . '">' . $l . '</a>';
-    $o .= '</div><form method="post" action="' . e(url("admin/$base/bulk")) . '" id="bulk">' . csrf_field()
+    foreach (['' => 'Všetky', 'published' => 'Publikované', 'review' => 'Na schválenie', 'draft' => 'Koncepty'] as $k => $l) $o .= '<a class="btn s' . ($f === $k ? ' p' : '') . '" href="' . $keep((string)$k) . '">' . $l . '</a>';
+    $catOpts = '<option value="0">Všetky kategórie</option>'; if ($type === 'article') foreach (rows('SELECT id, name FROM categories ORDER BY name') as $c) $catOpts .= '<option value="' . (int)$c['id'] . '"' . ($cat === (int)$c['id'] ? ' selected' : '') . '>' . e($c['name']) . '</option>';
+    $o .= '</div><form method="get" class="row" style="margin-bottom:16px;gap:8px;flex-wrap:wrap" role="search"><input type="hidden" name="status" value="' . e($f) . '"><input type="search" name="q" value="' . e($q) . '" placeholder="Hľadať v názve a texte…" aria-label="Hľadať" style="min-width:240px;flex:1">'
+        . ($type === 'article' ? '<select name="cat" aria-label="Kategória">' . $catOpts . '</select>' : '')
+        . '<select name="sort" aria-label="Zoradiť">' . implode('', array_map(fn($k, $l) => '<option value="' . $k . '"' . ($sort === $k ? ' selected' : '') . '>' . $l . '</option>', ['new', 'old', 'edited', 'title'], ['Najnovšie hore', 'Najstaršie hore', 'Naposledy upravené', 'Názov A–Z'])) . '</select>'
+        . '<button class="btn s">Použiť</button>' . ($q !== '' || $cat || $sort !== 'new' ? '<a class="btn s" href="' . ($f !== '' ? '?status=' . e($f) : '?') . '">Zrušiť filter</a>' : '') . '</form>'
+        . '<form method="post" action="' . e(url("admin/$base/bulk")) . '" id="bulk">' . csrf_field()
         . '<div class="bulkbar" id="bbar" hidden><span id="bcnt" class="mut"></span><select name="act" aria-label="Hromadná akcia"><option value="">Hromadná akcia…</option>' . (can('publish') ? '<option value="published">Publikovať</option>' : '') . '<option value="draft">Previesť na koncept</option><option value="duplicate">Duplikovať</option><option value="delete">Zmazať</option></select><button class="btn s p" type="submit">Použiť</button></div>'
-        . '<div class="card"><table><tr><th style="width:36px"><input type="checkbox" id="ball" aria-label="Označiť všetko"></th><th>Názov</th><th>' . ($type === 'article' ? 'Kategória' : 'Adresa') . '</th><th>Autor</th><th>Zmenené</th><th>Stav</th><th style="width:150px">Akcie</th></tr>';
+        . '<div class="card"><table><tr><th style="width:36px"><input type="checkbox" id="ball" aria-label="Označiť všetko"></th><th>Názov</th><th>' . ($type === 'article' ? 'Kategória' : 'Adresa') . '</th><th>Autor</th><th>'. ($sort === 'edited' ? 'Zmenené' : 'Dátum') . '</th><th>Stav</th><th style="width:150px">Akcie</th></tr>';
     foreach ($rs as $r) {
         $own = $r['author_id'] == user()['id'] || can('others');
         $view = $r['status'] === 'published' ? '<a class="ib sm" target="_blank" rel="noopener" title="Zobraziť na webe" aria-label="Zobraziť na webe" href="' . e(post_url($r + ['type' => $type])) . '">' . $svg('eye') . '</a>' : '';
-        $o .= '<tr><td>' . ($own ? '<input type="checkbox" class="bsel" name="ids[]" value="' . (int)$r['id'] . '" aria-label="Označiť ' . e($r['title']) . '">' : '') . '</td><td><a href="' . e(url("admin/$base/" . $r['id'])) . '"><b>' . e($r['title']) . '</b></a></td><td class="mut">' . e($type === 'article' ? ($r['cn'] ?? '—') : '/' . $r['slug']) . '</td><td class="mut">' . e($r['an'] ?? '') . '</td><td class="mut">' . e(substr($r['updated_at'], 0, 16)) . '</td><td>' . status_tag($r['status']) . '</td>'
+        $o .= '<tr><td>' . ($own ? '<input type="checkbox" class="bsel" name="ids[]" value="' . (int)$r['id'] . '" aria-label="Označiť ' . e($r['title']) . '">' : '') . '</td><td><a href="' . e(url("admin/$base/" . $r['id'])) . '"><b>' . e($r['title']) . '</b></a></td><td class="mut">' . e($type === 'article' ? ($r['cn'] ?? '—') : '/' . $r['slug']) . '</td><td class="mut">' . e($r['an'] ?? '') . '</td><td class="mut">' . e(substr($sort === 'edited' ? $r['updated_at'] : ($r['published_at'] ?: $r['created_at']), 0, 16)) . '</td><td>' . status_tag($r['status']) . '</td>'
             . '<td><div class="acts"><a class="ib sm" title="Upraviť" aria-label="Upraviť" href="' . e(url("admin/$base/" . $r['id'])) . '">' . $svg('edit') . '</a>' . $view
             . '<button class="ib sm" type="submit" form="dup' . (int)$r['id'] . '" title="Duplikovať" aria-label="Duplikovať">' . $svg('copy') . '</button>'
             . ($own ? '<button class="ib sm dng" type="submit" form="del' . (int)$r['id'] . '" title="Zmazať" aria-label="Zmazať" data-t="' . e($r['title']) . '">' . $svg('trash') . '</button>' : '') . '</div></td></tr>';
     }
-    if (!$rs) $o .= '<tr><td colspan="7" class="mut">Nič tu zatiaľ nie je.</td></tr>';
+    if (!$rs) $o .= '<tr><td colspan="7" class="mut">' . ($q !== '' || $cat ? 'Nič sa nenašlo. Skúste iné slovo alebo zrušte filter.' : 'Nič tu zatiaľ nie je.') . '</td></tr>';
     $o .= '</table></div></form>';
     foreach ($rs as $r) $o .= '<form id="dup' . (int)$r['id'] . '" method="post" action="' . e(url("admin/$base/duplicate")) . '" hidden>' . csrf_field() . '<input type="hidden" name="id" value="' . (int)$r['id'] . '"></form>'
         . '<form id="del' . (int)$r['id'] . '" method="post" action="' . e(url("admin/$base/delete")) . '" hidden>' . csrf_field() . '<input type="hidden" name="id" value="' . (int)$r['id'] . '"></form>';
