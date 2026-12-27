@@ -70,7 +70,7 @@ function admin_login(bool $post): void {
 .orb text{font:500 11px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;fill:currentColor;opacity:.75}
 @keyframes cmpspin{to{transform:rotate(360deg)}}
 .hudt{position:fixed;z-index:1;font:500 11px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
-.hudt .logo{display:flex;align-items:center;gap:12px;color:var(--fg);text-transform:uppercase}.hudt .logo span{font:600 15px/1 Barlow,Outfit,Inter,sans-serif;letter-spacing:.38em}.hudt .logo svg{flex:none}
+.hudt .logo{display:flex;align-items:center;gap:12px;color:var(--fg);text-transform:uppercase}.hudt .logo span{font:600 15px/1 Barlow,Outfit,Inter,sans-serif;letter-spacing:.38em}.hudt .logo canvas{width:46px;height:46px;flex:none;margin:-8px 0}
 .hudt.tl{left:28px;top:20px}.hudt.tr{right:28px;top:24px;text-align:right}
 .hudt .clk{font:200 clamp(34px,4.6vw,58px)/1 Outfit,Inter,sans-serif;letter-spacing:.02em;color:var(--fg);text-transform:none}.hudt .clk i{font-style:normal;color:var(--acc);font-size:.62em}
 .hudt .dt{color:var(--mut);margin-top:6px}.hudt .st{margin-top:10px;display:flex;gap:18px;justify-content:flex-end}.hudt .st+.dt{margin-top:8px}.hudt .st b{font-weight:500}.hudt .on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);margin-right:8px;vertical-align:1px}
@@ -89,7 +89,7 @@ body.lgout .orb{transition:transform .85s cubic-bezier(.5,0,.9,.4),opacity .85s;
 CSS;
     $hud = '<div class="hudbg" aria-hidden="true"><div class="orb"><canvas id="orbc"></canvas></div></div>'
         . '<div class="hudt tl" aria-hidden="true"><div class="clk" id="clk">00:00<i>:00</i></div><div class="dt" id="dt"></div></div>'
-        . '<div class="hudt tr" aria-hidden="true"><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><circle cx="19.07" cy="4.93" r="1.8" fill="currentColor" stroke="var(--bg)" stroke-width="2"/></svg><span>ORBITA</span></div></div>'
+        . '<div class="hudt tr" aria-hidden="true"><div class="logo"><canvas id="lgc" width="92" height="92" aria-hidden="true"></canvas><span>ORBITA</span></div></div>'
         . '<div class="hudp brk"><h4>Zabezpečenie</h4><ul><li>Heslá<span>' . (defined('PASSWORD_ARGON2ID') ? 'Argon2id' : 'bcrypt') . '</span></li><li>Formuláre<span>CSRF token</span></li><li>Prihlásenie<span>2FA · TOTP</span></li><li>Pokusy<span>5 / 15 min</span></li><li>Spojenie<span class="' . (empty($_SERVER['HTTPS']) ? 'wn' : 'gd') . '">' . (empty($_SERVER['HTTPS']) ? 'bez HTTPS' : 'HTTPS') . '</span></li></ul></div>'
         . '';
     $js = <<<'JS'
@@ -134,6 +134,18 @@ fetch(location.href,{method:'POST',body:new URLSearchParams(new FormData(fo)),cr
 var t0=performance.now();function loop(t){if(!document.hidden)frame(t-t0);if(!rm)requestAnimationFrame(loop)}if(rm){tgt=cur=.8;frame(5000)}else requestAnimationFrame(loop);
 var ck=document.getElementById('clk'),dt=document.getElementById('dt'),D=['NE','PO','UT','ST','ŠT','PI','SO'],M=['JAN','FEB','MAR','APR','MÁJ','JÚN','JÚL','AUG','SEP','OKT','NOV','DEC'];function z(n){return(n<10?'0':'')+n}
 function tick(){var n=new Date();ck.innerHTML=z(n.getHours())+':'+z(n.getMinutes())+'<i>:'+z(n.getSeconds())+'</i>';dt.textContent=D[n.getDay()]+' · '+n.getDate()+'. '+M[n.getMonth()]+' '+n.getFullYear()}tick();setInterval(tick,1000)})();
+
+(function(){var cv=document.getElementById('lgc');if(!cv)return;var x=cv.getContext('2d'),S=cv.width,h=S/2,lt=document.documentElement.classList.contains('lt'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,
+ac=(getComputedStyle(document.documentElement).getPropertyValue('--acc')||'#3CFFD0').trim(),ink=lt?'27,35,48':'242,244,248';
+function pr(a,tilt,yaw){var X=Math.cos(a),Y=Math.sin(a),Z=0,y1=Y*Math.cos(tilt)-Z*Math.sin(tilt),z1=Y*Math.sin(tilt)+Z*Math.cos(tilt),x2=X*Math.cos(yaw)+z1*Math.sin(yaw),z2=-X*Math.sin(yaw)+z1*Math.cos(yaw);var cr=Math.cos(-.38),sr=Math.sin(-.38);return[h+(x2*cr-y1*sr)*h*.88,h+(x2*sr+y1*cr)*h*.88,z2]}
+function draw(t){x.clearRect(0,0,S,S);var tilt=.95+.2*Math.sin(t*.00021),yaw=t*.00018,R=h*.4,N=72,sa=t*.0011,k,p,q;
+ function ring(front){for(k=0;k<N;k++){p=pr(k/N*6.2832,tilt,yaw);q=pr((k+1)/N*6.2832,tilt,yaw);if((p[2]+q[2]>=0)!==front)continue;x.strokeStyle='rgba('+ink+','+(front?.85:.4)+')';x.lineWidth=S/36;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()}}
+ function sat(){var s=pr(sa,tilt,yaw);return s}
+ var st=sat();function drawSat(){var r=S/10*(1+.25*st[2]);x.save();x.shadowColor=ac;x.shadowBlur=S/6;x.fillStyle=ac;x.beginPath();x.arc(st[0],st[1],r,0,6.2832);x.fill();x.restore()}
+ ring(false);if(st[2]<0)drawSat();
+ var g=x.createRadialGradient(h-R*.35,h-R*.4,R*.1,h,h,R);g.addColorStop(0,'rgb('+(lt?'70,84,104':'255,255,255')+')');g.addColorStop(1,'rgb('+(lt?'20,28,40':'196,204,216')+')');x.fillStyle=g;x.beginPath();x.arc(h,h,R,0,6.2832);x.fill();
+ ring(true);if(st[2]>=0)drawSat()}
+if(rm)draw(2500);else(function l(t){draw(t);requestAnimationFrame(l)})(0)})();
 JS;
     echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Prihlásenie – Orbita</title><style>' . css() . $hudCss . '</style><script>try{if(localStorage.getItem("orbita-theme")==="light")document.documentElement.classList.add("lt")}catch(e){}</script></head><body>' . $hud . '<div class="lgwrap"><main class="lgbox"><div class="mono">Orbita CMS</div><h1 style="margin:6px 0 16px;font-size:30px">Prihlásenie</h1>'
         . ($err ? '<div class="flash err" role="alert">' . e($err) . '</div>' : '')
