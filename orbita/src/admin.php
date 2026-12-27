@@ -380,7 +380,7 @@ function edit_post(string $type, int $id): void {
         . '<dialog id="mpick"><div class="mp-h"><b>Vybrať obrázok z médií</b><button type="button" class="btn s" id="mpx">Zavrieť</button></div><div class="mp-g" id="mpg"></div><p class="mut" id="mpe" hidden>V médiách zatiaľ nie sú obrázky. Nahrajte ich v sekcii Médiá.</p></dialog>'
         . '<script type="application/json" id="mdata">' . json_encode($mediaJs, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>'
         . '<textarea id="src" class="ed" hidden spellcheck="false" aria-label="Zdrojový kód HTML" style="font:14px/1.6 monospace;width:100%"></textarea>'
-        . '<div class="ed" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text">' . $p['body'] . '</div></div>'
+        . '<div class="ed" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text">' . $p['body'] . '</div><div class="savebar"><button class="btn p">Uložiť</button></div></div>'
         . '<aside style="display:flex;flex-direction:column;gap:16px">';
     $o .= '<div class="card"><div class="f"><label for="status">Stav</label><select id="status" name="status">' . $opt('draft', 'Koncept', $p['status']) . $opt('review', 'Na schválenie', $p['status']) . (can('publish') ? $opt('published', 'Publikované', $p['status']) : '') . '</select></div>'
         . '<div class="f"><label for="pa">Termín publikovania</label><input id="pa" type="datetime-local" name="published_at" value="' . e($p['published_at'] ? str_replace(' ', 'T', substr($p['published_at'], 0, 16)) : date('Y-m-d\TH:i')) . '"></div>'
