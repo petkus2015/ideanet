@@ -215,6 +215,32 @@ $other_slugs   = array( 'trendy', 'travel', 'style', 'life' );
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
 			</a>
 		<?php endif; ?>
+		<button type="button" class="rl-madv rl-madv--install js-install" hidden>
+			<span class="rl-madv__ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5"/></svg></span>
+			<span class="rl-madv__t"><b><?php esc_html_e( 'Pridať web na plochu', 'relife' ); ?></b><small><?php esc_html_e( 'Otvárajte RELIFE ako aplikáciu, jedným ťukom', 'relife' ); ?></small></span>
+			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+		</button>
+	</div>
+</div>
+
+<div id="rl-install" class="rl-sheet" role="dialog" aria-modal="true" aria-labelledby="rl-install-t" hidden>
+	<div class="rl-sheet__bg js-install-close"></div>
+	<div class="rl-sheet__box">
+		<button type="button" class="rl-sheet__x js-install-close" aria-label="<?php esc_attr_e( 'Zavrieť', 'relife' ); ?>">×</button>
+		<img class="rl-sheet__icon" src="<?php echo esc_url( RELIFE_URI . '/assets/img/favicon-192.png' ); ?>" width="56" height="56" alt="">
+		<h2 id="rl-install-t" class="rl-sheet__t"><?php esc_html_e( 'Pridajte RELIFE na plochu', 'relife' ); ?></h2>
+		<ol class="rl-sheet__steps" data-os="ios" hidden>
+			<li><span class="rl-sheet__n">1</span><span><?php esc_html_e( 'V Safari ťuknite na tlačidlo', 'relife' ); ?> <b><?php esc_html_e( 'Zdieľať', 'relife' ); ?></b> <svg class="rl-sheet__sv" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span></li>
+			<li><span class="rl-sheet__n">2</span><span><?php esc_html_e( 'Zvoľte', 'relife' ); ?> <b><?php esc_html_e( 'Pridať na plochu', 'relife' ); ?></b> <svg class="rl-sheet__sv" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span></li>
+			<li><span class="rl-sheet__n">3</span><span><?php esc_html_e( 'Potvrďte ťuknutím na', 'relife' ); ?> <b><?php esc_html_e( 'Pridať', 'relife' ); ?></b></span></li>
+		</ol>
+		<ol class="rl-sheet__steps" data-os="android" hidden>
+			<li><span class="rl-sheet__n">1</span><span><?php esc_html_e( 'V Chrome ťuknite na menu', 'relife' ); ?> <b>⋮</b> <?php esc_html_e( 'vpravo hore', 'relife' ); ?></span></li>
+			<li><span class="rl-sheet__n">2</span><span><?php esc_html_e( 'Zvoľte', 'relife' ); ?> <b><?php esc_html_e( 'Pridať na plochu', 'relife' ); ?></b> <?php esc_html_e( 'alebo', 'relife' ); ?> <b><?php esc_html_e( 'Inštalovať aplikáciu', 'relife' ); ?></b></span></li>
+			<li><span class="rl-sheet__n">3</span><span><?php esc_html_e( 'Potvrďte ťuknutím na', 'relife' ); ?> <b><?php esc_html_e( 'Pridať', 'relife' ); ?></b></span></li>
+		</ol>
+		<p class="rl-sheet__note"><?php esc_html_e( 'Ikona RELIFE sa objaví medzi vašimi aplikáciami a web sa otvorí na celú obrazovku.', 'relife' ); ?></p>
+		<button type="button" class="rl-pill rl-pill--accent rl-sheet__ok js-install-close"><?php esc_html_e( 'Rozumiem', 'relife' ); ?></button>
 	</div>
 </div>
 

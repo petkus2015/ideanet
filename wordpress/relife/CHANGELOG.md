@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.55.0
+- **Pridať web na plochu (mobil):** v mobilnom menu (otvorené z spodnej lišty) je nová položka „Pridať web na plochu“. Na Androide/Chrome vyvolá inštalačný dialóg prehliadača, ak ho prehliadač ponúkne, inak a na iOS ukáže spodný panel s postupom (Zdieľať → Pridať na plochu). Položka sa neukáže, ak je web už otvorený ako aplikácia. Téma teraz generuje web app manifest (`/?relife-manifest=1`), ikona 512 px a meta pre iOS (celá obrazovka, názov pod ikonou).
+
 ## 1.54.2
 - **Spodné menu (mobil):** „Weekly“ je nahradené položkou **Uložené** a pôvodné Uložené je nahradené ikonou vlaku s názvom **Meškania** (odkaz na stránku s meškaním vlakov, aktívna záložka sa podsvieti).
 

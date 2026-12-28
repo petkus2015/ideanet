@@ -439,6 +439,39 @@
 		} );
 	}
 
+
+	/* ---------- Pridať web na plochu (iOS / Android) ---------- */
+	function initInstall() {
+		var btn = qs( '.js-install' );
+		var sheet = qs( '#rl-install' );
+		if ( ! btn || ! sheet ) { return; }
+		var standalone = ( window.matchMedia && window.matchMedia( '(display-mode: standalone)' ).matches ) || window.navigator.standalone === true;
+		var ua = window.navigator.userAgent || '';
+		var isIOS = /iPad|iPhone|iPod/.test( ua ) || ( /Macintosh/.test( ua ) && 'ontouchend' in document );
+		var isAndroid = /Android/i.test( ua );
+		var deferred = null;
+		if ( standalone || ( ! isIOS && ! isAndroid ) ) { return; }   /* už je nainštalované, alebo nejde o mobil */
+		btn.hidden = false;
+		window.addEventListener( 'beforeinstallprompt', function ( e ) { e.preventDefault(); deferred = e; } );
+		window.addEventListener( 'appinstalled', function () { btn.hidden = true; deferred = null; } );
+		function setSheet( open ) {
+			sheet.hidden = ! open;
+			if ( open ) {
+				qsa( '.rl-sheet__steps', sheet ).forEach( function ( ol ) { ol.hidden = ol.getAttribute( 'data-os' ) !== ( isIOS ? 'ios' : 'android' ); } );
+			}
+		}
+		btn.addEventListener( 'click', function () {
+			if ( deferred ) {   /* Android/Chrome: vlastný inštalačný dialóg prehliadača */
+				deferred.prompt();
+				deferred.userChoice.then( function () { deferred = null; } );
+				return;
+			}
+			setSheet( true );
+		} );
+		qsa( '.js-install-close', sheet ).forEach( function ( x ) { x.addEventListener( 'click', function () { setSheet( false ); } ); } );
+		document.addEventListener( 'keydown', function ( ev ) { if ( ev.key === 'Escape' && ! sheet.hidden ) { setSheet( false ); } } );
+	}
+
 	/* ---------- Rozbaľovacie menu Sekcie (mobil) ---------- */
 	function initMenu() {
 		var btn = qs( '.js-menu-toggle' );
@@ -541,6 +574,7 @@
 		initPollFilters();
 		initMisc();
 		initMenu();
+		initInstall();
 		initFlightsOrigin();
 		initCharts();
 		initShare();

@@ -961,3 +961,25 @@ a.rl-chip{text-decoration:none}
 @media (max-width:900px){.rl-adv-pkgs__grid{grid-template-columns:1fr}}
 
 @media (max-width:760px){.rl-iconlink::after{left:auto;right:-6px;transform:none}.rl-header__tools{gap:2px}}
+
+/* ---------- Pridať web na plochu (mobil) ---------- */
+.rl-madv--install{width:100%;text-align:left;background:transparent;font:inherit;cursor:pointer}
+.rl-madv--install[hidden]{display:none}
+.rl-madv--install .rl-madv__ico{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--rl-accent);color:#131313;flex:none}
+.rl-madv--install .rl-madv__t{flex:1}
+.rl-sheet{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.rl-sheet[hidden]{display:none}
+.rl-sheet__bg{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.rl-sheet__box{position:relative;width:100%;max-width:520px;background:#1c1c1c;border:1px solid var(--rl-line);border-bottom:0;border-radius:24px 24px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));animation:rl-sheet-up .28s ease-out both}
+@keyframes rl-sheet-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.rl-sheet__box{animation:none}}
+.rl-sheet__x{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;background:transparent;color:var(--rl-soft);font-size:30px;line-height:1;cursor:pointer}
+.rl-sheet__icon{display:block;border-radius:14px;margin-bottom:14px}
+.rl-sheet__t{font-family:var(--rl-display);font-weight:800;font-size:24px;line-height:1.15;margin:0 0 16px;letter-spacing:-.02em}
+.rl-sheet__steps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:12px}
+.rl-sheet__steps[hidden]{display:none}
+.rl-sheet__steps li{display:flex;gap:12px;align-items:center;font-size:16px;line-height:1.4}
+.rl-sheet__n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--rl-accent);color:#131313;font-weight:800;font-size:14px}
+.rl-sheet__sv{vertical-align:-4px;color:var(--rl-accent)}
+.rl-sheet__note{color:var(--rl-soft);font-size:14px;margin:0 0 18px}
+.rl-sheet__ok{width:100%;justify-content:center}
