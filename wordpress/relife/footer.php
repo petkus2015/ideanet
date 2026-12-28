@@ -223,6 +223,13 @@ $other_slugs   = array( 'trendy', 'travel', 'style', 'life' );
 	</div>
 </div>
 
+<div class="rl-installbar js-installbar" hidden>
+	<img src="<?php echo esc_url( RELIFE_URI . '/assets/img/favicon-192.png' ); ?>" width="40" height="40" alt="">
+	<span class="rl-installbar__t"><b><?php esc_html_e( 'RELIFE ako aplikácia', 'relife' ); ?></b><small><?php esc_html_e( 'Pridajte si web na plochu', 'relife' ); ?></small></span>
+	<button type="button" class="rl-pill rl-pill--accent js-installbar-go"><?php esc_html_e( 'Pridať', 'relife' ); ?></button>
+	<button type="button" class="rl-installbar__x js-installbar-x" aria-label="<?php esc_attr_e( 'Zavrieť', 'relife' ); ?>">×</button>
+</div>
+
 <div id="rl-install" class="rl-sheet" role="dialog" aria-modal="true" aria-labelledby="rl-install-t" hidden>
 	<div class="rl-sheet__bg js-install-close"></div>
 	<div class="rl-sheet__box">

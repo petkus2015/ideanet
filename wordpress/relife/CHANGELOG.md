@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.55.1
+- **Pridať na plochu jedným ťuknutím:** nad spodným menu na mobile sa od druhého zobrazenia stránky ukáže lišta „RELIFE ako aplikácia – Pridať“ (po zavretí sa 30 dní neukáže). Na Androide/Chrome ťuknutie rovno otvorí inštalačný dialóg, na iOS panel s postupom. Doplnený jednoduchý service worker, ktorý Chrome vyžaduje na ponuku inštalácie.
+
 ## 1.55.0
 - **Pridať web na plochu (mobil):** v mobilnom menu (otvorené z spodnej lišty) je nová položka „Pridať web na plochu“. Na Androide/Chrome vyvolá inštalačný dialóg prehliadača, ak ho prehliadač ponúkne, inak a na iOS ukáže spodný panel s postupom (Zdieľať → Pridať na plochu). Položka sa neukáže, ak je web už otvorený ako aplikácia. Téma teraz generuje web app manifest (`/?relife-manifest=1`), ikona 512 px a meta pre iOS (celá obrazovka, názov pod ikonou).
 

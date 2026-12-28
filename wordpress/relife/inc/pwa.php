@@ -64,3 +64,23 @@ function relife_pwa_manifest(): void {
 	exit;
 }
 add_action( 'template_redirect', 'relife_pwa_manifest', 0 );
+
+/** Jednoduchý service worker (iba prepúšťa požiadavky): Chrome na Androide ho vyžaduje, aby ponúkol inštaláciu jedným ťuknutím. */
+function relife_pwa_sw(): void {
+	if ( empty( $_GET['relife-sw'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		return;
+	}
+	nocache_headers();
+	header( 'Content-Type: application/javascript; charset=utf-8' );
+	header( 'Service-Worker-Allowed: ' . ( wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ?: '/' ) );
+	echo "self.addEventListener('install',function(){self.skipWaiting();});\nself.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});\nself.addEventListener('fetch',function(){});\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+	exit;
+}
+add_action( 'template_redirect', 'relife_pwa_sw', 0 );
+
+function relife_pwa_register_sw(): void {
+	$url   = add_query_arg( 'relife-sw', '1', home_url( '/' ) );
+	$scope = (string) ( wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ?: '/' );
+	echo '<script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register(' . wp_json_encode( $url ) . ',{scope:' . wp_json_encode( $scope ) . '}).catch(function(){});});}</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+}
+add_action( 'wp_footer', 'relife_pwa_register_sw', 99 );

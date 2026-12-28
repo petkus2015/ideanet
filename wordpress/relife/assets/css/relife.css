@@ -983,3 +983,13 @@ a.rl-chip{text-decoration:none}
 .rl-sheet__sv{vertical-align:-4px;color:var(--rl-accent)}
 .rl-sheet__note{color:var(--rl-soft);font-size:14px;margin:0 0 18px}
 .rl-sheet__ok{width:100%;justify-content:center}
+
+.rl-installbar{position:fixed;left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:59;display:flex;align-items:center;gap:12px;padding:10px 8px 10px 12px;background:#1f1f1f;border:1px solid var(--rl-accent);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:rl-sheet-up .3s ease-out both}
+.rl-installbar[hidden]{display:none}
+.rl-installbar img{border-radius:10px;flex:none}
+.rl-installbar__t{flex:1;display:grid;gap:1px;min-width:0}
+.rl-installbar__t b{font-family:var(--rl-display);font-size:15px}
+.rl-installbar__t small{color:var(--rl-soft);font-size:12px}
+.rl-installbar .rl-pill{min-height:40px;padding:0 18px}
+.rl-installbar__x{flex:none;width:36px;height:40px;border:0;background:transparent;color:var(--rl-soft);font-size:24px;cursor:pointer}
+@media (min-width:761px){.rl-installbar{display:none!important}}

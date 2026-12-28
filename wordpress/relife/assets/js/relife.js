@@ -460,14 +460,40 @@
 				qsa( '.rl-sheet__steps', sheet ).forEach( function ( ol ) { ol.hidden = ol.getAttribute( 'data-os' ) !== ( isIOS ? 'ios' : 'android' ); } );
 			}
 		}
-		btn.addEventListener( 'click', function () {
-			if ( deferred ) {   /* Android/Chrome: vlastný inštalačný dialóg prehliadača */
+		function doInstall() {
+			if ( deferred ) {   /* Android/Chrome: vlastný inštalačný dialóg prehliadača (jedno ťuknutie) */
 				deferred.prompt();
 				deferred.userChoice.then( function () { deferred = null; } );
 				return;
 			}
 			setSheet( true );
-		} );
+		}
+		btn.addEventListener( 'click', doInstall );
+
+		/* Lišta nad spodným menu: jedno ťuknutie na „Pridať“. Ukáže sa od druhého zobrazenia stránky, po zavretí 30 dní nie. */
+		var bar = qs( '.js-installbar' );
+		if ( bar ) {
+			var KEY = 'rl_inst', now = Date.now(), st = {};
+			try { st = JSON.parse( window.localStorage.getItem( KEY ) || '{}' ) || {}; } catch ( e ) { st = {}; }
+			st.n = ( st.n || 0 ) + 1;
+			try { window.localStorage.setItem( KEY, JSON.stringify( st ) ); } catch ( e ) { /* súkromný režim */ }
+			var snoozed = st.until && now < st.until;
+			if ( st.n >= 2 && ! snoozed ) {
+				window.setTimeout( function () { bar.hidden = false; }, 2500 );
+			}
+			qs( '.js-installbar-go', bar ).addEventListener( 'click', function () {
+				bar.hidden = true;
+				st.until = now + 30 * 864e5;
+				try { window.localStorage.setItem( KEY, JSON.stringify( st ) ); } catch ( e ) { /* nič */ }
+				doInstall();
+			} );
+			qs( '.js-installbar-x', bar ).addEventListener( 'click', function () {
+				bar.hidden = true;
+				st.until = now + 30 * 864e5;
+				try { window.localStorage.setItem( KEY, JSON.stringify( st ) ); } catch ( e ) { /* nič */ }
+			} );
+			window.addEventListener( 'appinstalled', function () { bar.hidden = true; } );
+		}
 		qsa( '.js-install-close', sheet ).forEach( function ( x ) { x.addEventListener( 'click', function () { setSheet( false ); } ); } );
 		document.addEventListener( 'keydown', function ( ev ) { if ( ev.key === 'Escape' && ! sheet.hidden ) { setSheet( false ); } } );
 	}
