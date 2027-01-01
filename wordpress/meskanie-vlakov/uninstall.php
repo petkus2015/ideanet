@@ -8,6 +8,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 delete_option( 'mv_settings' );
 delete_option( 'mv_status' );
+delete_option( 'mv_widgets' );
 delete_transient( 'mv_tt_running' );
 
 $mv_upload = wp_upload_dir( null, false );

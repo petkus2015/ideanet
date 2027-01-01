@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Meškanie vlakov
  * Description:       Tabuľa odchodov a príchodov s aktuálnym meškaním vlakov na Slovensku. Na stránku vložte shortcode [meskanie_vlakov].
- * Version:           1.5.3
+ * Version:           1.6.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            IDEANET
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MV_VERSION', '1.5.3' );
+define( 'MV_VERSION', '1.6.0' );
 define( 'MV_FILE', __FILE__ );
 define( 'MV_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MV_URL', plugin_dir_url( __FILE__ ) );
@@ -94,6 +94,52 @@ register_deactivation_hook(
 add_action( 'init', 'mv_schedule_events' );
 add_action( 'mv_fetch_trains', array( 'MV_Fetcher', 'cron_trains' ) );
 add_action( 'mv_build_timetable', array( 'MV_Fetcher', 'cron_download' ) );
+
+/* ---------- počítadlo iPhone widgetov: náhodné číslo zariadenia, prvý a posledný deň, nič viac ---------- */
+
+const MV_WIDGETS_MAX  = 5000; // strop, aby verejná adresa nevedela nafúknuť databázu
+const MV_WIDGETS_KEEP = 90;   // po toľkých dňoch bez ozvania sa zariadenie zabudne
+
+add_action(
+	'rest_api_init',
+	function () {
+		register_rest_route(
+			'meskanie-vlakov/v1',
+			'/widget',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => '__return_true',
+				'callback'            => 'mv_rest_widget',
+			)
+		);
+	}
+);
+
+function mv_rest_widget( $request ) {
+	$id = strtolower( (string) $request->get_param( 'id' ) );
+	if ( ! preg_match( '/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/', $id ) ) {
+		return new WP_Error( 'mv_bad_id', 'Neplatné číslo zariadenia.', array( 'status' => 400 ) );
+	}
+	$all   = (array) get_option( 'mv_widgets', array() );
+	$today = wp_date( 'Y-m-d' );
+	if ( isset( $all[ $id ] ) && $all[ $id ][1] === $today ) {
+		return array( 'ok' => true );
+	}
+	$limit = wp_date( 'Y-m-d', time() - MV_WIDGETS_KEEP * DAY_IN_SECONDS );
+	$all   = array_filter( $all, fn( $d ) => $d[1] >= $limit );
+	if ( ! isset( $all[ $id ] ) && count( $all ) >= MV_WIDGETS_MAX ) {
+		return array( 'ok' => false );
+	}
+	$all[ $id ] = array( isset( $all[ $id ] ) ? $all[ $id ][0] : $today, $today );
+	update_option( 'mv_widgets', $all, false );
+	return array( 'ok' => true );
+}
+
+/** Počet zariadení, ktoré sa ozvali za posledných $days dní (vrátane dneška). */
+function mv_widgets_active( $days ) {
+	$from = wp_date( 'Y-m-d', time() - ( $days - 1 ) * DAY_IN_SECONDS );
+	return count( array_filter( (array) get_option( 'mv_widgets', array() ), fn( $d ) => $d[1] >= $from ) );
+}
 
 /* ---------- obnovenie pri návšteve: WP-Cron na málo navštevovaných weboch často mešká ---------- */
 

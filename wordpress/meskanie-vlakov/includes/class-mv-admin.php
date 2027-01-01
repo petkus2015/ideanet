@@ -129,6 +129,17 @@ class MV_Admin {
 			<p>Voliteľne: <code>[meskanie_vlakov sirka="plna"]</code> roztiahne tabuľu na celú šírku okna,
 				<code>[meskanie_vlakov stanice="Žilina, Vrútky, Martin"]</code> zmení tlačidlá častých staníc.</p>
 
+			<h2>iPhone widgety</h2>
+			<table class="widefat striped" style="max-width:760px">
+				<tbody>
+					<tr><th>Aktívne dnes</th><td><?php echo (int) mv_widgets_active( 1 ); ?></td></tr>
+					<tr><th>Aktívne za 7 dní</th><td><?php echo (int) mv_widgets_active( 7 ); ?></td></tr>
+					<tr><th>Aktívne za 30 dní</th><td><?php echo (int) mv_widgets_active( 30 ); ?></td></tr>
+				</tbody>
+			</table>
+			<p class="description" style="max-width:760px">Počíta zariadenia s widgetom na ploche (viac widgetov v jednom telefóne je jedno zariadenie).
+				Widget sa ozve najviac raz denne a pošle len náhodné číslo.</p>
+
 			<h2>Stav sťahovania</h2>
 			<table class="widefat striped" style="max-width:760px">
 				<tbody>
