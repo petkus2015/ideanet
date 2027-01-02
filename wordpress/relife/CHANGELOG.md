@@ -2,6 +2,9 @@
 
 Verzia je v hlavičke `style.css` (`Version:`). Podľa nej sa pridáva `?ver=` k CSS a JS, takže po aktualizácii sa nenačíta stará kópia z cache.
 
+## 1.55.2
+- **Ikona na ploche iPhonu:** apple-touch-icon je teraz plná (bez priehľadných rohov), tmavá so zeleným písmenom R. Pri tmavom režime iOS a tmavých/farebných ikonách sa predtým zelená ikona stmavila na tmavú s tmavým R a nebolo ju vidieť; nové písmeno ostáva čitateľné v svetlom aj tmavom režime. Ikona pre Android sa nemení.
+
 ## 1.55.1
 - **Pridať na plochu jedným ťuknutím:** nad spodným menu na mobile sa od druhého zobrazenia stránky ukáže lišta „RELIFE ako aplikácia – Pridať“ (po zavretí sa 30 dní neukáže). Na Androide/Chrome ťuknutie rovno otvorí inštalačný dialóg, na iOS panel s postupom. Doplnený jednoduchý service worker, ktorý Chrome vyžaduje na ponuku inštalácie.
 
